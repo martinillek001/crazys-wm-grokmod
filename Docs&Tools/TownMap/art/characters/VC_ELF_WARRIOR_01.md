@@ -13,3 +13,7 @@ Identity: adult elven woman appearing 30, slender willowy build, narrow shoulder
 Dataset target: 30 separate high-resolution native 3:4 illustrations; 6 portraits, 4 half-body, 8 three-quarter, 8 full-body and 4 side/rear anatomical views. Outfit distribution: 7 swim/anatomy, 4 sport, 4 casual, 5 signature, 4 work, 4 formal/fantasy, 2 other. Neutral opaque clothing for anatomical studies; varied expressions, poses and backgrounds. No weapon outside relevant contexts. English captions, unique filenames, original preservation and visual QA required. No game or master modifications.
 
 Next step: establish neutral front anatomy reference, then side/rear views and remaining dataset. No claim of completed training or verified anatomy until actual outputs have been inspected.
+
+## Control direction approval
+
+2026-12-31: Owner explicitly approved the displayed control series direction (`ok, kontrolni serie je v poradku, pokracuj`). CONTROL DIRECTION APPROVED. Proceed autonomously with the remaining dataset under the complete Character & LoRA Production Workflow, including individual visual QA, paired captions, manifest, contact sheet and ZIP validation. This is not a final dataset approval. No game integration.
