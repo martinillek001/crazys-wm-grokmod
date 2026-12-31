@@ -231,6 +231,16 @@ public:
     bool LoadItemsXML(const std::string& filename);
     const sInventoryItem* GetItem(const std::string& name);
 
+    /// An item that is not in the game any more, but may be in an old save or a girl file.
+    struct sOldItem {
+        std::string becomes;    ///< the item that is there instead (GetItem gives it), or empty
+        int price = 0;          ///< what it cost, if nothing is there instead
+    };
+    void LoadOldItemsXML(const std::string& filename);
+    const std::map<std::string, sOldItem>& old_items() const { return m_OldItems; }
+    /// nullptr if there never was such an item, or if it is still there.
+    const sOldItem* old_item(const std::string& name) const;
+
 
     // Returns a random item; if none can be found (that is, if the
     // internal item list is empty) ,`nullptr` is returned instead.
@@ -280,6 +290,7 @@ public:
 
 private:
     std::vector<std::unique_ptr<sInventoryItem>> m_Items;  // Master list of items?
+    std::map<std::string, sOldItem> m_OldItems;
 };
 
 #endif

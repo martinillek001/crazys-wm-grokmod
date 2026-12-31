@@ -283,6 +283,7 @@ TEST_CASE("bug package: a healthy dancer does not catch what only sex passes on"
     for (int i = 0; i < 3000; ++i) {
         for (const char* trait : sick) girl->lose_trait(trait);
         girl->set_stat(STAT_HEALTH, 100);
+        girl->set_stat(STAT_HAPPINESS, 100);        // an unhappy addict may run away, and then who knows what she catches
         sCustomer customer = g_Game->GetCustomer(*game.brothel);
         for (const char* trait : sick) customer.gain_trait(trait);
         std::string message;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Oil of Redemption"
-      Desc="This is a tiny vial of rare oil, shining with tremendous holy power. When applied to the forehead of a demon, it purifies their soul and body, giving them the life of a mortal and a shot at redemption. The process is horribly painful and many demons don't survive it, let alone agree to it. (-100 Happ, +100 Tired, removes Demon and Strange Eyes, 50% chance of -99 HP, 50% chance of -100 HP)"
+      Desc="This is a tiny vial of rare oil, shining with tremendous holy power. When applied to the forehead of a demon, it purifies their soul and body, giving them the life of a mortal and a shot at redemption. The process is horribly painful and many demons don't survive it, let alone agree to it. (-100 Happ, +100 Tired, removes Demon and Strange Eyes, -99 HP)"
       Type="Food"
       Badness="100"
       Special="None"

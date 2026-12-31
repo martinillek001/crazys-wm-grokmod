@@ -181,7 +181,7 @@ TEST_CASE("Gladiators: weapons and magic count the same, and her gear counts onc
 TEST_CASE("Gladiators: a masterpiece needs experience") {
     test_game::sHeadlessGame game;
     auto* sword = g_Game->inventory_manager().GetItem("Excalibur");
-    auto* armor = g_Game->inventory_manager().GetItem("Power Armor");
+    auto* armor = g_Game->inventory_manager().GetItem("Godward Shell");
     REQUIRE(sword);
     REQUIRE(armor);
     auto girl = fighter(60);

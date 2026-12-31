@@ -220,14 +220,10 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 
             shift.add_text("regular.beauty-traits");
 
-            if (girl.has_item("Bad Nurse Costume") || girl.has_item("Sexy Nurse Costume"))
+            if (girl.has_item("Sexy Nurse Costume"))
             {
                 ss << "The three of them do spend a moment staring at the revealing \"nurse\" costume that ${name} has decided to wear to this assignation. \"You didn't tell me that she was in the medical profession,\" says the boss, his gaze lingering on her very short skirt while his wife chokes on her drink.\n";
                 adjust_escort(shift, -1);
-            }
-            else if (girl.has_item("Black Knight Uniform Coat"))
-            {
-                ss << "\"My goodness, you didn't tell me that your lovely girlfriend was with the Royal Guards,\" states the boss as they all pass their eyes over ${name}'s Black Knight Uniform Coat. \"We must be on good behavior this evening,\" he jokes.\n";
             }
             else if (girl.has_item("Chinese Dress") || girl.has_item("Enchanted Dress") || girl.has_item("Hime Dress") || girl.has_item("Linen Dress") || girl.has_item("Miko Outfit") || girl.has_item("Bourgeoise Gown") || girl.has_item("Faerie Gown") || girl.has_item("Peasant Gown"))
             {
@@ -248,11 +244,6 @@ void cEscortJob::JobProcessing(sGirl& girl, cGirlShift& shift) const {
             {
                 ss << "\"Oh, you're a dancer!\" cries the wife with pleasure, looking at ${name}'s dancer costume. \"How wonderful! I always wanted to be a dancer when I was younger. You must tell me everything about it!\"\n";
                 adjust_escort(shift, 1);
-            }
-            else if (girl.has_item("Gantz Suit") || girl.has_item("Plugsuit"))
-            {
-                ss << "Nobody says anything as ${name} sits, but they are all staring speechless at the skin-tight leather/latex dress she is wearing. \"Oh my,\" whispers the boss, loosening his collar and turning red. His wife just continues staring as the client buries his face in his hands.\n";
-                adjust_escort(shift, -3);
             }
             else if (girl.has_item("Gemstone Dress") || girl.has_item("Noble Gown") || girl.has_item("Royal Gown") || girl.has_item("Silken Dress") || girl.has_item("Velvet Dress"))
             {

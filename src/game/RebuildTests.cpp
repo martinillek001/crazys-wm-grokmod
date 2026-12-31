@@ -144,7 +144,7 @@ TEST_CASE("farm: the farmer bakes, the shepherd butchers and the brewer makes po
     test_game::sHeadlessGame game;
     for (JOBS job : {JOB_FARMER, JOB_SHEPHERD, JOB_BREWER}) {
         INFO(std::string(get_job_name(job)));
-        CHECK(g_Game->inventory_manager().GetCraftableItems(job).size() >= 5);
+        CHECK(g_Game->inventory_manager().GetCraftableItems(job).size() >= 4);
     }
 }
 

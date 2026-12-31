@@ -804,19 +804,21 @@ void cPlayer::apply_items(sGirl& girl) {
     if (g_Dice.percent(5))    AutomaticFoodItemUse(girl, "Mango of Knowledge", "She ate a mango of knowledge.");
     if (g_Dice.percent(5))    AutomaticFoodItemUse(girl, "Watermelon of Knowledge", "She had a watermelon of knowledge for lunch.");
 
-    // Constitution (Items in reverse order. That is, the items offering the largest increases are first)
+    // Strength (the rings give strength, not constitution)
 
-    // Ring of the Schwarzenegger [50 pts] (Piece of equipment)
-    if (girl.constitution() <= 50)
-        AutomaticItemUse(girl, "Ring of the Schwarzenegger", "She put on a Ring of the Schwarzenegger for the constitution boost.");
+    // Ring of Strength [50 pts] (Piece of equipment)
+    if (girl.strength() <= 50)
+        AutomaticItemUse(girl, "Ring of Strength", "She put on a Ring of Strength to be stronger.");
+
+    // Minor Ring of Strength [30 pts] (Piece of equipment)
+    if (girl.strength() <= 70)
+        AutomaticItemUse(girl, "Minor Ring of Strength", "She put on a Minor Ring of Strength to be stronger.");
+
+    // Constitution (Items in reverse order. That is, the items offering the largest increases are first)
 
     // Bracer of Toughness [40 pts] (Piece of equipment)
     if (girl.constitution() <= 60)
         AutomaticItemUse(girl, "Bracer of Toughness", "She put on a bracer of toughness for the constitution boost.");
-
-    // Minor Ring of the Schwarzenegger [30 pts] (Piece of equipment)
-    if (girl.constitution() <= 70)
-        AutomaticItemUse(girl, "Minor Ring of the Schwarzenegger", "She put on a Minor Ring of the Schwarzenegger for the constitution boost.");
 
     // Necklace of Pain Reversal [25 pts net: +40 for masochist -15 on necklace] (Piece of equipment)
     if (girl.constitution() <= 75 && !girl.has_active_trait(traits::MASOCHIST))
@@ -872,25 +874,11 @@ void cPlayer::apply_items(sGirl& girl) {
 
     // Aoshima beef
     if (!girl.has_active_trait(traits::TOUGH))
-        AutomaticFoodItemUse(girl, "Aoshima BEEF!!", "Bulked up on Aoshima Beef to get the tough trait.");
+        AutomaticFoodItemUse(girl, "Aoshima Beef", "Bulked up on Aoshima Beef to get the tough trait.");
 
     // Oiran Dress (Piece of equipment)
     if (!girl.has_active_trait(traits::TOUGH))
         AutomaticItemUse(girl, "Oiran Dress", "Put on an Oiran Dress.");
-
-    // Nymphomaniac
-
-    // Do this before quick learner b/c taking the shroud cola gives the girl the slow learner trait
-    /*has = m_Inventory.has_item("Shroud Cola");
-    has2 = m_Inventory.has_item("Cure for Shroud Addiction");
-    if (!girl.has_trait(traits::NYMPHOMANIAC) && (has != -1 && has2 != -1))
-    {
-        // If one succeeds, the other should too
-        // Note the order is important here: Shroud cola has to be first
-        stringstream si; si << "You had her down a shround cola for the nymphomaniac side-effect.\n \n Unfortunately she also gains the slow-learner trait.";
-        AutomaticFoodItemUse(girl, has, si.str());
-        AutomaticFoodItemUse(girl, has2, "You had her take the shroud addiction cure.");
-    }*/
 
     // Quick learner
 
@@ -910,11 +898,7 @@ void cPlayer::apply_items(sGirl& girl) {
     if (!girl.has_active_trait(traits::QUICK_LEARNER))
         AutomaticItemUse(girl, "Amulet of the Cunning Linguist", "Put on an amulet of the cunning linguist for the quick learner trait.");
 
-    // Optimist: Good fortune, leprechaun biscuit, chatty flowers, etc...
-
-    // Good Fortune
-    if (!girl.has_active_trait(traits::OPTIMIST))
-        AutomaticFoodItemUse(girl, "Good Fortune", "Read a good fortune and feels more optimistic for it.");
+    // Optimist: leprechaun biscuit, chatty flowers, etc...
 
     // Leprechaun Biscuit
     if (!girl.has_active_trait(traits::OPTIMIST))
@@ -959,7 +943,7 @@ void cPlayer::apply_items(sGirl& girl) {
 
     // Tsundere & yandere
     if ((girl.has_active_trait(traits::YANDERE) || girl.has_active_trait(traits::TSUNDERE)))
-        AutomaticFoodItemUse(girl, "Attitude Reajustor", "You had her take an attitude reajustor pill.");
+        AutomaticFoodItemUse(girl, "Attitude Readjuster", "You had her take an attitude readjuster pill.");
 
     // Eyes
     if ((girl.has_active_trait(traits::ONE_EYE) || girl.has_active_trait(traits::EYE_PATCH)))

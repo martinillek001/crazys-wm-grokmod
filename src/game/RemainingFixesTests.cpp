@@ -130,8 +130,23 @@ TEST_CASE("remaining fixes: each use of an item has one of its outcomes, by thei
     g_Dice.seed(21);
     test_game::sHeadlessGame game;
     auto& items = g_Game->inventory_manager();
+    sTempFile file("Outcomes.itemsx", R"(<Items>
+        <Item Name="Test Scars" Desc="-" Type="Food" Cost="695">
+            <Effect What="Stat" Name="Health" Amount="-20"/>
+            <Outcome><Effect What="Trait" Name="Cool Scars" Amount="1"/></Outcome>
+            <Outcome><Effect What="Trait" Name="Horrific Scars" Amount="1"/></Outcome>
+            <Outcome><Effect What="Trait" Name="Small Scars" Amount="1"/></Outcome>
+        </Item>
+        <Item Name="Test Surgery" Desc="-" Type="Food" Cost="400">
+            <Effect What="Stat" Name="Tiredness" Amount="10"/>
+            <Outcome Weight="2"><Effect What="Stat" Name="Beauty" Amount="10"/></Outcome>
+            <Outcome Weight="2"><Effect What="Trait" Name="Malformed" Amount="1"/></Outcome>
+            <Outcome><Effect What="GirlStatus" Name="Pregnant" Amount="1"/></Outcome>
+            <Outcome><Effect What="Stat" Name="Beauty" Amount="5"/></Outcome>
+        </Item></Items>)");
+    REQUIRE(items.LoadItemsXML(file.path));
 
-    auto* scars = items.GetItem("Scarrification");
+    auto* scars = items.GetItem("Test Scars");
     REQUIRE(scars);
     std::map<std::string, int> count;
     for (int i = 0; i < 300; ++i) {
@@ -150,7 +165,7 @@ TEST_CASE("remaining fixes: each use of an item has one of its outcomes, by thei
     CHECK(count.size() == 3);
 
     // 2 : 2 : 1 : 1
-    auto* surgery = items.GetItem("Underground Plastic Surgery");
+    auto* surgery = items.GetItem("Test Surgery");
     REQUIRE(surgery);
     int malformed = 0, pregnant = 0;
     for (int i = 0; i < 600; ++i) {
@@ -193,7 +208,7 @@ TEST_CASE("remaining fixes: the variants of an item in an old save are the one i
     REQUIRE(turkey);
     CHECK(turkey->m_Name == "Cold Turkey");
     CHECK(items.GetItem("Cold  Turkey  ") == turkey);
-    CHECK(items.GetItem("Doctor's Quick Order, ,") == items.GetItem("Doctor's Quick Order"));
+    CHECK(items.GetItem("Cold Turkey, ,") == turkey);
     CHECK(items.GetItem("Mistletoe.") == items.GetItem("Mistletoe"));
     CHECK_FALSE(items.GetItem("Cold Goose"));
     CHECK_FALSE(items.GetItem(" ."));

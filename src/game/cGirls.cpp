@@ -1410,19 +1410,13 @@ void cGirls::UseItems(sGirl& girl)
                 {{STAT_HAPPINESS, -10}, {STAT_OBEDIENCE, -10}, {STAT_HEALTH, -1}});
     if (girl.has_active_trait(traits::SMOKER)) // `Gondra` added this since this seemed to be missing IMPORTANT: requires the item
     {
-        if (auto item = girl.has_item("Stop Smoking Now Patch"))
-        {
-            girl.equip(item, false);
-            girl.m_Withdrawals = 0;
-        }
-        else if (auto item = girl.has_item("Stop Smoking Patch"))
+        if (auto item = girl.has_item("Stop Smoking Patch"))
         {
             girl.equip(item, false);
             girl.m_Withdrawals = 0;
         } else {
             if(HandleDrug(girl, traits::SMOKER, "Nicotine",
-                       {"Magic Carton of Cigarettes", "Magic Pack of Cigarettes", "Carton of Cigarettes",
-                        "Pack of Cigarettes", "Small pack of Cigarettes", "Cigarette"},
+                       {"Pack of Cigarettes", "Cigarette"},
                        15, withdraw, {{STAT_HAPPINESS,    -10},
                             {STAT_OBEDIENCE,    -5},
                             {STAT_HEALTH,       -1},
@@ -3658,17 +3652,11 @@ int cGirls::PreferredAccom(const sGirl& girl)
     {
         if (girl.has_item("Chrono Bed"))                        preferredaccom -= 2.0;    // She gets a great night sleep so she is happier when she wakes up
         else if (girl.has_item("Rejuvenation Bed"))            preferredaccom -= 1.0;    // She gets a good night sleep so she is happier when she wakes up
-        if (girl.has_item("150 Piece Drum Kit"))                preferredaccom += 0.5;    // Though she may annoy her neighbors and it takes a lot of space, it it fun
-        if (girl.has_item("Android, Assistance"))            preferredaccom -= 0.5;    // This little guy cleans up for her
-        if (girl.has_item("Anger Management Tapes"))            preferredaccom -= 0.1;    // When she listens to these it takes her mind off other things
         if (girl.has_item("Appreciation Trophy"))            preferredaccom -= 0.1;    // Something nice to look at
         if (girl.has_item("Art Easel"))                        preferredaccom -= 1.0;    // She can make her room nicer by herself.
         if (girl.has_item("Black Cat"))                        preferredaccom -= 0.3;    // Small and soft, it mostly cares for itself
         if (girl.has_item("Cat"))                            preferredaccom -= 0.3;    // Small and soft, it mostly cares for itself
-        if (girl.has_item("Claptrap"))                        preferredaccom -= 0.1;    // An annoying little guy but he does help a little
-        if (girl.has_item("Computer"))                        preferredaccom -= 1.5;    // Something to do but it takes up a little room
         if (girl.has_item("Death Bear"))                        preferredaccom += 2.0;    // Having a large bear living with her she needs a little more room.
-        if (girl.has_item("Deathtrap"))                        preferredaccom += 1.0;    // Having a large robot guarding her her she needs a little more room.
         if (girl.has_item("Free Weights"))                    preferredaccom += 0.2;    // She may like the workout but it takes up a lot of room
         if (girl.has_item("Guard Dog"))                        preferredaccom += 0.2;    // Though she loves having a pet, a large dog takes up some room
         if (girl.has_item("Happy Orb"))                        preferredaccom -= 0.5;    // She has happy dreams
@@ -3678,13 +3666,9 @@ int cGirls::PreferredAccom(const sGirl& girl)
         if (girl.has_item("Nightmare Orb"))                    preferredaccom += 0.2;    // She does not sleep well
         if (girl.has_item("Pet Spider"))                        preferredaccom -= 0.1;    // A little spider, she may be afraid of it but it takes her mind off her room
         if (girl.has_item("Room Decorations"))                preferredaccom -= 0.5;    // They make her like her room more.
-        if (girl.has_item("Safe by Marcus"))                    preferredaccom -= 0.3;    // Somewhere to keep her stuff where ske knows no one can get to it.
         if (girl.has_item("Smarty Pants"))                    preferredaccom -= 0.2;    // A little stuffed animal to hug and squeeze
-        if (girl.has_item("Stick Hockey Game"))                preferredaccom += 0.3;    // While fun, it takes a lot of room to not break things
         if (girl.has_item("Stripper Pole"))                    preferredaccom += 0.1;    // She may like the workout but it takes up a lot of room
-        if (girl.has_item("Television Set"))                    preferredaccom -= 2.0;    // When she stares at this, she doesn't notice anything else
         if (girl.has_item("The Realm of Darthon"))            preferredaccom -= 0.1;    // She and her friends can have fun together but they need some space to play it
-        if (girl.has_item("Weekly Social Therapy Session"))    preferredaccom -= 0.1;    // She has somewhere to go and get her troubles off her chest.
     }
 
     if (preferredaccom <= 0.0) return 0;

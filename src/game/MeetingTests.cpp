@@ -188,7 +188,7 @@ TEST_CASE("meeting: a unique girl of the catacombs who beats a gang or gets away
     gangs.Gang_Gets_Items(0);
     gangs.Gang_Gets_Beast(0);
     int captured = 0, away = 0, wiped_out = 0;
-    for (int i = 0; i < 100; ++i) {
+    for (int i = 0; i < 300; ++i) {     // three in a hundred gangs are wiped out
         CAPTURE(i);
         empty_pool();
         // two beginners and three masters: some gangs catch one of the first and are killed by one of the others

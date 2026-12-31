@@ -39,6 +39,12 @@ namespace tinyxml2 {
 using StatSkill = std::variant<STATS, SKILLS>;
 
 class Inventory;
+
+/// Things that were in a save, but are not in the game any more, see `cInventory::old_item`.
+struct sGoneItems {
+    int items = 0;
+    double price = 0;       ///< what the shop took for them; it pays `settings::MONEY_SELL_ITEM` of that
+};
 class sInventoryItem;
 
 /*!
@@ -87,6 +93,8 @@ public:
     // -----------------------------------------------------------------------------------------------------------------
     Inventory& inventory();
     const Inventory& inventory() const;
+    /// The things that the save had and the game does not have any more. Empty unless the character was just loaded.
+    const sGoneItems& gone_items() const { return m_Gone; }
 
     // shortcuts for common operations
     bool has_item(const sInventoryItem* item, int amount=1) const;
@@ -337,6 +345,7 @@ protected:
 
     // inventory -- needs to go after traits, because items may generate traits
     std::unique_ptr<Inventory> m_Inventory;
+    sGoneItems m_Gone;
 };
 
 #endif //CRAZYS_WM_MOD_SCHARACTER_HPP

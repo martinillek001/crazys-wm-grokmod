@@ -1543,7 +1543,7 @@ function GetNormalMessage(girl, customer)
             message = message .. "a completely regular and unspectacular guy."
         elseif choice == 20 then
             message = message .. "the " .. wm.Range(5, 25) .. " dick, " .. wm.Range(5, 25) .. "-armed " ..
-                    "(Each wearing " .. wm.Range(2, 6) .. " " .. RandomChoice("rings of the Schwarzenegger", "rings of the horndog", "rings of beauty", "rings of potent sexual stamina") ..
+                    "(Each wearing " .. wm.Range(2, 6) .. " " .. RandomChoice("rings of strength", "rings of the horndog", "rings of beauty", "rings of potent sexual stamina") ..
                     ") " .. RandomChoice("neighbor", "yugoloth", "abberation", "ancient one") .. "."
 
         end
@@ -1800,7 +1800,7 @@ function GetOralMessage(girl, customer)
                 else message = message .. "with a badly timed sneeze"
                 end
             elseif choice == 3 then
-                if (girl:has_item("Studded Dildo") or girl:has_item("Dreidel Dildo") or girl:has_item("Dildo")) then
+                if (girl:has_item("Studded Dildo") or girl:has_item("Dildo")) then
                     message = message .. "with a misplaced dildo"
                 else
                     message = message .. "with some chewing gum and a lava lamp"

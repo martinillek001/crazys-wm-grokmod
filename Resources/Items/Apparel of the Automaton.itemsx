@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Apparel of the Automaton"    
-      Desc="This looks like a form-fitting, silky outfit with a metallic shine. While attractive, it doesn't change much regarding outward appearance. Internally, it makes some very dramatic changes -- the outfit turns a girl into an emotionless, physically enhanced machine. Normal behavior will be simulated, but complex actions may be difficult. (+Construct, +Tough, +Strong, +Controlled, +Fearless, -Pessimist, -Optimist. -Yandere/Tsundere, -Iron Will, -Broken Will, -Meek, -Nervous, -Clumsy,  +100 Obed, -25 Cha, -40 Int, -Quick Learner, -100 Spirit, -100 Fear/Love/Hate)" 
+      Desc="This looks like a form-fitting, silky outfit with a metallic shine. While attractive, it doesn't change much regarding outward appearance. Internally, it makes some very dramatic changes -- the outfit turns a girl into an emotionless, physically enhanced machine. Normal behavior will be simulated, but complex actions may be difficult. (+Construct, +Tough, +Strong, +Controlled, +Fearless, -Pessimist, -Optimist. -Yandere/Tsundere, -Iron Will, -Broken Will, -Meek, -Nervous, -Clumsy,  +100 Obed, -25 Cha, -40 Int, -Quick Learner, -100 Spirit, -100 Fear)" 
       Type="Dress" 
       Badness="60" 
       Special="None" 

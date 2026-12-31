@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Wool Slippers"
-      Desc="Warm, comfortable woolen slippers. They're not much to look at, but as far as nice places to put your feet in go, they're hard to beat. (D) (+5 Hap, +5 Love, -5 Tired, -5 Fear, -5 Hate)"
+      Desc="Warm, comfortable woolen slippers. They're not much to look at, but as far as nice places to put your feet in go, they're hard to beat. (D) (+10 Hap, +20 Love, -15 Tired, -10 Fear)"
       Type="Shoes"
       Badness="0"
       Special="None"

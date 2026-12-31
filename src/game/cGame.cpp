@@ -89,6 +89,7 @@
 extern cConfig cfg;
 
 namespace settings {
+    extern const char* MONEY_SELL_ITEM;
     extern const char* TAXES_RATE;
     extern const char* TAXES_MINIMUM;
     extern const char* TAXES_LAUNDRY;
@@ -137,6 +138,7 @@ void cGame::LoadCommon(const std::function<void(std::string)>& callback) {
     g_LogFile.info("prepare", "Loading Items");
     for(const auto& path : DirPath::split_search_path(cfg.items()))
         LoadItemFiles(DirPath::expand_path(path).c_str());
+    inventory_manager().LoadOldItemsXML((DirPath() << "Resources" << "Data" << "OldItems.xml").c_str());
     long duration = std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::steady_clock::now() - start_time_items ).count();
     g_LogFile.info("prepare", "Loaded items in ", duration, "ms");
     callback("Loaded items in " + std::to_string(duration) + "ms");
@@ -296,6 +298,15 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
         for (const auto& entry : IterateChildElements(*news, "News")) {
             if (const char* text = entry.Attribute("Text")) m_WeekNews.push_back({text, entry.IntAttribute("Color", 0)});
         }
+    }
+
+    if (const auto& gone = player().gone_items(); gone.items > 0) {
+        const int paid = int(gone.price * settings().get_percent(settings::MONEY_SELL_ITEM).as_ratio());
+        gold().item_sales(paid);
+        const std::string text = "The shop took back " + std::to_string(gone.items) + (gone.items == 1 ? " thing" : " things") +
+                                 " of yours that nobody makes any more, for " + std::to_string(paid) + " gold.";
+        m_WeekNews.push_back({text, COLOR_NEUTRAL});
+        push_message(text, COLOR_NEUTRAL);
     }
 
     // stage 3a: a converted save gets its new rivals now that the buildings and the businesses are known

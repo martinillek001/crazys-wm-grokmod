@@ -421,16 +421,14 @@ namespace {
     {
         struct sStray { const char* Item; const char* Text; int Weight; };
         static constexpr sStray STRAYS[] = {
-                {"Cat", "A stray cat followed her home.", 13},
-                {"Black Cat", "A stray black cat followed her home.", 12},
-                {"Guard Dog", "A tough looking stray dog helped her with the herd and stayed.", 25},
-                {"A Bunch of Baby Ducks", "She found a bunch of baby ducks without a mother and carried them home in her shirt.", 10},
+                {"Cat", "A stray cat followed her home.", 18},
+                {"Black Cat", "A stray black cat followed her home.", 17},
+                {"Guard Dog", "A tough looking stray dog helped her with the herd and stayed.", 26},
                 {"Death Bear", "A large bear that seems to have had some training came out of the woods and lay down at her feet.", 5},
-                {"Pet Spider", "She found a strange looking spider and brought it back in a bottle.", 15},
-                {"Fur Stole", "She found a dead animal that was not too badly damaged and made a stole of its fur.", 11},
+                {"Pet Spider", "She found a strange looking spider and brought it back in a bottle.", 16},
+                {"Fur Stole", "She found a dead animal that was not too badly damaged and made a stole of its fur.", 13},
                 {"Fox Stole", "She found a dead fox that was not too badly damaged and made a stole of its fur.", 4},
                 {"Echidna's Snake", "A rather obedient and psychic snake let her take it home.", 1},
-                {"Tiger Shark Tooth", "She found a rather large shark tooth.", 4},
         };
         int roll = shift.d100();
         for (const auto& stray : STRAYS)

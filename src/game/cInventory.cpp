@@ -314,7 +314,33 @@ const sInventoryItem* cInventory::GetItem(const string& name)
     {
         if (plain_item_name(item->m_Name) == plain) return item.get();
     }
-    return nullptr;
+    // or an item that has another name now, or that another one took the place of
+    const auto* old = old_item(name);
+    return old && !old->becomes.empty() ? GetItem(old->becomes) : nullptr;
+}
+
+const cInventory::sOldItem* cInventory::old_item(const string& name) const
+{
+    auto found = m_OldItems.find(name);
+    if (found == m_OldItems.end()) found = m_OldItems.find(plain_item_name(name));
+    return found == m_OldItems.end() ? nullptr : &found->second;
+}
+
+void cInventory::LoadOldItemsXML(const string& filename)
+{
+    auto doc = LoadXMLDocument(filename);
+    for (auto& el : IterateChildElements(*doc->RootElement(), "Item")) {
+        const string name = GetStringAttribute(el, "Name");
+        sOldItem old{GetDefaultedStringAttribute(el, "Becomes", ""), el.IntAttribute("Price", 0)};
+        if (std::any_of(begin(m_Items), end(m_Items), [&](const auto& item) { return item && item->m_Name == name; })) {
+            // someone put it back into the game with a file of their own
+            g_LogFile.info("items", "The old item '", name, "' is in the game again.");
+            continue;
+        }
+        m_OldItems[name] = old;
+        // the names of old saves may have other blanks and dots
+        m_OldItems.emplace(plain_item_name(name), old);
+    }
 }
 
 // ----- Equip unequip

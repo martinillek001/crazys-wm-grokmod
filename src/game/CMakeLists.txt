@@ -181,6 +181,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         cTaxesTests.cpp
         cRivalTests.cpp
         cItemTransferTests.cpp
+        OldItemsTests.cpp
         SlaveMarketPurchaseTests.cpp
         GangDungeonActionsTests.cpp
         ConfigTests.cpp

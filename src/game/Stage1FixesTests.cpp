@@ -160,7 +160,7 @@ TEST_CASE("no two items have the same name") {
             ++count[name];
         }
     }
-    CHECK(count.size() > 800);
+    CHECK(count.size() > 400);
     for (const auto& [name, times] : count) {
         CAPTURE(name);
         CHECK(times == 1);

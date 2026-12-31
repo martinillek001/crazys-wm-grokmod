@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
 <Item Name="Chrono Bed"
-      Desc="This futuristic bed allows a girl to get a full night's rest in only a few minutes! (Tiredness -100)"
+      Desc="This enchanted bed allows a girl to get a full night's rest in only a few minutes! (Tiredness -100)"
       Type="Misc"
       Badness="0"
       Special="None"

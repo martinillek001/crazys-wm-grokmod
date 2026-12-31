@@ -158,8 +158,9 @@ void Inventory::save_to_xml(tinyxml2::XMLElement& root)
     }
 }
 
-void Inventory::load_from_xml(const tinyxml2::XMLElement& root, ICharacter* character)
+sGoneItems Inventory::load_from_xml(const tinyxml2::XMLElement& root, ICharacter* character)
 {
+    sGoneItems gone;
     for (const auto& elItem : IterateChildElements(root, "Item"))
     {
         if (elItem.Attribute("Name"))
@@ -167,7 +168,13 @@ void Inventory::load_from_xml(const tinyxml2::XMLElement& root, ICharacter* char
             std::string name = elItem.Attribute("Name");
             const sInventoryItem* item = g_Game->inventory_manager().GetItem(name);
             if (!item) {
-                // TODO log error
+                const int lost = std::max(0, elItem.IntAttribute("Amount", 1));
+                if (const auto* old = g_Game->inventory_manager().old_item(name)) {
+                    gone.items += lost;
+                    gone.price += double(old->price) * lost;
+                } else {
+                    g_LogFile.warning("items", "There is no item '", name, "', so it is gone.");
+                }
                 continue;
             }
 
@@ -185,6 +192,7 @@ void Inventory::load_from_xml(const tinyxml2::XMLElement& root, ICharacter* char
             }
         }
     }
+    return gone;
 }
 
 int Inventory::get_num_items(const std::string &item) const {
