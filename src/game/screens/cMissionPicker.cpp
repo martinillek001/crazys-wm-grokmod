@@ -27,6 +27,7 @@
 #include "cGangManager.hpp"
 #include "cTariff.h"
 #include "cRival.h"
+#include "ArenaWatch.h"
 
 namespace {
     // sizes in layout pixels
@@ -53,7 +54,9 @@ namespace {
         static const std::vector<sMissionGroup> groups{
                 {"Protect", {{MISS_GUARDING, "Guarding", "security"},
                              {MISS_SPYGIRLS, "Spy on girls", "eye"},
-                             {MISS_CAPTUREGIRL, "Recapture", "chain"}}},
+                             {MISS_CAPTUREGIRL, "Recapture", "chain"},
+                             {MISS_ESCORT, "Escort fighters", "walk"},
+                             {MISS_SCOUT, "Scout the league", "search"}}},
                 {"Raid and earn", {{MISS_EXTORTION, "Acquire territory", "flag"},
                                    {MISS_PETYTHEFT, "Petty theft", "coins"},
                                    {MISS_GRANDTHEFT, "Grand theft", "gold"},
@@ -95,6 +98,8 @@ std::vector<sMissionPickerRow> make_mission_picker_rows(const std::vector<const 
         heading.text = group.heading;
         rows.push_back(std::move(heading));
         for (const auto& info : group.missions) {
+            // without an arena these two mean nothing
+            if ((info.mission == MISS_ESCORT || info.mission == MISS_SCOUT) && on_mission[info.mission] == 0 && !arena_watch::useful()) continue;
             sMissionPickerRow row;
             row.text = info.name;
             row.mission = info.mission;
@@ -142,6 +147,9 @@ std::string gang_mission_notes(int mission) {
                    heist::odds_text(crew, target, gangs.heist().when() == heist::EWhen::TOURNAMENT) + ".) All gangs on this mission strike together. Plan it with the "
                    "Plan heist button.";
         }
+        case MISS_ESCORT:
+        case MISS_SCOUT:
+            return arena_watch::notes(mission);
         case MISS_CAPTUREGIRL:
         case MISS_KIDNAPP:
             return "They use nets to catch girls. You have " + std::to_string(gangs.GetNets()) + ".";

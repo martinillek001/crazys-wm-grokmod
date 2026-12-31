@@ -13,6 +13,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "ArenaWatch.h"
 #include "TournamentWeek.h"
 #include <algorithm>
 #include "Bodyguard.h"
@@ -62,7 +63,8 @@ namespace {
         using factions::EFaction;
         auto& town = g_Game->factions();
         const bool liked = town.standing(EFaction::GUARD) >= factions::FAVOURABLE_FROM;
-        if (!worth_it() || !g_Dice.percent(liked ? THIEVES_LIKED : THIEVES)) return;
+        const int chance = (liked ? THIEVES_LIKED : THIEVES) - arena_watch::STEWARD_THIEVES * arena_watch::stewards();
+        if (!worth_it() || !g_Dice.percent(std::max(arena_watch::THIEVES_LEAST, chance))) return;
 
         std::string text = "While the guard of the town watched the tournament, thieves came to you.";
         const auto guards = on_guard();
@@ -107,7 +109,10 @@ std::string when_text(int weeks) {
 }
 
 void week() {
-    if (just_held()) thieves();
+    if (just_held()) {
+        thieves();
+        arena_watch::thank_stewards();
+    }
     else if (weeks_until() == 0) warn();
 }
 }

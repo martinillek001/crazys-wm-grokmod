@@ -68,6 +68,8 @@ cGangManager::cGangManager() {
     m_Missions[MISS_DUNGEON] = nullptr;
     m_Missions[MISS_CAPTURE_RIVAL_GIRL] = std::make_unique<cMissionCaptureRivalGirl>();
     m_Missions[MISS_HEIST] = std::make_unique<cMissionHeist>();
+    m_Missions[MISS_ESCORT] = std::make_unique<cMissionEscort>();
+    m_Missions[MISS_SCOUT] = std::make_unique<cMissionScout>();
 }
 
 cGangManager::~cGangManager() = default;
@@ -361,6 +363,8 @@ void cGangManager::UpdateGangs()
             case MISS_SERVICE:
             case MISS_CAPTURE_RIVAL_GIRL:
             case MISS_HEIST:
+            case MISS_ESCORT:
+            case MISS_SCOUT:
                 m_Missions[currentGang->m_MissionID]->run(*currentGang);
                 break;
             default: {
@@ -562,6 +566,8 @@ bool cGangManager::losegang(const sGang& gang)
             case MISS_SERVICE:          ss << "helping the community.";                 break;
             case MISS_CAPTURE_RIVAL_GIRL: ss << "trying to take a girl from a rival.";  break;
             case MISS_HEIST:            ss << "on a heist.";                            break;
+            case MISS_ESCORT:           ss << "escorting your fighters.";               break;
+            case MISS_SCOUT:            ss << "scouting the league of the arena.";      break;
             default:                    ss << "on a mission.";                          break;
         }
         g_Game->push_message(ss.str(), COLOR_WARNING);

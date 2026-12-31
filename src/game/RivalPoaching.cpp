@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <vector>
+#include "ArenaWatch.h"
 #include "cRival.h"
 #include "Poaching.h"
 #include "Bodyguard.h"
@@ -495,7 +496,7 @@ void cRivalManager::poach_week(cRival& rival)
     for (sGirl* girl : player_girls([&](sGirl& g) {
         // a girl who works off her fine from the prison is not free to go
         // and a fighter of the arena with a contract stays until it ends
-        return !g.is_slave() && !g_Game->league().transfers().contracted(g) && !prison::in_debt(g) && !audience::is_ward(g) && !family::is_wife(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
+        return !g.is_slave() && !g_Game->league().transfers().contracted(g) && !prison::in_debt(g) && !audience::is_ward(g) && !family::is_wife(g) && !arena_watch::is_escorted(g) && g.happiness() < poaching::UNHAPPY_BELOW &&
                std::find(wanted_by_others.begin(), wanted_by_others.end(), g.GetID()) == wanted_by_others.end() &&
                rival_girls::net_income(g, rival.m_Class) > 0;
     })) {
@@ -544,6 +545,21 @@ bool cRivalManager::take_player_slave(cRival& rival, const std::string& revenge_
         text += " Your men are beaten.";
     } else {
         text += "The men of " + rival.m_Name + " came for your slaves, and you had no guard.";
+    }
+    // one of the best fighters of the arena has an escort of her own
+    if (sGang* escort = arena_watch::is_escorted(*girl) ? g_Game->gang_manager().GetGangOnMission(MISS_ESCORT) : nullptr) {
+        sGang theirs = g_Game->gang_manager().GetTempGang(rival.m_Power);
+        theirs.give_potions(10);
+        text += " They wanted " + girl->FullName() + ", and her escort stood in their way.";
+        if (GangBrawl(*escort, theirs) != EFightResult::DEFEAT) {
+            if (theirs.m_Num == 0) rival.m_NumGangs--;
+            text += " She is safe.";
+            escort->AddMessage(text);
+            AddMessage(text, EVENT_GANG);
+            return true;
+        }
+        text += " " + escort->name() + " could not hold them.";
+        if (escort->m_Num == 0) g_Game->gang_manager().RemoveGang(escort);
     }
     const auto met = bodyguard::stands(false);
     text += met.Text;

@@ -132,6 +132,8 @@ int cTariff::goon_mission_cost(int mission)
     case MISS_SPYGIRLS:        cost = 40;        break;
     case MISS_CAPTUREGIRL:    cost = 125;    break;
     case MISS_HEIST:        cost = 90;        break;    // as training: that is what they do most weeks
+    case MISS_ESCORT:        cost = 60;        break;    // as guarding
+    case MISS_SCOUT:        cost = 60;        break;
     case MISS_CAPTURE_RIVAL_GIRL: cost = 150;    break;    // stage 5c: as a kidnapping
     case MISS_EXTORTION:    cost = 116;    break;
     case MISS_PETYTHEFT:    cost = 110;    break;

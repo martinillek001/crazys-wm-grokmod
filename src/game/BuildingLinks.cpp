@@ -13,6 +13,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "ArenaWatch.h"
 #include "BuildingLinks.h"
 #include <algorithm>
 #include <cmath>
@@ -186,9 +187,10 @@ namespace {
             wait = come + (come.empty() || join.empty() ? "" : ", and ") + join + "." + (wait.empty() ? "" : " " + wait);
         }
         if (const std::string bets = houses::status(); !bets.empty()) wait = bets + (wait.empty() ? "" : " " + wait);
+        if (const std::string gangs = arena_watch::status(); !gangs.empty()) wait = gangs + (wait.empty() ? "" : " " + wait);
         const int guards = workers(building, JOB_CITYGUARD);
         if (guards == 0) return wait;
-        const int points = std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS);
+        const int points = std::min(factions::CITY_GUARD_MAX_POINTS, arena_watch::guards(building) * factions::CITY_GUARD_POINTS);
         return count(guards, "girl", "girls") + " on patrol with the city guard: +" + count(points, "point", "points") +
                " a week with the captain" + (wait.empty() ? ", and less suspicion." : ". " + wait);     // the card has seven lines
     }

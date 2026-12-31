@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "ArenaWatch.h"
 #include "gang_missions.h"
 #include "ArenaKit.h"
 
@@ -1558,5 +1559,32 @@ bool cMissionHeist::execute_mission(sGang& gang, std::stringstream&)
     if (gang_manager().heist().strikes_this_week()) return true;
     if (gang.m_Num < sGang::max_members()) m_Recruiting.run(gang);
     else m_Training.run(gang);
+    return true;
+}
+
+cMissionEscort::cMissionEscort() : IGangMission("Escort", true, false) {}
+
+bool cMissionEscort::execute_mission(sGang& gang, std::stringstream& ss) {
+    const auto girls = arena_watch::escorted();
+    ss << gang.name() << " walked with your fighters by day and by night.";
+    if (girls.empty()) {
+        ss << " But none of your women fights in the arena, so the men had a quiet week.";
+        gang.AddMessage(ss.str());
+        return true;
+    }
+    ss << " " << arena_watch::notes(MISS_ESCORT);
+    gang.AddMessage(ss.str());
+    if (g_Dice.percent(25)) gang.BoostStat(STAT_CONSTITUTION);
+    return true;
+}
+
+cMissionScout::cMissionScout() : IGangMission("Scout the league", false, false) {}
+
+bool cMissionScout::execute_mission(sGang& gang, std::stringstream& ss) {
+    ss << gang.name() << " watched the women of the league at their training.";
+    if (const auto girls = arena_watch::scouted(); !girls.empty()) ss << " " << arena_watch::notes(MISS_SCOUT);
+    if (const std::string news = arena_watch::scouts_tell(); !news.empty()) ss << "\n\n" << news;
+    gang.AddMessage(ss.str());
+    if (g_Dice.percent(25)) gang.BoostStat(STAT_INTELLIGENCE);
     return true;
 }

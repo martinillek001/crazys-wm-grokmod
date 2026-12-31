@@ -69,6 +69,8 @@ namespace admirers {
     void week();
     /// Whether she has met them, so that she is weaker in this week's fight.
     bool tired(const sGirl& girl);
+    /// What it takes from her: TIRED, or less if a gang of the player has escorted her (ArenaWatch.h).
+    int tired_points(const sGirl& girl);
     /// Those who come to this brothel or casino in this shift. Counts them for the card of the building.
     int guests(cBuilding& building, bool night);
 

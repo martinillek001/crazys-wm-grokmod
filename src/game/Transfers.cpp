@@ -14,6 +14,7 @@
  */
 
 
+#include "ArenaWatch.h"
 #include "Transfers.h"
 #include <algorithm>
 #include <cmath>
@@ -772,6 +773,10 @@ bool cTransfers::scout(int id) {
     return fighter->Terms.Scouted = true;
 }
 
+void cTransfers::found_out(int id) {
+    if (auto* fighter = m_League.get(id)) fighter->Terms.Scouted = true;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 //  The women of the player
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1110,6 +1115,7 @@ void cTransfers::lure_week(int week) {
     const sFighter* best = nullptr;
     for (const auto& [id, fighter] : m_League.fighters()) {
         if (fighter.League > league::SILVER || !wants_more(fighter) || fulfils(fighter.Terms.Wish, fighter)) continue;
+        if (arena_watch::is_escorted(*m_League.girl(fighter))) continue;        // no envoy gets near her
         if (!best || m_League.strength(fighter) > m_League.strength(*best)) best = &fighter;
     }
     if (!best || !g_Dice.percent(LURE_CHANCE)) return;

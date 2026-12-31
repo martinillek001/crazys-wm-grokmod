@@ -19,6 +19,7 @@
 #include <sstream>
 #include <algorithm>
 
+#include "ArenaWatch.h"
 #include "cGangs.h"
 #include "buildings/cBuilding.h"
 #include "character/cCustomers.h"
@@ -333,6 +334,12 @@ std::string gang_mission_description(int mission_id)
     case MISS_KIDNAPP:      return "Your men will look for a girl who would make a good whore (grade B or better) and kidnap her, or talk her "
                                    "into working for you. Such girls are rare, so it can take them many weeks.";
     case MISS_HEIST:        return "Your men will scout a rich target, train or recruit in the meantime, and then rob it together.";
+    case MISS_ESCORT:       return "Your men will look after your best fighters, one of them for every " + std::to_string(arena_watch::MEN_FOR_ONE) + " men. "
+                                   "Who comes for one of them has to beat her escort, the envoys of the rivals do not get near her, and an "
+                                   "evening with her admirers costs her half as much strength.";
+    case MISS_SCOUT:        return "Your men will watch the next opponents of your best fighters: of one, or of two or three if the men are clever. A "
+                                   "fighter who knows her opponent is " + std::to_string(arena_watch::KNOWN) + " points stronger. They also find out what the stars want, and "
+                                   "which free woman would come to you.";
     case MISS_CATACOMBS:    return "Your men will explore the catacombs for treasure.";
     case MISS_RECRUIT:      return "Your men will replace their missing men (up to " + std::to_string(sGang::max_members()) + ").";
     case MISS_TRAINING:     return "Your men will improve their skills slightly (1-" + std::to_string(sGang::max_members()) + " members ok).";
@@ -362,6 +369,8 @@ std::string gang_mission_short_name(int mission_id)
     case MISS_SERVICE:      return "Serving the Community";
     case MISS_CAPTURE_RIVAL_GIRL: return "Capturing a girl";
     case MISS_HEIST:        return "Planning a heist";
+    case MISS_ESCORT:       return "Escorting fighters";
+    case MISS_SCOUT:        return "Scouting the league";
     default:                return "Error: Unknown";
     }
 }

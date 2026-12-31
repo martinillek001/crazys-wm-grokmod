@@ -415,6 +415,8 @@ enum Gang_Missions{
     MISS_DUNGEON,                            // men will help break girls in the dungeon
     MISS_CAPTURE_RIVAL_GIRL,                // stage 5c: men take a girl from a rival's house (sGang::m_TargetGirl)
     MISS_HEIST,                                // the gangs scout a target and rob it together (Heist.h)
+    MISS_ESCORT,                            // stage 8 of the arena: the men look after the best fighters (ArenaWatch.h)
+    MISS_SCOUT,                                // and watch their next opponents
     MISS_COUNT
 };
 

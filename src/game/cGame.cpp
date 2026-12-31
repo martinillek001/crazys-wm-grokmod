@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "ArenaWatch.h"
 #include "cGame.h"
 #include "cTaxes.h"
 #include "HouseSize.h"
@@ -979,13 +980,7 @@ void cGame::UpdateFactionsWeek()
     if (guard_bribe > 0) gold().bribes(guard_bribe);
     f.change(factions::EFaction::GUARD, factions::bribe_points(guard_bribe), "bribes to the captain");
     f.change(factions::EFaction::CITY_HALL, factions::bribe_points(GetBribeRate()), "bribes to the officials");
-    int guards = 0;
-    for (auto& building : buildings().buildings()) {
-        building->girls().apply([&](sGirl& girl) {
-            if (!girl.is_dead() && (girl.m_DayJob == JOB_CITYGUARD || girl.m_NightJob == JOB_CITYGUARD)) ++guards;
-        });
-    }
-    f.change(factions::EFaction::GUARD, std::min(factions::CITY_GUARD_MAX_POINTS, guards * factions::CITY_GUARD_POINTS),
+    f.change(factions::EFaction::GUARD, std::min(factions::CITY_GUARD_MAX_POINTS, arena_watch::guards() * factions::CITY_GUARD_POINTS),
              "girls in the city guard");
     f.change(factions::EFaction::CHURCH, f.church_visit_points(), "your girls at church");
 }
