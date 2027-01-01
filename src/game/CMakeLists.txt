@@ -14,6 +14,7 @@ set(SCREENS_SRC
         screens/cHud.cpp
         screens/cJobPicker.cpp
         screens/cTownMap.cpp
+        screens/cTownLife.cpp
         screens/cSummaryFeed.cpp
         screens/cKitPainter.cpp
         screens/cOfficeView.cpp

@@ -18,6 +18,7 @@
  */
 
 #include "cTownMap.h"
+#include "cTownLife.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -580,6 +581,44 @@ void cTownMap::load() {
     m_Infos.assign(m_Layout.lots.size(), sTownLotInfo{});
 }
 
+void cTownMap::SetLiving(bool living) {
+    if (living == IsLiving()) return;
+    if (!living) {
+        m_Life.reset();
+        return;
+    }
+    load();
+    start_life();
+}
+
+void cTownMap::start_life() {
+    if (!m_Images) return;
+    m_Life = std::make_unique<cTownLife>(window_manager().GetGraphics().GetRenderer());
+    m_Life->SetMap(m_Images->overview, (float)m_Layout.width, (float)m_Layout.height, [this](float x, float y) {
+        return std::any_of(m_Layout.lots.begin(), m_Layout.lots.end(), [&](const sTownLot& lot) {
+            return lot.kind == ETownLotKind::DISTRICT && point_in_polygon(lot.polygon, x, y);
+        });
+    });
+    // smoke from every fourth house in front; the trees of the decor are called E1 to E3
+    std::vector<SDL_FPoint> chimneys;
+    int houses = 0;
+    for (const auto& decor : m_Layout.decor) {
+        if (decor.sprite.empty() || std::string("HLMRU").find(decor.sprite[0]) == std::string::npos) continue;
+        if (++houses % 4 == 0) {
+            chimneys.push_back(SDL_FPoint{decor.x + 8, decor.y - decor.anchor_y * decor.scale * 0.8f});
+        }
+    }
+    m_Life->SetChimneys(std::move(chimneys));
+}
+
+void cTownMap::SetDate(int year, int month, int day) {
+    m_Date = {year, month, day};
+}
+
+void cTownMap::FixWeather(const sTownWeather& weather) {
+    m_FixedWeather = std::make_unique<sTownWeather>(weather);
+}
+
 cSurface cTownMap::load_image(const std::string& file, bool transparent) {
     sLoadImageParams params;
     params.Transparency = transparent;
@@ -818,6 +857,10 @@ void cTownMap::draw_background(std::uint32_t) {
             dst.w = (int)std::lround(bottom_right.x) - dst.x;
             dst.h = (int)std::lround(bottom_right.y) - dst.y;
             m_Images->overview.DrawScaled(dst.x, dst.y, dst.w, dst.h, &src);
+            if (m_Life) {
+                m_Life->Drawn(m_Images->overview, &src, dst, cTownLife::EPiece::GROUND,
+                              SDL_FRect{src.x / sx, src.y / sy, src.w / sx, src.h / sy});
+            }
         }
     }
     if (!level) return;
@@ -837,6 +880,10 @@ void cTownMap::draw_background(std::uint32_t) {
             dst.w = (int)std::lround(q.x) - dst.x;
             dst.h = (int)std::lround(q.y) - dst.y;
             tile.DrawScaled(dst.x, dst.y, dst.w, dst.h);
+            if (m_Life) {
+                m_Life->Drawn(tile, nullptr, dst, cTownLife::EPiece::GROUND,
+                              SDL_FRect{c * size, r * size, tile.GetWidth() * scale, tile.GetHeight() * scale});
+            }
         }
     }
 }
@@ -928,6 +975,7 @@ void cTownMap::draw_decor(const sTownDecor& decor) {
     const SDL_Rect& vp = m_Camera.viewport();
     if (dst.x >= vp.x + vp.w || dst.y >= vp.y + vp.h || dst.x + dst.w <= vp.x || dst.y + dst.h <= vp.y) return;
     sprite.DrawScaled(dst.x, dst.y, dst.w, dst.h);
+    if (m_Life) m_Life->Drawn(sprite, nullptr, dst, cTownLife::EPiece::THING, SDL_FRect{});
 }
 
 void cTownMap::draw_district_tints() {
@@ -984,6 +1032,7 @@ void cTownMap::draw_lot(int index, std::uint32_t now) {
     const bool locked = info.state == ETownLotState::LOCKED;
     // a building that cannot be bought yet is a little darker
     sprite.DrawBlended(dst, 255, locked ? sColor{0xB4, 0xAE, 0xBE} : WHITE);
+    if (m_Life) m_Life->Drawn(sprite, nullptr, dst, cTownLife::EPiece::THING, SDL_FRect{});
     if (focus) sprite.DrawBlended(dst, index == m_Selected ? 44 : 34, WHITE, true);
 
     // gold: yours, blue: for sale; it breathes slowly
@@ -994,6 +1043,9 @@ void cTownMap::draw_lot(int index, std::uint32_t now) {
         float pulse = 0.875f + 0.125f * std::sin((float)(now % 2000) / 2000.f * 6.2831853f);
         float alpha = focus ? 1.f : pulse * (locked ? 0.5f : 1.f);
         aura->DrawBlended(dst, (std::uint8_t)std::lround(alpha * 255), WHITE);
+        if (m_Life) {
+            m_Life->Drawn(*aura, nullptr, dst, cTownLife::EPiece::AURA, SDL_FRect{}, (std::uint8_t)std::lround(alpha * 255));
+        }
         if (focus) aura->DrawBlended(dst, 110, WHITE, true);
     }
 }
@@ -1391,6 +1443,14 @@ void cTownMap::Draw(std::uint32_t now) {
     const bool had_clip = SDL_RenderClipEnabled(renderer);
     SDL_SetRenderClipRect(renderer, &vp);
 
+    if (m_Life) {
+        // (the day does not begin again with a new week: a player who is quick would never see the night)
+        if (m_Morning == 0) m_Morning = std::max(1u, now);
+        sTownWeather weather = town_weather(m_Date[0], m_Date[1], m_Date[2]);
+        set_town_light(now - m_Morning, weather);
+        m_Life->SetWeather(m_FixedWeather ? *m_FixedWeather : weather);
+        m_Life->Begin(m_Camera);
+    }
     gfx.FillRect(vp, BG_900);
     draw_background(now);
     // stage 6b: the buildings and the decor in one order, from the back to the front
@@ -1404,6 +1464,7 @@ void cTownMap::Draw(std::uint32_t now) {
         if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_lot(i, now);
     }
     while (next_decor < m_Layout.decor.size()) draw_decor(m_Layout.decor[next_decor++]);
+    if (m_Life) m_Life->End(m_Camera, now);
     // stage 6b: the districts: their colours in the Districts overlay, the outline of the one in focus
     if (m_Overlay == ETownOverlay::DISTRICTS) draw_district_tints();
     for (int i : {m_Hovered, m_Selected}) {

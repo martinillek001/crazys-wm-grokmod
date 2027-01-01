@@ -298,6 +298,10 @@ TEST_CASE("settings: the window size is picked from a list") {
                   std::to_string(settings->sizes()[other].height));
             settings->SetSelectedItemInList(settings->size_list(), current, true, true);
         }
+        // the life of the town map can be turned off
+        const int living = settings->get_id_optional("LivingTown");
+        REQUIRE(living >= 0);
+        CHECK(settings->IsCheckboxOn(living) == cfg.living_town());
         ui.save("settings_" + std::to_string(size.first) + "x" + std::to_string(size.second));
     }
 }

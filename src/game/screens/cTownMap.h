@@ -34,6 +34,8 @@
 #include "interface/sColor.h"
 
 struct sTooltipContent;
+class cTownLife;
+struct sTownWeather;
 
 // ---------------------------------------------------------------------------------------------------------------------
 //  The layout of the map: where the buildings stand (Resources/Themes/<theme>/TownMap/town_map.xml)
@@ -350,6 +352,14 @@ public:
     /// bottom changes it, and then calls the callback, which keeps the choice.
     bool ShowNames() const { return m_ShowNames; }
     void SetShowNames(bool show) { m_ShowNames = show; }
+    /// Whether the town lives: day and night, water, smoke and the weather (see cTownLife.h). Off at first.
+    void SetLiving(bool living);
+    bool IsLiving() const { return m_Life != nullptr; }
+    /// The weather follows the date in the game; the time of the day runs on its own.
+    void SetDate(int year, int month, int day);
+    /// Keeps the light and the weather as they are given; for tests and pictures.
+    void FixWeather(const sTownWeather& weather);
+    const cTownLife* Life() const { return m_Life.get(); }
     void SetNamesCallback(std::function<void(bool)> changed) { m_NamesFn = std::move(changed); }
     /// The checkbox with its label (for tests).
     const SDL_Rect& NamesRect() const { return m_NamesRect; }
@@ -397,6 +407,8 @@ private:
     void layout_card();
     void run_action(int index);
     cSurface& text(const std::string& text, cFont& font, const sColor& color);
+    /// Sets the life up once the pictures of the map are there.
+    void start_life();
     void draw_background(std::uint32_t now);
     /// Stage 6b: the background tiles of one level (zoom 1 or half size) that are in view.
     void tiles_in_view(bool half, int& r0, int& c0, int& r1, int& c1) const;
@@ -436,6 +448,10 @@ private:
     sTownMapLayout m_Layout;
     cTownCamera m_Camera;
     std::unique_ptr<sImages> m_Images;
+    std::unique_ptr<cTownLife> m_Life;      ///< empty while the town does not live
+    std::array<int, 3> m_Date{0, 0, 0};
+    std::uint32_t m_Morning = 0;            ///< when the first day began; 0 before
+    std::unique_ptr<sTownWeather> m_FixedWeather;
     std::vector<int> m_Looks;       ///< per lot: the look whose images are loaded, -1 for none yet
     std::vector<sTownLotInfo> m_Infos;
     info_fn m_InfoFn;

@@ -31,6 +31,7 @@
 #include "screens/cScreenTown.h"
 #include "screens/cScreenRivalGirls.h"
 #include "screens/cTownMap.h"
+#include "screens/cTownLife.h"
 #include "screens/cHud.h"
 #include "widgets/cScreenGetInput.h"
 #include "cGold.h"
@@ -1865,6 +1866,149 @@ TEST_CASE("stage 6b: no picture of the town map is larger than a texture may be"
 // Not a test: the time of a frame of the big map at zoom 1 and at the smallest zoom, in the default window (1366 x 768)
 // of the dummy video driver once the tiles in view are loaded, and the slowest frame while the map pans across the town
 // at zoom 1 and loads its tiles on the way (what would stutter).
+TEST_CASE("living town: the light goes through the day, and the weather follows the season") {
+    sTownWeather light;
+    set_town_light(0, light);
+    CHECK(light.night == 0);
+    CHECK(light.dusk == 0);
+    set_town_light(TOWN_DAY * 3 / 5, light);
+    CHECK(light.dusk > 0.9f);
+    CHECK(light.night < 0.1f);
+    set_town_light(TOWN_DAY * 4 / 5, light);
+    CHECK(light.night == 1);
+    CHECK(light.dusk == 0);
+    // no jump anywhere, also not from one day to the next
+    sTownWeather before;
+    set_town_light(0, before);
+    for (std::uint32_t t = 0; t <= TOWN_DAY + 1000; t += 1000) {
+        set_town_light(t, light);
+        REQUIRE(std::abs(light.night - before.night) < 0.05f);
+        REQUIRE(std::abs(light.dusk - before.dusk) < 0.05f);
+        before = light;
+    }
+
+    int rain = 0, snowfall = 0, dry = 0;
+    for (int year = 1209; year < 1219; ++year) {
+        for (int month = 1; month <= 12; ++month) {
+            for (int day = 1; day <= 28; day += 7) {
+                const sTownWeather w = town_weather(year, month, day);
+                CHECK(w.rain == town_weather(year, month, day).rain);
+                CHECK_FALSE((w.rain > 0 && w.snowfall > 0));
+                if (w.snowfall > 0) CHECK(w.snow > 0);
+                if (month == 12 || month <= 2) CHECK(w.snow > 0.7f);
+                if (month >= 4 && month <= 10) CHECK(w.snow == 0);
+                rain += w.rain > 0;
+                snowfall += w.snowfall > 0;
+                dry += w.rain <= 0 && w.snowfall <= 0;
+            }
+        }
+    }
+    CHECK(rain > 50);
+    CHECK(snowfall > 30);
+    CHECK(dry > rain + snowfall);
+}
+
+TEST_CASE("living town: night, rain and snow are drawn on the map, under the labels") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownMap& map = ui.map();
+    // off in the tests, which draw without a graphics card
+    CHECK_FALSE(map.IsLiving());
+    auto shot = [&]() {
+        ui.draw();
+        SDL_Surface* s = read_screen(ui.gfx.GetRenderer());
+        std::vector<std::uint32_t> pixels((std::size_t)s->w * s->h);
+        for (int y = 0; y < s->h; ++y) {
+            std::copy_n(reinterpret_cast<const std::uint32_t*>(static_cast<const std::uint8_t*>(s->pixels) + (std::size_t)y * s->pitch),
+                        s->w, &pixels[(std::size_t)y * s->w]);
+        }
+        SDL_DestroySurface(s);
+        return pixels;
+    };
+    auto brightness = [](const std::vector<std::uint32_t>& pixels) {
+        double sum = 0;
+        for (std::uint32_t p : pixels) sum += (double)((p >> 16u & 255u) + (p >> 8u & 255u) + (p & 255u));
+        return sum / (3.0 * (double)pixels.size());
+    };
+    map.camera().ZoomAt(0.62f, 960, 500, SDL_GetTicks());
+    ui.finish_zoom();
+    for (int i = 0; i < 40; ++i) ui.draw();     // every tile in view is there
+    const auto plain = shot();
+
+    map.SetLiving(true);
+    REQUIRE(map.IsLiving());
+    // the river was found, and nothing else
+    REQUIRE(map.Life()->Water().size() > 500);
+    for (const SDL_FPoint& p : map.Life()->Water()) {
+        const float y = 4240 - p.y;
+        REQUIRE(p.x > 2114 + y * 1.955f - 260);
+        REQUIRE(p.x < 3990 + y * 1.935f + 260);
+    }
+
+    sTownWeather day;
+    map.FixWeather(day);
+    const double by_day = brightness(shot());
+    CHECK(by_day == doctest::Approx(brightness(plain)).epsilon(0.03));
+    ui.save("living_day");
+    sTownWeather dusk;
+    dusk.dusk = 1;
+    dusk.clouds = 0.6f;
+    map.FixWeather(dusk);
+    ui.save("living_dusk");
+    sTownWeather night;
+    night.night = 1;
+    map.FixWeather(night);
+    const auto dark = shot();
+    CHECK(brightness(dark) < by_day * 0.6);
+    // the windows stay lit: many bright and warm points that the night did not darken
+    int lit = 0;
+    for (std::uint32_t p : dark) lit += (p >> 16u & 255u) > 200 && (p & 255u) < 160;
+    CHECK(lit > 2000);
+    ui.save("living_night");
+    sTownWeather rain;
+    rain.rain = 1;
+    map.FixWeather(rain);
+    ui.save("living_rain");
+    sTownWeather snow;
+    snow.snow = 1;
+    snow.snowfall = 1;
+    map.FixWeather(snow);
+    CHECK(brightness(shot()) > by_day);
+    ui.save("living_snow");
+    map.camera().ZoomAt(0.01f, 960, 500, SDL_GetTicks());
+    ui.finish_zoom();
+    ui.draw();
+    for (auto [name, weather] : {std::make_pair("day", day), std::make_pair("dusk", dusk), std::make_pair("night", night), std::make_pair("rain", rain), std::make_pair("snow", snow)}) {
+        map.FixWeather(weather);
+        ui.save(std::string("living_far_") + name);
+    }
+
+    // turned off, the map is as it was before (the frames of light around the buildings pulse a little)
+    map.camera().ZoomAt(0.62f, 960, 500, SDL_GetTicks());
+    ui.finish_zoom();
+    map.FixWeather(night);
+    for (int i = 0; i < 40; ++i) ui.draw();
+    map.SetLiving(false);
+    CHECK_FALSE(map.IsLiving());
+    const auto off = shot();
+    CHECK(brightness(off) == doctest::Approx(by_day).epsilon(0.03));
+    for (int i = 0; i < 40; ++i) ui.draw();
+    map.SetLiving(true);
+    ui.draw();
+    map.SetLiving(false);
+    std::size_t differs = 0;
+    const auto again = shot();
+    for (std::size_t i = 0; i < off.size(); ++i) {
+        for (int shift : {0, 8, 16}) {
+            if (std::abs((int)(off[i] >> shift & 255u) - (int)(again[i] >> shift & 255u)) > 60) {
+                ++differs;
+                break;
+            }
+        }
+    }
+    CHECK(differs < off.size() / 500);
+}
+
 TEST_CASE("stage 6b measurement: a frame of the town map" * doctest::skip()) {
     sTownUi ui(1366, 768);
     if (!ui.ok) return;
@@ -1902,4 +2046,57 @@ TEST_CASE("stage 6b measurement: a frame of the town map" * doctest::skip()) {
     }
     MESSAGE("panning at zoom 1: " << total / frames << " ms a frame on average, the slowest " << slowest << " ms, "
                                   << ui.map().LoadedTiles() << " tiles loaded at the end");
+}
+
+TEST_CASE("living town measurement: a frame with and without it" * doctest::skip()) {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownMap& map = ui.map();
+    cTownCamera& camera = map.camera();
+    using clock = std::chrono::steady_clock;
+    auto ms_since = [](clock::time_point start) {
+        return std::chrono::duration<double, std::milli>(clock::now() - start).count();
+    };
+    auto finish = [&]() { SDL_DestroySurface(read_screen(ui.gfx.GetRenderer())); };      // waits for the graphics card
+    auto steady = [&](const std::string& what, bool pan) {
+        for (int i = 0; i < 20; ++i) ui.draw();
+        finish();
+        const int frames = 20;
+        const auto start = clock::now();
+        for (int i = 0; i < frames; ++i) {
+            if (pan) camera.PanBy(i % 2 ? 3 : -3, 0);
+            ui.draw();
+        }
+        const double cpu = ms_since(start) / frames;
+        finish();
+        MESSAGE(what << ": " << cpu << " ms to send a frame, " << ms_since(start) / frames << " ms until it is drawn");
+    };
+    sTownWeather day, night, rain, snow;
+    day.clouds = 1;
+    night.night = 1;
+    rain.rain = rain.clouds = 1;
+    snow.snow = snow.snowfall = 1;
+    MESSAGE("renderer " << SDL_GetRendererName(ui.gfx.GetRenderer()));
+    for (float zoom : {0.01f, 0.62f}) {
+        camera.ZoomAt(zoom, 960, 500, 0);
+        map.SetLiving(false);
+        steady("without", false);
+        const auto start = clock::now();
+        map.SetLiving(true);
+        MESSAGE("setting up: " << ms_since(start) << " ms");
+        map.FixWeather(night);
+        ui.draw();
+        MESSAGE("with the first frame at night: " << ms_since(start) << " ms");
+        map.FixWeather(snow);
+        ui.draw();
+        MESSAGE("zoom " << zoom << ", the first frame with snow: " << ms_since(start) << " ms");
+        steady("snow", false);
+        map.FixWeather(day);
+        steady("day", false);
+        map.FixWeather(rain);
+        steady("rain", false);
+        map.FixWeather(night);
+        steady("night", false);
+        steady("night, moving", true);
+    }
 }

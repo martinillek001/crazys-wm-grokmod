@@ -18,6 +18,8 @@
 <Text       Name="HeightLabel" Text="Height" XPos="250" YPos="482" Width="50" Height="20" FontSize="11" />
 <EditBox    Name="WindowHeight" XPos="300" YPos="478" Width="110" Height="26" FontSize="11" Border="1" Tooltip="Window height" TooltipText="In pixels, used when the game is not in fullscreen." />
 
+<Checkbox   Name="LivingTown" Text="Living town: day, night and weather on the map" XPos="64" YPos="524" Width="14" Height="14" FontSize="11" LeftOrRight="false" Tooltip="Living town" TooltipText="Day and night, smoke, clouds, rain and snow on the town map. Turn it off if the map is slow." />
+
 <Text       Name="ImagesHeading" Text="Picture styles" XPos="530" YPos="128" Width="430" Height="26" FontSize="16" />
 <Text       Name="StyleLabel" Text="The styles you tick come first. A girl's pictures in other styles are shown only when she has none in yours." XPos="530" YPos="156" Width="430" Height="36" FontSize="11" Color="TextMutedColor" />
 <Checkbox   Name="DrawingsCB" Text="Drawings / 2D" XPos="530" YPos="202" Width="14" Height="14" FontSize="11" LeftOrRight="false" />
