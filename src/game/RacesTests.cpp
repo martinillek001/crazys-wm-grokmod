@@ -525,7 +525,7 @@ TEST_CASE("Races: the screen switches between the fights and the races") {
         }
         for (auto& girl : girls) refresh(*girl);
         ui.open(std::make_shared<cScreenLeague>(), arena);
-        for (const char* name : {"FightsButton", "RacesButton", "OwnRaceList", "RaceList", "BigRaceList", "WayButton", "EffortButton"}) {
+        for (const char* name : {"FightsButton", "RacesButton", "OwnRaceList", "RaceList", "BigRaceList", "WayButton", "EffortButton", "RaceContractButton", "RacePeaceButton", "RaceRetireButton"}) {
             auto* w = ui.widget(name);
             REQUIRE_MESSAGE(w, name);
             CHECK_MESSAGE(w->GetXPos() + w->GetWidth() <= size.first, name);
@@ -539,7 +539,7 @@ TEST_CASE("Races: the screen switches between the fights and the races") {
         CHECK(ui.text("OwnHeading") == "Your Racers (5)");
         CHECK(ui.text("SeasonTxt").find("Season 2, round 9 of 12") != std::string::npos);
         CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("OwnRaceList")) == 5);
-        for (const char* name : {"TableList", "OwnList", "KitButton", "FameButton", "OfferButton", "RetireButton"}) CHECK_MESSAGE(ui.widget(name)->IsHidden(), name);
+        for (const char* name : {"TableList", "OwnList", "KitButton", "OfferButton", "RetireButton", "ContractButton", "PeaceButton"}) CHECK_MESSAGE(ui.widget(name)->IsHidden(), name);
         CHECK_FALSE(ui.widget("WayButton")->IsHidden());
         CHECK(ui.text("WomanTxt").find("Strength ") != std::string::npos);
         ui.save("races_own");
@@ -578,7 +578,27 @@ TEST_CASE("Races: the screen switches between the fights and the races") {
         CHECK(girls[0]->m_Racing.Effort == races::CAREFUL);
         CHECK(ui.text("WomanTxt").find("Way of driving: she follows the leader, chosen by you") != std::string::npos);
         CHECK(ui.text("WomanTxt").find("Effort: careful") != std::string::npos);
-        ui.check_texts({"LeagueName", "SeasonTxt", "OwnHeading", "WomanTxt", "TableHeading", "TableTxt", "WayButton", "EffortButton"});
+        ui.check_texts({"LeagueName", "SeasonTxt", "OwnHeading", "WomanTxt", "TableHeading", "TableTxt", "WayButton", "EffortButton", "RaceContractButton", "RacePeaceButton", "RaceRetireButton"});
+
+        // a free star and a slave, and the hall of fame
+        for (const char* name : {"Epona", "Medb"}) {
+            for (const auto& [id, woman] : the_races().racers()) {
+                if (woman.Name != name) continue;
+                ui.click("GoldButton");
+                ui.screen->SetSelectedItemInList(table, id);
+                if (woman.League != races::GOLD) continue;
+                CHECK(ui.text("WomanHeading") == name);
+                CHECK_FALSE(ui.widget("OfferButton")->IsHidden());
+                CHECK(ui.widget("WayButton")->IsHidden());
+                ui.check_texts({"WomanTxt", "OfferButton", "ScoutButton"});
+                ui.save(std::string("races_") + name);
+            }
+        }
+        ui.click("FameButton");
+        CHECK(ui.text("TableHeading") == "The Hall of Fame");
+        CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("FameList")) > 0);
+        ui.save("races_fame");
+        ui.click("GoldButton");
 
         ui.click("FightsButton");
         CHECK(ui.text("LeagueName") == "The League of the Arena");

@@ -30,7 +30,7 @@ const std::array<const char*, (int)EImageBaseType::NUM_TYPES>& get_imgtype_names
             "strip", "kiss", "fondle", "chastity", "ecchi", "nude", "bunny", "escort", "massage", "milk", "dom", "sub",
             "maid", "sing", "wait", "card", "nurse", "piano", "music", "stagehand",
             "crystalpurifier", "director", "cameramage", "studiocrew", "security", "cook", "bake",
-            "farm", "herd", "advertise",
+            "farm", "herd", "race", "advertise",
             "sport", "study", "teacher", "combat", "magic", "bed", "rest", "pray", "bath", "swim",
             "shop", "craft", "dance", "dinner", "drinks",
             "birthhuman", "birthbeast",

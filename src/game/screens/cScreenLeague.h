@@ -20,7 +20,8 @@
 #include <vector>
 #include "ScreenBase.h"
 
-namespace league { struct sFighter; }
+struct sGirl;
+namespace league { struct sWoman; }
 
 /**
  * The league of the arena: the girls of the player with their places and their next opponents, the tables of the three
@@ -53,6 +54,12 @@ private:
     void contract();
     void make_peace();
     void tell(const std::string& text, bool good);  ///< shows what came of it
+
+    /// The woman whom the player has picked, in the fights or in the races, and her ID for the transfers.
+    const league::sWoman* woman() const;
+    int key() const { return m_Races ? -m_Racer : m_Woman; }
+    /// The buttons for the offers, the scout, the contract and the peace.
+    void update_deals(const league::sWoman* fighter, const sGirl* own, int contract, int peace);
 
     // ----- the races
     void setup_race_callbacks();

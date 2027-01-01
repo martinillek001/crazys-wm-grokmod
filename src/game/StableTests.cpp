@@ -433,17 +433,15 @@ TEST_CASE("Stable: a young horse goes to the racer who needs it most, and the re
 }
 
 TEST_CASE("Stable: some of the best fighters want a horse, and it stays hers") {
-    for (const auto& [name, first] : {std::make_pair("Eowyn", true), std::make_pair("Freya", true), std::make_pair("Xena", false), std::make_pair("Arwen", false)}) {
+    for (const auto& [name, first] : {std::make_pair("Freya", true), std::make_pair("Xena", false), std::make_pair("Arwen", false)}) {
         const auto* star = league::star(name);
         REQUIRE(star);
         CHECK((first ? star->Fighter.Terms.Wish : star->Fighter.Terms.Second) == transfers::HORSE);
     }
     test_game::sHeadlessGame game;
     auto& arena = new_arena();
-    auto eowyn = transfers::star_from_file("Eowyn");
-    REQUIRE(eowyn);
     auto& league = g_Game->league();
-    const auto found = std::find_if(league.fighters().begin(), league.fighters().end(), [](const auto& entry) { return entry.second.Name == "Eowyn"; });
+    const auto found = std::find_if(league.fighters().begin(), league.fighters().end(), [](const auto& entry) { return entry.second.Name == "Freya"; });
     REQUIRE(found != league.fighters().end());
     CHECK_FALSE(league.transfers().fulfils(transfers::HORSE, found->second));
     auto mira = new_racer(arena);

@@ -211,7 +211,7 @@ void sArena::OnEndWeek() {
                    (m_AdvertisingGold > 0 ? "The rich guests they brought paid about " + std::to_string(m_AdvertisingGold) + " gold more."
                                           : std::string("Nobody fought or raced here, so they brought nothing.")));
     }
-    if (const int gold = g_Game->league().patrons_pay(*this)) m_Finance.arena_income(gold);
+    if (const int gold = g_Game->league().patrons_pay(*this) + g_Game->races().patrons_pay(*this)) m_Finance.arena_income(gold);
     if (g_Game->league().cup_week() && arena::host() == this) {
         m_Finance.arena_income(arena::GATE);
         g_Game->factions().change(factions::EFaction::NOBILITY, arena::GATE_NOBILITY, "the big tournament in your colosseum");

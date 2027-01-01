@@ -16,6 +16,7 @@
 #ifndef WM_TRANSFERS_H
 #define WM_TRANSFERS_H
 
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -26,7 +27,10 @@ struct sArenaOpponent;
 namespace league {
     class cLeague;
     struct sFighter;
+    struct sWoman;
+    struct sStory;
 }
+namespace races { struct sRacer; }
 namespace tinyxml2 {
     class XMLElement;
 }
@@ -44,6 +48,8 @@ namespace tinyxml2 {
  *    one in a quarter of a year, who has fought for him for at least that long.
  *  - A girl of a rival is bought or courted in his house (Poaching.h), and her league and her wishes count there, too.
  *  - The rivals try to take the free fighters of the player whose wish is not fulfilled.
+ * The same holds for the racers of the day (Races.h) and the 12 stars among them, but all of it costs less, because a race
+ * brings less than a fight. Here the ID of a racer is below 0: it is that of the races with a minus.
  * The three best women of the year are not to be had. Nothing here has to be done, and contracts go on by themselves.
  */
 namespace transfers {
@@ -68,6 +74,7 @@ namespace transfers {
     constexpr int NEW_WEEKS = 4;                ///< between two women who come out of the leagues
     constexpr int UNTOUCHABLE = 3;              ///< the best of the year are not to be had
     constexpr int SIGNING[] = {15000, 6500, 3500, 1500};    ///< by the league
+    constexpr int RACER_PERCENT = 60;           ///< of that and of WORTH for a racer
     constexpr int AGAIN_PERCENT = 50;           ///< of that for the next contract
     constexpr int SCOUT = 50;
     constexpr int PEACE = 300;
@@ -143,32 +150,38 @@ namespace transfers {
         void load(const tinyxml2::XMLElement& league);
 
         /// A woman who has no wishes yet gets hers: always the same for the same name.
-        void give_wishes(league::sFighter& fighter) const;
+        void give_wishes(league::sWoman& fighter) const;
         /// The same for all women of a game from before the transfers.
         void all_have_wishes();
+        void all_racers_have_wishes(std::map<int, races::sRacer>& racers);
+
+        /// A fighter by her ID, or a racer by hers with a minus; nullptr if she is gone.
+        const league::sWoman* find(int id) const;
+        /// What a girl is in the leagues. Who changes from one to the other is for a while in both: then the better of the two.
+        const league::sWoman* find(const sGirl& girl) const;
 
         // ----- what she wants
         /// Whether the player fulfils the wish, with what he promises her if she is not his yet.
-        bool fulfils(int wish, const league::sFighter& fighter, sPromise promise = {}) const;
-        bool stands(const league::sFighter& fighter) const;     ///< false: there is something she can not stand
-        std::string wish_text(int wish, const league::sFighter& fighter) const;     ///< "half of what she earns"
-        std::string dislike_text(const league::sFighter& fighter) const;            ///< "torture"
+        bool fulfils(int wish, const league::sWoman& fighter, sPromise promise = {}) const;
+        bool stands(const league::sWoman& fighter) const;     ///< false: there is something she can not stand
+        std::string wish_text(int wish, const league::sWoman& fighter) const;     ///< "half of what she earns"
+        std::string dislike_text(const league::sWoman& fighter) const;            ///< "torture"
         /// Whether the player knows her second wish and what she can not stand.
-        bool knows(const league::sFighter& fighter) const;
+        bool knows(const league::sWoman& fighter) const;
         /// All that the player knows about it, and what she costs, for the screen.
-        std::string text(const league::sFighter& fighter) const;
+        std::string text(const league::sWoman& fighter) const;
 
         // ----- a free woman
-        int chance(const league::sFighter& fighter, sPromise promise = {}) const;   ///< percent
+        int chance(const league::sWoman& fighter, sPromise promise = {}) const;   ///< percent
         /// The same as far as the player knows what she wants.
-        int known_chance(const league::sFighter& fighter, sPromise promise = {}) const;
-        int signing(const league::sFighter& fighter) const;     ///< the gold she asks for
+        int known_chance(const league::sWoman& fighter, sPromise promise = {}) const;
+        int signing(const league::sWoman& fighter) const;     ///< the gold she asks for
         // ----- a slave of the town
-        int price(const league::sFighter& fighter) const;
+        int price(const league::sWoman& fighter) const;
         // ----- both
-        bool untouchable(const league::sFighter& fighter) const;
+        bool untouchable(const league::sWoman& fighter) const;
         /// Empty if the player can make her or her owner an offer now.
-        std::string why_not(const league::sFighter& fighter) const;
+        std::string why_not(const league::sWoman& fighter) const;
         /// The free woman decides; she comes at once if she says yes.
         sAnswer offer(int id, sPromise promise = {});
         /// The player buys the slave.
@@ -176,17 +189,17 @@ namespace transfers {
         /// A woman of the player's school moves into his arena, with a contract for `weeks` (Scholarship.h). Returns the name
         /// of the arena, or nothing as long as none of them has a free room.
         std::string graduate(const sArenaOpponent& woman, int age, int weeks);
-        std::string why_not_scout(const league::sFighter& fighter) const;
+        std::string why_not_scout(const league::sWoman& fighter) const;
         bool scout(int id);
         void found_out(int id);                                 ///< the same by a gang of the player, for nothing (ArenaWatch.h)
 
         // ----- the player's own women
-        int again(const league::sFighter& fighter) const;       ///< the gold for the next contract
+        int again(const league::sWoman& fighter) const;       ///< the gold for the next contract
         /// Empty if he can offer this free woman of his a contract, which keeps her from the rivals.
-        std::string why_no_contract(const league::sFighter& fighter) const;
+        std::string why_no_contract(const league::sWoman& fighter) const;
         bool sign(int id);
         bool contracted(const sGirl& girl) const;               ///< no rival can take her
-        std::string why_no_peace(const league::sFighter& fighter) const;
+        std::string why_no_peace(const league::sWoman& fighter) const;
         /// She and her rival become friends.
         std::string make_peace(int id);
         /// What a buyer pays for this slave now, in percent of her price at the market.
@@ -220,18 +233,25 @@ namespace transfers {
         // ----- the week
         void week(int week);
         void tortured(int week) { m_CrueltyWeek = week; }       ///< somebody in the player's dungeon
-        void won_cup(league::sFighter& her, sGirl& girl, int week);     ///< a slave asks for her freedom
-        void fought(league::sFighter& her, league::sFighter& other, bool won, int week);    ///< one of the player's women
+        void won_cup(league::sWoman& her, sGirl& girl, int week);     ///< a slave asks for her freedom
+        void fought(league::sWoman& her, league::sWoman& other, bool won, int week);    ///< one of the player's women
 
     private:
-        std::shared_ptr<sGirl> make(const league::sFighter& fighter) const;
+        league::sWoman* get(int id) const;
+        league::sWoman* get(const sGirl& girl) const;
+        /// The others in the same leagues.
+        std::vector<const league::sWoman*> all_like(const league::sWoman& woman) const;
+        double strength(const league::sWoman& woman) const;
+        int chance(const league::sWoman& woman, sPromise promise, bool all) const;      ///< without `all` as far as the player knows
+        void tell(const std::string& text) const;
+        std::shared_ptr<sGirl> make(const league::sWoman& fighter) const;
         cBuilding* home() const;                                  ///< an arena with a free room
-        void hire(league::sFighter& fighter, std::shared_ptr<sGirl> girl, cBuilding& arena);
+        void hire(league::sWoman& fighter, std::shared_ptr<sGirl> girl, cBuilding& arena);
         /// She is only a record again and has another owner; empty for a free woman.
-        void becomes_record(league::sFighter& fighter, const sGirl& girl, const std::string& owner);
-        void go(league::sFighter& fighter, sGirl& girl);        ///< a free woman leaves the player
-        void contract_week(league::sFighter& fighter, sGirl& girl, int week);
-        void slave_week(league::sFighter& fighter, sGirl& girl, int week);
+        void becomes_record(league::sWoman& fighter, const sGirl& girl, const std::string& owner);
+        void go(league::sWoman& fighter, sGirl& girl);        ///< a free woman leaves the player
+        void contract_week(league::sWoman& fighter, sGirl& girl, int week);
+        void slave_week(league::sWoman& fighter, sGirl& girl, int week);
         void lure_week(int week);
 
         league::cLeague& m_League;
@@ -241,7 +261,7 @@ namespace transfers {
         std::string m_LuredBy;
         int m_LureWeek = -1;
         bool m_AllHaveWishes = false;
-        struct sPriced { std::string Name; int Skills = -1, Experience = -1, Price = 0; };
+        struct sPriced { bool Races = false; std::string Name; int Skills = -1, Experience = -1, Price = 0; };
         mutable sPriced m_Priced;                               ///< the last one for whom the player asked: it takes a while
     };
 }

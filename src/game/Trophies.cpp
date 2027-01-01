@@ -34,8 +34,14 @@ std::vector<std::string> all() {
     std::vector<std::string> result;
     each([&](const league::sLegend& entry) {
         const std::string name = entry.Name.substr(0, entry.Name.find(','));
-        result.push_back((entry.Kind == league::sLegend::CHAMPION ? "the cup that " + name + " won in season " + std::to_string(entry.Season)
-                                                                   : "what " + name + " fought with in her last season"));
+        const std::string season = std::to_string(entry.Season);
+        switch (entry.Kind) {
+            case league::sLegend::CHAMPION: result.push_back("the cup that " + name + " won in season " + season); break;
+            case league::sLegend::RACE_CHAMPION: result.push_back("the cup of the big race that " + name + " won in season " + season); break;
+            case league::sLegend::RACE_RETIRED: result.push_back("the reins that " + name + " held in her last season"); break;
+            case league::sLegend::LAUREL: result.push_back("the double laurel of season " + season); break;
+            default: result.push_back("what " + name + " fought with in her last season");
+        }
     });
     return result;
 }

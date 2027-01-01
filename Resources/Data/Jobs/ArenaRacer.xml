@@ -11,7 +11,7 @@
     </Description>
 
     <!-- she gets her share of the prize and no wage besides it: the horses cost enough -->
-    <Config Shift="day-only" DefaultImage="Sport" FightingJob="1" BaseWages="0">
+    <Config Shift="day-only" DefaultImage="Race" FightingJob="1" BaseWages="0">
         <Filter>ArenaFight</Filter>
         <Enjoyment BaseEnjoyment="0" PrimaryAction="Physical" SecondaryAction="Performing"/>
         <Willingness Level="0" Danger="25"/>

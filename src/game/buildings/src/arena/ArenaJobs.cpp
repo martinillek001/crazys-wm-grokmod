@@ -619,6 +619,7 @@ void Racer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         ss << "${name} drove in " << races::heat_name(result->League, result->Heat) << " of the " << league::name(result->League) << ".";
         if (result->Substitute) ss << " She took the place of a woman who could not come: she is paid like her, but the race does not count in the table.";
         ss << "\n\n" << result->Text << "\n";
+        if (!result->Rival.empty()) ss << "Her old rival " << result->Rival << " raced against her, and the crowd paid a quarter more to see it.\n";
         if (won) shift.add_line("victory");
         else if (result->Place == races::FIELD - 1) shift.add_line("last");
         ss << "\nShe came " << races::place_name(result->Place) << " of four";
@@ -645,7 +646,7 @@ void Racer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         girl.enjoyment(EActivity::PHYSICAL, won ? shift.uniform(1, 3) : result->Place == races::FIELD - 1 ? -1 : 0);
         const bool main = result->Heat == 0 && result->League < league::QUALIFICATION;
         const double gold = races::PAY[result->League][result->Place] / sArena::OWNER_SHARE * (main ? races::MAIN_PAY : 1.0) *
-                            races::appeal(girl) * shift.uniform(85, 115) / 100.0;
+                            races::appeal(girl) * (result->Rival.empty() ? 1.0 : arena::RIVALS_PAY) * shift.uniform(85, 115) / 100.0;
         shift.data().Earnings = static_cast<int>(gold);
         if (arena) arena->record_race(shift.data(), *result, gold);
     }

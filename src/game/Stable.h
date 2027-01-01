@@ -173,6 +173,8 @@ namespace stable {
 
         // ----- the races
         void raced(const sGirl& girl);
+        /// A racer out of the leagues brings her two horses of this quality.
+        void bring(const sGirl& girl, double quality);
         /// One of the horses she drives has had an accident: its name, or nothing if it was a rented one.
         std::string hurt(const sGirl& girl);
 

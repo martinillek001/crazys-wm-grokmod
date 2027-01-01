@@ -29,6 +29,8 @@
 #include "Gladiators.h"
 #include "IGame.h"
 #include "League.h"
+#include "Patrons.h"
+#include "Transfers.h"
 #include "Races.h"
 #include "Stable.h"
 
@@ -75,7 +77,10 @@ namespace {
     }
 
     int color(const races::sRacer& racer) {
-        return g_Game->races().owner(racer) == league::EOwner::PLAYER ? COLOR_POSITIVE : COLOR_NEUTRAL;
+        const auto owner = g_Game->races().owner(racer);
+        if (owner == league::EOwner::PLAYER) return COLOR_POSITIVE;
+        // she would like it with him
+        return owner == league::EOwner::FREE && racer.Terms.RefusedWeek < 0 && g_Game->league().transfers().fulfils(racer.Terms.Wish, racer) ? COLOR_EMPHASIS : COLOR_NEUTRAL;
     }
 
     constexpr int LINE = -1;            ///< the rows between two heats have IDs from here down
@@ -86,6 +91,9 @@ void cScreenLeague::setup_race_callbacks() {
     SetButtonCallback(m_RacesBtn_id, [this]() { m_Races = true; init(false); });
     SetButtonCallback(m_WayBtn_id, [this]() { choose_way(); });
     SetButtonCallback(m_EffortBtn_id, [this]() { choose_effort(); });
+    SetButtonCallback(m_RaceContractBtn_id, [this]() { contract(); });
+    SetButtonCallback(m_RacePeaceBtn_id, [this]() { make_peace(); });
+    SetButtonCallback(m_RaceRetireBtn_id, [this]() { retire(); });
     SetListBoxSelectionCallback(m_OwnRaceList_id, [this](int id) {
         const auto* racer = g_Game->races().find(id);
         if (!racer) return;
@@ -107,10 +115,9 @@ void cScreenLeague::set_races(bool races) {
     HideWidget(m_RaceList_id, true);            // show() brings back what belongs to the tab
     HideWidget(m_BigRaceList_id, true);
     HideWidget(m_WayBtn_id, true);
-    HideWidget(m_EffortBtn_id, true);
+    for (const int id : {m_EffortBtn_id, m_RaceContractBtn_id, m_RacePeaceBtn_id, m_RaceRetireBtn_id}) HideWidget(id, true);
     HideWidget(m_KitBtn_id, races);
     HideWidget(m_StableBtn_id, !races);
-    HideWidget(m_FameBtn_id, races);
     const auto size = [](int league) { return std::to_string(races::PLACES[league]); };
     const auto moves = [](int league) { return std::to_string(league::MOVES[league]); };
     SetWidgetTooltip(m_GoldBtn_id, "Gold league", races ? "The " + size(races::GOLD) + " best racers of the town." : "The " + std::to_string(league::PLACES[league::GOLD]) + " best women of the town.");
@@ -129,7 +136,6 @@ void cScreenLeague::init_races() {
     auto& races = g_Game->races();
     races.sign_up();
     if (!races.find(m_Racer)) m_Racer = 0;
-    if (m_Tab == FAME) m_Tab = races::GOLD;
     update_race_season();
     update_own_racers();
     if (!m_Racer) {
@@ -137,7 +143,7 @@ void cScreenLeague::init_races() {
             for (const auto* racer : races.table(tier)) {
                 if (races.owner(*racer) != league::EOwner::PLAYER) continue;
                 m_Racer = racer->Id;
-                m_Tab = tier;
+                if (m_Tab != FAME) m_Tab = tier;            // a racer who has just ended her career is there
                 break;
             }
         }
@@ -158,7 +164,8 @@ void cScreenLeague::update_race_season() {
            << " comes in " << weeks(league::SEASON_WEEKS - round) << ".";
     }
     ss << " The prize is " << races::PRIZES[0] << " gold, and the owner of the winner gets " << league::organiser_thanks(league.organiser()) << "."
-       << "\nFour women race by day, as the lines in the tables show it. Who has no horses of her own rents two for " << stable::RENT << " gold a race.";
+       << "\nFour women race by day, as the lines in the tables show it. Who has no horses of her own rents two for " << stable::RENT << " gold a race. "
+       << "A star marks a free woman who finds with you what she wants most.";
     EditTextItem(ss.str(), m_SeasonTxt_id);
 }
 
@@ -289,6 +296,14 @@ void cScreenLeague::update_racer() {
     const sGirl* own = owner == league::EOwner::PLAYER ? races.girl(*racer) : nullptr;
     HideWidget(m_WayBtn_id, !own);
     HideWidget(m_EffortBtn_id, !own);
+    HideWidget(m_RaceRetireBtn_id, !own);
+    update_deals(racer, own, m_RaceContractBtn_id, m_RacePeaceBtn_id);
+    if (own) {
+        const auto why_not = races.why_not_retire(*own);
+        DisableWidget(m_RaceRetireBtn_id, !why_not.empty());
+        SetWidgetTooltip(m_RaceRetireBtn_id, "The end of her career", why_not.empty() ? "One last race for " + std::to_string(races.farewell(*own)) +
+                         " gold and a place in the hall of fame. After that she never races again." : why_not);
+    }
     if (!racer) {
         EditTextItem("", m_WomanHeading_id);
         EditTextItem("", m_WomanTxt_id);
@@ -309,7 +324,7 @@ void cScreenLeague::update_racer() {
         for (std::size_t i = 0; i < racer->Form.size(); ++i) ss << (i ? ", " : "") << racer->Form[i];
     }
     ss << ".";
-    if (racer->Races) ss << "\n" << racer->Wins << " of " << racer->Races << " races won in all.";
+    if (racer->Starts) ss << "\n" << racer->Wins << " of " << racer->Starts << " races won in all.";
     if (const int out = races.weeks_wounded(*racer)) ss << " She is wounded and misses " << weeks(out) << ".";
     if (own) {
         if (const auto [number, heat] = races.heat_of(*racer); number >= 0) {
@@ -341,8 +356,16 @@ void cScreenLeague::update_racer() {
            << (second >= 0 ? std::string(", or ") + races::data(second).Does + " if that is better in a race" : "") << ". Effort: " << races::effort_name(own->m_Racing.Effort) << ".";
         const auto why_not = races::why_not_race(*own);
         if (!races::planned(*own) && !why_not.empty()) ss << " She fights at night now and gives up her place here with her next fight.";
+        if (const auto* rival = races.rival(*racer)) {
+            const auto& past = racer->Past.at(rival->Id);
+            ss << "\nHer rival is " << rival->full_name() << ": " << past.Wins << " times she was ahead, " << past.Losses
+               << " times behind. The crowd pays a quarter more when both are in a race.";
+        }
+        if (const int pay = races.patron_pay(*racer)) ss << "\nHer patron " << patrons::cPatrons::patron(racer->Patron)->Name << " pays you " << pay << " gold a week.";
     }
-    EditTextItem(racer->Name, m_WomanHeading_id);
+    ss << g_Game->league().transfers().text(*racer);
+    if (const std::string story = races.story(*racer); !story.empty()) ss << "\n\n" << story;
+    EditTextItem(racer->full_name(), m_WomanHeading_id);
     EditTextItem(ss.str(), m_WomanTxt_id);
 }
 

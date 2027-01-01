@@ -33,10 +33,10 @@ std::optional<sHero> hero() {
     const auto& league = g_Game->league();
     const auto& legends = league.hall_of_fame();
     // they are in the order in which they won
-    const auto last = std::find_if(legends.rbegin(), legends.rend(), [](const auto& entry) { return entry.Kind == league::sLegend::CHAMPION; });
+    const auto last = std::find_if(legends.rbegin(), legends.rend(), [](const auto& entry) { return entry.Kind == league::sLegend::CHAMPION || entry.Kind == league::sLegend::RACE_CHAMPION; });
     if (last == legends.rend()) return {};
     sHero result;
-    if (const auto* fighter = league.find(last->Id)) {
+    if (const auto* fighter = league.transfers().find(last->Id)) {
         result.Name = fighter->Name;
         if (league.owner(*fighter) == league::EOwner::PLAYER) {
             if (const auto* girl = league.girl(*fighter)) result.Girl = girl->GetID();

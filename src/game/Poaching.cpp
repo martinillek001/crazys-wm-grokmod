@@ -169,13 +169,13 @@ int sale_price(const cRival& rival, sGirl& girl) {
 std::string price_text(const cRival& rival, sGirl& girl) {
     if (!g_Game || !why_no_price(rival, girl).empty()) return "";
     const int market = std::max(1, g_Game->tariff().slave_buy_price(girl)), least = g_Game->league().transfers().least_worth(girl);
-    std::string text = (least > market ? "the least price of a fighter of " : "the market price of ") + std::to_string(std::max(market, least)) +
+    std::string text = (least > market ? "the least price of a woman of the arena of " : "the market price of ") + std::to_string(std::max(market, least)) +
                        " " + times(friendly(rival) ? PRICE_FAVOURABLE : PRICE_NEUTRAL);
     if (friendly(rival)) text += " (a friend's price)";
     const int grade = rival_girls::grade(girl);
     const int fighter = g_Game->league().transfers().league_percent(girl);
     if (fighter > 100 && fighter >= grade_percent(grade)) {
-        text += " " + times(fighter) + " (" + league::name(g_Game->league().find(girl)->League) + " of the arena)";
+        text += " " + times(fighter) + " (" + league::name(g_Game->league().transfers().find(girl)->League) + " of the arena)";
     } else if (grade_percent(grade) != 100) {
         text += " " + times(grade_percent(grade)) + " (grade " + establishment::grade_letter(grade) + ")";
     }

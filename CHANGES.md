@@ -44,6 +44,33 @@ The farm had an unfinished job for pony girls, with texts like "test message 1",
 with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files
 load as before, and a pack of pictures that names the type beside others keeps the picture for the others.
 
+## The famous racers
+The fourth step of the races. Twelve women whom the whole town knows make up the gold league of the chariots.
+* **Six are free:** Epona, Rhiannon, Selene, Eos, Amage and Eowyn. **Six are slaves:** Sol, Macha, Medb, Penthesilea, Marya Morevna and
+  Lady Godiva. Each has a story that tells how she came to Crossgate, and the slaves also how they lost their freedom.
+* **Contracts work as with the gladiators.** A free woman signs for 26 weeks, with her wishes, her dislikes and the promises that you
+  make. A slave is bought from her owner. Racers cost 60 percent of what gladiators of the same league cost, because races bring less.
+  There is one limit for both: one woman of the leagues in four weeks.
+* **She brings her horses, her chariot and their harmony with her.** You need the stables of the arena for that.
+* **Rivals** of the races bring 25 percent more at the gate, and you can make peace between them. Racers get nicknames from the way they
+  drive, patrons of their own, a farewell and a place in the hall of fame.
+* **The Double Laurel** goes to the house whose women win the big tournament and the big race of the same season.
+* **Drahomira** takes the place of Eowyn among the gladiators, as Eowyn races now. In a game that you have begun before, an Eowyn who is
+  yours stays a gladiator. If she is not, Drahomira takes her place in the league. The racers come by themselves when you load the game.
+* **Races have pictures of their own.** The new type is `race`, for files like `race1.png`. Without one the game shows sport, animals
+  or a fight.
+
+### Measured
+Half a year with a star in the arena, gold a week after the costs of the arena, against the price of her contract a week:
+
+| | brings | contract |
+|---|---|---|
+| Rhiannon | 730 | 346 |
+| Amage | 651 | 346 |
+
+In 40 seasons without a player the twelve were in the gold league 55 to 89 percent of the time, and the best of them won 9 of the 40
+big races.
+
 ## The farm: a rancher breeds horses
 The third step of the races. Switch it on once in the stables of the arena, and the farm does the rest.
 * **The best rancher of the farm looks after the horses** in one shift a week. Her other shift and the other ranchers breed beasts as
