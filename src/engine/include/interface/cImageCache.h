@@ -119,6 +119,8 @@ public:
     surface_ptr_t CloneSDLSurface(SDL_Surface* sf);
 
     void Cull();
+    /// Lets go of every image. Needed before the renderer is destroyed.
+    void Clear() { m_SurfaceCache.clear(); }
 private:
     cSurface LoadDefaultSize(std::string filename, bool transparent);
     surface_ptr_t RawResize(SDL_Surface* source, int width, int height);

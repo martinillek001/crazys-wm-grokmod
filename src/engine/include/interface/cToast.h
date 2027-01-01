@@ -24,7 +24,7 @@
 #include <deque>
 #include <string>
 #include <vector>
-#include <SDL_rect.h>
+#include <SDL3/SDL_rect.h>
 #include "interface/cFont.h"
 #include "interface/cSurface.h"
 #include "interface/fwd.hpp"

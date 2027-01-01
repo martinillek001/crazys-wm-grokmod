@@ -20,7 +20,7 @@
 #include <algorithm>
 #include <cctype>
 #include <sstream>
-#include <SDL_render.h>
+#include <SDL3/SDL_render.h>
 #include "interface/CGraphics.h"
 #include "interface/cNineSlice.h"
 #include "interface/cTheme.h"
@@ -104,16 +104,7 @@ namespace {
     }
 
     void fill_alpha(const SDL_Rect& r, const sColor& color, std::uint8_t alpha) {
-        SDL_Renderer* renderer = window_manager().GetGraphics().GetRenderer();
-        SDL_BlendMode mode;
-        SDL_GetRenderDrawBlendMode(renderer, &mode);
-        Uint8 cr, cg, cb, ca;
-        SDL_GetRenderDrawColor(renderer, &cr, &cg, &cb, &ca);
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, alpha);
-        SDL_RenderFillRect(renderer, &r);
-        SDL_SetRenderDrawColor(renderer, cr, cg, cb, ca);
-        SDL_SetRenderDrawBlendMode(renderer, mode);
+        window_manager().GetGraphics().FillRect(r, color, alpha);
     }
 
     void outline(const SDL_Rect& r, const sColor& color, int thickness) {
@@ -128,11 +119,11 @@ namespace {
     class cClip {
     public:
         explicit cClip(const SDL_Rect& r) : m_Renderer(window_manager().GetGraphics().GetRenderer()) {
-            m_Had = SDL_RenderIsClipEnabled(m_Renderer);
-            SDL_RenderGetClipRect(m_Renderer, &m_Previous);
-            SDL_RenderSetClipRect(m_Renderer, &r);
+            m_Had = SDL_RenderClipEnabled(m_Renderer);
+            SDL_GetRenderClipRect(m_Renderer, &m_Previous);
+            SDL_SetRenderClipRect(m_Renderer, &r);
         }
-        ~cClip() { SDL_RenderSetClipRect(m_Renderer, m_Had ? &m_Previous : nullptr); }
+        ~cClip() { SDL_SetRenderClipRect(m_Renderer, m_Had ? &m_Previous : nullptr); }
     private:
         SDL_Renderer* m_Renderer;
         SDL_Rect m_Previous{0, 0, 0, 0};
@@ -1432,18 +1423,18 @@ bool cSummaryFeed::Wheel(int x, int y, bool down) {
     return false;
 }
 
-bool cSummaryFeed::Key(const SDL_Keysym& key) {
-    if (key.mod & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) return false;
+bool cSummaryFeed::Key(const sKeyPress& key) {
+    if (key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) return false;
     switch (key.sym) {
-        case SDLK_UP: case SDLK_w:      Step(-1); return true;
-        case SDLK_DOWN: case SDLK_s:    Step(1); return true;
-        case SDLK_LEFT: case SDLK_a:    StepReport(-1); return true;
-        case SDLK_RIGHT: case SDLK_d:   StepReport(1); return true;
+        case SDLK_UP: case SDLK_W:      Step(-1); return true;
+        case SDLK_DOWN: case SDLK_S:    Step(1); return true;
+        case SDLK_LEFT: case SDLK_A:    StepReport(-1); return true;
+        case SDLK_RIGHT: case SDLK_D:   StepReport(1); return true;
         default: break;
     }
     if (m_Fullscreen) {
         switch (key.sym) {
-            case SDLK_ESCAPE: case SDLK_f: case SDLK_SPACE: case SDLK_RETURN: case SDLK_KP_ENTER:
+            case SDLK_ESCAPE: case SDLK_F: case SDLK_SPACE: case SDLK_RETURN: case SDLK_KP_ENTER:
                 m_Fullscreen = false;
                 return true;
             default:
@@ -1455,15 +1446,15 @@ bool cSummaryFeed::Key(const SDL_Keysym& key) {
         case SDLK_PAGEDOWN: Step(5); return true;
         case SDLK_HOME:     if (!m_Order.empty()) Select(m_Order.front()); return true;
         case SDLK_END:      if (!m_Order.empty()) Select(m_Order.back()); return true;
-        case SDLK_q:        StepFilter(-1); return true;
-        case SDLK_e:        StepFilter(1); return true;
-        case SDLK_i:
+        case SDLK_Q:        StepFilter(-1); return true;
+        case SDLK_E:        StepFilter(1); return true;
+        case SDLK_I:
             SetFilter(m_Filter == sFeedFilter::important_only() ? sFeedFilter::all() : sFeedFilter::important_only());
             return true;
         case SDLK_0: case SDLK_KP_0:
             SetFilter(sFeedFilter::all());
             return true;
-        case SDLK_f:
+        case SDLK_F:
             if (!HasPicture()) return false;
             SetFullscreen(true);
             return true;

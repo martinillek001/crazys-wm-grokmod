@@ -19,6 +19,7 @@
 
 // A game whose screens a test can look at and click on, without a window.
 
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include <cstdlib>
@@ -26,7 +27,7 @@
 #include <memory>
 #include <set>
 #include <string>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "InterfaceProcesses.h"
 #include "cNameList.h"
 #include "cRng.h"
@@ -68,8 +69,8 @@ namespace test_game {
     struct sScreens {
         sScreens(int width, int height) : width(width), height(height) {
             g_Dice.seed(41);
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -105,7 +106,7 @@ namespace test_game {
             window_manager().OnMouseClick(x, y, false);
         }
         void press(SDL_Keycode key) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
         }
@@ -140,10 +141,9 @@ namespace test_game {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + "_" + std::to_string(width) + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         const sNames names_of_the_game;

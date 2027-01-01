@@ -143,7 +143,7 @@ void cTextItem::DrawWidget(const CGraphics& gfx)
     dstRect.y = m_YPos;
     dstRect.h = m_Height;
     dstRect.w = m_Width;
-    SDL_FillRect(gfx.GetScreen(), &dstRect, SDL_MapRGB(gfx.GetScreen()->format, 200, 255, 255));
+    SDL_FillSurfaceRect(gfx.GetScreen(), &dstRect, SDL_MapSurfaceRGB(gfx.GetScreen(), 200, 255, 255));
 #endif
 
     if(!m_Text.empty()) {

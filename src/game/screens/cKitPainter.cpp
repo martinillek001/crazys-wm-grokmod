@@ -54,14 +54,14 @@ const cTheme& kit_theme() { return window_manager().GetTheme(); }
 int kit_px(int layout_px) { return kit_theme().ui_px(layout_px); }
 
 cKitClip::cKitClip(const SDL_Rect& r) : m_Renderer(window_manager().GetGraphics().GetRenderer()) {
-    m_Had = SDL_RenderIsClipEnabled(m_Renderer);
-    SDL_RenderGetClipRect(m_Renderer, &m_Previous);
+    m_Had = SDL_RenderClipEnabled(m_Renderer);
+    SDL_GetRenderClipRect(m_Renderer, &m_Previous);
     SDL_Rect clip = r;
-    if (m_Had) SDL_IntersectRect(&r, &m_Previous, &clip);
-    SDL_RenderSetClipRect(m_Renderer, &clip);
+    if (m_Had) SDL_GetRectIntersection(&r, &m_Previous, &clip);
+    SDL_SetRenderClipRect(m_Renderer, &clip);
 }
 
-cKitClip::~cKitClip() { SDL_RenderSetClipRect(m_Renderer, m_Had ? &m_Previous : nullptr); }
+cKitClip::~cKitClip() { SDL_SetRenderClipRect(m_Renderer, m_Had ? &m_Previous : nullptr); }
 
 cKitPainter::cKitPainter() = default;
 cKitPainter::~cKitPainter() = default;
@@ -178,16 +178,7 @@ void cKitPainter::Fill(const SDL_Rect& r, const sColor& color) {
 
 void cKitPainter::FillAlpha(const SDL_Rect& r, const sColor& color, std::uint8_t alpha) {
     if (r.w <= 0 || r.h <= 0) return;
-    SDL_Renderer* renderer = window_manager().GetGraphics().GetRenderer();
-    SDL_BlendMode mode;
-    SDL_GetRenderDrawBlendMode(renderer, &mode);
-    Uint8 cr, cg, cb, ca;
-    SDL_GetRenderDrawColor(renderer, &cr, &cg, &cb, &ca);
-    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, alpha);
-    SDL_RenderFillRect(renderer, &r);
-    SDL_SetRenderDrawColor(renderer, cr, cg, cb, ca);
-    SDL_SetRenderDrawBlendMode(renderer, mode);
+    window_manager().GetGraphics().FillRect(r, color, alpha);
 }
 
 void cKitPainter::Outline(const SDL_Rect& r, const sColor& color, int thickness) {

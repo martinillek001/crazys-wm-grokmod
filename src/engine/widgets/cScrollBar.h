@@ -22,11 +22,11 @@
 #include <cstdint>
 #include <string>
 #include <memory>
-#include <SDL_video.h>
+#include <SDL3/SDL_video.h>
 #include "interface/cInterfaceObject.h"
 #include "interface/cSurface.h"
 
-class SDL_Surface;
+struct SDL_Surface;
 
 class cScrollBar : public cUIWidget
 {

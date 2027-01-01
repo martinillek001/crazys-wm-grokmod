@@ -5,6 +5,7 @@
  * environment variable WM_UI_SHOTS is set to a folder, screenshots are written there.
  */
 
+#include "ReadScreen.h"
 #include "Districts.h"
 #include <chrono>
 #include <cmath>
@@ -13,8 +14,8 @@
 #include <fstream>
 #include <memory>
 #include <string>
-#include <SDL.h>
-#include <SDL_image.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include "doctest.h"
 #include "IGame.h"
 #include "Factions.h"
@@ -280,8 +281,8 @@ namespace {
             house->m_NumRooms = 20;
             house->set_name("Your House");
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -357,8 +358,8 @@ namespace {
         void click(int x, int y) { down(x, y); up(x, y); }
         void click(SDL_Point p) { click(p.x, p.y); }
         void click(const SDL_Rect& r) { click(r.x + r.w / 2, r.y + r.h / 2); }
-        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+        void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
         }
@@ -377,10 +378,9 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         CGraphics gfx;
@@ -1136,7 +1136,7 @@ TEST_CASE("moving around the town map") {
         ui.finish_zoom();
         CHECK(camera.zoom() == doctest::Approx(0.6f));
         // N still ends the week from the HUD: the map does not use it
-        CHECK_FALSE(ui.map().Key(SDL_Keysym{SDL_SCANCODE_N, SDLK_n, KMOD_NONE, 0}, 0));
+        CHECK_FALSE(ui.map().Key(sKeyPress{SDL_SCANCODE_N, SDLK_N, SDL_KMOD_NONE}, 0));
     }
     SUBCASE("held arrow keys pan") {
         float left = camera.left();
@@ -1249,19 +1249,19 @@ TEST_CASE("overlays show the numbers of your buildings") {
     CHECK(map.OverlayBarRect().y >= map.camera().viewport().y);
 
     SUBCASE("V goes through them, Shift+V back to the names") {
-        ui.press(SDLK_v);
+        ui.press(SDLK_V);
         CHECK(map.Overlay() == ETownOverlay::PROFIT);
-        ui.press(SDLK_v);
+        ui.press(SDLK_V);
         CHECK(map.Overlay() == ETownOverlay::FILTH);
-        ui.press(SDLK_v);
-        ui.press(SDLK_v);
+        ui.press(SDLK_V);
+        ui.press(SDLK_V);
         CHECK(map.Overlay() == ETownOverlay::GIRLS);
-        ui.press(SDLK_v);
+        ui.press(SDLK_V);
         CHECK(map.Overlay() == ETownOverlay::DISTRICTS);
-        ui.press(SDLK_v);
+        ui.press(SDLK_V);
         CHECK(map.Overlay() == ETownOverlay::NAMES);
-        ui.press(SDLK_v);
-        ui.press(SDLK_v, KMOD_LSHIFT);
+        ui.press(SDLK_V);
+        ui.press(SDLK_V, SDL_KMOD_LSHIFT);
         CHECK(map.Overlay() == ETownOverlay::NAMES);
     }
     SUBCASE("a click on the bar chooses one and opens no card") {
@@ -1318,7 +1318,7 @@ TEST_CASE("Tab goes through your buildings") {
     CHECK(map.Selected() == house);
     ui.press(SDLK_TAB);
     CHECK(map.Selected() == rose);
-    ui.press(SDLK_TAB, KMOD_LSHIFT);
+    ui.press(SDLK_TAB, SDL_KMOD_LSHIFT);
     CHECK(map.Selected() == house);
     // the card's keys work on the building that Tab chose
     CHECK(map.info(house).actions.front().label == "Manage");
@@ -1856,7 +1856,7 @@ TEST_CASE("stage 6b: no picture of the town map is larger than a texture may be"
         REQUIRE(image);
         CHECK(image->w <= 2048);
         CHECK(image->h <= 2048);
-        SDL_FreeSurface(image);
+        SDL_DestroySurface(image);
         ++images;
     }
     CHECK(images > 60);

@@ -8,7 +8,8 @@
 #include <memory>
 #include <set>
 #include <string>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "sConfig.h"
 #include "interface/CGraphics.h"
@@ -114,8 +115,8 @@ namespace {
 }
 
 TEST_CASE("old screens in the Default theme") {
-    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-    SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+    SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+    SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
     CGraphics gfx;
     if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
     auto theme = std::make_unique<cTheme>();
@@ -136,11 +137,10 @@ TEST_CASE("old screens in the Default theme") {
         SDL_Renderer* renderer = gfx.GetRenderer();
         SDL_RenderClear(renderer);
         window_manager().Draw();
-        SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
-        SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+        SDL_Surface* shot = read_screen(renderer);
         std::string name = file;
         SDL_SaveBMP(shot, (std::string(folder) + "/theme_" + name.substr(0, name.find('.')) + ".bmp").c_str());
-        SDL_FreeSurface(shot);
+        SDL_DestroySurface(shot);
     }
     ShutdownInterface();
 }

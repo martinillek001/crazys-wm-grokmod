@@ -9,7 +9,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
@@ -24,8 +25,8 @@ namespace {
     /// A graphics system and window manager that exist for the duration of a test.
     struct sGui {
         sGui() {
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", SCREEN_W, SCREEN_H, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -53,8 +54,7 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderClear(renderer);
             choice.Draw(gfx);
-            SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, SCREEN_W, SCREEN_H, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, surface->pixels, surface->pitch);
+            SDL_Surface* surface = read_screen(renderer);
             return surface;
         }
 
@@ -63,7 +63,7 @@ namespace {
             if (!folder) return;
             SDL_Surface* shot = draw(choice);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         CGraphics gfx;
@@ -82,8 +82,8 @@ namespace {
         return result;
     }
 
-    SDL_Keysym key(SDL_Keycode code) {
-        SDL_Keysym k{};
+    sKeyPress key(SDL_Keycode code) {
+        sKeyPress k{};
         k.sym = code;
         return k;
     }
@@ -111,7 +111,7 @@ TEST_CASE("a short list of choices has no scroll bar") {
     // the right edge of the list is text, not an empty column
     SDL_Surface* shot = gui.draw(*choice);
     CHECK(pixel(shot, l.list.x + l.list.w - 1, l.list.y + 1) == pixel(shot, l.list.x + l.list.w - 1, l.list.y + 5));
-    SDL_FreeSurface(shot);
+    SDL_DestroySurface(shot);
 }
 
 TEST_CASE("a long list of choices is drawn completely and does not overlap the scroll buttons") {
@@ -152,7 +152,7 @@ TEST_CASE("a long list of choices is drawn completely and does not overlap the s
     CHECK(pixel(shot, l.border.x + l.border.w + 1, l.border.y + 5) == 0);
     CHECK(pixel(shot, l.up_button().x + 8, l.up_button().y + 8) != background);
     CHECK(pixel(shot, l.down_button().x + 8, l.down_button().y + 8) != background);
-    SDL_FreeSurface(shot);
+    SDL_DestroySurface(shot);
 }
 
 TEST_CASE("the scroll buttons scroll the list") {
@@ -288,7 +288,7 @@ TEST_CASE("the keyboard selection of a long list is scrolled into view") {
 TEST_CASE("Enter without a marked choice marks the first one, a second Enter takes it") {
     sGui gui;
     if (!gui.ok) { MESSAGE("no video: skipped"); return; }
-    SDL_Keysym enter{};
+    sKeyPress enter{};
     enter.sym = SDLK_RETURN;
     auto choice = gui.make("A question", {"yes", "no"});
     choice->OnKeyPress(enter);
@@ -310,8 +310,7 @@ TEST_CASE("choices opened by the window manager are drawn") {
     SDL_RenderClear(renderer);
     window_manager().Draw();
 
-    SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, SCREEN_W, SCREEN_H, 32, SDL_PIXELFORMAT_ARGB8888);
-    SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+    SDL_Surface* shot = read_screen(renderer);
     // somewhere in the middle of the screen, there is something
     CHECK(pixel(shot, SCREEN_W / 2, SCREEN_H / 2) != 0);
     // a click in the middle selects something, and closes the choice
@@ -319,7 +318,7 @@ TEST_CASE("choices opened by the window manager are drawn") {
     window_manager().OnMouseClick(SCREEN_W / 2 - 20, SCREEN_H / 2, true);
     window_manager().OnMouseClick(SCREEN_W / 2 - 20, SCREEN_H / 2, false);
     CHECK(chosen.size() == 1);
-    SDL_FreeSurface(shot);
+    SDL_DestroySurface(shot);
 }
 
 TEST_CASE("only the dialog on top gets the keys and the mouse; those behind it wait for their turn") {

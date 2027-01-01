@@ -23,7 +23,7 @@
 #include <memory>
 // The name of the underlying struct of TTF_Font differs between SDL_ttf versions,
 // so it cannot be forward-declared portably.
-#include <SDL_ttf.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 extern "C" {
 struct SDL_Surface;

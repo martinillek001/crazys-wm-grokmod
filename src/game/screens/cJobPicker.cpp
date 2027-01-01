@@ -819,9 +819,9 @@ void cJobPicker::HandleWheel(int x, int y, bool down) {
     if (inside) scroll_by((down ? 3 : -3) * px(ROW_H));
 }
 
-void cJobPicker::HandleKey(const SDL_Keysym& key) {
+void cJobPicker::HandleKey(const sKeyPress& key) {
     if (!m_Open) return;
-    const bool shift = (key.mod & KMOD_SHIFT) != 0;
+    const bool shift = (key.mod & SDL_KMOD_SHIFT) != 0;
     switch (key.sym) {
         case SDLK_ESCAPE:   Close(); return;
         case SDLK_UP:       move_highlight(-1); return;
@@ -839,11 +839,11 @@ void cJobPicker::HandleKey(const SDL_Keysym& key) {
     if (key.sym == SDLK_BACKSPACE) {
         if (search.empty()) return;
         search.pop_back();
-    } else if ((key.sym >= SDLK_a && key.sym <= SDLK_z) || (key.sym >= SDLK_0 && key.sym <= SDLK_9) ||
+    } else if ((key.sym >= SDLK_A && key.sym <= SDLK_Z) || (key.sym >= SDLK_0 && key.sym <= SDLK_9) ||
                key.sym == SDLK_SPACE || key.sym == SDLK_MINUS) {
         if (search.size() >= 24) return;
         char c = (char)key.sym;
-        if (shift && key.sym >= SDLK_a && key.sym <= SDLK_z) c = (char)std::toupper((unsigned char)c);
+        if (shift && key.sym >= SDLK_A && key.sym <= SDLK_Z) c = (char)std::toupper((unsigned char)c);
         search += c;
     } else {
         return;

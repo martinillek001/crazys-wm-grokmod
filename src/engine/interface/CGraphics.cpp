@@ -17,14 +17,14 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "interface/CGraphics.h"
-#include <SDL_ttf.h>
-#include <SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3_image/SDL_image.h>
 #include "CLog.h"
 #include "utils/DirPath.h"
 #include "interface/sColor.h"
 #include "interface/cFramePacer.h"
 #include <chrono>
-#include <SDL_timer.h>
+#include <SDL3/SDL_timer.h>
 #include "interface/cFont.h"
 #include "interface/cTheme.h"
 
@@ -35,6 +35,9 @@ CGraphics::CGraphics() : m_ImageCache(this)
 
 CGraphics::~CGraphics()
 {
+    // the images have to go before the renderer and SDL do
+    m_BackgroundImage = cSurface();
+    m_ImageCache.Clear();
     SDL_DestroyRenderer(m_Renderer);
     SDL_DestroyWindow(m_Window);
     TTF_Quit();
@@ -43,7 +46,7 @@ CGraphics::~CGraphics()
 
 void CGraphics::Begin()
 {
-    if(SDL_RenderClear(m_Renderer)) {
+    if(!SDL_RenderClear(m_Renderer)) {
         g_LogFile.error("interface", "Could not clear render: ", SDL_GetError());
     }
     if(m_BackgroundImage) {
@@ -78,50 +81,47 @@ bool CGraphics::InitGraphics(const std::string& caption, int WindowWidth, int Wi
 
     // init SDL
     g_LogFile.info("interface", "Initializing SDL");
-    if(SDL_Init(SDL_INIT_EVERYTHING) == -1)
+#ifdef _WIN32
+    // With a scaled desktop, Windows enlarges the window like the rest of the desktop. SDL3 would otherwise ask for the
+    // real pixels, and the same window size would look smaller than it did before.
+    SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "unaware");
+#endif
+    if(!SDL_Init(SDL_INIT_VIDEO))
     {
-        g_LogFile.error("interface", "Poop. SDL_INIT_EVERYTHING failed.");
+        g_LogFile.error("interface", "Could not initialize SDL");
         g_LogFile.error("interface", SDL_GetError());
         return false;
     }
 
     // Setup the screen
     g_LogFile.info("interface", "Determining Fullscreen or Windowed Mode");
+    SDL_WindowFlags flags = 0;
     if (m_Fullscreen) {
         // Get Desktop Mode
-        SDL_DisplayMode desktop_mode;
-        SDL_GetDesktopDisplayMode(0, &desktop_mode);
-        g_LogFile.info("interface", "Desktop Display Mode = ", desktop_mode.w, " x ", desktop_mode.h);
-        m_ScreenWidth  = desktop_mode.w;
-        m_ScreenHeight = desktop_mode.h;
-
-        SDL_CreateWindowAndRenderer(0, 0, SDL_WINDOW_FULLSCREEN_DESKTOP, &m_Window, &m_Renderer);
+        if (const SDL_DisplayMode* desktop = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())) {
+            g_LogFile.info("interface", "Desktop Display Mode = ", desktop->w, " x ", desktop->h);
+            m_ScreenWidth  = desktop->w;
+            m_ScreenHeight = desktop->h;
+        }
+        flags = SDL_WINDOW_FULLSCREEN;
     }
-    else {
-        SDL_CreateWindowAndRenderer(WindowWidth, WindowHeight, 0, &m_Window, &m_Renderer);
-    }
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");  // make the scaled rendering look smoother.
-    SDL_RenderSetLogicalSize(m_Renderer, m_ScreenWidth, m_ScreenHeight);
-
-    if(!(m_Window && m_Renderer))    // check for error
+    if(!SDL_CreateWindowAndRenderer(caption.c_str(), m_ScreenWidth, m_ScreenHeight, flags, &m_Window, &m_Renderer))
     {
         g_LogFile.error("interface", "Could not SDL_CreateWindowAndRenderer");
         g_LogFile.error("interface", SDL_GetError());
         return false;
     }
-
-    // set window caption
-    g_LogFile.info("interface","Setting Window Caption");
-    SDL_SetWindowTitle(m_Window, caption.c_str());
+    g_LogFile.info("interface", "Renderer: ", SDL_GetRendererName(m_Renderer));
+    SDL_SetRenderLogicalPresentation(m_Renderer, m_ScreenWidth, m_ScreenHeight, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
     // Init TTF
     g_LogFile.info("interface","Initializing TTF");
-    if(TTF_Init() == -1)
+    if(!TTF_Init())
     {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "SDL Error",
                                  "Could not initialize SDL_TTF", m_Window);
         g_LogFile.error("interface", "Could not initialize SDL_TTF");
-        g_LogFile.error("interface", TTF_GetError());
+        g_LogFile.error("interface", SDL_GetError());
         return false;
     }
 
@@ -164,7 +164,7 @@ void CGraphics::SetTheme(cTheme& theme) {
     SDL_Surface* loadIcon = IMG_Load(theme.get_image("Icons", "window_icon.png").c_str());
     if(loadIcon) {
         SDL_SetWindowIcon(m_Window, loadIcon);
-        SDL_FreeSurface(loadIcon);
+        SDL_DestroySurface(loadIcon);
     } else {
         g_LogFile.error("interface", "Error setting window icon (window_icon.png)");
         g_LogFile.error("interface", SDL_GetError());
@@ -180,19 +180,32 @@ void CGraphics::SetTheme(cTheme& theme) {
     g_LogFile.info("interface", "Background Image Set");
 }
 
-void CGraphics::RenderTexture(SDL_Texture* texture, SDL_Rect* src, SDL_Rect* dst) {
-    SDL_RenderCopy(m_Renderer, texture, src, dst);
+void CGraphics::RenderTexture(SDL_Texture* texture, const SDL_Rect* src, const SDL_Rect* dst) {
+    SDL_FRect from, to;
+    if(src) SDL_RectToFRect(src, &from);
+    if(dst) SDL_RectToFRect(dst, &to);
+    SDL_RenderTexture(m_Renderer, texture, src ? &from : nullptr, dst ? &to : nullptr);
 }
 
-void CGraphics::FillRect(const SDL_Rect& rect, const sColor& color) {
+void CGraphics::FillRect(const SDL_Rect& rect, const sColor& color, std::uint8_t alpha) {
+    if(rect.w <= 0 || rect.h <= 0) return;
     Uint8 r, g, b, a;
+    SDL_BlendMode mode = SDL_BLENDMODE_NONE;
     SDL_GetRenderDrawColor(m_Renderer, &r, &g, &b, &a);
-    SDL_SetRenderDrawColor(m_Renderer, color.r, color.g, color.b, 255);
-    SDL_RenderFillRect(m_Renderer, &rect);
+    SDL_GetRenderDrawBlendMode(m_Renderer, &mode);
+    SDL_SetRenderDrawBlendMode(m_Renderer, alpha == 255 ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(m_Renderer, color.r, color.g, color.b, alpha);
+    SDL_FRect area;
+    SDL_RectToFRect(&rect, &area);
+    SDL_RenderFillRect(m_Renderer, &area);
     SDL_SetRenderDrawColor(m_Renderer, r, g, b, a);
+    SDL_SetRenderDrawBlendMode(m_Renderer, mode);
 }
 
 SDL_Renderer* CGraphics::GetRenderer() {
     return m_Renderer;
 }
 
+SDL_Window* CGraphics::GetSdlWindow() {
+    return m_Window;
+}

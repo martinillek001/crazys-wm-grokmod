@@ -29,7 +29,7 @@
 #include <map>
 #include <string>
 #include <vector>
-#include <SDL_rect.h>
+#include <SDL3/SDL_rect.h>
 #include "interface/cSurface.h"
 
 /// The pictures of a girl: the kinds of pictures on the left, the pictures of the chosen kind as a grid of thumbnails,
@@ -74,7 +74,7 @@ public:
     void Draw(const CGraphics& gfx) override;
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
 
     void update_image();
 

@@ -22,8 +22,8 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <SDL_rect.h>
-#include <SDL_render.h>
+#include <SDL3/SDL_rect.h>
+#include <SDL3/SDL_render.h>
 #include "interface/cFont.h"
 #include "interface/cSurface.h"
 #include "interface/cTheme.h"

@@ -26,8 +26,8 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include <SDL_keyboard.h>
-#include <SDL_rect.h>
+#include "interface/KeyPress.h"
+#include <SDL3/SDL_rect.h>
 #include "interface/cFont.h"
 #include "interface/cSurface.h"
 #include "interface/sColor.h"
@@ -206,7 +206,7 @@ public:
     bool MouseUp(int x, int y, std::uint32_t now);
     void MouseMove(int x, int y);
     bool Wheel(int x, int y, bool down);
-    bool Key(const SDL_Keysym& key);
+    bool Key(const sKeyPress& key);
     bool TooltipAt(int x, int y, const void*& key, sTooltipContent& content) const;
 
     // the places of things on the screen (also for tests); empty if not shown

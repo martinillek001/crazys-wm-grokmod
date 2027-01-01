@@ -50,7 +50,7 @@ private:
     void delete_save(const std::string& file_name);
     void update_buttons();
 
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
 
     DirPath m_SavesPath;
     std::string m_DeleteCandidate;      // the save that the player was asked about

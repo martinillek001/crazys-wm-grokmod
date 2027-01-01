@@ -100,7 +100,7 @@ void cScreenRivalGirls::init(bool back)
 void cScreenRivalGirls::setup_callbacks()
 {
     SetListBoxSelectionCallback(m_GirlList_id, [this](int sel) { selection_change(sel); });
-    SetListBoxHotKeys(m_GirlList_id, SDLK_a, SDLK_d);
+    SetListBoxHotKeys(m_GirlList_id, SDLK_A, SDLK_D);
     SetButtonCallback(m_BuyBtn_id, [this]() { buy(); });
     SetButtonCallback(m_OfferBtn_id, [this]() { offer(); });
     SetButtonCallback(m_GangBtn_id, [this]() { send_gang(); });
@@ -346,11 +346,11 @@ void cScreenRivalGirls::UpdateWindow(int x, int y)
     m_Sheet->MouseMove(x, y);
 }
 
-void cScreenRivalGirls::OnKeyPress(SDL_Keysym keysym)
+void cScreenRivalGirls::OnKeyPress(sKeyPress keysym)
 {
     // S: the next page of the sheet; Shift+S: the job ratings
-    if (keysym.sym == SDLK_s) {
-        if (keysym.mod & KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
+    if (keysym.sym == SDLK_S) {
+        if (keysym.mod & SDL_KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
         else m_Sheet->NextPage();
         MarkKeyHandled();
         return;

@@ -9,7 +9,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "cGold.h"
@@ -69,8 +70,8 @@ namespace {
             house.m_NumRooms = 20;
             house.set_name("Your House");
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -93,8 +94,7 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, surface->pixels, surface->pitch);
+            SDL_Surface* surface = read_screen(renderer);
             return surface;
         }
 
@@ -103,7 +103,7 @@ namespace {
             if (!folder) { window_manager().UpdateCurrent(); return; }
             SDL_Surface* shot = draw();
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int width;
@@ -141,8 +141,8 @@ namespace {
         click(widget->GetXPos() + widget->GetWidth() / 2, widget->GetYPos() + widget->GetHeight() / 2);
     }
 
-    void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-        SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+    void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+        sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
         window_manager().OnKeyEvent(sym, true);
         window_manager().OnKeyEvent(sym, false);
     }
@@ -325,9 +325,9 @@ TEST_CASE("N ends the week from any game screen") {
     CHECK(ui.hud->WeekText() == "Week 1");
 
     // hold Ctrl, so that the test does not write an autosave
-    SDL_Keysym ctrl{SDL_SCANCODE_LCTRL, SDLK_LCTRL, KMOD_NONE, 0};
+    sKeyPress ctrl{SDL_SCANCODE_LCTRL, SDLK_LCTRL, SDL_KMOD_NONE};
     window_manager().OnKeyEvent(ctrl, true);
-    press(SDLK_n, KMOD_LCTRL);
+    press(SDLK_N, SDL_KMOD_LCTRL);
     window_manager().OnKeyEvent(ctrl, false);
 
     CHECK(name_of_top() == "Turn Summary");

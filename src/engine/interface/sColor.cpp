@@ -18,7 +18,7 @@
  */
 
 #include "interface/sColor.h"
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "CLog.h"
 
 struct SDL_Color;

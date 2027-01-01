@@ -11,7 +11,8 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "buildings/cBuildingManager.h"
@@ -66,8 +67,8 @@ namespace {
             gangs.BuyHealingPotions(12, false);
             gangs.BuyNets(8, false);
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load(theme_name);
@@ -123,20 +124,20 @@ namespace {
             click(r.x + r.w / 2, r.y + r.h / 2);
         }
         void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
-        void click(int x, int y, Uint16 mod = KMOD_NONE) {
+        void click(int x, int y, Uint16 mod = SDL_KMOD_NONE) {
             move(x, y);
-            if (mod & KMOD_CTRL) hold(SDLK_LCTRL, true);
+            if (mod & SDL_KMOD_CTRL) hold(SDLK_LCTRL, true);
             window_manager().OnMouseClick(x, y, true);
             window_manager().OnMouseClick(x, y, false);
-            if (mod & KMOD_CTRL) hold(SDLK_LCTRL, false);
+            if (mod & SDL_KMOD_CTRL) hold(SDLK_LCTRL, false);
             window_manager().UpdateCurrent();
         }
         void hold(SDL_Keycode key, bool down) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
             window_manager().OnKeyEvent(sym, down);
         }
-        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+        void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
             window_manager().UpdateCurrent();
@@ -151,10 +152,9 @@ namespace {
             draw();
             const char* folder = std::getenv("WM_UI_SHOTS");
             if (!folder) return;
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(gfx.GetRenderer(), nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(gfx.GetRenderer());
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
         /// The visible widgets the player reads or uses, as shown.
         std::vector<std::pair<std::string, SDL_Rect>> widgets() {
@@ -291,7 +291,7 @@ TEST_CASE("gangs: the mission of all the selected gangs at once") {
 
     // Ctrl+click adds gang 2 to the selection; its mission cell then opens the list for both
     SDL_Rect name = ui.table().GetCellRect(2, "GangName");
-    ui.click(name.x + 10, name.y + name.h / 2, KMOD_CTRL);
+    ui.click(name.x + 10, name.y + name.h / 2, SDL_KMOD_CTRL);
     REQUIRE(ui.selected() == (std::vector<int>{0, 2}));
     ui.click_mission_cell(2);
     REQUIRE(ui.picker().IsOpen());
@@ -317,9 +317,9 @@ TEST_CASE("gangs: keys open the list, move in it and choose; W and S still step 
     CHECK(ui.mission(0) == MISS_SPYGIRLS);
 
     // the old mission list is hidden, but its keys work as before: the next mission by number
-    ui.press(SDLK_s);
+    ui.press(SDLK_S);
     CHECK(ui.mission(0) == MISS_SPYGIRLS + 1);
-    ui.press(SDLK_w);
+    ui.press(SDLK_W);
     CHECK(ui.mission(0) == MISS_SPYGIRLS);
 }
 

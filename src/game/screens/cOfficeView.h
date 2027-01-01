@@ -22,8 +22,8 @@
 #include <functional>
 #include <string>
 #include <vector>
-#include <SDL_keyboard.h>
-#include <SDL_rect.h>
+#include "interface/KeyPress.h"
+#include <SDL3/SDL_rect.h>
 #include "cKitPainter.h"
 
 struct sTooltipContent;
@@ -181,7 +181,7 @@ public:
     bool MouseUp(int x, int y);
     void MouseMove(int x, int y);
     bool Wheel(int x, int y, bool down);
-    bool Key(const SDL_Keysym& key);
+    bool Key(const sKeyPress& key);
     bool TooltipAt(int x, int y, const void*& key, sTooltipContent& content) const;
 
     // the places of things (also for tests); empty if not shown

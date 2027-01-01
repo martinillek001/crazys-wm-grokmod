@@ -248,7 +248,7 @@ void cButton::SetCallback(std::function<void()> cb)
     m_Callback = std::move(cb);
 }
 
-bool cButton::HandleKeyPress(SDL_Keysym key)
+bool cButton::HandleKeyPress(sKeyPress key)
 {
     if(key.sym != m_HotKey) return false;
     if(m_Callback)

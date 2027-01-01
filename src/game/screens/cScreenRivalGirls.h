@@ -48,7 +48,7 @@ public:
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;
     void UpdateWindow(int x, int y) override;
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
     // for tests

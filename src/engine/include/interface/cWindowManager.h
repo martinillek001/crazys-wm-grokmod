@@ -19,6 +19,7 @@
 #ifndef __CWINDOWMANAGER_H
 #define __CWINDOWMANAGER_H
 
+#include "interface/KeyPress.h"
 #include <stack>
 #include <vector>
 #include <memory>
@@ -34,7 +35,6 @@
 class cModalWindow;
 class cUIKit;
 class cBuilding;
-struct SDL_Keysym;
 class sGirl;
 
 /*!
@@ -65,7 +65,7 @@ public:
     void UpdateCurrent();
     // user interaction
     // this function is called when a key is pressed
-    void OnKeyEvent(SDL_Keysym key, bool down);
+    void OnKeyEvent(sKeyPress key, bool down);
     void UpdateMouseMovement(int x, int y);
     /// The mouse left the game window, so no tooltip should show.
     void OnMouseLeave();
@@ -216,7 +216,7 @@ private:
 
     // keyboard focus
     bool m_FocusVisible = false;
-    bool HandleFocusKey(const SDL_Keysym& key);
+    bool HandleFocusKey(const sKeyPress& key);
     void DrawFocusRing();
 };
 

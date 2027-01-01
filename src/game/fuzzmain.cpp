@@ -24,7 +24,8 @@
 #include "IGame.h"
 
 #include <sstream>
-#include <SDL_events.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_main.h>
 #include "interface/cInterfaceWindow.h"
 #include "CLog.h"
 #include "cRng.h"
@@ -67,7 +68,7 @@ public:
             std::string action;
             int x, y, type;
             m_Recording >> action >> type >> x >> y;
-            SDL_Event mouse_event;
+            SDL_Event mouse_event{};
 
             mouse_event.type = type;
             mouse_event.button.button = SDL_BUTTON_LEFT;
@@ -81,9 +82,9 @@ public:
             m_Recording << "-" << std::endl;
             return;
         }
-        SDL_Event mouse_event;
+        SDL_Event mouse_event{};
 
-        mouse_event.type = rand() % 2 ? SDL_MOUSEBUTTONUP : SDL_MOUSEBUTTONDOWN;
+        mouse_event.type = rand() % 2 ? SDL_EVENT_MOUSE_BUTTON_UP : SDL_EVENT_MOUSE_BUTTON_DOWN;
         mouse_event.button.button = SDL_BUTTON_LEFT;
         mouse_event.button.x = rand() % cfg.width();
         mouse_event.button.y = rand() % cfg.height();
@@ -157,30 +158,30 @@ int main(int ac, char* av[])    // `J` Bookmark - #1 - Entering the game
             mouse.make_event();
             SDL_Event vent;
             while (SDL_PollEvent(&vent)) {
-                if (vent.type == SDL_QUIT) {
+                if (vent.type == SDL_EVENT_QUIT) {
                     running = false;
-                } else if (vent.type == SDL_MOUSEBUTTONUP) {
+                } else if (vent.type == SDL_EVENT_MOUSE_BUTTON_UP) {
                     if (vent.button.button == SDL_BUTTON_LEFT)
-                        window_manager().OnMouseClick(vent.button.x, vent.button.y, false);
-                } else if (vent.type == SDL_MOUSEWHEEL) {
-                    int x, y;
-                    SDL_GetMouseState(&x, &y);
-                    window_manager().OnMouseWheel(x, y, vent.wheel.y < 0);
-                } else if (vent.type == SDL_MOUSEBUTTONDOWN) {
+                        window_manager().OnMouseClick((int)vent.button.x, (int)vent.button.y, false);
+                } else if (vent.type == SDL_EVENT_MOUSE_WHEEL) {
+                    // whole notches only: touchpads and smooth wheels also send the steps between them
+                    if (vent.wheel.integer_y != 0)
+                        window_manager().OnMouseWheel((int)vent.wheel.mouse_x, (int)vent.wheel.mouse_y, vent.wheel.integer_y < 0);
+                } else if (vent.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
                     if (vent.button.button == SDL_BUTTON_LEFT) {
                         //srand(SDL_GetTicks());
-                        window_manager().OnMouseClick(vent.button.x, vent.button.y, true);
+                        window_manager().OnMouseClick((int)vent.button.x, (int)vent.button.y, true);
                     } else {
                         // do nothing ...
                     }
-                } else if (vent.type == SDL_KEYUP) {
-                    window_manager().OnKeyEvent(vent.key.keysym, false);
-                } else if (vent.type == SDL_KEYDOWN) {
-                    window_manager().OnKeyEvent(vent.key.keysym, true);
-                } else if (vent.type == SDL_MOUSEMOTION) {
+                } else if (vent.type == SDL_EVENT_KEY_UP) {
+                    window_manager().OnKeyEvent(sKeyPress{vent.key.scancode, vent.key.key, vent.key.mod}, false);
+                } else if (vent.type == SDL_EVENT_KEY_DOWN) {
+                    window_manager().OnKeyEvent(sKeyPress{vent.key.scancode, vent.key.key, vent.key.mod}, true);
+                } else if (vent.type == SDL_EVENT_MOUSE_MOTION) {
                     // if dragging a scrollbar, send movements to it exclusively until mouseup
-                    window_manager().UpdateMouseMovement(vent.motion.x, vent.motion.y);
-                } else if (vent.type == SDL_TEXTINPUT) {
+                    window_manager().UpdateMouseMovement((int)vent.motion.x, (int)vent.motion.y);
+                } else if (vent.type == SDL_EVENT_TEXT_INPUT) {
                     window_manager().OnTextInput(vent.text.text);
                 }
             }

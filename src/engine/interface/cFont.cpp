@@ -18,7 +18,7 @@
  */
 
 #include "interface/cFont.h"
-#include <SDL_ttf.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include "CLog.h"
 #include "interface/CGraphics.h"
 #include <vector>
@@ -44,11 +44,11 @@ bool cFont::LoadFont(const std::string& font, int size)
     m_Font = nullptr;
     g_LogFile.debug("interface", "loading font: '", font, "' at size ", size);
 
-    m_Font.reset(TTF_OpenFont(font.c_str(), size));
+    m_Font.reset(TTF_OpenFont(font.c_str(), static_cast<float>(size)));
     if (!m_Font)
     {
         g_LogFile.error("interface", "Error in LoadFont for font file: ", font);
-        g_LogFile.error("interface", TTF_GetError());
+        g_LogFile.error("interface", SDL_GetError());
         return false;
     }
     return true;
@@ -56,12 +56,12 @@ bool cFont::LoadFont(const std::string& font, int size)
 
 int cFont::GetFontHeight()
 {
-    return TTF_FontHeight(m_Font.get());
+    return TTF_GetFontHeight(m_Font.get());
 }
 
 int cFont::GetFontLineSkip() const
 {
-    return TTF_FontLineSkip(m_Font.get());
+    return TTF_GetFontLineSkip(m_Font.get());
 }
 
 void cFont::SetFontBold(bool Bold)
@@ -71,7 +71,7 @@ void cFont::SetFontBold(bool Bold)
 
 void cFont::GetSize(const std::string& text, int& width, int& height) const
 {
-    TTF_SizeUTF8(m_Font.get(), text.c_str(), &width, &height);
+    TTF_GetStringSize(m_Font.get(), text.c_str(), text.size(), &width, &height);
 }
 
 cSurface cFont::RenderText(std::string text) const

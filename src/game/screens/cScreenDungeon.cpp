@@ -119,7 +119,7 @@ void cScreenDungeon::setup_callbacks()
     SetListBoxDoubleClickCallback(m_GirlList_id, [this](int selected) {
         view_girl();
     });
-    SetListBoxHotKeys(m_GirlList_id, SDLK_a, SDLK_d);
+    SetListBoxHotKeys(m_GirlList_id, SDLK_A, SDLK_D);
 }
 
 void cScreenDungeon::init(bool back)

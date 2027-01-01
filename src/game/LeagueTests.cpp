@@ -16,6 +16,7 @@
 
 // Stage 3 of the arena: the league, the qualification and the big tournament (League.h).
 
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include <algorithm>
@@ -38,7 +39,7 @@
 #include "buildings/cBuildingManager.h"
 #include "character/cGirlPool.h"
 #include "character/sGirl.h"
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
@@ -552,8 +553,8 @@ namespace {
             }
             for (auto& girl : girls) refresh(*girl, false);
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -592,10 +593,9 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + "_" + std::to_string(width) + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         const sNames names_of_the_game;

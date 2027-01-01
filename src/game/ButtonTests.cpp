@@ -10,7 +10,8 @@
 #include <set>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
@@ -53,8 +54,8 @@ TEST_CASE("button styles and sizes") {
 namespace {
     struct sUi {
         explicit sUi(int w = 1920, int h = 1080) : width(w), height(h) {
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -73,8 +74,7 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 200, 200, 200, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, surface->pixels, surface->pitch);
+            SDL_Surface* surface = read_screen(renderer);
             return surface;
         }
 
@@ -83,7 +83,7 @@ namespace {
             if (!folder) return;
             SDL_Surface* shot = draw();
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int width;
@@ -151,6 +151,34 @@ namespace {
     }
 }
 
+TEST_CASE("an image stays visible when it was drawn in its own size, scaled and cut off") {
+    sUi ui;
+    if (!ui.ok) return;
+    SDL_Renderer* renderer = ui.gfx.GetRenderer();
+    SDL_Rect clip{0, 56, 400, 244};
+    SDL_SetRenderClipRect(renderer, &clip);
+    sLoadImageParams params;
+    params.Transparency = true;
+    cSurface tag = ui.gfx.LoadImage(window_manager().GetTheme().get_image("Kit", "lock_tag.png"), params);
+    REQUIRE(tag.GetHeight() == 30);
+    auto draw = [&](int y, int height) {
+        SDL_SetRenderDrawColor(renderer, 200, 0, 0, 255);
+        SDL_RenderClear(renderer);
+        tag.DrawScaled(10, y, tag.GetWidth(), height, nullptr);
+        SDL_FlushRenderer(renderer);
+    };
+    draw(80, 30);
+    draw(50, 24);
+    draw(20, 30);
+    draw(80, 30);
+    SDL_SetRenderClipRect(renderer, nullptr);
+    SDL_Surface* shot = read_screen(renderer);
+    Uint8 r = 0, g = 0, b = 0;
+    SDL_ReadSurfacePixel(shot, 10 + tag.GetWidth() / 2, 80 + 12, &r, &g, &b, nullptr);
+    SDL_DestroySurface(shot);
+    CHECK(r < 100);
+}
+
 TEST_CASE("a button with an icon and a label") {
     sUi ui;
     if (!ui.ok) return;
@@ -185,7 +213,7 @@ TEST_CASE("a button with an icon and a label") {
         SDL_Surface* hover = ui.draw();
         // the normal box lets some of the screen through; the hover box is solid
         CHECK(brightness(average(hover, box_strip)) != brightness(average(normal, box_strip)));
-        SDL_FreeSurface(hover);
+        SDL_DestroySurface(hover);
 
         SUBCASE("a pressed button moves its label down, and the release presses it") {
             window_manager().OnMouseClick(220, 124, true);
@@ -193,7 +221,7 @@ TEST_CASE("a button with an icon and a label") {
             CHECK(presses == 0);
             SDL_Surface* pressed = ui.draw();
             CHECK(first_light_row(pressed, inside) > top_normal);
-            SDL_FreeSurface(pressed);
+            SDL_DestroySurface(pressed);
             window_manager().OnMouseClick(220, 124, false);
             CHECK_FALSE(button->IsPressed());
             CHECK(presses == 1);
@@ -213,7 +241,7 @@ TEST_CASE("a button with an icon and a label") {
         window->DisableWidget(id);
         SDL_Surface* disabled = ui.draw();
         CHECK(light_pixels(disabled, inside) < light_pixels(normal, inside) / 4);
-        SDL_FreeSurface(disabled);
+        SDL_DestroySurface(disabled);
     }
 
     SUBCASE("a primary button is brass with a dark label") {
@@ -222,7 +250,7 @@ TEST_CASE("a button with an icon and a label") {
         SDL_Color box = average(primary, box_strip);
         CHECK(box.r > 150);
         CHECK(box.b < 100);
-        SDL_FreeSurface(primary);
+        SDL_DestroySurface(primary);
         ui.save("button_primary");
     }
 
@@ -232,10 +260,10 @@ TEST_CASE("a button with an icon and a label") {
         SDL_Color bg = average(ghost, box_strip);
         CHECK(bg.r == 200);
         CHECK(bg.g == 200);
-        SDL_FreeSurface(ghost);
+        SDL_DestroySurface(ghost);
     }
 
-    SDL_FreeSurface(normal);
+    SDL_DestroySurface(normal);
 }
 
 TEST_CASE("a narrow button drops its icon, then makes its label smaller") {
@@ -261,7 +289,7 @@ TEST_CASE("a narrow button drops its icon, then makes its label smaller") {
         for (int x = 200; x < 234; ++x)
             if (brightness(pixel(shot, x, y)) > 170) ++icon_pixels;
     CHECK(icon_pixels > 20);
-    SDL_FreeSurface(shot);
+    SDL_DestroySurface(shot);
     ui.save("button_narrow");
 }
 

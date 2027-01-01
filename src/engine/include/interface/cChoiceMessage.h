@@ -27,7 +27,7 @@
 #include <memory>
 #include <vector>
 #include <functional>
-#include <SDL_keyboard.h>
+#include <SDL3/SDL_keyboard.h>
 
 class cChoice : public cUIWidget    // represents a list of text selections and the currently selected text
 {
@@ -48,7 +48,7 @@ public:
 private:
     void HandleMouseMove(bool over, int x, int y) override;
     bool HandleClick(int x, int y, bool press) override;
-    bool HandleKeyPress(SDL_Keysym key) override;
+    bool HandleKeyPress(sKeyPress key) override;
     bool HandleMouseWheel(bool down) override;
     void Scroll(int amount);
     void UpdateHover();

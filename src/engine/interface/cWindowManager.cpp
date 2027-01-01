@@ -34,7 +34,7 @@
 #include <utility>
 #include "include/interface/cTheme.h"
 #include "interface/cNineSlice.h"
-#include <SDL_timer.h>
+#include <SDL3/SDL_timer.h>
 
 extern cScreenGetInput*    g_GetInput;
 
@@ -317,7 +317,7 @@ void cWindowManager::DrawFocusRing()
     ring.Draw(focus->GetXPos(), focus->GetYPos(), focus->GetWidth(), focus->GetHeight(), GetTheme().ui_scale());
 }
 
-bool cWindowManager::HandleFocusKey(const SDL_Keysym& key)
+bool cWindowManager::HandleFocusKey(const sKeyPress& key)
 {
     if(m_WindowStack.empty()) return false;
     // keep the window alive: pressing a button may close it
@@ -326,13 +326,13 @@ bool cWindowManager::HandleFocusKey(const SDL_Keysym& key)
     bool usable = focus && !focus->IsHidden() && !focus->IsDisabled();
 
     if(key.sym == SDLK_TAB) {
-        if(window->OnTabKey((key.mod & KMOD_SHIFT) != 0)) {
+        if(window->OnTabKey((key.mod & SDL_KMOD_SHIFT) != 0)) {
             m_FocusVisible = false;
             return true;
         }
         // the first Tab shows where the focus is, e.g. on the list a screen opened with; the next ones move it
         if(!(usable && !m_FocusVisible)) {
-            window->TabFocus((key.mod & KMOD_SHIFT) != 0);
+            window->TabFocus((key.mod & SDL_KMOD_SHIFT) != 0);
         }
         // focusing a text field with fixed options opens a choice window; that one shows no ring
         m_FocusVisible = !m_WindowStack.empty() && m_WindowStack.back() == window && window->GetFocusedWidget();
@@ -455,7 +455,7 @@ cUIKit& cWindowManager::GetUIKit()
     return *m_UIKit;
 }
 
-void cWindowManager::OnKeyEvent(SDL_Keysym key, bool down)
+void cWindowManager::OnKeyEvent(sKeyPress key, bool down)
 {
     bool modifier = false;
     if(key.scancode == SDL_SCANCODE_RCTRL || key.scancode == SDL_SCANCODE_LCTRL) {
@@ -651,14 +651,14 @@ std::shared_ptr<cModalWindow> cWindowManager::GetModalWindow() {
 
 void cWindowManager::EnableTextInput() {
     if(m_TextInputEnabled == 0)
-        SDL_StartTextInput();
+        SDL_StartTextInput(GetGraphics().GetSdlWindow());
     m_TextInputEnabled += 1;
 }
 
 void cWindowManager::DisableTextInput() {
     m_TextInputEnabled -= 1;
     if(m_TextInputEnabled == 0)
-        SDL_StopTextInput();
+        SDL_StopTextInput(GetGraphics().GetSdlWindow());
 }
 
 bool cWindowManager::IsCtrlHeld() const {

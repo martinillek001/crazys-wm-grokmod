@@ -55,7 +55,7 @@ public:
     void load(cWindowManager* root) override;
     void process() override;
     void Draw(const CGraphics& gfx) override;
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;
 

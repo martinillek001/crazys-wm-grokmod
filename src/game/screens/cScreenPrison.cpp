@@ -125,7 +125,7 @@ void cScreenPrison::setup_callbacks()
     SetButtonCallback(m_SendBackBtn_id, [this]() { send_back(); });
 
     SetListBoxSelectionCallback(m_PrisonList_id, [this](int sel) { selection_change(sel); });
-    SetListBoxHotKeys(m_PrisonList_id, SDLK_a,  SDLK_d);
+    SetListBoxHotKeys(m_PrisonList_id, SDLK_A,  SDLK_D);
 }
 
 void cScreenPrison::selection_change(int selection)
@@ -435,11 +435,11 @@ void cScreenPrison::UpdateWindow(int x, int y)
     m_Sheet->MouseMove(x, y);
 }
 
-void cScreenPrison::OnKeyPress(SDL_Keysym keysym)
+void cScreenPrison::OnKeyPress(sKeyPress keysym)
 {
     // S: the next page of the sheet; Shift+S: the job ratings
-    if (keysym.sym == SDLK_s) {
-        if (keysym.mod & KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
+    if (keysym.sym == SDLK_S) {
+        if (keysym.mod & SDL_KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
         else m_Sheet->NextPage();
         MarkKeyHandled();
         return;

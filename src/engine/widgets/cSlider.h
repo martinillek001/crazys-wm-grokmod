@@ -91,7 +91,7 @@ public:
     bool HandleClick(int x, int y, bool press) override;
     void HandleMouseMove(bool over, int x, int y) override;
     bool HandleMouseWheel(bool down) override;
-    bool HandleKeyPress(SDL_Keysym key) override;
+    bool HandleKeyPress(sKeyPress key) override;
     bool HandleSetFocus(bool focus) override;
     bool CanTakeFocus() const override { return true; }
 

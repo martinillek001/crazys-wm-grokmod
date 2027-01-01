@@ -494,8 +494,8 @@ bool cOfficeView::Wheel(int x, int y, bool down) {
     return false;
 }
 
-bool cOfficeView::Key(const SDL_Keysym& key) {
-    if (key.mod & (KMOD_CTRL | KMOD_ALT)) return false;
+bool cOfficeView::Key(const sKeyPress& key) {
+    if (key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)) return false;
     switch (key.sym) {
         case SDLK_UP:
             if (m_Content.alerts.empty()) return false;

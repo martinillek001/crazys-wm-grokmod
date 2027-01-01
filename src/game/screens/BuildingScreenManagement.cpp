@@ -164,12 +164,12 @@ void IBuildingScreenManagement::set_ids() {
     SetButtonCallback(sellslave_id, [this](){  fire_girls(); });
 
     // the jobs are changed in the table: a click on a job cell opens the job list, the keys work on the active shift
-    AddKeyCallback(SDLK_z, [this]() { SetShift(SHIFT_DAY); });
-    AddKeyCallback(SDLK_c, [this]() { SetShift(SHIFT_NIGHT); });
-    AddKeyCallback(SDLK_e, [this]() { step_job(-1); });
-    AddKeyCallback(SDLK_q, [this]() { step_job(1); });
-    AddKeyCallback(SDLK_w, [this]() { step_job_type(-1); });
-    AddKeyCallback(SDLK_s, [this]() { step_job_type(1); });
+    AddKeyCallback(SDLK_Z, [this]() { SetShift(SHIFT_DAY); });
+    AddKeyCallback(SDLK_C, [this]() { SetShift(SHIFT_NIGHT); });
+    AddKeyCallback(SDLK_E, [this]() { step_job(-1); });
+    AddKeyCallback(SDLK_Q, [this]() { step_job(1); });
+    AddKeyCallback(SDLK_W, [this]() { step_job_type(-1); });
+    AddKeyCallback(SDLK_S, [this]() { step_job_type(1); });
     AddKeyCallback(SDLK_RETURN, [this]() {
         int row = GetSelectedItemFromList(girllist_id);
         if (row >= 0) open_job_picker(row, Day0Night1);
@@ -179,7 +179,7 @@ void IBuildingScreenManagement::set_ids() {
     SetListBoxDoubleClickCallback(girllist_id, [this](int sel){
         ViewSelectedGirl();
     });
-    SetListBoxHotKeys(girllist_id, g_AltKeys ? SDLK_a : SDLK_UP, g_AltKeys ? SDLK_d : SDLK_DOWN);
+    SetListBoxHotKeys(girllist_id, g_AltKeys ? SDLK_A : SDLK_UP, g_AltKeys ? SDLK_D : SDLK_DOWN);
 
     IListBox* table = GetListBox(girllist_id);
     table->SetCellClickCallback([this](int row, const std::string& column) {
@@ -416,7 +416,7 @@ cJobManager& IBuildingScreenManagement::job_manager()
     return g_Game->job_manager();
 }
 
-void IBuildingScreenManagement::OnKeyPress(SDL_Keysym keysym)
+void IBuildingScreenManagement::OnKeyPress(sKeyPress keysym)
 {
     // the open job list takes all keys, so that typing filters it
     if (m_JobPicker->IsOpen()) {
@@ -637,7 +637,7 @@ cScreenArenaManagement::cScreenArenaManagement() :
 void cScreenArenaManagement::set_ids()
 {
     IBuildingScreenManagement::set_ids();
-    SetButtonHotKey(get_id("LeagueButton"), SDLK_l);
+    SetButtonHotKey(get_id("LeagueButton"), SDLK_L);
 }
 
 // --------------------------------------------------------------------
@@ -731,5 +731,5 @@ cScreenTheatreManagement::cScreenTheatreManagement() :
 void cScreenTheatreManagement::set_ids()
 {
     IBuildingScreenManagement::set_ids();
-    SetButtonHotKey(get_id("RepertoireButton"), SDLK_r);
+    SetButtonHotKey(get_id("RepertoireButton"), SDLK_R);
 }

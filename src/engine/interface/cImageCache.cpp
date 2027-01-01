@@ -34,9 +34,9 @@
 #include <cassert>
 #include <utility>
 
-#include <SDL.h>
-#include <SDL_image.h>
-#include <SDL_ttf.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -82,9 +82,9 @@ cSurface cImageCache::CreateSurface(int width, int height, sColor color, bool tr
     // checking here.
     auto sf = CreateSDLSurface(width, height, transparent);
     if(transparent)
-        SDL_FillRect(sf.get(), nullptr, SDL_MapRGBA(sf->format, color.r, color.g, color.b, SDL_ALPHA_TRANSPARENT));
+        SDL_FillSurfaceRect(sf.get(), nullptr, SDL_MapSurfaceRGBA(sf.get(), color.r, color.g, color.b, SDL_ALPHA_TRANSPARENT));
     else
-        SDL_FillRect(sf.get(), nullptr, SDL_MapRGB(sf->format, color.r, color.g, color.b));
+        SDL_FillSurfaceRect(sf.get(), nullptr, SDL_MapSurfaceRGB(sf.get(), color.r, color.g, color.b));
 
     return AddToCache(std::move(key), std::move(sf), std::move(fake_name));
 }
@@ -98,19 +98,17 @@ cSurface cImageCache::LoadDefaultSize(std::string filename, bool transparent) {
     } else {
         auto loaded = surface_ptr_t{IMG_Load(filename.c_str())};
         if (!loaded) {
-            throw std::runtime_error("Could not load image '" + filename + "': " + IMG_GetError());
+            throw std::runtime_error("Could not load image '" + filename + "': " + SDL_GetError());
         }
 
         // convert everything to 32 bit pixel format
-        if(loaded->format->BitsPerPixel != 32) {
-            loaded.reset(SDL_ConvertSurfaceFormat(loaded.get(), SDL_PIXELFORMAT_ARGB8888, 0));
+        if(SDL_BITSPERPIXEL(loaded->format) != 32) {
+            loaded.reset(SDL_ConvertSurface(loaded.get(), SDL_PIXELFORMAT_ARGB8888));
         }
         ++m_ImageLoadCount;
 
         // set blend mode based on transparency
-        SDL_BlendMode mode;
-        SDL_GetSurfaceBlendMode(loaded.get(), &mode);
-        int status = SDL_SetSurfaceBlendMode(loaded.get(), transparent ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
+        SDL_SetSurfaceBlendMode(loaded.get(), transparent ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
 
         return AddToCache(std::move(key), std::move(loaded), std::move(filename));
     }
@@ -204,25 +202,25 @@ surface_ptr_t cImageCache::RawResize(SDL_Surface* source, int width, int height)
     auto target = CreateSDLSurface(width, height, true);
     SDL_Rect inp{0, 0, source->w, source->h};
     SDL_Rect tgt{0, 0, target->w, target->h};
-    if (source->format->format != target->format->format) {
+    if (source->format != target->format) {
         // First adapt pixel format, then scale
         auto intermed = CreateSDLSurface(source->w, source->h, true);
-        if (SDL_BlitSurface(source, &inp, intermed.get(), nullptr)) {
+        if (!SDL_BlitSurface(source, &inp, intermed.get(), nullptr)) {
             g_LogFile.error("interface", "Could not adapt pixel format: ", SDL_GetError());
         };
 
-        if (SDL_BlitScaled(intermed.get(), &inp, target.get(), &tgt)) {
+        if (!SDL_BlitSurfaceScaled(intermed.get(), &inp, target.get(), &tgt, SDL_SCALEMODE_NEAREST)) {
             g_LogFile.error("interface", "Could not scale surface: ", SDL_GetError());
         }
     } else {
         // Scale directly
-        if (SDL_BlitScaled(source, &inp, target.get(), &tgt)) {
+        if (!SDL_BlitSurfaceScaled(source, &inp, target.get(), &tgt, SDL_SCALEMODE_NEAREST)) {
             g_LogFile.error("interface", "Could not scale surface: ", SDL_GetError());
         }
     }
-    SDL_BlendMode mode = SDL_BLENDMODE_INVALID;
-    assert(SDL_GetSurfaceBlendMode(source, &mode) == 0);
-    assert(SDL_SetSurfaceBlendMode(target.get(), mode) == 0);
+    SDL_BlendMode mode = SDL_BLENDMODE_BLEND;
+    SDL_GetSurfaceBlendMode(source, &mode);
+    SDL_SetSurfaceBlendMode(target.get(), mode);
     m_ImageResizeCount++;
     return target;
 }
@@ -309,7 +307,7 @@ surface_ptr_t cImageCache::CreateSDLSurface(int width, int height, bool transpar
         throw std::logic_error("Invalid size specified for SDLSurface");
     }
     m_ImageCreateCount++;
-    auto sf = SDL_CreateRGBSurface(0, width, height, 32, 0xFF000000, 0x00FF0000, 0x0000FF00, 0x000000FF);
+    auto sf = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGBA8888);
     if(!sf) {
         throw std::runtime_error("Could not create SDL surface");
     }
@@ -322,7 +320,7 @@ surface_ptr_t cImageCache::CreateSDLSurface(int width, int height, bool transpar
 surface_ptr_t cImageCache::CloneSDLSurface(SDL_Surface * sf)
 {
     m_ImageCreateCount++;
-    return surface_ptr_t{SDL_ConvertSurface(sf, sf->format, sf->flags)};
+    return surface_ptr_t{SDL_DuplicateSurface(sf)};
 }
 
 cSurface cImageCache::FillRect(const cSurface& source, SDL_Rect area, sColor color)
@@ -332,7 +330,7 @@ cSurface cImageCache::FillRect(const cSurface& source, SDL_Rect area, sColor col
     // make a copy of the old surface
     auto target = CloneSDLSurface(raw.surface());
     // draw the rect
-    SDL_FillRect(target.get(), &area, SDL_MapRGB(raw.surface()->format, color.r, color.g, color.b));
+    SDL_FillSurfaceRect(target.get(), &area, SDL_MapSurfaceRGB(target.get(), color.r, color.g, color.b));
 
     // and create a new cache entry
     std::stringstream name;
@@ -529,15 +527,14 @@ cAnimatedSurface cImageCache::LoadFfmpeg(std::string movie, sLoadImageParams par
         // create SDL surface from image data
         m_ImageCreateCount++;
         // this does not create a copy of the data!
-        auto sf = SDL_CreateRGBSurfaceFrom(frame.Data, frame.Width, frame.Height, 32, frame.Wrap,
-                                           0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
+        auto sf = SDL_CreateSurfaceFrom(frame.Width, frame.Height, SDL_PIXELFORMAT_RGBA32, frame.Data, frame.Wrap);
         if(!sf) {
             throw std::runtime_error("Could not create SDL surface");
         }
         // but this does
-        auto surface_ptr = surface_ptr_t(SDL_ConvertSurfaceFormat(sf, SDL_PIXELFORMAT_ARGB8888, 0));
+        auto surface_ptr = surface_ptr_t(SDL_ConvertSurface(sf, SDL_PIXELFORMAT_ARGB8888));
         SDL_SetSurfaceBlendMode(surface_ptr.get(), SDL_BLENDMODE_BLEND);
-        SDL_FreeSurface(sf);
+        SDL_DestroySurface(sf);
 
         name << movie << "@" << frame_num;
         auto surface = AddToCache(sImageCacheKey{std::move(name.str()), frame.Width, frame.Height, false},
@@ -593,11 +590,11 @@ cSurface cImageCache::CreateTextSurface(TTF_Font* font, std::string text, sColor
 {
     assert(font);
     // the face names keep texts in different fonts of the same height apart
-    const char* family = TTF_FontFaceFamilyName(font);
-    const char* style = TTF_FontFaceStyleName(font);
+    const char* family = TTF_GetFontFamilyName(font);
+    const char* style = TTF_GetFontStyleName(font);
     std::string id = text + color.to_hex() + std::to_string(TTF_GetFontStyle(font)) +
                      (family ? family : "") + (style ? style : "");
-    sImageCacheKey key{id, -1, TTF_FontHeight(font), antialias};
+    sImageCacheKey key{id, -1, TTF_GetFontHeight(font), antialias};
     auto           lookup = m_SurfaceCache.find(key);
     if(lookup != m_SurfaceCache.end()) {
         // otherwise, return from cache
@@ -605,9 +602,9 @@ cSurface cImageCache::CreateTextSurface(TTF_Font* font, std::string text, sColor
         return cSurface{lookup->second, m_GFX};
     }
 
-    auto sdlColor = SDL_Color{color.r, color.g, color.b, 0};
-    auto new_image = antialias ? TTF_RenderUTF8_Blended(font, text.c_str(), sdlColor)
-                               : TTF_RenderUTF8_Solid(font, text.c_str(), sdlColor);
+    auto sdlColor = SDL_Color{color.r, color.g, color.b, 255};
+    auto new_image = antialias ? TTF_RenderText_Blended(font, text.c_str(), text.size(), sdlColor)
+                               : TTF_RenderText_Solid(font, text.c_str(), text.size(), sdlColor);
     if(new_image)
         return AddToCache(std::move(key), surface_ptr_t{new_image}, std::move(text));
     else
@@ -618,7 +615,7 @@ cImageCache::cImageCache(CGraphics* gfx) : m_GFX(gfx) {
 }
 
 void SDLDeleter::operator()(SDL_Surface * surface) const {
-    SDL_FreeSurface(surface);
+    SDL_DestroySurface(surface);
 }
 
 void SDLDeleter::operator()(SDL_Texture* texture) const {
@@ -645,7 +642,7 @@ cCachedSurface::cCachedSurface(surface_ptr_t surface, std::string name) :
 
 size_t cCachedSurface::bytes() const
 {
-    return m_Surface->w * m_Surface->h * m_Surface->format->BytesPerPixel;
+    return m_Surface->w * m_Surface->h * SDL_BYTESPERPIXEL(m_Surface->format);
 }
 
 SDL_Surface* cCachedSurface::surface() const
@@ -653,9 +650,30 @@ SDL_Surface* cCachedSurface::surface() const
     return m_Surface.get();
 }
 
+namespace {
+    /// SDL 3.4 keeps the static textures of its software renderer run-length encoded, and one that is drawn in its own
+    /// size, scaled and cut off by a clip rectangle can lose its pixels: from then on, nothing is drawn at all.
+    /// Streaming textures are kept as they are. The software renderer is used where there is no graphics card, and in the tests.
+    SDL_Texture* create_software_texture(SDL_Renderer* renderer, SDL_Surface* surface) {
+        surface_ptr_t pixels{SDL_ConvertSurface(surface, SDL_PIXELFORMAT_ARGB8888)};
+        if(!pixels) return nullptr;
+        SDL_Texture* texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                                                 pixels->w, pixels->h);
+        if(!texture) return nullptr;
+        SDL_UpdateTexture(texture, nullptr, pixels->pixels, pixels->pitch);
+        SDL_BlendMode mode = SDL_BLENDMODE_BLEND;
+        SDL_GetSurfaceBlendMode(surface, &mode);
+        SDL_SetTextureBlendMode(texture, mode);
+        return texture;
+    }
+}
+
 SDL_Texture* cCachedSurface::texture(SDL_Renderer* renderer) const {
     if(!m_Texture) {
-        const_cast<texture_ptr_t&>(m_Texture).reset(SDL_CreateTextureFromSurface(renderer, m_Surface.get()));
+        const char* name = SDL_GetRendererName(renderer);
+        const bool software = name && std::string(name) == SDL_SOFTWARE_RENDERER;
+        const_cast<texture_ptr_t&>(m_Texture).reset(software ? create_software_texture(renderer, m_Surface.get())
+                                                             : SDL_CreateTextureFromSurface(renderer, m_Surface.get()));
     }
     return m_Texture.get();
 }

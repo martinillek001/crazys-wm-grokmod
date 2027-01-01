@@ -215,7 +215,7 @@ bool cChoice::HandleMouseWheel(bool down) {
     return true;
 }
 
-bool cChoice::HandleKeyPress(SDL_Keysym key) {
+bool cChoice::HandleKeyPress(sKeyPress key) {
     if (key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER)
     {
         // nothing is chosen yet: mark the first entry, so that a second Enter takes it. (The answer used to be -1, which

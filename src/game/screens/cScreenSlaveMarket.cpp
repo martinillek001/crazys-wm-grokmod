@@ -73,10 +73,10 @@ void cScreenSlaveMarket::setup_callbacks()
     SetButtonCallback(m_ShowMoreBtn_id, [this]() { m_Sheet->NextPage(); });
 
     SetListBoxSelectionCallback(m_SlaveList_id, [this](int sel) { change_selected_girl(sel); });
-    SetListBoxHotKeys(m_SlaveList_id, SDLK_a, SDLK_d);
+    SetListBoxHotKeys(m_SlaveList_id, SDLK_A, SDLK_D);
 
-    AddKeyCallback(SDLK_s, [this](){
-        if (is_ctrl_held() || (SDL_GetModState() & KMOD_SHIFT)) m_Sheet->SetPage(SHEET_JOBS);
+    AddKeyCallback(SDLK_S, [this](){
+        if (is_ctrl_held() || (SDL_GetModState() & SDL_KMOD_SHIFT)) m_Sheet->SetPage(SHEET_JOBS);
         else m_Sheet->NextPage();
         return true;
     });
