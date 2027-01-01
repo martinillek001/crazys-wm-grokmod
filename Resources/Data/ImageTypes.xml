@@ -425,6 +425,14 @@
         <Description>She is working with animals.</Description>
         <Fallback>farm</Fallback>
     </Type>
+    <Type Name="race">
+        <Display>Race</Display>
+        <Description>She drives a racing chariot, or stands in it with the reins in her hands.</Description>
+        <Fallback Cost="50">sport</Fallback>
+        <Fallback Cost="75">herd</Fallback>
+        <Fallback Cost="150">combat</Fallback>
+        <Fallback Cost="150">profile</Fallback>
+    </Type>
     <Type Name="advertise">
         <Display>Advertise</Display>
 		<Description>Publicly advertising. Images similar to strip but public.</Description>

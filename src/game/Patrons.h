@@ -70,6 +70,7 @@ namespace patrons {
         EFetish Fetish = EFetish::NONE;
         int Rough = 0;                              ///< how rough he likes the bed, 0 to 3
         std::vector<int> Fighters;                  ///< the styles he likes to watch in the arena (gladiators::EStyle)
+        std::vector<int> Drivers;                   ///< the ways of driving he likes in the races (races::EWay)
         int Budget = 0;                             ///< gold a week for a girl of grade A at satisfaction 50
         std::string Intro;                          ///< the first words of his offer
     };

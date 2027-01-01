@@ -702,7 +702,10 @@ namespace screens {
             int m_OwnRaceList_id     = -1;
             int m_PeaceBtn_id        = -1;
             int m_QualificationBtn_id = -1;
+            int m_RaceContractBtn_id = -1;
             int m_RaceList_id        = -1;
+            int m_RacePeaceBtn_id    = -1;
+            int m_RaceRetireBtn_id   = -1;
             int m_RacesBtn_id        = -1;
             int m_RetireBtn_id       = -1;
             int m_ScoutBtn_id        = -1;

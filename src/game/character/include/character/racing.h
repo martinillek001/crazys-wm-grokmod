@@ -28,6 +28,7 @@ struct sRacing {
     int Effort = 0;             ///< races::EEffort
     int Races = 0;
     int Wins = 0;
+    bool Retired = false;       ///< she has ended her career on the track
 
     void save(tinyxml2::XMLElement& girl) const;
     void load(const tinyxml2::XMLElement& girl);

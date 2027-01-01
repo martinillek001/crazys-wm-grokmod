@@ -22,6 +22,7 @@
 #include "Audience.h"
 #include "Family.h"
 #include "IGame.h"
+#include "Races.h"
 #include "Establishment.h"
 #include "Feasts.h"
 #include "Factions.h"
@@ -146,6 +147,10 @@ std::vector<sPatron> load(const tinyxml2::XMLElement& root) {
         std::istringstream styles(el.Attribute("Fighters") ? el.Attribute("Fighters") : "");
         for (std::string word; styles >> word;) {
             if (const int style = gladiators::style_from(word.c_str()); style >= 0) p.Fighters.push_back(style);
+        }
+        std::istringstream ways(el.Attribute("Drivers") ? el.Attribute("Drivers") : "");
+        for (std::string word; ways >> word;) {
+            if (const int way = races::way_from(word); way >= 0) p.Drivers.push_back(way);
         }
         if (const auto* evenings = el.FirstChildElement("Evenings")) {
             for (int i = 0; i < NUM_EVENINGS; ++i) p.Weights[i] = evenings->IntAttribute(EVENING_KEYS[i], 0);

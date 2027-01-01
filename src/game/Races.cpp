@@ -20,15 +20,22 @@
 #include <numeric>
 #include <sstream>
 #include <tinyxml2.h>
+#include "ArenaBusiness.h"
+#include "CLog.h"
+#include "Factions.h"
 #include "IGame.h"
+#include "Patrons.h"
 #include "Stable.h"
 #include "Stamina.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
+#include "cGold.h"
 #include "cRival.h"
 #include "character/cGirlPool.h"
 #include "character/sGirl.h"
 #include "interface/constants.h"
+#include "traits/ids.h"
+#include "utils/DirPath.h"
 #include "xml/util.h"
 
 extern cRng g_Dice;
@@ -44,8 +51,6 @@ namespace {
     constexpr double TOWN_HORSES[] = {75, 68, 60, 49}, HORSES_SPREAD = 4;
     constexpr double TOWN_CHARIOT[] = {7, 5, 3, 1}, TOWN_HARMONY[] = {4.5, 4, 3, 1.5};
     constexpr double PARTS_SPREAD = 5;
-    constexpr int FAVOURITES = 9;                           ///< in the first gold league, a little better than the others
-    constexpr double FAVOURITE_SKILLS = 4;
     constexpr int STAYS = 75;                               ///< percent a week, for a candidate who should give up
     constexpr int RETIRE = 2;                               ///< women of the town who leave the leagues after a season
 
@@ -84,15 +89,6 @@ namespace {
         bool& m_Rolling;
         const bool m_Outer;
     };
-
-    /// The same woman for the league of the fights, which knows where every girl is.
-    league::sFighter as_fighter(const sRacer& racer) {
-        league::sFighter result;
-        result.Kind = racer.Girl ? league::EKind::GIRL : league::EKind::WOMAN;
-        result.Girl = racer.Girl;
-        result.Owner = racer.Owner;
-        return result;
-    }
 
     void center(std::array<double, PARTS>& parts) {
         const double mean = std::accumulate(parts.begin(), parts.end(), 0.0) / PARTS;
@@ -133,6 +129,11 @@ const sWayData& data(int way) {
         {"inside", "takes the inside track", "a driver of the inside track", "in the turns", "She shuts the way of whoever follows.", FOLLOWS},
         {"finishes", "waits for the finish", "a finisher", "on the home straight", "She passes the inside track on the outside.", INSIDE}};
     return all[std::clamp<int>(way, LEADS, FINISHER)];
+}
+
+int way_from(const std::string& name) {
+    for (int way = 0; way < NUM_WAYS; ++way) if (name == data(way).Name) return way;
+    return -1;
 }
 
 const char* effort_name(int effort) { return effort < 0 ? "careful" : effort > 0 ? "all out" : "normal"; }
@@ -292,6 +293,7 @@ bool planned(const sGirl& girl) {
 }
 
 std::string why_not_race(const sGirl& girl) {
+    if (girl.m_Racing.Retired) return "${name} has ended her career on the track. She does not race any more.";
     return gladiators::is_fight(stamina::planned(girl, true)) ? "${name} fights at night. A woman of the arena either races or fights." : "";
 }
 
@@ -301,7 +303,36 @@ std::string why_not_fight(const sGirl& girl) {
 
 double sRacer::average() const { return average_of(Form); }
 
-int sRacer::rating() const { return std::accumulate(Seasons.begin(), Seasons.end(), 0); }
+const std::vector<sStar>& stars() {
+    static const std::vector<sStar> all = [] {
+        std::vector<sStar> result;
+        try {
+            const auto doc = LoadXMLDocument((DirPath() << "Resources" << "Data" << "RaceStars.xml").str());
+            for (const auto& el : IterateChildElements(*doc->RootElement(), "Star")) {
+                sStar star;
+                auto& racer = star.Racer;
+                league::load_star(el, racer, star);
+                racer.Horses = el.DoubleAttribute("Horses", TOWN_HORSES[GOLD]);
+                racer.Chariot = el.DoubleAttribute("Chariot", TOWN_CHARIOT[GOLD]);
+                racer.Harmony = el.DoubleAttribute("Harmony", TOWN_HARMONY[GOLD]);
+                std::istringstream parts(el.Attribute("Parts") ? el.Attribute("Parts") : "");
+                for (double& part : racer.Parts) parts >> part;
+                center(racer.Parts);
+                if (racer.Name.empty()) g_LogFile.error("arena", "A star of the races has no name.");
+                else result.push_back(std::move(star));
+            }
+        } catch (std::exception& error) {
+            g_LogFile.error("arena", "Can not read the stars of the races: ", error.what());
+        }
+        return result;
+    }();
+    return all;
+}
+
+const sStar* star(const std::string& name) {
+    const auto found = std::find_if(stars().begin(), stars().end(), [&](const sStar& one) { return one.Racer.Name == name; });
+    return found == stars().end() ? nullptr : &*found;
+}
 
 std::string heat_name(int league, int heat) {
     if (heat == 0 && league < QUALIFICATION) return "the main race";
@@ -317,11 +348,11 @@ const char* place_name(int place) {
 // ---------------------------------------------------------------------------------------------------------------------
 //  Who is who
 // ---------------------------------------------------------------------------------------------------------------------
-league::EOwner cRaces::owner(const sRacer& racer) const { return g_Game->league().owner(as_fighter(racer)); }
+league::EOwner cRaces::owner(const sRacer& racer) const { return g_Game->league().owner(racer); }
 
-std::string cRaces::owner_text(const sRacer& racer) const { return g_Game->league().owner_text(as_fighter(racer)); }
+std::string cRaces::owner_text(const sRacer& racer) const { return g_Game->league().owner_text(racer); }
 
-sGirl* cRaces::girl(const sRacer& racer) const { return racer.Girl ? g_Game->league().girl(as_fighter(racer)) : nullptr; }
+sGirl* cRaces::girl(const sRacer& racer) const { return racer.Girl ? g_Game->league().girl(racer) : nullptr; }
 
 sRacer* cRaces::get(int id) {
     const auto found = m_Racers.find(id);
@@ -505,6 +536,7 @@ void cRaces::reset() {
     m_Racers.clear();
     m_NextId = 1;
     m_Played = false;
+    m_Stars = false;
     m_Results.clear();
     m_Big = {};
     m_News.clear();
@@ -516,18 +548,66 @@ void cRaces::reset() {
 /// The races begin when somebody wants to know about them, in a new game or in one from before them.
 void cRaces::start() {
     g_Game->league().fighters();        // the league of the fights counts the rounds
-    if (!m_Racers.empty()) return;
-    const sRaceDice dice(m_Dice, m_Rolling);
-    for (int i = 0; i < FAVOURITES; ++i) {
-        auto& best = newcomer(GOLD);
-        best.Skills = std::min(98.0, best.Skills + FAVOURITE_SKILLS);
+    if (!m_Racers.empty()) {
+        stars_come();
+        return;
     }
+    const sRaceDice dice(m_Dice, m_Rolling);
+    stars_come();
     rivals_enter(true);
     for (int league = GOLD; league < QUALIFICATION; ++league) {
         for (int women = static_cast<int>(sorted(league).size()); women < PLACES[league]; ++women) newcomer(league);
     }
     for (int i = 0; i < LEAST_CANDIDATES; ++i) newcomer(QUALIFICATION);
     sign_up();
+    g_Game->league().transfers().all_racers_have_wishes(m_Racers);
+}
+
+void cRaces::stars_come() {
+    if (m_Stars) return;
+    m_Stars = true;
+    const bool first = m_Racers.empty();
+    // somebody may have one of them from a time when she fought
+    const auto known = [&](const std::string& name) {
+        for (const auto& [id, fighter] : g_Game->league().fighters()) if (fighter.Name == name) return true;
+        return std::any_of(m_Racers.begin(), m_Racers.end(), [&](const auto& entry) { return entry.second.Name == name; });
+    };
+    std::vector<sRacer*> places;
+    for (int league = GOLD; league < QUALIFICATION; ++league) {
+        for (auto* racer : sorted(league)) if (!racer->Girl) places.push_back(racer);
+    }
+    std::size_t next = 0;
+    for (const auto& star : stars()) {
+        if (known(star.Racer.Name)) continue;
+        if (first) {
+            if (static_cast<int>(sorted(GOLD).size()) < PLACES[GOLD]) add(star.Racer, GOLD);
+            continue;
+        }
+        if (next == places.size()) break;
+        // she keeps the points of the woman who makes way for her
+        auto& place = *places[next++];
+        auto racer = star.Racer;
+        racer.Id = place.Id;
+        racer.League = place.League;
+        racer.Points = place.Points;
+        racer.Places = place.Places;
+        racer.Form = place.Form;
+        racer.Seasons = place.Seasons;
+        racer.RacedWeek = place.RacedWeek;
+        place = std::move(racer);
+    }
+    if (!first) g_Game->league().transfers().all_racers_have_wishes(m_Racers);
+}
+
+void cRaces::becomes_record(sRacer& racer, const sGirl& girl) {
+    const auto* famous = racer.Star ? star(racer.Name) : nullptr;
+    racer.Skills = skills(girl);
+    racer.Experience = girl.m_Racing.Experience;
+    racer.Parts = parts(girl);
+    racer.Effort = girl.m_Racing.Effort;
+    racer.Horses = famous ? famous->Racer.Horses : TOWN_HORSES[racer.League];
+    racer.Chariot = famous ? famous->Racer.Chariot : TOWN_CHARIOT[racer.League];
+    racer.Harmony = famous ? famous->Racer.Harmony : TOWN_HARMONY[racer.League];
 }
 
 void cRaces::rivals_enter(bool first) {
@@ -599,6 +679,19 @@ void cRaces::drop_gone() {
     for (auto it = m_Racers.begin(); it != m_Racers.end();) {
         const auto whose = owner(it->second);
         bool leaves = whose == league::EOwner::GONE;
+        if (const auto* famous = leaves && it->second.Star ? star(it->second.Name) : nullptr) {
+            // she goes on alone
+            auto& racer = it->second;
+            racer.Girl = 0;
+            racer.Skills = famous->Racer.Skills;
+            racer.Experience = famous->Racer.Experience;
+            racer.Parts = famous->Racer.Parts;
+            racer.Horses = famous->Racer.Horses;
+            racer.Chariot = famous->Racer.Chariot;
+            racer.Harmony = famous->Racer.Harmony;
+            racer.Terms.left_player();
+            leaves = false;
+        }
         if (whose == league::EOwner::PLAYER) {
             const auto& her = *girl(it->second);
             leaves = !planned(her) && league::planned(her);         // she fights now
@@ -656,7 +749,7 @@ void cRaces::learn(sRacer& racer, int place) {
     double& known = her ? her->m_Racing.Experience : racer.Experience;
     known = std::min(100.0, known + experience_gain(known, place));
     racer.RacedWeek = this_week();
-    ++racer.Races;
+    ++racer.Starts;
     racer.Wins += place == 0;
     if (!her) return;
     ++her->m_Racing.Races;
@@ -720,6 +813,7 @@ void cRaces::round(const league::Present* present) {
     // who is wounded or does not come makes way for somebody from the qualification
     std::vector<sRacer*> candidates;
     for (auto* racer : sorted(QUALIFICATION)) if (comes(*racer, present)) candidates.push_back(racer);
+    auto& transfers = g_Game->league().transfers();
     const auto run_heat = [&](int league, int number, const std::vector<sRacer*>& women) {
         Field field;
         const auto race = heat(women, field);
@@ -747,10 +841,15 @@ void cRaces::round(const league::Present* present) {
                 result->Points = points;
                 result->First = girl(racer)->m_Racing.Races == 0;
                 result->Text = tell_race(women, field, race, who);
+                for (const auto* other : women) if (racer.Rival && other->Id == racer.Rival) result->Rival = other->Name;
+                for (int behind = 0; behind < FIELD; ++behind) {
+                    if (behind != place) transfers.fought(racer, *women[race.order()[behind]], behind > place, this_week());
+                }
             }
             learn(racer, place);
             hurt(racer, place, result);
         }
+        meet(women, race);
     };
     for (int league = GOLD; league < QUALIFICATION; ++league) {
         auto women = sorted(league);
@@ -836,6 +935,8 @@ void cRaces::big(const league::Present* present) {
                 }
                 if (round < 2 || place > 0) continue;
                 m_Big.Champion = racer.Name;
+                league.add_legend(league::sLegend::RACE_CHAMPION, -racer.Id, racer.full_name(),
+                                  std::string("won the big race of ") + league::organiser_name(m_Big.Organiser), note.Own[place]);
                 m_Big.Own = note.Own[place];
                 if (result) result->Champion = true;
             }
@@ -850,8 +951,13 @@ void cRaces::big(const league::Present* present) {
     }
     for (const auto& [id, result] : m_Results) {
         if (!result.Champion) continue;
-        for (const auto& [number, racer] : m_Racers) if (racer.Girl == id) league.thank(m_Big.Organiser, *girl(racer), "the big race");
+        for (auto& [number, racer] : m_Racers) {
+            if (racer.Girl != id) continue;
+            league.thank(m_Big.Organiser, *girl(racer), "the big race");
+            league.transfers().won_cup(racer, *girl(racer), this_week());
+        }
     }
+    league.double_laurel();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -918,7 +1024,7 @@ void cRaces::season_ends() {
     // some of the women of the town have had enough, and others come
     for (int i = 0; i < RETIRE; ++i) {
         std::vector<std::pair<int, int>> women;
-        for (const auto& [id, racer] : m_Racers) if (!racer.Girl && racer.League < QUALIFICATION) women.emplace_back(id, racer.League);
+        for (const auto& [id, racer] : m_Racers) if (!racer.Girl && !racer.Star && racer.League < QUALIFICATION) women.emplace_back(id, racer.League);
         if (women.empty()) break;
         const auto [id, league] = women[g_Dice.random(static_cast<int>(women.size()))];
         m_Racers.erase(id);
@@ -945,7 +1051,7 @@ void cRaces::week_end() {
         auto& racer = it->second;
         bool leaves = false;
         if (racer.League == QUALIFICATION && ++racer.Weeks >= league::PATIENCE) {
-            if (!racer.Girl) leaves = !g_Dice.percent(STAYS);
+            if (!racer.Girl) leaves = !racer.Star && !g_Dice.percent(STAYS);
             else if (owner(racer) == league::EOwner::PLAYER) leaves = this_week() - racer.RacedWeek > league::PATIENCE && !planned(*girl(racer));
         }
         it = leaves ? m_Racers.erase(it) : std::next(it);
@@ -961,6 +1067,180 @@ void cRaces::week_end() {
     rivals_enter(false);
     sign_up();
     refill();
+    stories();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The stories of the player's women
+// ---------------------------------------------------------------------------------------------------------------------
+namespace {
+    constexpr int NICKNAMES_EACH = 5;
+    /// What the crowd calls her, by her way of driving.
+    constexpr const char* NICKNAMES[NUM_WAYS][NICKNAMES_EACH] = {
+            {"the Arrow", "the Comet", "the First Light", "the Runaway", "the North Wind"},
+            {"the Shadow", "the Patient", "the Long Road", "the Grey Rider", "the Hawk"},
+            {"the Needle's Eye", "the Gatekeeper", "the Razor", "the Inner Line", "the Cat"},
+            {"the Late Storm", "the Last Word", "the Thunderbolt", "the Evening Star", "the Avalanche"},
+    };
+
+    const patrons::sPatron* noble(int index) { return patrons::cPatrons::patron(index); }
+}
+
+const sRacer* cRaces::rival(const sRacer& racer) const { return racer.Rival ? find(racer.Rival) : nullptr; }
+
+std::string cRaces::story(const sRacer& racer) const {
+    const auto* famous = racer.Star ? star(racer.Name) : nullptr;
+    return famous ? famous->Story : "";
+}
+
+/// What a race makes of each two women in it for each other, if one of them is the player's.
+void cRaces::meet(const std::vector<sRacer*>& women, const sRace& race) {
+    const auto& order = race.order();
+    for (int place = 0; place < FIELD; ++place) {
+        auto& racer = *women[order[place]];
+        if (owner(racer) != league::EOwner::PLAYER) continue;
+        for (int others = 0; others < FIELD; ++others) {
+            if (others == place) continue;
+            const auto& other = *women[order[others]];
+            auto& past = racer.Past[other.Id];
+            ++(place < others ? past.Wins : past.Losses);
+            const int lead = past.Wins - past.Losses;
+            if (racer.Rival == other.Id) {
+                racer.RivalWeek = this_week();
+                if (std::abs(lead) < RIVALS_SETTLED) continue;
+                racer.Rival = 0;
+                tell(lead > 0 ? racer.Name + " has left her rival " + other.Name + " behind for good. The quarrel is over."
+                              : other.Name + " has left her rival " + racer.Name + " behind for good. The quarrel is over.");
+            } else if (!racer.Rival && past.Wins + past.Losses >= RIVALS_FROM && std::min(past.Wins, past.Losses) >= RIVALS_BEATEN &&
+                       std::abs(lead) <= RIVALS_CLOSE && !std::count(racer.Terms.Friends.begin(), racer.Terms.Friends.end(), other.Id)) {
+                racer.Rival = other.Id;
+                racer.RivalWeek = this_week();
+                // two women of the player tell it once
+                if (other.Rival != racer.Id) {
+                    tell(racer.Name + " and " + other.Name + " have raced against each other " + std::to_string(past.Wins + past.Losses) +
+                         " times, and neither is the better one. They are rivals now, and the crowd pays a quarter more when both are in a race.");
+                }
+            }
+        }
+    }
+}
+
+int cRaces::patron_pay(const sRacer& racer) const {
+    const auto* patron = noble(racer.Patron);
+    if (!patron || racer.League > SILVER) return 0;
+    return static_cast<int>(std::lround(patron->Budget * league::PATRON_PAY[racer.League] / 1000.0)) * 10;
+}
+
+int cRaces::patrons_pay(cBuilding& building) {
+    int gold = 0;
+    building.girls().apply([&](sGirl& girl) {
+        const auto* racer = find(girl);
+        const int pay = racer ? patron_pay(*racer) : 0;
+        if (pay <= 0) return;
+        gold += pay;
+        girl.AddMessage("Her patron at the races, " + noble(racer->Patron)->Name + ", paid " + std::to_string(pay) + " gold for her this week.",
+                        EImageBaseType::PROFILE, EVENT_SUMMARY);
+    });
+    return gold;
+}
+
+void cRaces::find_patron(sRacer& racer) {
+    const auto& form = racer.Form;
+    if (racer.League > SILVER || form.size() < 3 || std::count_if(form.end() - 3, form.end(), [](char place) { return place <= '2'; }) < 2) return;
+    int patrons = 0;
+    std::vector<int> taken;
+    for (const auto& [id, other] : m_Racers) {
+        if (other.Patron < 0) continue;
+        ++patrons;
+        taken.push_back(other.Patron);
+    }
+    for (const auto& [id, fighter] : g_Game->league().fighters()) if (fighter.Patron >= 0) taken.push_back(fighter.Patron);
+    if (patrons >= (arena::any_has(arena::BOXES) ? 2 : 1) || !g_Dice.percent(league::PATRON_CHANCE)) return;
+    std::vector<int> fans;
+    for (int i = 0; i < static_cast<int>(patrons::all().size()); ++i) {
+        const auto& likes = noble(i)->Drivers;
+        if (std::count(likes.begin(), likes.end(), way(racer)) && !std::count(taken.begin(), taken.end(), i) && !g_Game->patrons().engaged(i)) fans.push_back(i);
+    }
+    if (fans.empty()) return;
+    racer.Patron = fans[g_Dice.random(static_cast<int>(fans.size()))];
+    tell(noble(racer.Patron)->Name + " likes the way in which " + racer.Name + " drives and has become her patron: " + std::to_string(patron_pay(racer)) +
+         " gold a week, as long as she stays in the gold or the silver league and is not the third or the last " + std::to_string(PATRON_BEHIND) + " times in a row.");
+}
+
+void cRaces::stories() {
+    for (auto& [id, racer] : m_Racers) {
+        if (owner(racer) != league::EOwner::PLAYER) {
+            // she has another owner now
+            racer.Patron = -1;
+            racer.Rival = 0;
+            racer.Past.clear();
+            continue;
+        }
+        sGirl& her = *girl(racer);
+        for (auto it = racer.Past.begin(); it != racer.Past.end();) it = m_Racers.count(it->first) ? std::next(it) : racer.Past.erase(it);
+        if (racer.Rival && !m_Racers.count(racer.Rival)) racer.Rival = 0;
+
+        if (racer.League <= SILVER) ++racer.HighWeeks;
+        if (racer.Nickname.empty() && (racer.League == GOLD || racer.HighWeeks >= league::NICKNAME_WEEKS)) {
+            racer.Nickname = NICKNAMES[way(racer)][gladiators::lot(her) % NICKNAMES_EACH];
+            her.fame(league::NICKNAME_FAME);
+            tell("The crowd of the races has given " + racer.Name + " a name of her own: " + racer.Nickname + ".");
+        }
+
+        if (racer.Patron < 0) {
+            find_patron(racer);
+            continue;
+        }
+        const std::string patron = noble(racer.Patron) ? noble(racer.Patron)->Name : "";
+        const auto& form = racer.Form;
+        const bool beaten = form.size() >= PATRON_BEHIND && std::all_of(form.end() - PATRON_BEHIND, form.end(), [](char place) { return place > '2'; });
+        if (patron.empty() || racer.League > SILVER || beaten) {
+            racer.Patron = -1;
+            tell(patron + " is no longer the patron of " + racer.Name + (beaten ? ": she was the third or the last " + std::to_string(PATRON_BEHIND) + " times in a row."
+                                                                                : ": she has gone down into the " + std::string(league::name(racer.League)) + "."));
+        } else if (!gladiators::wounded(her) && g_Dice.percent(league::PATRON_SHOW)) {
+            g_Game->factions().change(factions::EFaction::NOBILITY, league::PATRON_NOBILITY, "a drive with your racer");
+            her.fame(2);
+            tell(patron + " had " + racer.Name + " drive the guests of a ball through the park. The nobility liked it.");
+        }
+    }
+}
+
+std::string cRaces::why_not_retire(const sGirl& girl) const {
+    if (girl.m_Racing.Retired) return "She has ended her career.";
+    if (!find(girl)) return "She does not race in the league.";
+    const int experience = static_cast<int>(girl.m_Racing.Experience);
+    if (experience < league::RETIRE_FROM) {
+        return "A career ends with honours from an experience of " + std::to_string(league::RETIRE_FROM) + ". She has " + std::to_string(experience) + ".";
+    }
+    if (gladiators::wounded(girl)) return "She is wounded. Her last race has to wait.";
+    return "";
+}
+
+int cRaces::farewell(const sGirl& girl) const {
+    const auto* her = find(girl);
+    return her ? RETIRE_RACES * PAY[her->League][0] : 0;
+}
+
+std::string cRaces::retire(sGirl& girl) {
+    if (const auto why_not = why_not_retire(girl); !why_not.empty()) return why_not;
+    const auto& her = *get(girl);
+    const int gold = farewell(girl), id = her.Id;
+    g_Game->league().add_legend(league::sLegend::RACE_RETIRED, -id, her.full_name(), "retired from the " + std::string(league::name(her.League)) + " of the races, " +
+                                std::to_string(her.Wins) + " of " + std::to_string(her.Starts) + " won", true);
+    const std::string text = her.full_name() + " raced for the last time, and the whole town came to see it. It brought " + std::to_string(gold) +
+                             " gold, and her name is in the hall of fame. Her horses go back to your stables. Now she can be the announcer of your arena, "
+                             "a guard, your own bodyguard, or a recruiter.";
+    m_Racers.erase(id);
+    for (auto& [other, racer] : m_Racers) if (racer.Rival == id) racer.Rival = 0;
+    g_Game->gold().misc_credit(gold);
+    g_Game->stable().release(girl);
+    girl.fame(league::RETIRE_FAME);
+    girl.gain_trait(traits::ARENA_LEGEND);
+    girl.m_Racing.Retired = true;
+    girl.m_Gladiator.Retired = true;            // the town treats her like a veteran of the sand
+    if (girl.m_DayJob == JOB_RACER) girl.m_DayJob = JOB_RESTING;
+    return text;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -986,6 +1266,7 @@ namespace {
 void cRaces::save(tinyxml2::XMLElement& el) const {
     if (m_Racers.empty()) return;
     el.SetAttribute("NextId", m_NextId);
+    if (m_Stars) el.SetAttribute("Stars", true);
     for (const auto& [id, racer] : m_Racers) {
         auto& node = PushNewElement(el, "Racer");
         node.SetAttribute("Id", id);
@@ -1010,8 +1291,9 @@ void cRaces::save(tinyxml2::XMLElement& el) const {
         if (racer.Weeks) node.SetAttribute("Weeks", racer.Weeks);
         if (racer.RacedWeek >= 0) node.SetAttribute("RacedWeek", racer.RacedWeek);
         if (racer.HealedWeek) node.SetAttribute("HealedWeek", racer.HealedWeek);
-        if (racer.Races) node.SetAttribute("Races", racer.Races);
+        if (racer.Starts) node.SetAttribute("Races", racer.Starts);
         if (racer.Wins) node.SetAttribute("Wins", racer.Wins);
+        racer.save_story(node);
     }
     if (m_Big.Heats.empty()) return;
     auto& big = PushNewElement(el, "BigRace");
@@ -1030,6 +1312,7 @@ void cRaces::save(tinyxml2::XMLElement& el) const {
 void cRaces::load(const tinyxml2::XMLElement* el) {
     reset();
     if (!el) return;
+    m_Stars = el->BoolAttribute("Stars", false);
     for (const auto& node : IterateChildElements(*el, "Racer")) {
         sRacer racer;
         racer.Id = node.IntAttribute("Id", 0);
@@ -1052,8 +1335,9 @@ void cRaces::load(const tinyxml2::XMLElement* el) {
         racer.Weeks = node.IntAttribute("Weeks", 0);
         racer.RacedWeek = node.IntAttribute("RacedWeek", -1);
         racer.HealedWeek = node.IntAttribute("HealedWeek", 0);
-        racer.Races = node.IntAttribute("Races", 0);
+        racer.Starts = node.IntAttribute("Races", 0);
         racer.Wins = node.IntAttribute("Wins", 0);
+        racer.load_story(node);
         m_NextId = std::max(m_NextId, racer.Id + 1);
         m_Racers[racer.Id] = std::move(racer);
     }
@@ -1078,13 +1362,14 @@ void cRaces::load(const tinyxml2::XMLElement* el) {
 
 void sRacing::save(tinyxml2::XMLElement& girl) const {
     // most girls never drive a chariot
-    if (Way < 0 && Experience <= 0 && Effort == 0 && Races == 0) return;
+    if (Way < 0 && Experience <= 0 && Effort == 0 && Races == 0 && !Retired) return;
     auto& element = PushNewElement(girl, "Racing");
     if (Way >= 0) element.SetAttribute("Way", Way);
     if (Experience > 0) element.SetAttribute("Experience", Experience);
     if (Effort) element.SetAttribute("Effort", Effort);
     if (Races) element.SetAttribute("Races", Races);
     if (Wins) element.SetAttribute("Wins", Wins);
+    if (Retired) element.SetAttribute("Retired", true);
 }
 
 void sRacing::load(const tinyxml2::XMLElement& girl) {
@@ -1096,4 +1381,5 @@ void sRacing::load(const tinyxml2::XMLElement& girl) {
     Effort = std::clamp<int>(element->IntAttribute("Effort", 0), races::CAREFUL, races::ALL_OUT);
     Races = std::max(0, element->IntAttribute("Races", 0));
     Wins = std::max(0, element->IntAttribute("Wins", 0));
+    Retired = element->BoolAttribute("Retired", false);
 }

@@ -501,6 +501,13 @@ will be assigned the associated image type -->
         <TiedUp>no</TiedUp>
     </FileType>
     <FileType>
+        <Pattern>race.*</Pattern>
+        <Type>race</Type>
+        <Pregnant>no</Pregnant>
+        <Futa>no</Futa>
+        <TiedUp>no</TiedUp>
+    </FileType>
+    <FileType>
         <Pattern>advertise.*</Pattern>
         <Pattern>sign.*</Pattern>
         <Type>advertise</Type>

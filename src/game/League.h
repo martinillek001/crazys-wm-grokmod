@@ -112,55 +112,72 @@ namespace league {
     enum class EKind { STAR, WOMAN, GIRL };
     enum class EOwner { FREE, TOWN, RIVAL, PLAYER, GONE };
 
-    struct sFighter {
+    /// What the women of the fights and those of the chariot races (races::sRacer) have in common: whose they are, what
+    /// they want and what the town tells of them.
+    struct sWoman {
         int Id = 0;
-        EKind Kind = EKind::WOMAN;
+        bool Races = false;                             ///< she is a races::sRacer, otherwise an sFighter
         std::string Name;
-        std::uint64_t Girl = 0;                         ///< the ID of a real girl
+        std::uint64_t Girl = 0;                         ///< the ID of a real girl; 0 for a woman of the town
         // what she can, if she is no real girl
-        int Style = 0;
         double Skills = 0;
         double Experience = 0;
-        double Gear = 0;                                ///< for a girl of a rival: what the rival lends her
         std::string Owner;                              ///< in the town; empty for a free woman
-
         int League = QUALIFICATION;
+        int HealedWeek = 0;
+        int Wins = 0;                                   ///< since she came
+        std::array<int, YEAR> Seasons{};                ///< the points of the year, the running season first
+
+        // only for the player's girls
+        struct sMet { int Wins = 0, Losses = 0; };
+        std::map<int, sMet> Past;                       ///< how she did against each of the others who are still here
+        int Rival = 0;                                  ///< the Id of her rival; 0 for none
+        int RivalWeek = 0;                              ///< when they met last
+        std::string Nickname;                           ///< "the Red Storm"
+        int HighWeeks = 0;                              ///< in the silver and the gold league
+        int Patron = -1;                                ///< patrons::all()
+
+        bool Star = false;                              ///< one of the famous ones, also when she is a real girl now
+        transfers::sTerms Terms;                        ///< what she wants from an owner
+
+        int rating() const;                             ///< of the year
+        std::string full_name() const;                  ///< with her nickname: "Runa Hale, the Red Storm"
+        void save_story(tinyxml2::XMLElement& el) const;
+        void load_story(const tinyxml2::XMLElement& el);
+    };
+
+    struct sFighter : sWoman {
+        EKind Kind = EKind::WOMAN;
+        int Style = 0;
+        double Gear = 0;                                ///< for a girl of a rival: what the rival lends her
+
         int Points = 0;
         int Opposition = 0;                             ///< the points of those she fought; decides between equals
         std::vector<int> Met;                           ///< this season
         std::string Form;                               ///< the last fights, the newest last: "WLWW"
         int Won = 0, Lost = 0;                          ///< this season in this league
-        int Wins = 0, Losses = 0;                       ///< since she came
-        std::array<int, YEAR> Seasons{};                ///< for the ranking, the running season first
+        int Losses = 0;                                 ///< since she came
         int Weeks = 0;                                  ///< in the qualification
-        int HealedWeek = 0;
         int FoughtWeek = -1;
         int Streak = 0;                                 ///< the wins since her last defeat
 
-        // only for the player's girls
-        struct sMet { int Wins = 0, Losses = 0; };
-        std::map<int, sMet> Past;                       ///< her fights with each of the others who are still here
-        int Rival = 0;                                  ///< the Id of her rival; 0 for none
-        int RivalWeek = 0;                              ///< when they fought last
-        std::string Nickname;                           ///< "the Red Storm"
-        int HighWeeks = 0;                              ///< in the silver and the gold league
-        int Patron = -1;                                ///< patrons::all()
-
-        bool Star = false;                              ///< one of the 24, also when she is a real girl now
-        transfers::sTerms Terms;                        ///< what she wants from an owner
-
-        int rating() const;                             ///< of the year
         int recent_wins() const;
         /// The points by which she is paired: those of the season, or in the qualification those of the last fights.
         int score() const;
     };
 
-    /// One of the 24 women of ArenaStars.xml.
-    struct sStar {
-        sFighter Fighter;
+    /// What the files tell of a famous woman.
+    struct sStory {
         std::string Story;
         std::string Rival;                              ///< the name of the star with whom she has a quarrel
         std::vector<std::string> Traits;                ///< those she has as a girl of the player
+    };
+    /// Reads what the stars of the fights and of the races have in common.
+    void load_star(const tinyxml2::XMLElement& el, sWoman& woman, sStory& story);
+
+    /// One of the 24 women of ArenaStars.xml.
+    struct sStar : sStory {
+        sFighter Fighter;
     };
     const std::vector<sStar>& stars();
     const sStar* star(const std::string& name);         ///< nullptr if there is no such one
@@ -219,9 +236,9 @@ namespace league {
 
     /// An entry of the hall of fame.
     struct sLegend {
-        enum EKind { CHAMPION, STREAK, RETIRED };
+        enum EKind { CHAMPION, STREAK, RETIRED, RACE_CHAMPION, RACE_RETIRED, LAUREL };
         int Kind = CHAMPION;
-        int Id = 0;                                     ///< of the fighter, for her streak
+        int Id = 0;                                     ///< of the fighter; of a racer it is below 0, and 0 for both together
         int Season = 1;
         std::string Name;
         std::string Text;                               ///< "won the tournament of the city hall"
@@ -282,9 +299,9 @@ namespace league {
         /// The women with the most points of the year, the best first.
         std::vector<const sFighter*> ranking();
         int place(const sFighter& fighter);             ///< 1 for the first of her league
-        EOwner owner(const sFighter& fighter) const;
-        std::string owner_text(const sFighter& fighter) const;     ///< "yours", "free", "a slave of an arms dealer"
-        sGirl* girl(const sFighter& fighter) const;     ///< nullptr if she is only a record
+        EOwner owner(const sWoman& woman) const;
+        std::string owner_text(const sWoman& woman) const;     ///< "yours", "free", "a slave of an arms dealer"
+        sGirl* girl(const sWoman& woman) const;     ///< nullptr if she is only a record
         double strength(const sFighter& fighter) const; ///< against nobody in particular
         /// A girl of the player with two styles comes in the better one `against` this opponent, or else in her own.
         sArenaOpponent as_opponent(const sFighter& fighter, const sArenaOpponent* against = nullptr) const;
@@ -295,8 +312,6 @@ namespace league {
         /// The clinic of the player has nursed her: she is back a week sooner, and does not forget it (ArenaPatients.h).
         void nursed(int id);
         const sFighter* rival(const sFighter& fighter) const;       ///< nullptr for none
-        /// Her name with her nickname: "Runa Hale, the Red Storm".
-        static std::string full_name(const sFighter& fighter);
 
         // ----- the patrons of the player's fighters
         /// What her patron pays the player a week; 0 without one.
@@ -314,6 +329,10 @@ namespace league {
         /// She fights once more for the crowd and never again. Returns what happens, for the player.
         std::string retire(sGirl& girl);
         const std::vector<sLegend>& hall_of_fame() const { return m_Legends; }
+        /// The player's winners of the big race and his racers who ended their careers are there, too (Races.h).
+        void add_legend(int kind, int id, const std::string& name, const std::string& text, bool own);
+        /// Whoever wins the big tournament and the big race of one season wins the double laurel for the house.
+        void double_laurel();
         int own_legends() const;                        ///< the player's champions and women who ended their careers there
 
         // ----- who comes and goes
@@ -358,7 +377,8 @@ namespace league {
         };
 
         void start();
-        sPerson who(const sFighter& fighter) const;
+        void change_stars();
+        sPerson who(const sWoman& fighter) const;
         sFighter* get(int id);
         sFighter* get(const sGirl& girl);
         sFighter& add(sFighter fighter, int league);

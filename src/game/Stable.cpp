@@ -389,6 +389,17 @@ bool cStable::buy_horse(sGirl& girl, int kind, bool spare) {
     return true;
 }
 
+void cStable::bring(const sGirl& girl, double quality) {
+    const int talent = races::way(girl);
+    for (int i = 0; i < 2; ++i) {
+        auto& horse = new_horse(FINE);
+        horse.Quality = std::clamp(quality, 0.0, 100.0);
+        if (i == 0) horse.Talent = talent;
+        put(girl, horse, false);
+    }
+    make_team(girl).Together = TOGETHER;
+}
+
 bool cStable::give(const sGirl& girl, int id, bool spare) {
     auto* horse = get(id);
     if (!horse || !why_no_horse(girl).empty()) return false;

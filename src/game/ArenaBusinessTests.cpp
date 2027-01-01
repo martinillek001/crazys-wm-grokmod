@@ -512,7 +512,7 @@ TEST_CASE("Business: the gold league and a year in the silver one give her a nic
     the_league().week_end();
     const auto nickname = the_league().find(*runa)->Nickname;
     CHECK_FALSE(nickname.empty());
-    CHECK(league::cLeague::full_name(*the_league().find(*runa)) == "Runa Hale, " + nickname);
+    CHECK(the_league().find(*runa)->full_name() == "Runa Hale, " + nickname);
     CHECK_FALSE(the_league().find(*petra)->Nickname.empty());
     CHECK(the_league().find(*odile)->Nickname.empty());
     CHECK(runa->fame() == league::NICKNAME_FAME);

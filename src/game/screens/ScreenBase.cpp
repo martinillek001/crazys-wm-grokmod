@@ -517,7 +517,10 @@ void cLeagueScreenBase::set_ids() {
     m_OwnRaceList_id     = get_id("OwnRaceList");
     m_PeaceBtn_id        = get_id("PeaceButton");
     m_QualificationBtn_id = get_id("QualificationButton");
+    m_RaceContractBtn_id = get_id("RaceContractButton");
     m_RaceList_id        = get_id("RaceList");
+    m_RacePeaceBtn_id    = get_id("RacePeaceButton");
+    m_RaceRetireBtn_id   = get_id("RaceRetireButton");
     m_RacesBtn_id        = get_id("RacesButton");
     m_RetireBtn_id       = get_id("RetireButton");
     m_ScoutBtn_id        = get_id("ScoutButton");

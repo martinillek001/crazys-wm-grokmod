@@ -257,7 +257,9 @@ the gladiators; luck is about 15 %; the big race is in the week of the big tourn
 * [x] Stage 2, horses of your own with their harmony, a hurt horse and a spare one, the stables, chariots and harness from the
   workshop (`Stable.h`, `StableTests.cpp`, `cScreenStable.cpp`)
 * [x] Stage 3, the breeding of horses on the farm, kept simple
-* [ ] Stage 4, famous racers (Martin chooses them), contracts, nicknames, patrons, the hall of fame, and the double laurel
+* [x] Stage 4, the twelve famous racers, contracts, nicknames, patrons, the hall of fame, and the double laurel (`RaceStars.xml`,
+  `RaceStarsTests.cpp`; contracts of both leagues are in `Transfers.h`)
+* [ ] Pictures of the racers and of Drahomira, and `race1.png` for all famous women (Martin makes them)
 * [ ] Stage 5, bets
 
 ## The list of items (Martin's decision of 29 December)

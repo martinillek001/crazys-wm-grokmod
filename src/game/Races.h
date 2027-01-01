@@ -26,7 +26,8 @@
 #include "Gladiators.h"
 #include "League.h"
 
-class sGirl;
+struct sGirl;
+class cBuilding;
 namespace tinyxml2 { class XMLElement; }
 
 /**
@@ -39,6 +40,9 @@ namespace tinyxml2 { class XMLElement; }
  * strength of the four, the same in all leagues. Nobody dies. A woman either races or fights.
  *
  * The player's women drive rented horses until they get some of their own (Stable.h).
+ *
+ * The first gold league are the 12 famous women of RaceStars.xml. How they and all others come to the player and go again is
+ * in Transfers.h, the same as for the fighters. Rivals, nicknames, patrons and the end of a career are like there, too.
  */
 namespace races {
     // ----- one race
@@ -58,6 +62,7 @@ namespace races {
         EWay Beats;
     };
     const sWayData& data(int way);
+    int way_from(const std::string& name);          ///< "inside"; below 0 for an unknown one
     const char* effort_name(int effort);
 
     constexpr double WAY_POINTS = 3;    ///< for each opponent whom her way beats, and as many less for each who beats it
@@ -144,33 +149,39 @@ namespace races {
     /// The big race: the four of the final, who goes out in the second round and who in the first.
     constexpr int PRIZES[] = {8000, 5000, 3500, 2500, 1500, 900};
 
-    /// A woman of the leagues. Of a girl of a house only her place and her horses stand here, the rest is in her sGirl.
-    struct sRacer {
-        int Id = 0;
-        std::string Name;
-        std::uint64_t Girl = 0;         ///< the girl of a house, 0 for a woman of the town
-        std::string Owner;              ///< of a woman of the town, empty if she is free
-        double Skills = 0;
-        double Experience = 0;
+    // ----- rivals: two women who have raced against each other often and are about equal
+    constexpr int RIVALS_FROM = 6;                  ///< races against each other
+    constexpr int RIVALS_BEATEN = 2;                ///< how often each must have been ahead
+    constexpr int RIVALS_CLOSE = 2;                 ///< the difference at the most
+    constexpr int RIVALS_SETTLED = 5;               ///< and the one that ends it
+    constexpr int PATRON_BEHIND = 4;                ///< so many races in a row as the third or the last are too many for a patron
+    constexpr int RETIRE_RACES = 3;                 ///< her last race brings as much as so many wins in her league
+
+    /// A woman of the leagues. What she shares with the fighters is in league::sWoman. Of a girl of a house only her place and her horses stand here, the rest is in her sGirl.
+    struct sRacer : league::sWoman {
+        sRacer() { league::sWoman::Races = true; }
         double Horses = 0;              ///< the horses, the chariot and the harmony of a woman who is not the player's
         double Chariot = 0;
         double Harmony = 0;
         std::array<double, PARTS> Parts{};
         int Effort = NORMAL;
 
-        int League = QUALIFICATION;
         int Points = 0;                 ///< of this season
         std::array<int, FIELD> Places{};    ///< how often she was first, second... in this league and season
         std::string Form;               ///< her places in the last league::RECENT races, the newest last: '1' to '4'
-        std::array<int, league::YEAR> Seasons{};    ///< the points of the year, the running season first
         int Weeks = 0;                  ///< in the qualification
         int RacedWeek = -1;
-        int HealedWeek = 0;
-        int Races = 0, Wins = 0;
+        int Starts = 0;                 ///< races since she came
 
         double average() const;         ///< points a race in the qualification, as if fewer than four races were four
-        int rating() const;
     };
+
+    /// One of the 12 women of RaceStars.xml.
+    struct sStar : league::sStory {
+        sRacer Racer;
+    };
+    const std::vector<sStar>& stars();
+    const sStar* star(const std::string& name);     ///< nullptr if there is no such one
 
     /// What a race was for a girl of the player.
     struct sResult {
@@ -186,6 +197,7 @@ namespace races {
         bool HorseHurt = false;         ///< an accident, and not she was hurt but a horse
         std::string Horse;              ///< its name, empty for a rented one
         bool First = false;             ///< her first race
+        std::string Rival;              ///< who raced against her and is her rival
         std::string Text;
     };
 
@@ -251,9 +263,28 @@ namespace races {
         int weeks_wounded(const sRacer& racer) const;
         const sBigRace& big_race() const { return m_Big; }
         const std::vector<std::string>& news() const { return m_News; }
+        const sRacer* rival(const sRacer& racer) const;     ///< nullptr for none
+        std::string story(const sRacer& racer) const;
+
+        // ----- the patrons of the player's racers, as those of his fighters
+        int patron_pay(const sRacer& racer) const;          ///< gold a week
+        int patrons_pay(cBuilding& building);
+
+        // ----- the end of a career
+        /// Empty if she can end her career with honours.
+        std::string why_not_retire(const sGirl& girl) const;
+        int farewell(const sGirl& girl) const;              ///< the gold of her last race
+        std::string retire(sGirl& girl);
 
     private:
+        friend class transfers::cTransfers;
+
         void start();
+        void stars_come();                          ///< in a game from before them they take the places of the best women of the town
+        void becomes_record(sRacer& racer, const sGirl& girl);      ///< she is a woman of the town again
+        void meet(const std::vector<sRacer*>& women, const sRace& race);
+        void find_patron(sRacer& racer);
+        void stories();                             ///< the nicknames, the rivals and the patrons of the week
         sRacer* get(int id);
         sRacer* get(const sGirl& girl);
         sRacer& add(sRacer racer, int league);
@@ -287,6 +318,7 @@ namespace races {
         std::vector<std::string> m_News;
         cRng m_Dice;
         bool m_Rolling = false;
+        bool m_Stars = false;                       ///< the famous women are there
     };
 }
 

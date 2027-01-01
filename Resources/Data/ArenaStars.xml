@@ -14,7 +14,7 @@
         Once a warlord called the Destroyer of Nations, now a woman who wants to make up for it. She fell into the catacombs while she hunted an old enemy. The first person she met here was Brunhild, whom the slavers were leading away in chains, and she has not forgotten it.
     </Star>
     <Star Name="Arwen" Style="sword" Skills="86" Experience="90" Gear="16"
-          Wish="safety" Second="horse" Dislike="cruelty" Rival="Eowyn"
+          Wish="safety" Second="horse" Dislike="cruelty" Rival="Drahomira"
           Traits="Elf, Princess, Compassionate">
         An elf of Rivendell, more than two and a half thousand years old. At the ford she followed a voice into the mist and came out below the city. She fights with a light elven blade, and after the fight she binds the wounds of the woman she has beaten.
     </Star>
@@ -23,10 +23,10 @@
           Traits="Princess, Agile, Assassin">
         A princess of conquered Edenia, more than ten thousand years old, who fights with fans of steel. A portal threw her out in Crossgate, and she looked for an army against the conqueror at once. A merchant promised her one and laid a contract before her. Where she comes from a word is kept, so she signed it without reading. It was her own slavery.
     </Star>
-    <Star Name="Eowyn" Style="ironclad" Skills="90" Experience="94" Gear="18"
-          Wish="horse" Second="glory" Dislike="work" Rival="Arwen"
-          Traits="Noble, Fearless, Tomboy">
-        The shieldmaiden of Rohan who slew the Witch-king, although nobody wanted her in the battle. She fell asleep in a fever and woke up here. She can not bear to be locked up at home, and she rides better than any man in town.
+    <Star Name="Drahomira" Style="ironclad" Skills="90" Experience="94" Gear="18"
+          Wish="revenge" Second="strong" Dislike="church" Rival="Arwen"
+          Traits="Noble, Merciless, Iron Will">
+        A duchess from a pagan family and the mother of Saint Wenceslas. People say that she had her mother-in-law Ludmila strangled with a veil. When she drove out of the gate of Prague the earth opened and swallowed her together with her carriage. The others took it for hell. She drove on, and on the other side was Crossgate. She fights for the gold for an army with which she wants to go back, and she does not step into any church.
     </Star>
     <Star Name="Athena" Style="ironclad" Skills="85" Experience="86" Gear="17" Owner="an organiser of the big tournament"
           Wish="learning" Second="gear" Dislike="weak" Rival="Medusa"
