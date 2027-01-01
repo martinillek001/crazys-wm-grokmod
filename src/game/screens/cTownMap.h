@@ -308,6 +308,8 @@ public:
     bool IsLoaded() const { return m_Loaded; }
     const sTownMapLayout& layout() const { return m_Layout; }
     cTownCamera& camera() { return m_Camera; }
+    /// Called after the town is drawn and before its labels (only for the demo of the effects, src/uidemo).
+    std::function<void(std::uint32_t now)> after_world;
     const cTownCamera& camera() const { return m_Camera; }
 
     void SetCallbacks(info_fn info, action_fn action);

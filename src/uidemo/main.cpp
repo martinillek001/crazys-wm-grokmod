@@ -6,6 +6,7 @@
 #define DOCTEST_CONFIG_IMPLEMENT
 #include "doctest.h"
 #include "demo.h"
+#include "town_fx.h"
 #include "CLog.h"
 #include "sConfig.h"
 #include "cRng.h"
@@ -73,6 +74,67 @@ static void measure(CGraphics& gfx, cBuilding& brothel, const std::string& folde
     run("Turn Summary");
 }
 
+/// The town with the effects: pictures of each weather, or with "film" the frames of a video to ffmpeg.
+static void show_town(CGraphics& gfx, cTownMap& map, int w, int h, const std::string& folder, bool film) {
+    SDL_Renderer* renderer = gfx.GetRenderer();
+    sTownFx fx(renderer, w, h);
+    const auto layout = load_town_map_layout("Resources/Themes/Default/TownMap/town_map.xml");
+    int n = 0;
+    for (const auto& d : layout.decor) {
+        if (d.sprite.find("tree") != std::string::npos || d.sprite[0] == 'T' || ++n % 4) continue;
+        fx.chimneys.push_back({d.x + 8, d.y - d.anchor_y * d.scale * .80f});
+    }
+    float time = 0;
+    sWeather now;
+    bool on = true;
+    map.after_world = [&](std::uint32_t) { if (on) fx.Draw(map.camera(), time, now); };
+    auto look = [&](float zoom, float x, float y) {
+        map.camera().ZoomAt(zoom, w / 2.f, h / 2.f, 0, 0);
+        map.camera().CenterOn(x, y);
+    };
+    auto draw = [&] { window_manager().UpdateCurrent(); gfx.Begin(); window_manager().Draw(); SDL_RenderFlush(renderer); };
+    SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+    auto read = [&] { SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch); };
+    if (!film) {
+        struct sShot { const char* name; sWeather weather; };
+        for (const auto& [name, weather] : {sShot{"before", {}}, sShot{"day", {}}, sShot{"dusk", {0, 1}}, sShot{"night", {1}},
+                                            sShot{"rain", {.55f, 0, 1}}, sShot{"snow", {0, 0, 0, 1}}, sShot{"snownight", {1, 0, 0, 1}}}) {
+            on = std::string(name) != "before";
+            now = weather;
+            time = 12;
+            int view = 0;
+            for (auto [zoom, x, y] : {std::array<float, 3>{.24f, 3900, 2000}, {.62f, 4300, 1500}}) {
+                look(zoom, x, y);
+                for (int i = 0; i < 12; ++i) { draw(); SDL_RenderPresent(renderer); }
+                draw();
+                read();
+                SDL_SaveBMP(shot, (folder + "/town_" + name + "_" + std::to_string(view++) + ".bmp").c_str());
+                SDL_RenderPresent(renderer);
+            }
+        }
+        return;
+    }
+    const std::string command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgra -s " + std::to_string(w) + "x" + std::to_string(h)
+            + " -r 24 -i - -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p -movflags +faststart " + folder + "/town.mp4";
+    FILE* out = popen(command.c_str(), "w");
+    auto ease = [](float a, float b, float t) { t = std::clamp((t - a) / (b - a), 0.f, 1.f); return t * t * (3 - 2 * t); };
+    const int frames = 24 * 30;
+    for (int i = 0; i < frames; ++i) {
+        time = (float)i / 24.f;
+        now.dusk = ease(5, 8, time) * (1 - ease(8.5, 11, time));
+        now.night = ease(8.5, 11, time) * (1 - ease(21, 24, time));
+        now.rain = ease(15, 17, time) * (1 - ease(20, 22, time));
+        now.snow = ease(22, 25.5, time);
+        const float in = ease(2, 12, time) * (1 - ease(20, 27, time));
+        look(.25f + .40f * in, 3900 + 1000 * in * (1 - .9f * ease(12, 20, time)), 2000 - 300 * in + 500 * in * ease(12, 20, time));
+        draw();
+        read();
+        fwrite(shot->pixels, 1, (std::size_t)shot->pitch * h, out);
+        SDL_RenderPresent(renderer);
+    }
+    pclose(out);
+}
+
 int main(int argc, char** argv) {
     if (argc < 5) return 2;
     const std::string mode = argv[1], folder = argv[4];
@@ -95,6 +157,10 @@ int main(int argc, char** argv) {
     window_manager().push("Town");
     window_manager().UpdateCurrent();
 
+    if (mode == "town" || mode == "film") {
+        show_town(gfx, town->town_map(), w, h, folder, mode == "film");
+        std::_Exit(0);
+    }
     if (mode == "measure") {
         auto girls = std::make_shared<cScreenGirlManagement>();
         girls->set_name("Girl Management Brothel");

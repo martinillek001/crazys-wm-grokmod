@@ -20,3 +20,14 @@ The first three run the unchanged script `BouncerShakedown` from `Resources/Scri
 `measure` prints the time of a frame and the memory for the town, a table of 300 girls and a summary of 300 entries.
 `no_pictures.lua` leaves out the pictures of the script, because without the meeting screen they crash in
 `cGameWindow::UpdateImage(sImagePreset)`.
+
+## The living town
+
+`town_fx.cpp` draws effects over the real town map with an OpenGL shader: water, shadows of clouds, dusk, night with lit
+windows, smoke, rain and snow. It needs the "opengl" renderer of SDL and uses the hook `cTownMap::after_world`.
+
+    build/uidemo/wm-ui-demo town 1920 1080 <folder>     # pictures of each weather
+    build/uidemo/wm-ui-demo film 1920 1080 <folder>     # a video of 30 seconds, needs ffmpeg
+
+`godot3d/` is the same town in real 3D in Godot, from the models of `Docs&Tools/TownMap/blender`. `export.py <building>`
+writes one model as .glb (needs bpy); the colours are plain, because the procedural materials of Blender cannot be exported.
