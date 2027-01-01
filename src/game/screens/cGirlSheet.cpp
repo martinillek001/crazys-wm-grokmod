@@ -341,7 +341,7 @@ namespace {
             }
             if (const auto [number, heat] = races.heat_of(*place); number >= 0) {
                 section.rows.push_back(fact("Chance", std::to_string(std::max(1L, std::lround(100 * races.chance(*place, heat)))) + " %", ESheetTone::NEUTRAL,
-                                            "To win " + races::heat_name(place->League, number) + " this week. Four women race."));
+                                            "To win " + races::heat_name(heat.League, number) + " this week. Four women race."));
             }
         }
         if (const int out = gladiators::weeks_wounded(girl)) {

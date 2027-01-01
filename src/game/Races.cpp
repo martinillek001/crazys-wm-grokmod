@@ -23,6 +23,7 @@
 #include "ArenaBusiness.h"
 #include "CLog.h"
 #include "Factions.h"
+#include "HouseBets.h"
 #include "IGame.h"
 #include "Patrons.h"
 #include "Stable.h"
@@ -66,6 +67,9 @@ namespace {
 
     constexpr int BIG_PLACES[] = {10, 4, 2};
     constexpr int BIG_FIELD = 16;
+
+    // so much more the town puts on a woman whom it knows
+    constexpr double STAR_KNOWN = 0.3, NICKNAME_KNOWN = 0.2;
 
     int this_week() { return static_cast<int>(g_Game->get_weeks_played()); }
 
@@ -227,6 +231,14 @@ std::array<double, FIELD> chances(const Field& field) {
     }
     for (double& chance : result) chance /= sum;
     return result;
+}
+
+namespace {
+    /// The chance that `a` comes in before `b`, as chances() reckons it.
+    double ahead_of(const Field& field, int a, int b) {
+        const double luck = LUCK * usual_strength(field), spread = std::max(0.1, std::sqrt(luck * luck + MOMENT * MOMENT / 2));
+        return std::erfc((expected(field, b) - expected(field, a)) / (2 * spread)) / 2;
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -399,6 +411,13 @@ sEntry cRaces::entry(const sRacer& racer) const {
     result.Parts = her ? parts(*her) : racer.Parts;
     result.Way = way(racer);
     result.Second = hers.Experience < SECOND_WAY ? -1 : her ? races::second_way(*her) : best_part(racer.Parts, result.Way);
+    // what the player has given his racer since they made a bet, the rival gives its own one
+    for (const auto* bet : houses::race_bets(this_week())) {
+        if (bet->Other != racer.Id) continue;
+        for (const auto& [id, other] : m_Racers) {
+            if (other.Girl == bet->Girl) result.Strength += std::max(0.0, strength(other).total() - hers.total() - bet->Lead);
+        }
+    }
     return result;
 }
 
@@ -456,31 +475,86 @@ int cRaces::place(const sRacer& racer) {
     return static_cast<int>(std::find(women.begin(), women.end(), &racer) - women.begin()) + 1;
 }
 
+/// The woman who changes the place with the opponent of a bet: the last one of the heat, but none of the player's if there
+/// is another one, and nobody with a bet of her own. Below 0 for nobody.
+int cRaces::makes_way(const std::vector<const sRacer*>& women, int racer) const {
+    const auto bets = houses::race_bets(this_week());
+    int own = -1;
+    for (int i = static_cast<int>(women.size()) - 1; i >= 0; --i) {
+        const auto* woman = women[i];
+        if (!woman) return i;
+        if (woman->Id == racer) continue;
+        if (std::any_of(bets.begin(), bets.end(), [&](const auto* bet) { return bet->Other == woman->Id || (woman->Girl && bet->Girl == woman->Girl); })) continue;
+        if (owner(*woman) != league::EOwner::PLAYER) return i;
+        if (own < 0) own = i;
+    }
+    return own;
+}
+
+void cRaces::seat_bets(std::vector<sLineUp>& heats, std::vector<const sRacer*>& moved) {
+    const auto place_of = [&](const auto& is_she) -> std::pair<sLineUp*, int> {
+        for (auto& heat : heats) {
+            for (int i = 0; i < static_cast<int>(heat.Women.size()); ++i) if (heat.Women[i] && is_she(*heat.Women[i])) return {&heat, i};
+        }
+        return {nullptr, -1};
+    };
+    for (const auto* bet : houses::race_bets(this_week())) {
+        const auto [hers, place] = place_of([&](const sRacer& racer) { return racer.Girl == bet->Girl; });
+        const auto [others, other] = place_of([&](const sRacer& racer) { return racer.Id == bet->Other; });
+        if (!hers || !others || hers == others) continue;
+        const int leaves = makes_way({hers->Women.begin(), hers->Women.end()}, hers->Women[place]->Id);
+        if (leaves < 0) continue;
+        std::swap(hers->Women[leaves], others->Women[other]);
+        for (const auto* racer : {hers->Women[leaves], others->Women[other]}) if (racer) moved.push_back(racer);
+    }
+}
+
 std::vector<sHeat> cRaces::heats(int league) {
     start();
     std::vector<sHeat> result;
     if (g_Game->league().cup_week()) return result;
-    std::vector<int> women;
-    for (const auto* racer : sorted(league)) {
-        const bool races = comes(*racer, nullptr);
-        if (races || league != QUALIFICATION) women.push_back(races ? racer->Id : 0);
+    const bool bets = !houses::race_bets(this_week()).empty();
+    std::vector<sLineUp> all;
+    for (int from = GOLD; from < NUM_LEAGUES; ++from) {
+        if (from != league && !bets) continue;
+        std::vector<sRacer*> women;
+        for (auto* racer : sorted(from)) {
+            const bool races = comes(*racer, nullptr);
+            if (races || from != QUALIFICATION) women.push_back(races ? racer : nullptr);
+        }
+        while (women.size() % FIELD) women.push_back(nullptr);
+        for (std::size_t i = 0; i < women.size(); i += FIELD) {
+            all.push_back({from, static_cast<int>(i / FIELD), {women.begin() + static_cast<long>(i), women.begin() + static_cast<long>(i) + FIELD}});
+        }
     }
-    while (women.size() % FIELD) women.push_back(0);
-    for (std::size_t i = 0; i < women.size(); i += FIELD) result.push_back({{women.begin() + i, women.begin() + i + FIELD}});
+    std::vector<const sRacer*> moved;
+    if (bets) seat_bets(all, moved);
+    for (const auto& heat : all) {
+        if (heat.League != league) continue;
+        sHeat hers{{}, league};
+        for (const auto* racer : heat.Women) hers.Women.push_back(racer ? racer->Id : 0);
+        result.push_back(std::move(hers));
+    }
     return result;
 }
 
 std::pair<int, sHeat> cRaces::heat_of(const sRacer& racer) {
-    const auto all = heats(racer.League);
-    for (std::size_t i = 0; i < all.size(); ++i) {
-        if (std::count(all[i].Women.begin(), all[i].Women.end(), racer.Id)) return {static_cast<int>(i), all[i]};
-    }
-    return {-1, {}};
+    const auto find_in = [&](int league) -> std::pair<int, sHeat> {
+        const auto all = heats(league);
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            if (std::count(all[i].Women.begin(), all[i].Women.end(), racer.Id)) return {static_cast<int>(i), all[i]};
+        }
+        return {-1, {}};
+    };
+    auto hers = find_in(racer.League);
+    if (hers.first >= 0 || houses::race_bets(this_week()).empty()) return hers;
+    for (int league = GOLD; league < NUM_LEAGUES && hers.first < 0; ++league) if (league != racer.League) hers = find_in(league);
+    return hers;
 }
 
-double cRaces::chance(const sRacer& racer, const sHeat& heat) const {
+/// Who is at the start, with the ways they choose. For a place that is still open it takes a usual candidate.
+Field cRaces::line(const sHeat& heat) const {
     Field field;
-    int hers = -1;
     double candidates = 0;
     int count = 0;
     for (const auto& [id, other] : m_Racers) {
@@ -488,15 +562,36 @@ double cRaces::chance(const sRacer& racer, const sHeat& heat) const {
         candidates += strength(other).total();
         ++count;
     }
-    for (int i = 0; i < FIELD && i < static_cast<int>(heat.Women.size()); ++i) {
-        const auto* other = find(heat.Women[i]);
+    for (int i = 0; i < FIELD; ++i) {
+        const auto* other = i < static_cast<int>(heat.Women.size()) ? find(heat.Women[i]) : nullptr;
         if (other) field[i] = entry(*other);
         else field[i].Strength = count ? candidates / count : 1;
-        if (other && other->Id == racer.Id) hers = i;
     }
-    if (hers < 0) return 0;
     choose_ways(field);
-    return chances(field)[hers];
+    return field;
+}
+
+double cRaces::chance(const sRacer& racer, const sHeat& heat) const {
+    const auto hers = std::find(heat.Women.begin(), heat.Women.end(), racer.Id);
+    return hers == heat.Women.end() ? 0 : chances(line(heat))[hers - heat.Women.begin()];
+}
+
+double cRaces::ahead(const sRacer& racer, const sRacer& other) {
+    auto [number, heat] = heat_of(racer);
+    if (number < 0) return -1;
+    auto& women = heat.Women;
+    for (const auto* bet : houses::race_bets(this_week())) {
+        if (std::any_of(women.begin(), women.end(), [&](int id) { const auto* woman = find(id); return woman && woman->Girl && woman->Girl == bet->Girl; })) return -1;
+    }
+    if (!std::count(women.begin(), women.end(), other.Id)) {
+        std::vector<const sRacer*> there;
+        for (const int id : women) there.push_back(find(id));
+        const int leaves = makes_way(there, racer.Id);
+        if (leaves < 0) return -1;
+        women[leaves] = other.Id;
+    }
+    const auto place = [&](int id) { return static_cast<int>(std::find(women.begin(), women.end(), id) - women.begin()); };
+    return ahead_of(line(heat), place(racer.Id), place(other.Id));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -538,6 +633,7 @@ void cRaces::reset() {
     m_Played = false;
     m_Stars = false;
     m_Results.clear();
+    m_Wagers.clear();
     m_Big = {};
     m_News.clear();
     cRng dice = g_Dice;         // the game goes on as if there were no races, and the fights roll other dice
@@ -738,10 +834,18 @@ void cRaces::play(const league::Present* present) {
     else round(present);
 }
 
-sRace cRaces::heat(const std::vector<sRacer*>& women, Field& field) {
+sRace cRaces::heat(const std::vector<sRacer*>& women, Field& field, int league, bool big) {
     for (int i = 0; i < FIELD; ++i) field[i] = entry(*women[i]);
     choose_ways(field);
-    return run(field);
+    const auto race = run(field);
+    // the town puts more on the women it knows: by this much more than by her chance on the winner
+    const auto chance = chances(field);
+    const auto known = [&](int who) { return 1 + (women[who]->Star ? STAR_KNOWN : 0) + (women[who]->Nickname.empty() ? 0 : NICKNAME_KNOWN); };
+    double all = 0;
+    for (int i = 0; i < FIELD; ++i) all += chance[i] * known(i);
+    const int winner = race.order()[0];
+    m_Wagers.push_back({league, big, known(winner) / all - 1, women[winner]->Name});
+    return race;
 }
 
 void cRaces::learn(sRacer& racer, int place) {
@@ -814,21 +918,23 @@ void cRaces::round(const league::Present* present) {
     std::vector<sRacer*> candidates;
     for (auto* racer : sorted(QUALIFICATION)) if (comes(*racer, present)) candidates.push_back(racer);
     auto& transfers = g_Game->league().transfers();
+    std::vector<sLineUp> heats;
+    std::vector<const sRacer*> moved;       // by a bet of the houses: the race counts in their own league
     const auto run_heat = [&](int league, int number, const std::vector<sRacer*>& women) {
         Field field;
-        const auto race = heat(women, field);
-        const bool main = number == 0 && league < QUALIFICATION;
+        const auto race = heat(women, field, league, false);
         for (int place = 0; place < FIELD; ++place) {
             const int who = race.order()[place];
             auto& racer = *women[who];
-            const bool substitute = racer.League != league;
+            const bool substitute = racer.League != league && !std::count(moved.begin(), moved.end(), &racer);
+            const bool main = number == 0 && league < QUALIFICATION && racer.League == league;
             const int points = substitute ? 0 : POINTS[place] + (main ? MAIN_POINTS[place] : 0);
             if (!substitute) {
-                racer.Points += league < QUALIFICATION ? points : 0;
+                racer.Points += racer.League < QUALIFICATION ? points : 0;
                 ++racer.Places[place];
                 racer.Form += static_cast<char>('1' + place);
                 if (racer.Form.size() > league::RECENT) racer.Form.erase(0, 1);
-                racer.Seasons[0] += points * RATING[league];
+                racer.Seasons[0] += points * RATING[racer.League];
             }
             sResult* result = nullptr;
             if (owner(racer) == league::EOwner::PLAYER) {
@@ -844,6 +950,14 @@ void cRaces::round(const league::Present* present) {
                 for (const auto* other : women) if (racer.Rival && other->Id == racer.Rival) result->Rival = other->Name;
                 for (int behind = 0; behind < FIELD; ++behind) {
                     if (behind != place) transfers.fought(racer, *women[race.order()[behind]], behind > place, this_week());
+                }
+            }
+            for (const auto* bet : houses::race_bets(this_week())) {
+                if (!result || bet->Girl != racer.Girl) continue;
+                for (int other = 0; other < FIELD; ++other) {
+                    if (women[race.order()[other]]->Id != bet->Other) continue;
+                    result->HouseWon = place < other;
+                    result->House = houses::fought(*girl(racer), result->HouseWon);
                 }
             }
             learn(racer, place);
@@ -864,21 +978,20 @@ void cRaces::round(const league::Present* present) {
             candidates.erase(lucky);
         }
         for (std::size_t i = 0; i + FIELD <= women.size(); i += FIELD) {
-            run_heat(league, static_cast<int>(i / FIELD), {women.begin() + i, women.begin() + i + FIELD});
+            heats.push_back({league, static_cast<int>(i / FIELD), {women.begin() + static_cast<long>(i), women.begin() + static_cast<long>(i) + FIELD}});
         }
     }
     while (candidates.size() % FIELD) candidates.push_back(&newcomer(QUALIFICATION));
     for (std::size_t i = 0; i < candidates.size(); i += FIELD) {
-        run_heat(QUALIFICATION, static_cast<int>(i / FIELD), {candidates.begin() + i, candidates.begin() + i + FIELD});
+        heats.push_back({QUALIFICATION, static_cast<int>(i / FIELD), {candidates.begin() + static_cast<long>(i), candidates.begin() + static_cast<long>(i) + FIELD}});
     }
+    seat_bets(heats, moved);
+    for (const auto& heat : heats) run_heat(heat.League, heat.Number, heat.Women);
 }
 
 /// Four heats, two of eight and a final: the first two go on.
-void cRaces::big(const league::Present* present) {
-    auto& league = g_Game->league();
-    m_Big = {};
-    m_Big.Season = league.season();
-    m_Big.Organiser = league.organiser();
+/// The sixteen women of the big race, the best first.
+std::vector<sRacer*> cRaces::big_field(const league::Present* present) {
     // the best of the leagues; if too few can come, more of the best ones
     std::vector<sRacer*> come[NUM_LEAGUES], field;
     for (int from = GOLD; from < NUM_LEAGUES; ++from) {
@@ -893,6 +1006,52 @@ void cRaces::big(const league::Present* present) {
         taken += more;
         field.insert(field.end(), come[from].begin(), come[from].begin() + static_cast<long>(places[from]));
     }
+    return field;
+}
+
+/// Too many ways lead to the final to reckon it, so the race is run often. Nothing of it is left, not even a roll of the dice.
+std::map<int, double> cRaces::title_chances() {
+    constexpr int TIMES = 4000;
+    start();
+    std::map<int, double> result;
+    const auto women = big_field(nullptr);
+    if (women.size() < BIG_FIELD) return result;
+    std::vector<sEntry> entries;
+    for (const auto* racer : women) entries.push_back(entry(*racer));
+    const cRng dice = g_Dice;
+    for (int i = 0; i < TIMES; ++i) {
+        std::vector<std::array<int, FIELD>> heats;
+        for (int j = 0; j < 4; ++j) heats.push_back({j, 7 - j, 8 + j, 15 - j});
+        while (true) {
+            std::vector<int> next;
+            int winner = 0;
+            for (const auto& heat : heats) {
+                Field field;
+                for (int j = 0; j < FIELD; ++j) field[j] = entries[heat[j]];
+                choose_ways(field);
+                const auto race = run(field);
+                winner = heat[race.order()[0]];
+                next.push_back(winner);
+                next.push_back(heat[race.order()[1]]);
+            }
+            if (heats.size() == 1) {
+                result[women[winner]->Id] += 1.0 / TIMES;
+                break;
+            }
+            heats.clear();
+            for (std::size_t j = 0; j < next.size(); j += FIELD) heats.push_back({next[j], next[j + 1], next[j + 2], next[j + 3]});
+        }
+    }
+    g_Dice = dice;
+    return result;
+}
+
+void cRaces::big(const league::Present* present) {
+    auto& league = g_Game->league();
+    m_Big = {};
+    m_Big.Season = league.season();
+    m_Big.Organiser = league.organiser();
+    auto field = big_field(present);
     while (field.size() < BIG_FIELD) field.push_back(&newcomer(QUALIFICATION));
 
     std::vector<std::vector<sRacer*>> heats;
@@ -903,7 +1062,7 @@ void cRaces::big(const league::Present* present) {
         for (std::size_t number = 0; number < heats.size(); ++number) {
             const auto& women = heats[number];
             Field entries;
-            const auto race = heat(women, entries);
+            const auto race = heat(women, entries, GOLD, true);
             sHeatNote note;
             note.Round = round;
             if (number % 2 == 0) next.emplace_back();
@@ -1042,6 +1201,7 @@ void cRaces::week_end() {
     play_out();
     const sRaceDice dice(m_Dice, m_Rolling);
     m_Played = false;
+    m_Wagers.clear();
     m_Results.clear();
     drop_gone();
     rivals_train();

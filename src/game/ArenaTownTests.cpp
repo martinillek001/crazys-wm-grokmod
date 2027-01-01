@@ -34,6 +34,7 @@
 #include "IGame.h"
 #include "League.h"
 #include "Parade.h"
+#include "Races.h"
 #include "cGangManager.hpp"
 #include "cGangs.h"
 #include "cGold.h"
@@ -113,6 +114,7 @@ namespace {
             for (const auto& girl : {bera, cilla}) rivals.give_girl(*rival, girl);
             arena = &g_Game->buildings().AddBuilding(BrothelCreationData{30, "The Pit", BuildingType::ARENA});
             the_league().fighters();
+            g_Game->races().racers();           // those who come to the rival later do not race
             put(*bera, league::SILVER);
             put(*cilla, league::BRONZE);
             for (const auto& girl : {bera, cilla}) {
@@ -164,7 +166,7 @@ TEST_CASE("Arena town: with whom a rival bets") {
     CHECK(houses::least_chance(ECharacter::PREDATORY) < houses::least_chance(ECharacter::VENGEFUL));
     CHECK(houses::least_chance(ECharacter::VENGEFUL) < houses::least_chance(ECharacter::CAUTIOUS));
     CHECK(houses::least_chance(ECharacter::CAUTIOUS) < 50);             // so that a better house can win something from everybody
-    CHECK(houses::why_not(*game.rival) == "You have no fighter who could fight for your house this week.");
+    CHECK(houses::why_not(*game.rival) == "You have nobody who could fight or race for your house this week.");
 
     auto even = game.fighter("Alba", 60, league::GOLD);
     auto weak = game.fighter("Dora", 30, league::QUALIFICATION);
@@ -178,7 +180,7 @@ TEST_CASE("Arena town: with whom a rival bets") {
     CHECK(game.pair(*weak).Taken);
     CHECK_FALSE(game.pair(*strong).Taken);
     CHECK(houses::why_not(*game.rival).empty());
-    CHECK(links::last_week(*game.arena) == game.rival->m_Name + " would bet with you on a fight: see its card on the map.");
+    CHECK(links::last_week(*game.arena) == game.rival->m_Name + " would bet with you on a fight or a race: see its card on the map.");
     const auto all = houses::pairs(*game.rival);
     REQUIRE(all.size() == 3);
     CHECK(all[0].Girl == even.get());
@@ -197,10 +199,10 @@ TEST_CASE("Arena town: with whom a rival bets") {
     even->m_Gladiator.HealedWeek = week_now() + 2;
     CHECK(game.pair(*even).Girl == nullptr);
     weak->m_NightJob = JOB_RESTING;
-    CHECK(houses::why_not(*game.rival) == "Your fighters are too strong for the ones of " + game.rival->m_Name + ": it does not take the bet.");
+    CHECK(houses::why_not(*game.rival) == "Your women are too strong for the ones of " + game.rival->m_Name + ": it does not take the bet.");
     even->m_Gladiator.HealedWeek = 0;
     for (const auto& girl : {game.bera, game.cilla}) girl->m_Gladiator.HealedWeek = week_now() + 2;
-    CHECK(houses::why_not(*game.rival) == game.rival->m_Name + " has no fighter who could fight this week.");
+    CHECK(houses::why_not(*game.rival) == game.rival->m_Name + " has nobody who could fight or race against your women this week.");
     game.rival->m_InTrouble = true;
     CHECK(houses::why_not(*game.rival) == game.rival->m_Name + " has no gold for a bet.");
 }
@@ -596,8 +598,8 @@ TEST_CASE("Arena town: the card of a rival and of a district") {
         };
         town->open_place("brothel_3");
         ui.save("bet_nobody");
-        CHECK(action("Bet on a fight").enabled);
-        ui.press(action("Bet on a fight").keycode);                    // a notice says why not
+        CHECK(action("Bet on a fight or race").enabled);
+        ui.press(action("Bet on a fight or race").keycode);                    // a notice says why not
         CHECK_FALSE(rival.m_Bet.open());
         for (const char* name : {"Wilhelmina", "Hippolyta", "Clementina", "Philomena", "Ada", "Bela"}) hire(arena, name, JOB_FIGHTARENAGIRLS, 55);
         for (const char* name : {"Theodora", "Leontina"}) hire(arena, name, JOB_FIGHTARENAGIRLS, 100);
@@ -607,7 +609,7 @@ TEST_CASE("Arena town: the card of a rival and of a district") {
         town->init(true);
         town->open_place("brothel_3");
         REQUIRE(houses::why_not(rival).empty());
-        ui.press(action("Bet on a fight").keycode);
+        ui.press(action("Bet on a fight or race").keycode);
         ui.save("bet_fighter");
         ui.choose(0);
         ui.save("bet_stake");
@@ -615,7 +617,7 @@ TEST_CASE("Arena town: the card of a rival and of a district") {
         CHECK(rival.m_Bet.open());
         CHECK(rival.m_Bet.Gold == 3000);
         ui.save("bet_made");
-        CHECK_FALSE(action("Bet on a fight").enabled);
+        CHECK_FALSE(action("Bet on a fight or race").enabled);
         CHECK(card().description.rfind("Your bet: ", 0) == 0);
 
         the_league().parade() = {0, int(EDistrict::HARBOUR), week_now(), "Wilhelmina Hale"};

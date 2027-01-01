@@ -28,6 +28,7 @@
 #include "interface/constants.h"
 #include "Gladiators.h"
 #include "IGame.h"
+#include "HouseBets.h"
 #include "League.h"
 #include "Patrons.h"
 #include "Transfers.h"
@@ -191,7 +192,7 @@ void cScreenLeague::update_own_racers() {
             } else if (const auto [number, heat] = races.heat_of(*racer); number < 0) {
                 next = "rests this week";
             } else {
-                next = capital(races::heat_name(tier, number).substr(4));
+                next = capital(races::heat_name(heat.League, number).substr(4));
                 chance = mk_percent(static_cast<int>(std::lround(100 * races.chance(*racer, heat))));
             }
             AddToListBox(m_OwnRaceList_id, racer->Id, std::vector<FormattedCellData>{
@@ -281,6 +282,7 @@ void cScreenLeague::update_race_table() {
                      << (m_Tab == races::SILVER ? " and the last " + std::to_string(league::MOVES[m_Tab]) + " down."
                                                 : ". The last " + std::to_string(league::MOVES[m_Tab]) + " can go down every " + std::to_string(league::QUALIFYING_WEEKS) + " weeks.");
             }
+            if (!houses::race_bets(static_cast<int>(g_Game->get_weeks_played())).empty()) text << " For a bet of the houses two women change their heats this week.";
             if (resting) text << " Candidates race for the wounded.";
         }
     }
@@ -328,7 +330,8 @@ void cScreenLeague::update_racer() {
     if (const int out = races.weeks_wounded(*racer)) ss << " She is wounded and misses " << weeks(out) << ".";
     if (own) {
         if (const auto [number, heat] = races.heat_of(*racer); number >= 0) {
-            ss << "\n\nNext: " << races::heat_name(racer->League, number) << ", with";
+            ss << "\n\nNext: " << races::heat_name(heat.League, number)
+               << (heat.League != racer->League ? " of the " + std::string(league::name(heat.League)) : "") << ", with";
             int others = 0;
             for (const int id : heat.Women) {
                 if (id == racer->Id) continue;

@@ -222,8 +222,8 @@ TEST_CASE("Arena links: the town bets on every fight, and the margin stays in th
     CHECK(part[0] == doctest::Approx(0.08).epsilon(0.25));
     CHECK(part[1] == doctest::Approx(0.15).epsilon(0.2));
     // what the setup of the casino says is what comes in a week
-    CHECK(stakes[0] / 26 == doctest::Approx(bets::stakes_of_a_week(false)).epsilon(0.15));
-    CHECK(stakes[1] / 26 == doctest::Approx(bets::stakes_of_a_week(true)).epsilon(0.15));
+    CHECK(stakes[0] / 26 == doctest::Approx(bets::stakes_of_a_week(false) - bets::race_stakes_of_a_week(false)).epsilon(0.15));
+    CHECK(stakes[1] / 26 == doctest::Approx(bets::stakes_of_a_week(true) - bets::race_stakes_of_a_week(true)).epsilon(0.15));
 }
 
 TEST_CASE("Arena links: the bookmakers write down what they have time for, and two casinos share the bets") {
@@ -391,8 +391,9 @@ TEST_CASE("Arena links: a noble bets on the winner of the tournament, if the pla
         const int liked = nobility();
         {
             test_game::sScopedUI scoped(ui);
-            bets::noble_comes();
+            bets::noble_comes(false);
             CHECK_FALSE(bet.Taken);
+            REQUIRE_FALSE(bet.Race);
             CHECK(bet.Stake >= 500);
             CHECK(bet.Stake % 100 == 0);
             CHECK(bet.Pays <= bets::NOBLE_MOST);

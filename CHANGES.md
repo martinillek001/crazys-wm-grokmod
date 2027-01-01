@@ -44,6 +44,27 @@ The farm had an unfinished job for pony girls, with texts like "test message 1",
 with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files
 load as before, and a pack of pictures that names the type beside others keeps the picture for the others.
 
+## Bets on the races
+The fifth and last step of the races.
+* **The book of your casino takes bets on the races, too.** You have nothing to set. The town puts about half as much on them as on the
+  fights, so a third bookmaker can be worth her place, and who has a bet comes to your arena by day as well.
+* **A noble may bet on the winner of the big race** instead of the big tournament, if he likes her way of driving.
+* **You can bet with a rival on a race.** It is the same button on the card of the rival, and still one bet a season with each of them.
+  The two women start in the same heat, and the one who comes in before the other wins the bet.
+* **Repaired:** a girl could die on the farm from the kick of an animal, without any warning. Now it only hurts her, and a message tells
+  you when she is in a bad state.
+
+### Measured
+What the town bets in a week, and what stays in the book:
+
+| | bets | 8 % margin | 15 % margin |
+|---|---|---|---|
+| fights | 4,580 | 350 | 433 |
+| races | 2,408 | 183 | 204 |
+
+(With the margin of 15 % the town bets 40 % less.) The chance that the game shows for a bet with a rival is right: in 336 races the
+woman of the player should have won 174 times, and she did.
+
 ## The famous racers
 The fourth step of the races. Twelve women whom the whole town knows make up the gold league of the chariots.
 * **Six are free:** Epona, Rhiannon, Selene, Eos, Amage and Eowyn. **Six are slaves:** Sol, Macha, Medb, Penthesilea, Marya Morevna and

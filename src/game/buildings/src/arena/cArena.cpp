@@ -107,11 +107,12 @@ void sArena::end_races() {
     if (m_Races.empty()) return;
     const auto crowd = arena::crowd(*this);
     const double posters = arena::posters_factor(crowd), town = 1.0 + g_Game->town_events().crowd_percent(*this) / 100.0;
-    for (auto& race : m_Races) race.Gold *= arena::class_factor(m_Business.Class, race.League) * posters * arena::fame_factor() * town;
+    const double bettors = bets::crowd_factor();
+    for (auto& race : m_Races) race.Gold *= arena::class_factor(m_Business.Class, race.League) * posters * arena::fame_factor() * bettors * town;
     std::stable_sort(m_Races.begin(), m_Races.end(), [](const auto& a, const auto& b) { return a.Gold > b.Gold; });
     std::stringstream report;
     report << "The races of the day:";
-    double posted = 0;
+    double posted = 0, bet = 0;
     int place = 0;
     for (const auto& race : m_Races) {
         sGirl& girl = race.Shift->girl();
@@ -119,6 +120,7 @@ void sArena::end_races() {
         const int paid = static_cast<int>(race.Gold * part + 0.001);
         race.Shift->Earnings = paid;
         posted += paid * (posters - 1) / posters;
+        bet += paid * (bettors - 1) / bettors;
         std::stringstream ss;
         ss << "The crowd paid " << paid << " gold for the race of ${name}.";
         if (part < 1) {
@@ -134,6 +136,7 @@ void sArena::end_races() {
     }
     AddMessage(report.str());
     m_AdvertisingGold += std::lround(posted);
+    m_Given.Bettors += static_cast<int>(std::lround(bet));
     m_Races.clear();
 }
 
