@@ -44,6 +44,7 @@ function VisitBedroom(girl)
     elseif choice == 4 then
         Dialog("You almost trip over her as you enter the room. \"My Dear, what are you doing kneeling on the floor?\"  Seeing her kneeling before you gives you an idea...")
         local choice = ChoiceBox("", "Blowjob", wm.TRAITS.DEEP_THROAT, "Titty Fuck", "Go Back")
+        if choice == 3 then return VisitBedroom(girl) end
         Dialog("\"Well never mind the previous reason you're down there.  I shall give you a new one.\"  You pull your member from you pants and  bring it within inches of her face.")
         if choice == 0 then
             return girl:trigger("girl:bedroom:blowjob")
@@ -51,8 +52,6 @@ function VisitBedroom(girl)
             return girl:trigger("girl:bedroom:deepthroat")
         elseif choice == 2 then
             return girl:trigger("girl:bedroom:titty")
-        elseif choice == 3 then
-            return VisitBedroom(girl)
         end
     elseif choice == 5 then
         return girl:trigger("girl:bedroom:anal")

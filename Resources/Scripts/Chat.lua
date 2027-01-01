@@ -1,6 +1,12 @@
 function ChatDungeon(girl)
     local choice = ChoiceBox("", "About general stuff", "About how she feels about her life",
             "About how she feels towards you", "Go Back")
+    -- talking to her, once a week, builds a bit of trust, unless she hates you
+    if choice ~= 3 and not girl:weekly_flag("talked") and girl:pclove() >= -20 then
+        girl:weekly_flag("talked", true)
+        girl:change_obedience(1, "talked with you")
+        girl:pclove(2)
+    end
     if choice == 0 then
         Dialog("You both sit and chat about all manner of things")
         girl:happiness(2)
@@ -44,7 +50,7 @@ end
 
 function ChatBrothel(girl)
     Dialog("Lets take a moment to talk.")
-    local choice = ChoiceBox("Topic?", "Casual Conversation", "Discuss her", "Talk about you", "<Go Back>")
+    local choice = ChoiceBox("Topic?", "Casual Conversation", "Discuss her", "Talk about you", "Go Back")
     if choice == 0 then
         Dialog("After some small talk, your conversation turns to several subjects. She seems to enjoy the chance to chat.")
         girl:happiness(wm.Range(0, 4))

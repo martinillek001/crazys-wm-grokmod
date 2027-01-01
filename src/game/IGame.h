@@ -321,6 +321,8 @@ public:
 
     // Global actions
     void TalkToGirl(sGirl& target);
+    /// For the scripts: the player changed their mind before anything happened, so the talk costs nothing.
+    void CancelInteraction() { m_InteractionCancelled = true; }
 private:
     // managers
     std::unique_ptr<cRivalManager> m_Rivals;
@@ -384,6 +386,7 @@ protected:
     std::list<std::shared_ptr<sGirl>> m_Runaways;
 
     int m_TalkCount = 0;
+    bool m_InteractionCancelled = false;
     bool m_WalkAround = false;
     bool m_TempleDonated = false;
 };

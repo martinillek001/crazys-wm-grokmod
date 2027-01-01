@@ -41,11 +41,13 @@ struct sDialog {
         CONFIRM     // yes or no; only yes is an answer
     };
     EKind kind = MESSAGE;
+    std::string title;      // where it is asked, or whom it is about
     std::string before;     // what was said just before, for context
     std::string text;
     std::string question;   // below the text, above the options
     int color = 0;          // COLOR_NEUTRAL, COLOR_WARNING, ...
     std::vector<std::string> options;
+    int way_back = -1;      // the option that Esc takes, if any
     std::string value;      // what the text field starts with
     std::string yes = "OK"; // the button that answers
     bool danger = false;    // a yes cannot be taken back

@@ -127,6 +127,7 @@ namespace {
 
 static const luaL_Reg funx [] = {
         { "ChoiceBox",                   cLuaScript::ChoiceBox },
+        { "CancelInteraction",           cLuaScript::CancelInteraction },
         { "Dialog",                      cLuaScript::Dialog },
         { "InterpolateString",           cLuaScript::Interpolate },
         { "UpdateImage",                 cLuaScript::UpdateImage },
@@ -571,13 +572,18 @@ namespace {
                 });
                 return;
             }
-            window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice), m_Picture);
+            // the way back is always the last option
+            int way_back = -1;
+            if(!options.empty() && (options.back() == "Cancel" || options.back() == "Go Back" || options.back() == "Not now"))
+                way_back = int(options.size()) - 1;
+            window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice), m_Picture, way_back);
         }
 
         /// Her portrait is in the dialog, unless the screen behind it shows her.
         void SetGirl(const sGirl* girl) override {
             m_Picture = {};
             if(!girl || !has_window_manager()) return;
+            m_Picture.name = girl->FullName();      // the title, if there is no picture
             const auto screen = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false));
             if(screen && screen->ShowsGirl(*girl)) return;
             // the same one for the whole story
@@ -806,6 +812,12 @@ int cLuaScript::ChoiceBox(lua_State* state)
 
     tell_girl(state);
     g_ScriptUI->ShowChoice(std::move(question), std::move(options), callback);
+    return 0;
+}
+
+int cLuaScript::CancelInteraction(lua_State*)
+{
+    g_Game->CancelInteraction();
     return 0;
 }
 

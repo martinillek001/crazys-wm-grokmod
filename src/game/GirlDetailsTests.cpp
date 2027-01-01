@@ -31,6 +31,7 @@
 #include "Factions.h"
 #include "Family.h"
 #include "buildings/house/cHouse.h"
+#include "buildings/cDungeon.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "Poaching.h"
@@ -41,6 +42,7 @@
 #include "screens/cGirlSheet.h"
 #include "screens/cHud.h"
 #include "widgets/cButton.h"
+#include "widgets/cDialog.h"
 #include "widgets/cImageItem.h"
 #include "widgets/cCheckBox.h"
 #include "widgets/cSlider.h"
@@ -1189,4 +1191,75 @@ TEST_CASE("girl details: the talk leads to an evening, to the favourite and to t
         choose(2);
         until_card();
     }
+}
+
+TEST_CASE("an interaction can be cancelled, and costs nothing if nothing happened") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    g_Game->AddTalkCount(5 - g_Game->GetTalkCount());
+    auto talk = [&](sGirl& girl) {
+        g_Game->TalkToGirl(girl);
+        window_manager().UpdateCurrent();
+        REQUIRE(window_manager().GetDialog());
+        REQUIRE(g_Game->GetTalkCount() == 4);
+    };
+    auto options = [] { return window_manager().GetDialog()->content().options; };
+
+    // Esc is the way back
+    talk(*ui.ivy);
+    CHECK(options().back() == "Cancel");
+    ui.press(SDLK_ESCAPE);
+    CHECK_FALSE(window_manager().GetDialog());
+    CHECK(g_Game->GetTalkCount() == 5);
+
+    // from each menu that opens without a word, back to the first one, and out
+    talk(*ui.ivy);
+    const auto first = options();
+    int menus = 0;
+    for (std::size_t i = 0; i + 1 < first.size(); ++i) {
+        const bool menu = first[i].rfind("Reward", 0) == 0 || first[i].rfind("Punish", 0) == 0 ||
+                          first[i].rfind("Call", 0) == 0 || first[i].rfind("Visit", 0) == 0 ||
+                          first[i].rfind("Talk about", 0) == 0;
+        if (!menu) continue;
+        CAPTURE(first[i]);
+        ++menus;
+        window_manager().GetDialog()->Answer((int)i);
+        window_manager().UpdateCurrent();
+        REQUIRE(options() != first);
+        CHECK(options().back() == "Go Back");
+        ui.press(SDLK_ESCAPE);
+        REQUIRE(window_manager().GetDialog());
+        CHECK(options() == first);
+    }
+    CHECK(menus == 5);
+    ui.press(SDLK_ESCAPE);
+    CHECK_FALSE(window_manager().GetDialog());
+    CHECK(g_Game->GetTalkCount() == 5);
+
+    // a prisoner: the chat is left before it begins, so it builds no trust
+    auto sable = make_girl("Sable", "Night");
+    g_Game->dungeon().AddGirl(sable, DUNGEON_GIRLWHIM);
+    const int love = sable->get_stat(STAT_PCLOVE);
+    talk(*sable);
+    const auto dungeon = options();
+    for (int i : {1, 5}) {
+        window_manager().GetDialog()->Answer(i);
+        window_manager().UpdateCurrent();
+        ui.press(SDLK_ESCAPE);
+        REQUIRE(window_manager().GetDialog());
+        CHECK(options() == dungeon);
+    }
+    ui.press(SDLK_ESCAPE);
+    CHECK_FALSE(window_manager().GetDialog());
+    CHECK(sable->get_stat(STAT_PCLOVE) == love);
+    CHECK(g_Game->GetTalkCount() == 5);
+
+    // what was done is paid
+    talk(*ui.ivy);
+    window_manager().GetDialog()->Answer(0);
+    window_manager().UpdateCurrent();
+    window_manager().GetDialog()->Answer(0);    // money
+    for (int i = 0; i < 20 && window_manager().GetDialog(); ++i) ui.press(SDLK_RETURN);
+    CHECK_FALSE(window_manager().GetDialog());
+    CHECK(g_Game->GetTalkCount() == 4);
 }

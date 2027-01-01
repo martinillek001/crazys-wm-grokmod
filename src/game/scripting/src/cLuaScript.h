@@ -72,6 +72,7 @@ namespace scripting {
     public:
         // lua functions
         static int ChoiceBox(lua_State* state);
+        static int CancelInteraction(lua_State* state);
         static int Dialog(lua_State* state);
         static int GameOver(lua_State* state);
         static int GivePlayerRandomSpecialItem(lua_State* state);

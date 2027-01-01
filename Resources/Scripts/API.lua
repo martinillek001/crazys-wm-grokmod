@@ -1,3 +1,5 @@
+--- Asks the player and returns the number of the option, from 0. If the last option is "Cancel", "Go Back" or "Not now",
+--- Esc takes it.
 function ChoiceBox(question, ...)
     local options = {...}
     for i, v in ipairs(options) do
@@ -212,14 +214,18 @@ function ScoldGirl(girl)
 end
 
 ---@param girl wm.Girl
-function PunishGirl(girl)
-    local choice = ChoiceBox("",
+---@param go_back function|nil what "Go Back" does; without it, the player has to decide
+function PunishGirl(girl, go_back)
+    local options = {
             PregnancyRisk(girl, "\"Guard the door, I'm going to teach this bitch a lesson!\" [Rape her]"),
             PregnancyRisk(girl, "\"Boys, help me teach this whore some manners!\""),
             "\"Hold her! I'm going to beat some sense into her!\"",
             "\"Throw her into the beast pit for a while!\"",
             "\"Nothing.  She's had enough.  Take her back to her room.\""
-    )
+    }
+    if go_back then table.insert(options, "Go Back") end
+    local choice = ChoiceBox("", table.unpack(options))
+    if choice == 5 then return go_back(girl) end
 
     -- letting her off is no punishment: it neither teaches her anything nor settles what she did
     if choice == 4 then

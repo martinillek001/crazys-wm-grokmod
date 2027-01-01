@@ -505,6 +505,10 @@ void cWindowManager::PushDialog(sDialog dialog, std::function<void(int, const st
     auto window = GetModalWindow();
     // one that follows another does not slide in again
     dialog.follows = window->NumWidgets() > 0;
+    if(dialog.picture.file.empty()) dialog.title = dialog.picture.name;
+    if(dialog.title.empty()) {
+        if(const auto screen = GetWindow(false)) dialog.title = screen->name();
+    }
     window->AddWidget(std::make_unique<cDialog>(*this, window.get(), std::move(dialog), std::move(on_answer)));
 }
 
@@ -558,10 +562,11 @@ void cWindowManager::PushMessage(std::string text, int color, std::function<void
 }
 
 void cWindowManager::InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback,
-                                 sDialogPicture picture)
+                                 sDialogPicture picture, int way_back)
 {
     sDialog dialog;
     dialog.kind = sDialog::CHOICE;
+    dialog.way_back = way_back;
     if(question.empty()) question = "What do you do?";
     if(m_LastLine.empty()) {
         dialog.text = std::move(question);

@@ -123,12 +123,16 @@ public:
     void InputString(std::function<void(const std::string&)> callback, std::string def_value,
                      std::string prompt);
     /// "(500 gold)" at the end of an option is shown as its price.
+    /// Esc takes the option `way_back`, if there is one.
     void InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback,
-                     sDialogPicture picture = {});
+                     sDialogPicture picture = {}, int way_back = -1);
     /// The dialog that waits for the player, or nullptr.
     cDialog* GetDialog() const;
 
     // For the dialogs: how they end.
+    /// How wide the words of the current story are, in dp.
+    float GetStoryWidth() const { return m_StoryWidth; }
+    void SetStoryWidth(float width) { m_StoryWidth = width; }
     void AnswerDialog(std::string line, const std::function<void()>& callback);
     void CloseDialog(const cDialog& dialog);
 
@@ -182,6 +186,7 @@ private:
     void PushDialog(sDialog dialog, std::function<void(int, const std::string&)> on_answer);
     /// The message that is just being closed, so that the next dialog can still show it.
     std::string m_LastLine;
+    float m_StoryWidth = 0;
     std::shared_ptr<cRmlUi> m_RmlUi;
 
     // normal windows

@@ -26,6 +26,7 @@
 #include "interface/sColor.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <RmlUi/Core.h>
 #include <RmlUi/Core/Elements/ElementFormControlInput.h>
@@ -38,8 +39,16 @@ namespace {
     // what Tab goes through in a window with buttons
     enum EMark { MARK_FIELD = 0, MARK_CANCEL = 1, MARK_OK = 2 };
 
+    // the width of the words in a dialog at the bottom, in dp
+    constexpr float MIN_WORDS_W = 480;
+    constexpr float MAX_WORDS_W = 1060;
+    // from this many answers on, short ones are in two columns
+    constexpr std::size_t MIN_FOR_COLUMNS = 7;
+    constexpr std::size_t COLUMN_LETTERS = 52;
+
     struct sOption {
         Rml::String key, text, price;
+        bool back = false;
     };
 
     /// "Pay the guard. (500 gold)" -> "Pay the guard." and "500 gold"
@@ -56,6 +65,11 @@ namespace {
             option.price = text.substr(open + 2, text.size() - open - 3);
         }
         return option;
+    }
+
+    /// The number of letters (not bytes) of a text.
+    std::size_t letters(const std::string& text) {
+        return std::count_if(text.begin(), text.end(), [](char c) { return (c & 0xC0) != 0x80; });
     }
 
     /// "Guard: \"Hello\"" -> 6, the length of "Guard:"; 0 if nobody speaks.
@@ -90,7 +104,8 @@ struct cDialog::sView {
     Rml::Context* context = nullptr;
     Rml::ElementDocument* document = nullptr;
     Rml::DataModelHandle model;
-    Rml::String speaker, text, before_speaker, before, question, picture, name, about, value, yes;
+    Rml::String speaker, text, before_speaker, before, question, picture, name, about, value, yes, title;
+    bool columns = false;
     std::vector<sOption> options;
     int color = 0;
     int marked = -1;
@@ -145,6 +160,20 @@ cDialog::sView& cDialog::view() {
     v.value = m_Dialog.value;
     v.yes = m_Dialog.yes;
     for(std::size_t i = 0; i < m_Dialog.options.size(); ++i) v.options.push_back(make_option(m_Dialog.options[i], i));
+    if(m_Dialog.way_back >= 0 && m_Dialog.way_back < int(v.options.size())) {
+        v.options[m_Dialog.way_back].back = true;
+        v.options[m_Dialog.way_back].key = "Esc";
+    }
+    v.title = m_Dialog.title;
+    if(!talks) {
+        // a short question is the title
+        v.title.clear();
+        const auto end = v.text.find('?');
+        if(end != std::string::npos && end < 40 && v.text.find('\n') > end && (end + 1 == v.text.size() || std::isspace((unsigned char)v.text[end + 1]))) {
+            v.title = v.text.substr(0, end + 1);
+            v.text = trim(v.text.substr(end + 1));
+        }
+    }
     if(m_Dialog.kind == sDialog::CONFIRM) v.marked = MARK_CANCEL;
     else if(has_field) v.marked = MARK_FIELD;
 
@@ -158,12 +187,31 @@ cDialog::sView& cDialog::view() {
         }
     }
 
+    float width = 0;
+    if(talks) {
+        // as wide as the words need: a short text in one line, a long one in lines that are easy to read
+        const float text_w = std::max(letters(m_Dialog.text), letters(m_Dialog.question)) * 9.4f;
+        width = text_w <= 640 ? text_w : std::max(640.f, text_w / 3);
+        width = std::max(width, std::min(640.f, letters(m_Dialog.before) * 7.6f));
+        std::size_t longest = 0;
+        for(const auto& o : v.options) longest = std::max(longest, letters(o.text) + (o.price.empty() ? 0 : letters(o.price) + 8));
+        v.columns = v.options.size() >= MIN_FOR_COLUMNS && longest <= COLUMN_LETTERS;
+        const float option_w = longest * 8.6f + 90;
+        width = std::max(width, v.columns ? 2 * option_w + 12 : option_w);
+        width = std::min(MAX_WORDS_W, std::max(MIN_WORDS_W, width));
+        // within a story, the window does not get smaller again
+        if(m_Dialog.follows) width = std::max(width, m_Manager.GetStoryWidth());
+        m_Manager.SetStoryWidth(width);
+        width += 56 + (v.picture.empty() ? 0 : PICTURE_W + 28);
+    }
+
     v.context = m_Rml->CreateContext();
     auto model = v.context->CreateDataModel("dialog");
     auto option = model.RegisterStruct<sOption>();
     option.RegisterMember("key", &sOption::key);
     option.RegisterMember("text", &sOption::text);
     option.RegisterMember("price", &sOption::price);
+    option.RegisterMember("back", &sOption::back);
     model.RegisterArray<std::vector<sOption>>();
     model.Bind("speaker", &v.speaker);
     model.Bind("text", &v.text);
@@ -171,6 +219,8 @@ cDialog::sView& cDialog::view() {
     model.Bind("before", &v.before);
     model.Bind("question", &v.question);
     model.Bind("options", &v.options);
+    model.Bind("title", &v.title);
+    model.Bind("columns", &v.columns);
     model.Bind("color", &v.color);
     model.Bind("marked", &v.marked);
     model.Bind("more", &v.more);
@@ -199,6 +249,7 @@ cDialog::sView& cDialog::view() {
     v.document = v.context->LoadDocument(file);
     if(!v.document) throw std::runtime_error("Could not load the window " + file);
     v.document->SetClass("animated", cRmlUi::is_animated() && !m_Dialog.follows);
+    if(talks) v.document->GetElementById("box")->SetProperty(Rml::PropertyId::Width, Rml::Property(width, Rml::Unit::DP));
     v.document->Show();
     v.context->Update();
     if(has_field) {
@@ -391,8 +442,21 @@ bool cDialog::HandleKeyPress(sKeyPress key) {
         case sDialog::CHOICE: {
             const int count = num_marks();
             if(count == 0) break;
-            if(key.sym == SDLK_DOWN) mark((v.marked + 1) % count);
-            else if(key.sym == SDLK_UP) mark(v.marked <= 0 ? count - 1 : v.marked - 1);
+            if(key.sym == SDLK_ESCAPE) {
+                if(m_Dialog.way_back >= 0 && m_Dialog.way_back < count) Answer(m_Dialog.way_back);
+            } else if(key.sym == SDLK_DOWN || key.sym == SDLK_UP || (v.columns && (key.sym == SDLK_LEFT || key.sym == SDLK_RIGHT))) {
+                const int step = v.columns && (key.sym == SDLK_DOWN || key.sym == SDLK_UP) ? 2 : 1;
+                const bool on = key.sym == SDLK_DOWN || key.sym == SDLK_RIGHT;
+                if(v.marked < 0) mark(on ? 0 : count - 1);
+                else if(on) mark(v.marked + step < count ? v.marked + step : (v.marked + 1) % step);
+                else if(v.marked >= step) mark(v.marked - step);
+                else {
+                    // from the top of a column to the end of the one before it
+                    int last = count - 1;
+                    if(step == 2 && last % 2 == v.marked) --last;
+                    mark(last);
+                }
+            }
             else if(is_enter(key)) {
                 // the first Enter only marks an option, so that a player who reads fast does not take it by accident
                 if(v.marked < 0) mark(0);
