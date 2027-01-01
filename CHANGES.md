@@ -1,4 +1,19 @@
 # After Velvet Crown 1.5 alpha
+## The town lives
+The map of the town is no longer a still picture.
+* **Day and night.** A day takes ten minutes. In the evening the light turns warm, at night the windows and the lanterns shine and
+  fireflies come out. The day goes on while you are elsewhere in the game.
+* **Weather.** It follows the date of the game: snow lies on the roofs and the trees from December to February, now and then in
+  March and November too, and it rains in the other months, less often in the summer. A week has one weather.
+* Smoke rises from the chimneys, the shadows of clouds drift over the roofs, and the river glitters.
+* The names, the cards and the colours of the districts stay as easy to read as before, and nothing of it changes the game.
+* You can turn it off in the settings: Living town. Without a graphics card, it is always off.
+
+## The game rules say what they do
+* "Studio Unique Chance" is now called "Theatre Unique Chance": it is for the castings in the theatre, which replaced the film studio.
+  Your value stays. The one of the clinic is for the walk around the ER, and now says so, like those of the arena and the town.
+* **Repaired:** three groups of the rules for a new game were called "money", "player" and "interact", as in the files of the game.
+
 ## The game draws with SDL3
 The library that opens the window, draws the pictures and reads the mouse and the keyboard is now SDL3 instead of SDL2. The game looks
 and plays as before. It is the ground for livelier pictures, like lights and weather in the town.

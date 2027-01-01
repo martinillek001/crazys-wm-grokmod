@@ -652,6 +652,27 @@ TEST_CASE("the screens that the redesign came to last: game rules, building setu
   }
 }
 
+TEST_CASE("game rules: nothing of the film studio is left, and every group has a name") {
+    sOfficeUi ui(1920, 1080);
+    if (!ui.ok) return;
+    const cGameSettings settings;
+    for (const auto* rule : settings.list_all_settings()) {
+        CAPTURE(rule->tag);
+        for (const std::string& text : {std::string(rule->name), std::string(rule->description)}) {
+            CHECK(text.find("tudio") == std::string::npos);
+            CHECK(text.find("ovie") == std::string::npos);
+        }
+        // the heading of each group is a word for the player, not the first part of the key
+        const std::string tag = rule->tag;
+        CHECK_FALSE(cScreenGameConfig::heading_of(tag.substr(0, tag.find('.'))).first.empty());
+    }
+    auto rules = std::make_shared<cScreenGameConfig>(false);
+    window_manager().add_window(rules);
+    window_manager().push(rules->name());
+    window_manager().UpdateCurrent();
+    ui.save("other_game_rules_new_game");
+}
+
 TEST_CASE("the building setup of a clinic offers the doctor of the town, and only there") {
   for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
     sOfficeUi ui(size.first, size.second);

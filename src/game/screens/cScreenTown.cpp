@@ -296,6 +296,10 @@ void cScreenTown::update_viewport()
             cfg.save();
         });
     }
+    // without a graphics card, the effects would be too slow
+    const char* renderer = SDL_GetRendererName(window_manager().GetGraphics().GetRenderer());
+    m_Map->SetLiving(cfg.living_town() && renderer && std::string(renderer) != SDL_SOFTWARE_RENDERER);
+    m_Map->SetDate(g_Game->date().year, g_Game->date().month, g_Game->date().day);
     const CGraphics& gfx = window_manager().GetGraphics();
     // the map fills the screen below the HUD
     const int top = HasHud() ? window_manager().GetTheme().hud_height() : 0;

@@ -683,6 +683,7 @@ void cSettingsBase::set_ids() {
     m_ImagesHeading_id   = get_id("ImagesHeading");
     m_ItemsLabel_id      = get_id("ItemsLabel");
     m_Items_id           = get_id("Items");
+    m_LivingTown_id      = get_id("LivingTown");
     m_OkBtn_id           = get_id("OkButton");
     m_Panel_id           = get_id("Panel");
     m_PhotosCb_id        = get_id("PhotosCB");

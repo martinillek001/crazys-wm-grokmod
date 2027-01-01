@@ -128,17 +128,18 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
     add_setting(INITIAL_RANDOM_GANGS, "Start Gangs Random", "The number of random gangs available at game start",
                 non_negative(2));
 
-    add_setting(WORLD_ENCOUNTER_CHANCE, "Encounter Chance", "Chance to meet a girl when walking in town/arena tryouts/casting",
+    add_setting(WORLD_ENCOUNTER_CHANCE, "Encounter Chance", "Chance to meet a girl on a walk around town or the ER of your clinic, at the arena tryouts or at a casting in your theatre",
                 sPercent(30));
     add_setting(WORLD_CATACOMB_UNIQUE, "Catacombs Unique Chance", "Percentage of unique girls in catacomb encounters",
                 sPercent(50));
-    add_setting(WORLD_ENCOUNTER_UNIQUE, "Town Unique Chance", "Percentage of unique girls in town encounters",
+    add_setting(WORLD_ENCOUNTER_UNIQUE, "Town Unique Chance", "Chance that a girl you meet on a walk around town is a unique one",
                 sPercent(50));
-    add_setting(WORLD_ENCOUNTER_UNIQUE_ARENA, "Arena Unique Chance", "Percentage of unique girls in arena tryout encounters",
+    add_setting(WORLD_ENCOUNTER_UNIQUE_ARENA, "Arena Unique Chance", "Chance that a girl you meet at the arena tryouts is a unique one",
                 sPercent(50));
-    add_setting(WORLD_ENCOUNTER_UNIQUE_CLINIC, "Clinic Unique Chance", "Percentage of unique girls in clinic encounters",
+    add_setting(WORLD_ENCOUNTER_UNIQUE_CLINIC, "Clinic Unique Chance", "Chance that a girl you meet on a walk around the ER of your clinic is a unique one",
                 sPercent(50));
-    add_setting(WORLD_ENCOUNTER_UNIQUE_STUDIO, "Studio Unique Chance", "Percentage of unique girls in studio casting encounters",
+    // (the key is from the film studio that the theatre replaced; old games have it)
+    add_setting(WORLD_ENCOUNTER_UNIQUE_STUDIO, "Theatre Unique Chance", "Chance that a girl you meet at a casting in your theatre is a unique one",
                 sPercent(50));
     add_setting(WORLD_RAPE_STREETS, "Rape Streets", "Chance that a customer will try to rape a girl when working the streets",
                 sPercent(5));
@@ -244,9 +245,9 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
                 "If on, the girl on the Torturer job keeps the dungeon girls under a strict, non-violent routine "
                 "(+2 obedience a week up to 75, a little unhappiness) instead of torturing them.", false);
 
-    add_setting(BALANCING_HEALTH_REGAIN, "Weekly Girl Health Regain", "Home many health points girls regain each week.",
+    add_setting(BALANCING_HEALTH_REGAIN, "Weekly Girl Health Regain", "How many health points girls regain each week.",
                 non_negative(2));
-    add_setting(BALANCING_FATIGUE_REGAIN, "Weekly Girl Fatigue Regain", "Home many fatigue points girls regain each week.",
+    add_setting(BALANCING_FATIGUE_REGAIN, "Weekly Girl Fatigue Regain", "How many fatigue points girls regain each week.",
                 non_negative(2));
 }
 

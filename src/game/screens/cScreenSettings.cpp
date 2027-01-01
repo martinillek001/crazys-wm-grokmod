@@ -145,6 +145,7 @@ void cScreenSettings::init(bool back)
         SetEditBoxText(m_WindowWidth_id, std::to_string(cfg.width()));
         SetEditBoxText(m_WindowHeight_id, std::to_string(cfg.height()));
         SetCheckBox(m_Fullscreen_id, cfg.fullscreen());
+        SetCheckBox(m_LivingTown_id, cfg.living_town());
         fill_sizes();
         select_size_of_fields();
 
@@ -173,6 +174,7 @@ void cScreenSettings::update_settings()
     cfg.set_value("folders.items", GetEditBoxText(m_Items_id));
 
     cfg.set_value("interface.fullscreen", IsCheckboxOn(m_Fullscreen_id));
+    cfg.set_value("interface.living-town", IsCheckboxOn(m_LivingTown_id));
 
     // (std::stoi threw on anything that is not a number)
     cfg.set_value("interface.height", parse_window_dimension(GetEditBoxText(m_WindowHeight_id), cfg.height(),

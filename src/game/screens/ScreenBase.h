@@ -940,6 +940,7 @@ namespace screens {
             int m_ImagesHeading_id   = -1;
             int m_ItemsLabel_id      = -1;
             int m_Items_id           = -1;
+            int m_LivingTown_id      = -1;
             int m_OkBtn_id           = -1;
             int m_Panel_id           = -1;
             int m_PhotosCb_id        = -1;

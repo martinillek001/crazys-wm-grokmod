@@ -38,6 +38,24 @@ std::string get_class(const sKeyValueEntry* var) {
     return std::string(var->tag, const_cast<const char*>(std::strchr(var->tag, '.')));
 }
 
+std::pair<std::string, std::string> cScreenGameConfig::heading_of(const std::string& group) {
+    static const std::map<std::string, std::pair<std::string, std::string>> headings{
+            {"initial", {"Initial", "Defines the starting setup of the game"}},
+            {"gang", {"Gangs", "Defines gang behaviour"}},
+            {"user", {"User Settings", "These can be changed by the player during the game"}},
+            {"slave_market", {"Slave Market", "Slave Market"}},
+            {"world", {"World", "Encounters and other events in the world around your buildings"}},
+            {"pregnancy", {"Pregnancy", "Pregnancy Settings"}},
+            {"tax", {"Taxation", "Tax and Money Laundering"}},
+            {"money", {"Money", "Prices and what you get for what you sell"}},
+            {"player", {"You", "Your own time"}},
+            {"interact", {"Dungeon", "Torture and discipline"}},
+            {"balancing", {"Balancing", "Other Settings that affect game balance"}},
+    };
+    auto found = headings.find(group);
+    return found == headings.end() ? std::pair<std::string, std::string>{} : found->second;
+}
+
 cScreenGameConfig::cScreenGameConfig(bool use_in_game_mode) :
         cInterfaceWindowXML("game_setup.xml") ,
         m_InGameMode(use_in_game_mode) {
@@ -72,31 +90,18 @@ void cScreenGameConfig::init(bool back) {
         });
     }
 
-    std::map<std::string, std::pair<std::string, std::string>> headings =
-            {{"initial", {"Initial", "Defines the starting setup of the game"}},
-             {"gang", {"Gangs", "Defines gang behaviour"}},
-             {"user", {"User Settings", "These can be changed by the player during the game"}},
-             {"slave_market", {"Slave Market", "Slave Market"}},
-             {"world", {"World", "Encounters and other events in the world around your buildings"}},
-             {"pregnancy", {"Pregnancy", "Pregnancy Settings"}},
-             {"tax", {"Taxation", "Tax and Money Laundering"}},
-             {"movies", {"Movies", "Movies and Studio"}},
-             {"balancing", {"Balancing", "Other Settings that affect game balance"}},
-            };
-
     std::string cls;
     for(int i = 0; i < m_SettingsList.size(); ++i) {
         auto& setting = m_SettingsList[i];
         std::string value;
         if(cls != get_class(setting)) {
             cls = get_class(setting);
-            try {
-                auto& heading = headings.at(cls);
-                AddToListBox(list_id, -1, std::vector<FormattedCellData>({mk_text(heading.first), mk_text(heading.second), mk_text("")}), COLOR_EMPHASIS);
-            } catch(std::logic_error&) {
+            auto heading = heading_of(cls);
+            if (heading.first.empty()) {
                 g_LogFile.error("interface", "Could not find heading for tag ", setting->tag);
-                AddToListBox(list_id, -1, std::vector<FormattedCellData>({mk_text(cls), mk_text("-"), mk_text("")}), COLOR_EMPHASIS);
+                heading = {cls, "-"};
             }
+            AddToListBox(list_id, -1, std::vector<FormattedCellData>({mk_text(heading.first), mk_text(heading.second), mk_text("")}), COLOR_EMPHASIS);
         }
         switch(setting->value.index()) {
             case 0:

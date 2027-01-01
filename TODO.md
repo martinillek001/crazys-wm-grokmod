@@ -267,6 +267,10 @@ the gladiators; luck is about 15 %; the big race is in the week of the big tourn
   (`Resources/Data/OldItems.xml`). Whoever takes out or renames an item adds it there, and `OldItemsTests.cpp` looks after it
 
 ## Scripting
+* [ ] `wm.Range(a, b)` never gives `b` (`cRng::in_range` leaves out the upper end), but many scripts count on it. So the arrogant
+  winner of the arena tryouts, who can fight one of your beasts (`MeetArenaTry.lua`), and the naive girl at the casting of the
+  theatre (`MeetCastingTry.lua`) never come. Go through every use in `Resources/Scripts` before changing it: some may be
+  right as they are (an index from 0, `wm.Range(0, 100)` against a percentage)
 * [ ] Extend lua scripting to cover everything the old scripts did
 * [ ] New Commands:
   - [x] Player inventory (done by Whoremaster)

@@ -39,4 +39,6 @@ public:
     void init(bool back) override;
     void process() override { };
     void set_ids() override;
+    /// The name of a group of rules (the first part of their keys) and what it is about; empty if it has none.
+    static std::pair<std::string, std::string> heading_of(const std::string& group);
 };
