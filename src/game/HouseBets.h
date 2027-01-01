@@ -42,6 +42,10 @@ namespace tinyxml2 { class XMLElement; }
  *
  * A rival bets once in PAUSE_WEEKS weeks. If the fight does not take place, everybody keeps what is his. The state of the
  * bet belongs to the rival (cRival::m_Bet).
+ *
+ * Since January 2027 the two can also be racers (Races.h). They start in the heat of the player's one, and the rival's one
+ * changes the place with another woman of it. Whoever of the two comes in first wins the bet, the other two of the heat do
+ * not matter. Each race counts in the league of the woman.
  */
 namespace houses {
     constexpr int PAUSE_WEEKS = 13;                 ///< a season of the league
@@ -51,7 +55,7 @@ namespace houses {
     int least_chance(diplomacy::ECharacter character);
     constexpr double WORTH_FROM = 0.8, WORTH_TO = 1.25;     ///< the worth of its slave against the player's
     constexpr int SLAVES = 3;                       ///< the player chooses among so many pairs of slaves
-    constexpr int FIGHTERS = 8;                     ///< and among so many of his fighters
+    constexpr int FIGHTERS = 8;                     ///< and among so many of his women
     constexpr int WON = -3, LOST = 3;               ///< how the attitude of the rival changes when the player wins or loses
 
     enum EStake : int { GOLD, SLAVE, TRUCE };
@@ -65,6 +69,7 @@ namespace houses {
         std::uint64_t Own = 0, Theirs = 0;          ///< the slaves of the bet
         double Lead = 0;                            ///< how much stronger the player's fighter was when they made it
         int Result = -1;                            ///< 1 if the player's fighter has won, 0 if she has lost
+        bool Race = false;                          ///< the two are racers, and Other is a races::sRacer::Id
 
         bool open() const { return Girl != 0; }
         void save(tinyxml2::XMLElement& rival) const;
@@ -79,6 +84,7 @@ namespace houses {
         double Chance = 0;                          ///< of the player's one, 0..1
         double Lead = 0;                            ///< how much stronger she is
         bool Taken = false;                         ///< the rival takes this bet
+        bool Race = false;                          ///< they do not fight but race, and the chance is that she comes in before the other one
     };
     struct sStake {
         int Kind = GOLD;
@@ -91,8 +97,11 @@ namespace houses {
     bool possible();
     /// Why the player cannot bet with the rival now; empty if he can.
     std::string why_not(const cRival& rival);
-    /// The player's fighters who are fit, those with a bet that the rival takes first.
+    /// The player's fighters and racers who are fit, those with a bet that the rival takes first.
     std::vector<sPair> pairs(const cRival& rival);
+    /// Those among whom he chooses: the best FIGHTERS with a bet that the rival takes, and at least half of the places for
+    /// each of fighters and racers if there are so many.
+    std::vector<sPair> choice(const cRival& rival);
     /// What the two can bet on this fight.
     std::vector<sStake> stakes(const cRival& rival, const sPair& pair);
     /// The words of the two questions: which fighter, and which stake.
@@ -111,7 +120,9 @@ namespace houses {
     // ----- for the league
     /// The bet because of which this girl of the player meets a fighter of a rival in this week; nullptr for none.
     const sBet* agreed(const sGirl& girl, int week);
-    /// The two have fought. Returns the name of the rival.
+    /// The open bets on a race of this week.
+    std::vector<const sBet*> race_bets(int week);
+    /// The two have fought or raced. Returns the name of the rival.
     std::string fought(const sGirl& girl, bool won);
 
     // ----- the week

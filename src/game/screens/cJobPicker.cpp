@@ -574,7 +574,7 @@ void cJobPicker::update_pane() {
                                      : std::string("starts in the qualification"), TEXT_100);
             if (place) {
                 if (const auto [number, heat] = racing.heat_of(*place); number >= 0) {
-                    add_info("Wins the race", gladiators::percent_text(racing.chance(*place, heat)) + " in " + races::heat_name(place->League, number), TEXT_100);
+                    add_info("Wins the race", gladiators::percent_text(racing.chance(*place, heat)) + " in " + races::heat_name(heat.League, number), TEXT_100);
                 }
             }
             add_info("Costs", std::to_string(g_Game->stable().drive(girl).cost()) + " gold a race for the horses and the chariot", TEXT_100);

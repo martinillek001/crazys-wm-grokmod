@@ -256,7 +256,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         MainMenuTests.cpp
         GalleryTests.cpp
         TheatreTests.cpp
-        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp LeagueTests.cpp RacesTests.cpp RaceStarsTests.cpp StableTests.cpp ArenaKitTests.cpp ArenaBusinessTests.cpp TransfersTests.cpp ArenaLinksTests.cpp ArenaLessonsTests.cpp ArenaHouseTests.cpp ArenaFarmTests.cpp ArenaAdmirersTests.cpp ArenaTownTests.cpp TournamentWeekTests.cpp ArenaEventsTests.cpp ArenaWatchTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
+        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp LeagueTests.cpp RacesTests.cpp RaceBetsTests.cpp RaceStarsTests.cpp StableTests.cpp ArenaKitTests.cpp ArenaBusinessTests.cpp TransfersTests.cpp ArenaLinksTests.cpp ArenaLessonsTests.cpp ArenaHouseTests.cpp ArenaFarmTests.cpp ArenaAdmirersTests.cpp ArenaTownTests.cpp TournamentWeekTests.cpp ArenaEventsTests.cpp ArenaWatchTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
         BalanceTests.cpp
         LinksTests.cpp
         RebuildTests.cpp

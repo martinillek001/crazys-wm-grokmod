@@ -19,6 +19,7 @@
 #include "Gladiators.h"
 #include "IGame.h"
 #include "League.h"
+#include "Races.h"
 #include "Transfers.h"
 #include "cGold.h"
 #include "cRival.h"
@@ -85,6 +86,31 @@ namespace {
         });
     }
 
+    std::vector<const races::sRacer*> racers_of(const cRival& rival) {
+        auto& races = g_Game->races();
+        std::vector<const races::sRacer*> all;
+        for (const auto& [id, racer] : races.racers()) {
+            if (!racer.Girl || racer.RacedWeek == this_week() || races.weeks_wounded(racer) > 0) continue;
+            if (rival.m_Girls.find_by_id(racer.Girl)) all.push_back(&racer);
+        }
+        return all;
+    }
+
+    std::vector<sGirl*> own_racers() {
+        const auto& races = g_Game->races();
+        return own_girls([&](const sGirl& girl) {
+            const auto* racer = races.find(girl);
+            return racer && races::planned(girl) && racer->RacedWeek != this_week() && !gladiators::wounded(girl) && girl.health() >= gladiators::TOO_HURT &&
+                   !in_a_bet(girl);
+        });
+    }
+
+    /// The rival's woman of the bet; nullptr if she is not in the league any more.
+    const league::sWoman* other_woman(bool race, int id) {
+        if (race) return g_Game->races().find(id);
+        return g_Game->league().find(id);
+    }
+
     /// The two slaves of the bet change their house.
     std::string hand_over(cRival& rival, const sBet& bet, bool won) {
         auto& rivals = g_Game->rivals();
@@ -146,6 +172,7 @@ void sBet::save(tinyxml2::XMLElement& rival) const {
     node.SetAttribute("Stake", Stake);
     node.SetAttribute("Gold", Gold);
     node.SetAttribute("Lead", Lead);
+    if (Race) node.SetAttribute("Race", true);
     if (Own) node.SetAttribute("Own", std::to_string(Own).c_str());
     if (Theirs) node.SetAttribute("Theirs", std::to_string(Theirs).c_str());
 }
@@ -166,6 +193,7 @@ void sBet::load(const tinyxml2::XMLElement& rival) {
     Lead = node->DoubleAttribute("Lead", 0);
     Own = id("Own");
     Theirs = id("Theirs");
+    Race = node->BoolAttribute("Race", false);
 }
 
 bool possible() {
@@ -183,23 +211,40 @@ std::string why_not(const cRival& rival) {
     if (const int weeks = rival.m_Bet.Week < 0 ? 0 : rival.m_Bet.Week + PAUSE_WEEKS - this_week(); weeks > 0) {
         return rival.m_Name + " bets once a season: again in " + std::to_string(weeks) + (weeks == 1 ? " week." : " weeks.");
     }
-    if (g_Game->league().cup_week()) return "The big tournament is held this week, and the houses bet on the fights of the league.";
+    if (g_Game->league().cup_week()) return "The big tournament is held this week, and the houses bet on the fights and races of the league.";
     const auto all = pairs(rival);
     if (all.empty()) {
-        return own_fighters().empty() ? "You have no fighter who could fight for your house this week."
-                                      : rival.m_Name + " has no fighter who could fight this week.";
+        return own_fighters().empty() && own_racers().empty() ? "You have nobody who could fight or race for your house this week."
+                                                              : rival.m_Name + " has nobody who could fight or race against your women this week.";
     }
     if (std::none_of(all.begin(), all.end(), [](const sPair& pair) { return pair.Taken; })) {
-        return "Your fighters are too strong for the ones of " + rival.m_Name + ": it does not take the bet.";
+        return "Your women are too strong for the ones of " + rival.m_Name + ": it does not take the bet.";
     }
     return "";
 }
 
 std::vector<sPair> pairs(const cRival& rival) {
     std::vector<sPair> all;
+    if (const auto theirs = racers_of(rival); !theirs.empty()) {
+        auto& races = g_Game->races();
+        for (sGirl* girl : own_racers()) {
+            const auto& racer = *races.find(*girl);
+            sPair pair{girl};
+            pair.Race = true;
+            for (const auto* other : theirs) {
+                const double chance = races.ahead(racer, *other);
+                if (chance < 0 || (pair.Other && chance >= pair.Chance)) continue;
+                pair.Other = other->Id;
+                pair.Against = other->Name;
+                pair.Chance = chance;
+                pair.Lead = races.strength(racer).total() - races.strength(*other).total();
+            }
+            pair.Taken = 100 * (1 - pair.Chance) >= least_chance(rival.m_Character);
+            if (pair.Other) all.push_back(pair);
+        }
+    }
     const auto theirs = fighters_of(rival);
-    if (theirs.empty()) return all;
-    for (sGirl* girl : own_fighters()) {
+    if (!theirs.empty()) for (sGirl* girl : own_fighters()) {
         sPair pair{girl};
         for (const auto* other : theirs) {
             const auto opponent = g_Game->league().as_opponent(*other);
@@ -219,6 +264,16 @@ std::vector<sPair> pairs(const cRival& rival) {
     return all;
 }
 
+std::vector<sPair> choice(const cRival& rival) {
+    auto all = pairs(rival);
+    all.erase(std::remove_if(all.begin(), all.end(), [](const sPair& pair) { return !pair.Taken; }), all.end());
+    for (std::size_t i = all.size(); i-- > 0 && all.size() > FIGHTERS;) {
+        const auto same = std::count_if(all.begin(), all.end(), [&](const sPair& pair) { return pair.Race == all[i].Race; });
+        if (same > FIGHTERS / 2) all.erase(all.begin() + static_cast<long>(i));
+    }
+    return all;
+}
+
 std::vector<sStake> stakes(const cRival& rival, const sPair& pair) {
     std::vector<sStake> all;
     const auto& rivals = g_Game->rivals();
@@ -232,7 +287,7 @@ std::vector<sStake> stakes(const cRival& rival, const sPair& pair) {
         });
         std::vector<std::pair<int, sGirl*>> mine, its;
         for (sGirl* girl : own) mine.emplace_back(worth(*girl), girl);
-        const auto* fighter = g_Game->league().find(pair.Other);
+        const auto* fighter = other_woman(pair.Race, pair.Other);
         for (int i = 0; i < rival.num_girls(); ++i) {
             sGirl* girl = const_cast<cRival&>(rival).m_Girls.get_girl(i);
             if (girl && !girl->is_dead() && girl->is_slave() && !(fighter && fighter->Girl == girl->GetID())) its.emplace_back(worth(*girl), girl);
@@ -262,9 +317,9 @@ std::vector<sStake> stakes(const cRival& rival, const sPair& pair) {
 }
 
 std::string question(const cRival& rival) {
-    std::string text = "Who fights for your house? " + rival.m_Name + " sends the fighter with the best chance against her. The two meet in the league this "
-                       "week, and it counts there as any other fight. " + rival.m_Name + " bets once a season, and only if its fighter wins at least " +
-                       std::to_string(least_chance(rival.m_Character)) + " of 100 such fights.";
+    std::string text = "Who fights or races for your house? " + rival.m_Name + " sends the woman with the best chance against her. The two meet in the league "
+                       "this week, and it counts there as always. In a race the one who comes in before the other wins the bet. " + rival.m_Name +
+                       " bets once a season, and only if its woman wins at least " + std::to_string(least_chance(rival.m_Character)) + " of 100 such meetings.";
     std::string refused;
     int more = 0;
     constexpr int NAMES = 4;
@@ -278,22 +333,25 @@ std::string question(const cRival& rival) {
 }
 
 std::string question(const cRival& rival, const sPair& pair) {
-    return pair.Girl->FullName() + " wins with a chance of " + gladiators::percent_text(pair.Chance) + ". What do you bet with " + rival.m_Name +
-           "? What you give her from now on, its fighter gets, too. If she cannot fight, everybody keeps what is his.";
+    return pair.Girl->FullName() + (pair.Race ? " comes in before " + pair.Against : std::string(" wins")) + " with a chance of " + gladiators::percent_text(pair.Chance) + ". What do you bet with " + rival.m_Name +
+           "? What you give her from now on, its " + (pair.Race ? "racer" : "fighter") + " gets, too. If she cannot " + (pair.Race ? "race" : "fight") +
+           ", everybody keeps what is his.";
 }
 
 std::string text(const sPair& pair) {
-    return pair.Girl->FullName() + " against " + pair.Against + " (" + gladiators::percent_text(pair.Chance) + ")";
+    return pair.Girl->FullName() + (pair.Race ? " in a race" : "") + " against " + pair.Against + " (" + gladiators::percent_text(pair.Chance) + ")";
 }
 
 std::string make(cRival& rival, const sPair& pair, const sStake& stake) {
     if (!pair.Girl || !why_not(rival).empty()) return "";
     if (stake.Kind != SLAVE) g_Game->gold().misc_debit(stake.Gold);
     if (stake.Kind == GOLD) rival.m_Gold -= stake.Gold;
-    rival.m_Bet = {this_week(), pair.Girl->GetID(), pair.Other, stake.Kind, stake.Gold, stake.Own, stake.Theirs, pair.Lead};
+    rival.m_Bet = {this_week(), pair.Girl->GetID(), pair.Other, stake.Kind, stake.Gold, stake.Own, stake.Theirs, pair.Lead, -1, pair.Race};
     // the arena shows her new opponent at once
-    pair.Girl->m_Gladiator.Opponent = {};
-    g_Game->league().draw(*pair.Girl);
+    if (!pair.Race) {
+        pair.Girl->m_Gladiator.Opponent = {};
+        g_Game->league().draw(*pair.Girl);
+    }
     return rival.m_Name + " takes the bet. " + text(rival);
 }
 
@@ -301,8 +359,9 @@ std::string text(const cRival& rival) {
     const auto& bet = rival.m_Bet;
     if (!bet.open()) return "";
     const sGirl* girl = own_girl(bet.Girl);
-    const auto* other = g_Game->league().find(bet.Other);
-    std::string text = (girl ? girl->FullName() : std::string("your fighter")) + " meets " + (other ? other->Name : std::string("its fighter")) + " this week, ";
+    const auto* other = other_woman(bet.Race, bet.Other);
+    const std::string kind = bet.Race ? "racer" : "fighter";
+    std::string text = (girl ? girl->FullName() : "your " + kind) + (bet.Race ? " races against " : " meets ") + (other ? other->Name : "its " + kind) + " this week, ";
     if (bet.Stake == GOLD) return text + "for " + gold_text(bet.Gold) + " of each house.";
     if (bet.Stake == TRUCE) return text + "for a truce against " + gold_text(bet.Gold) + ".";
     const sGirl* own = own_girl(bet.Own);
@@ -314,7 +373,7 @@ std::string status() {
     std::string bets, takes;
     for (const auto& rival : g_Game->rivals().GetRivals()) {
         if (rival->m_Bet.open()) bets += (bets.empty() ? "" : " ") + std::string("A bet with ") + rival->m_Name + ": " + text(*rival);
-        else if (takes.empty() && why_not(*rival).empty()) takes = rival->m_Name + " would bet with you on a fight: see its card on the map.";
+        else if (takes.empty() && why_not(*rival).empty()) takes = rival->m_Name + " would bet with you on a fight or a race: see its card on the map.";
     }
     return bets.empty() ? takes : bets;
 }
@@ -322,9 +381,17 @@ std::string status() {
 const sBet* agreed(const sGirl& girl, int week) {
     for (const auto& rival : g_Game->rivals().GetRivals()) {
         const auto& bet = rival->m_Bet;
-        if (bet.open() && bet.Week == week && bet.Girl == girl.GetID()) return &bet;
+        if (bet.open() && !bet.Race && bet.Week == week && bet.Girl == girl.GetID()) return &bet;
     }
     return nullptr;
+}
+
+std::vector<const sBet*> race_bets(int week) {
+    std::vector<const sBet*> all;
+    for (const auto& rival : g_Game->rivals().GetRivals()) {
+        if (rival->m_Bet.open() && rival->m_Bet.Race && rival->m_Bet.Week == week) all.push_back(&rival->m_Bet);
+    }
+    return all;
 }
 
 std::string fought(const sGirl& girl, bool won) {
@@ -343,17 +410,18 @@ void week() {
         if (!rival.m_Bet.open()) continue;
         const sBet bet = rival.m_Bet;
         const sGirl* girl = own_girl(bet.Girl);
-        const auto* other = g_Game->league().find(bet.Other);
-        const std::string name = girl ? girl->FullName() : "Your fighter", others = other ? other->Name : "its fighter";
+        const auto* other = other_woman(bet.Race, bet.Other);
+        const std::string kind = bet.Race ? "racer" : "fighter";
+        const std::string name = girl ? girl->FullName() : "Your " + kind, others = other ? other->Name : "its " + kind;
         if (bet.Result < 0) {
             give_back(rival);
             g_Game->push_message("The bet with " + rival.m_Name + " is off: " + name + " and " + others +
-                                 " have not fought. Everybody keeps what is his.", COLOR_NEUTRAL);
+                                 (bet.Race ? " have not raced against each other." : " have not fought.") + " Everybody keeps what is his.", COLOR_NEUTRAL);
             continue;
         }
         const bool won = bet.Result > 0;
         rival.m_Bet = {bet.Week};
-        std::string text = "The bet of the houses: " + name + (won ? " has beaten " : " has lost to ") + others + " of " + rival.m_Name + ". ";
+        std::string text = "The bet of the houses: " + name + (bet.Race ? won ? " came in before " : " came in after " : won ? " has beaten " : " has lost to ") + others + " of " + rival.m_Name + ". ";
         switch (bet.Stake) {
             case GOLD:
                 if (won) g_Game->gold().misc_credit(2 * bet.Gold);

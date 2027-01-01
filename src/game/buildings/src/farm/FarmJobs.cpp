@@ -50,6 +50,8 @@ namespace {
     /// the part of her performance that goes into the kitchen after the fields, and after the herd
     constexpr double BAKING_SHARE = 0.5;
     constexpr double BUTCHERING_SHARE = 0.5;
+    constexpr int KICKED_HEALTH = 5;    ///< a kick of an animal leaves her at least so much
+    constexpr int KICKED_WARNING = 20;  ///< and below this the player hears of it
     constexpr int HORSES_PAY = 5;       ///< for a shift with the horses
 }
 
@@ -368,8 +370,8 @@ void cFarmJobMarketer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
 }
 
 namespace {
-    /// The mood of the animals in this shift, which changes what she gets from them. False if one of them killed her.
-    bool work_with_animals(sGirl& girl, cGirlShift& shift, int roll, double& yield)
+    /// The mood of the animals in this shift, which changes what she gets from them.
+    void work_with_animals(sGirl& girl, cGirlShift& shift, int roll, double& yield)
     {
         auto& ss = shift.data().EventMessage;
         if (roll <= 10)
@@ -387,18 +389,17 @@ namespace {
             if (shift.chance(20))
             {
                 shift.data().Enjoyment--;
-                const int healthmod = shift.uniform(1, 10);
+                // it hurts, but nobody dies of it
+                const int healthmod = std::min(shift.uniform(1, 10), std::max(0, girl.health() - KICKED_HEALTH));
                 girl.health(-healthmod);
                 girl.happiness(-shift.uniform(healthmod, 2 * healthmod));
                 ss << "One of the animals kicked ${name} and ";
-                if (girl.is_dead())
-                {
-                    ss << "killed her.\n";
-                    g_Game->push_message(girl.FullName() + " was killed on the farm when an animal kicked her in the head.",
-                                         COLOR_WARNING);
-                    return false;
-                }
                 ss << (healthmod > 5 ? "" : "nearly ") << "broke her arm.\n";
+                if (girl.health() < KICKED_WARNING)
+                {
+                    g_Game->push_message("An animal on the farm has kicked " + girl.FullName() + ", and she is in a bad state. She needs rest.",
+                                         COLOR_WARNING);
+                }
                 yield *= 0.9;
             }
         }
@@ -415,7 +416,6 @@ namespace {
         }
         // slave girls not being paid for a job that normally you would pay directly for do less work
         if (girl.is_unpaid()) yield *= 0.9;
-        return true;
     }
 
     /// Now and then a stray follows her home, or she finds something in the hills: "" or the name of the item.
@@ -457,7 +457,7 @@ void cFarmJobShepherd::DoWorkEvents(sGirl& girl, cGirlShift& shift) const {
 
     const int roll = shift.d100() + performance_based_lookup(shift, -10, -2, 0, 2, 5, 10);
     double food = shift.performance() * performance_based_lookup(shift, 0.5, 0.8, 1.0, 1.2, 1.6, 2.0) * farm::MILK_AND_MEAT;
-    if (!work_with_animals(girl, shift, roll, food)) return;
+    work_with_animals(girl, shift, roll, food);
 
     auto& ss = shift.data().EventMessage;
     shift.data().Wages += (int)food / 100;
@@ -491,7 +491,7 @@ void cFarmJobRancher::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     const int roll = shift.d100() + performance_based_lookup(shift, -10, -2, 0, 2, 5, 10);
     double yield = performance_based_lookup(shift, 0.5, 0.8, 1.0, 1.2, 1.6, 2.0);
-    if (!work_with_animals(girl, shift, roll, yield)) return;
+    work_with_animals(girl, shift, roll, yield);
 
     auto& ss = shift.data().EventMessage;
     int beasts = int(shift.performance() / 50.0 * yield);

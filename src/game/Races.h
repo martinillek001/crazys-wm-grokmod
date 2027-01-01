@@ -198,6 +198,8 @@ namespace races {
         std::string Horse;              ///< its name, empty for a rented one
         bool First = false;             ///< her first race
         std::string Rival;              ///< who raced against her and is her rival
+        std::string House;              ///< the rival house that has a bet with the player on this race (HouseBets.h)
+        bool HouseWon = false;
         std::string Text;
     };
 
@@ -216,9 +218,18 @@ namespace races {
         bool Own = false;
     };
 
+    /// A race on which the town has put gold (ArenaBets.h).
+    struct sWager {
+        int League = QUALIFICATION;
+        bool Big = false;               ///< a heat of the big race
+        double Favour = 0;              ///< so much more than by her chance the town had put on the winner, 0.1 is a tenth
+        std::string Winner;
+    };
+
     /// A heat of the coming round.
     struct sHeat {
         std::vector<int> Women;         ///< their IDs; 0 for a place that somebody from the qualification will take
+        int League = QUALIFICATION;     ///< whose heat it is; a bet of the houses can bring a woman of another league here
     };
 
     std::string heat_name(int league, int heat);    ///< "the main race"
@@ -253,6 +264,13 @@ namespace races {
         std::vector<sHeat> heats(int league);
         /// Her heat of this week. The number is below 0 if she does not race.
         std::pair<int, sHeat> heat_of(const sRacer& racer);
+        /// The chance that she comes in before the other one, if the two are brought together in her heat for a bet. Below 0 if
+        /// that can not be: she does not race, or there is a bet on her heat already.
+        double ahead(const sRacer& racer, const sRacer& other);
+        /// The chance of each to win the coming big race, as the tables stand now.
+        std::map<int, double> title_chances();
+        /// All races of this week, until week_end().
+        const std::vector<sWager>& wagers() const { return m_Wagers; }
         /// Her chance to win this heat, as it looks now. For a place that is still open it takes a usual candidate.
         double chance(const sRacer& racer, const sHeat& heat) const;
         league::EOwner owner(const sRacer& racer) const;
@@ -294,10 +312,16 @@ namespace races {
         bool healthy(const sRacer& racer) const;
         bool comes(const sRacer& racer, const league::Present* present) const;
         sEntry entry(const sRacer& racer) const;
+        /// The women of a heat in this week, in the order of the table. Without a woman the place is still open.
+        struct sLineUp { int League; int Number; std::vector<sRacer*> Women; };
+        void seat_bets(std::vector<sLineUp>& heats, std::vector<const sRacer*>& moved);     ///< who has a bet against whom is in the same one
+        int makes_way(const std::vector<const sRacer*>& women, int racer) const;            ///< for the opponent of this one
+        std::vector<sRacer*> big_field(const league::Present* present);
+        Field line(const sHeat& heat) const;
         void play(const league::Present* present);
         void round(const league::Present* present);
         void big(const league::Present* present);
-        sRace heat(const std::vector<sRacer*>& women, Field& field);
+        sRace heat(const std::vector<sRacer*>& women, Field& field, int league, bool big);
         void learn(sRacer& racer, int place);
         void hurt(sRacer& racer, int place, sResult* result);
         std::string tell_race(const std::vector<sRacer*>& women, const Field& field, const sRace& race, int who) const;
@@ -314,6 +338,7 @@ namespace races {
         int m_NextId = 1;
         bool m_Played = false;                      ///< the races of this week are over
         std::map<std::uint64_t, sResult> m_Results; ///< of the running week, for the girls of the player
+        std::vector<sWager> m_Wagers;
         sBigRace m_Big;
         std::vector<std::string> m_News;
         cRng m_Dice;
