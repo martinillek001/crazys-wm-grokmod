@@ -1,0 +1,66 @@
+<rml>
+<head>
+<title>Talk</title>
+<link type="text/rcss" href="kit.rcss"/>
+<style>
+/* light: the screen behind shows where the story takes place */
+body { background-color: #14111A48; }
+#box { position: absolute; left: 0; right: 0; bottom: 32dp; margin: 0 auto; box-sizing: border-box; width: 92%; max-width: 1120dp; padding: 24dp 28dp; display: flex; }
+#box.pictured { max-width: 1420dp; padding-left: 24dp; }
+/* its size is also in cDialog.cpp */
+#picture { flex: 0 0 300dp; height: 380dp; margin-right: 28dp; }
+#picture .image { width: 300dp; height: 380dp; }
+#picture .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 10dp 14dp; background-color: #14111AD8; }
+#picture { position: relative; }
+#picture .caption p { font-size: 14dp; }
+#talk { flex: 1; position: relative; }
+.pictured #talk.says { padding-bottom: 60dp; }
+.pictured #foot { position: absolute; right: 0; bottom: 0; }
+.before { font-size: 15dp; line-height: 1.4; margin-bottom: 10dp; max-height: 63dp; overflow: hidden; }
+#message { display: flex; }
+#message .mood { flex: 0 0 28dp; width: 28dp; height: 28dp; margin-right: 14dp; }
+/* whole lines: 14 of them, or 10 above a choice */
+#words { flex: 1; font-size: 19dp; line-height: 28dp; max-height: 392dp; overflow-y: auto; white-space: pre-line; }
+.before { white-space: pre-line; }
+.asks #words { max-height: 280dp; }
+#question { font-weight: 600; margin-top: 14dp; }
+#options { margin-top: 14dp; max-height: 46vh; overflow-y: auto; }
+.option { display: flex; align-items: center; min-height: 48dp; margin-bottom: 6dp; padding: 0 14dp; box-sizing: border-box; background-color: #1E1925; border: 1dp #2E2736; cursor: pointer; }
+.option.marked { decorator: ninepatch(row, row-in); border-color: #4A3F55; }
+.option .key.none { visibility: hidden; }
+.option .words { flex: 1; padding: 7dp 16dp; line-height: 1.35; }
+.option .price { flex: 0 0 auto; }
+#foot { display: flex; align-items: center; justify-content: flex-end; margin-top: 20dp; }
+#foot .hint { margin-right: 22dp; }
+#options + .hint { text-align: right; margin-top: 8dp; }
+</style>
+</head>
+<body data-model="dialog">
+<div id="box" class="card" data-class-pictured="picture != ''"><div class="shadow"/>
+  <div id="picture" data-if="picture != ''">
+    <img class="image" data-attr-src="picture"/>
+    <div class="caption" data-if="name != ''"><strong>{{name}}</strong><p class="muted" data-if="about != ''">{{about}}</p></div>
+  </div>
+  <div id="talk" data-class-asks="asks" data-class-says="!asks">
+    <div class="before muted" data-if="before != ''"><strong>{{before_speaker}}</strong>{{before}}</div>
+    <div id="message">
+      <img class="mood bad" data-if="color == 1" src="../../Themes/Default/KitIcons/warning@2x.png"/>
+      <img class="mood info" data-if="color == 2" src="../../Themes/Default/KitIcons/info@2x.png"/>
+      <img class="mood good" data-if="color == 3" src="../../Themes/Default/KitIcons/check@2x.png"/>
+      <img class="mood warn" data-if="color == 4" src="../../Themes/Default/KitIcons/bell@2x.png"/>
+      <div id="words"><strong>{{speaker}}</strong>{{text}}</div>
+    </div>
+    <div id="question" data-if="question != ''">{{question}}</div>
+    <div id="options" data-if="asks">
+      <div class="option" data-for="option : options" data-class-marked="it_index == marked" data-event-click="answer(it_index)" data-event-mousemove="mark(it_index)">
+        <span class="key" data-class-none="option.key == ''">{{option.key}}</span><span class="words">{{option.text}}</span><span class="price brass" data-if="option.price != ''"><img class="icon" src="../../Themes/Default/KitIcons/gold@2x.png"/><strong>{{option.price}}</strong></span>
+      </div>
+    </div>
+    <div id="foot" data-if="!asks">
+      <span class="hint"><span class="key">H</span>Hide</span>
+      <button id="next" class="primary"><span data-if="!more">Continue</span><span data-if="more">Read on</span></button>
+    </div>
+  </div>
+</div>
+</body>
+</rml>

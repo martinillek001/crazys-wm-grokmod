@@ -44,6 +44,9 @@ public:
     /// Shows the picture of a woman a script is about who is in none of the player's buildings, where there is room;
     /// nullptr when the script is done with her.
     virtual void ShowVisitor(const sGirl* girl) {}
+    /// Whether the screen shows this girl itself, or will when the script wants it. Then the dialogs of a script
+    /// about her do not show her, too.
+    virtual bool ShowsGirl(const sGirl& girl) { return get_image_girl() == &girl; }
 
 protected:
     // active building

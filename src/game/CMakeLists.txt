@@ -194,7 +194,6 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         DaughterTests.cpp
         MeetTownScriptTests.cpp
         AnimationTimingTests.cpp
-        ChoiceLayoutTests.cpp
         AntiPregTests.cpp
         AutoRestTests.cpp
         SavesListTests.cpp
@@ -233,7 +232,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         GirlFileFixesTests.cpp
         GirlEditorTests.cpp
         RemainingFixesTests.cpp
-        ChoiceTests.cpp
+        DialogTests.cpp
         TooltipTests.cpp
         ToastTests.cpp
         FramePacerTests.cpp

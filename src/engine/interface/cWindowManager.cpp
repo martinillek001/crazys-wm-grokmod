@@ -18,32 +18,31 @@
 */
 #include <algorithm>
 #include "interface/cInterfaceWindowXML.h"
-#include "widgets/cScreenGetInput.h"
 #include "interface/cWindowManager.h"
 #include "CLog.h"
-#include "widgets/cMessageBox.h"
-#include "interface/cChoiceMessage.h"
+#include "widgets/cDialog.h"
+#include "interface/cRmlUi.h"
 #include "interface/cInterfaceObject.h"
 #include "interface/CGraphics.h"
-#include <tinyxml2.h>
-#include "utils/DirPath.h"
-#include "xml/util.h"
-#include "xml/getattr.h"
-
 #include <cassert>
+#include <climits>
+#include <cstdlib>
 #include <utility>
 #include "include/interface/cTheme.h"
 #include "interface/cNineSlice.h"
 #include <SDL3/SDL_timer.h>
-
-extern cScreenGetInput*    g_GetInput;
 
 cWindowManager::cWindowManager(CGraphics* g, std::unique_ptr<cTheme> theme) :
     m_GFX(g), m_Theme(std::move(theme)) {
 
 }
 
-cWindowManager::~cWindowManager() = default;
+cWindowManager::~cWindowManager()
+{
+    // open dialogs still use this
+    m_WindowStack.clear();
+    m_RmlUi.reset();
+}
 
 void cWindowManager::push(const std::string& window_name)
 {
@@ -227,7 +226,7 @@ void cWindowManager::OnMouseClick(int x, int y, bool down)
         m_ClickOnToast = false;
         if(toast >= 0) {
             m_Toasts.Close(toast, SDL_GetTicks());
-            if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible());
+            if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible(), IsBottomTaken());
         }
         return;
     }
@@ -241,8 +240,10 @@ void cWindowManager::OnMouseClick(int x, int y, bool down)
         hud->MouseClick(x, y, down);
         return;
     }
-    if(!m_WindowStack.empty())
-        m_WindowStack.back()->MouseClick(x, y, down);
+    if(m_WindowStack.empty()) return;
+    // keep the window alive: this may close it
+    auto window = m_WindowStack.back();
+    window->MouseClick(x, y, down);
 }
 
 void cWindowManager::OnMouseWheel(int x, int y, bool mouseWheelDown)
@@ -252,30 +253,24 @@ void cWindowManager::OnMouseWheel(int x, int y, bool mouseWheelDown)
         m_Hud->MouseWheel(x, y, mouseWheelDown);
         return;
     }
-    if(!m_WindowStack.empty())
-        m_WindowStack.back()->MouseWheel(x, y, mouseWheelDown);
+    if(m_WindowStack.empty()) return;
+    // keep the window alive: this may close it
+    auto window = m_WindowStack.back();
+    window->MouseWheel(x, y, mouseWheelDown);
 }
 
 void cWindowManager::OnTextInput(const char* text) {
-    if(!m_WindowStack.empty())
-        m_WindowStack.back()->TextInput(text);
+    if(m_WindowStack.empty()) return;
+    // keep the window alive: this may close it
+    auto window = m_WindowStack.back();
+    window->TextInput(text);
 }
 
 cInterfaceWindow* cWindowManager::GetWindow(bool allow_modal)
 {
     if(m_WindowStack.empty())
         return nullptr;
-    if(allow_modal) {
-        return m_WindowStack.back().get();
-    } else {
-        auto tp = m_WindowStack.back().get();
-        if(tp->IsTransparent()) {
-            return m_WindowStack.at(m_WindowStack.size() - 2).get();
-        } else {
-            return tp;
-        }
-    }
-
+    return allow_modal ? m_WindowStack.back().get() : BaseWindow();
 }
 
 void cWindowManager::Draw()
@@ -371,7 +366,7 @@ void cWindowManager::DrawToasts()
     if(!m_ToastView) {
         m_ToastView = std::make_unique<cToastView>(*m_GFX, *m_Theme, GetUIKit());
     }
-    m_ToastRects = m_ToastView->Draw(m_Toasts.visible());
+    m_ToastRects = m_ToastView->Draw(m_Toasts.visible(), IsBottomTaken());
 }
 
 void cWindowManager::PushToast(EToastKind kind, std::string title, std::string text)
@@ -383,7 +378,7 @@ void cWindowManager::PushToast(EToastKind kind, std::string title, std::string t
     m_ToastLog.Add(toast, m_ToastStamp ? m_ToastStamp() : std::string{});
     m_Toasts.Push(std::move(toast), SDL_GetTicks());
     // place it right away, so that it can be clicked before the next frame is drawn
-    if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible());
+    if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible(), IsBottomTaken());
 }
 
 void cWindowManager::PushNotice(const std::string& message, int color)
@@ -505,71 +500,120 @@ void cWindowManager::SetActiveBuilding(cBuilding * building)
     m_ActiveBuilding = building;
 }
 
-void cWindowManager::InputInteger(std::function<void(int)> callback, int def_value)
+void cWindowManager::PushDialog(sDialog dialog, std::function<void(int, const std::string&)> on_answer)
 {
-    g_GetInput->ModeGetInt(std::move(callback));
-    g_GetInput->SetText(std::to_string(def_value).c_str());
-    push("GetInput");
+    auto window = GetModalWindow();
+    // one that follows another does not slide in again
+    dialog.follows = window->NumWidgets() > 0;
+    window->AddWidget(std::make_unique<cDialog>(*this, window.get(), std::move(dialog), std::move(on_answer)));
 }
 
-void cWindowManager::InputConfirm(std::function<void()> callback)
+void cWindowManager::InputInteger(std::function<void(int)> callback, int def_value, std::string prompt)
 {
-    g_GetInput->ModeConfirm(std::move(callback));
-    push("GetInput");
+    sDialog dialog;
+    dialog.kind = sDialog::NUMBER;
+    dialog.text = prompt.empty() ? "Enter a number" : std::move(prompt);
+    dialog.value = std::to_string(def_value);
+    PushDialog(std::move(dialog), [callback = std::move(callback)](int, const std::string& value) {
+        const long long number = std::strtoll(value.c_str(), nullptr, 10);
+        if(callback) callback(static_cast<int>(std::max<long long>(INT_MIN, std::min<long long>(INT_MAX, number))));
+    });
+}
+
+void cWindowManager::InputConfirm(std::function<void()> callback, std::string question, std::string yes, bool danger)
+{
+    sDialog dialog;
+    dialog.kind = sDialog::CONFIRM;
+    dialog.text = question.empty() ? "Are you sure?" : std::move(question);
+    if(!yes.empty()) dialog.yes = std::move(yes);
+    dialog.danger = danger;
+    PushDialog(std::move(dialog), [callback = std::move(callback)](int, const std::string&) { if(callback) callback(); });
 }
 
 void cWindowManager::InputString(std::function<void(const std::string&)> callback, std::string def_value,
                                  std::string prompt)
 {
-    g_GetInput->ModeGetString(std::move(callback));
-    g_GetInput->SetText(def_value.c_str());
-    push("GetInput");
-    if(!prompt.empty()) {
-        g_GetInput->SetPrompt(std::move(prompt));
-    }
+    sDialog dialog;
+    dialog.kind = sDialog::TEXT;
+    dialog.text = prompt.empty() ? "Enter a text" : std::move(prompt);
+    dialog.value = std::move(def_value);
+    PushDialog(std::move(dialog), [callback = std::move(callback)](int, const std::string& value) { if(callback) callback(value); });
 }
 
-void cWindowManager::PushMessage(std::string text, int color, std::function<void()> callback)
+void cWindowManager::PushMessage(std::string text, int color, std::function<void()> callback, sDialogPicture picture)
 {
     if(text.empty()) {
         return;
     }
-    if (PostponeToMainThread([=] { PushMessage(text, color, callback); })) return;
+    if (PostponeToMainThread([=] { PushMessage(text, color, callback, picture); })) return;
 
-    auto window = GetModalWindow();
+    sDialog dialog;
+    dialog.kind = sDialog::MESSAGE;
+    dialog.before = std::move(m_LastLine);
+    m_LastLine.clear();
+    dialog.text = std::move(text);
+    dialog.color = color;
+    dialog.picture = std::move(picture);
+    PushDialog(std::move(dialog), [callback = std::move(callback)](int, const std::string&) { if(callback) callback(); });
+}
 
-    std::string dp = GetTheme().screen_file("popup_message.xml");
-    int x = 32;
-    int y = 416;
-    int width = 736;
-    int height = 160;
-    int BorderSize = 1;
-    int FontSize = 16;
-    try {
-        auto doc = LoadXMLDocument(dp.c_str());
-        for (auto& el : IterateChildElements(*doc->RootElement()))
-        {
-            std::string tag = el.Value();
-            if (tag == "Window")
-            {
-                x = GetTheme().calc_x(GetIntAttribute(el, "XPos"));
-                y = GetTheme().calc_y(GetIntAttribute(el, "YPos"));
-                width = GetTheme().calc_w(GetIntAttribute(el, "Width"));
-                height = GetTheme().calc_h(GetIntAttribute(el, "Height"));
-                FontSize = GetTheme().calc_h(GetIntAttribute(el, "FontSize"));
-                BorderSize = GetIntAttribute(el, "Border");
-            }
-        }
-    } catch (std::runtime_error& error) {
-
-        g_LogFile.log(ELogLevel::ERROR, "Can't load screen definition from '", dp.c_str(), "'");
-        g_LogFile.log(ELogLevel::ERROR, error.what());
+void cWindowManager::InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback,
+                                 sDialogPicture picture)
+{
+    sDialog dialog;
+    dialog.kind = sDialog::CHOICE;
+    if(question.empty()) question = "What do you do?";
+    if(m_LastLine.empty()) {
+        dialog.text = std::move(question);
+    } else {
+        // the story can still be read while choosing how it goes on
+        dialog.text = std::move(m_LastLine);
+        dialog.question = std::move(question);
+        m_LastLine.clear();
     }
+    dialog.options = std::move(options);
+    dialog.picture = std::move(picture);
+    PushDialog(std::move(dialog), [callback = std::move(callback)](int option, const std::string&) { if(callback) callback(option); });
+}
 
-    auto cb = std::make_unique<cMessageBox>(window.get(), x, y, width, height, BorderSize, FontSize);
-    cb->PushMessage(std::move(text), color);
-    cb->SetCallback(std::move(callback));
-    window->AddWidget(std::move(cb));
+bool cWindowManager::IsBottomTaken() const
+{
+    const auto dialog = GetDialog();
+    return dialog && (dialog->content().kind == sDialog::MESSAGE || dialog->content().kind == sDialog::CHOICE);
+}
+
+cDialog* cWindowManager::GetDialog() const
+{
+    if(m_WindowStack.empty()) return nullptr;
+    auto modal = dynamic_cast<cModalWindow*>(m_WindowStack.back().get());
+    return modal ? dynamic_cast<cDialog*>(modal->GetTop()) : nullptr;
+}
+
+void cWindowManager::AnswerDialog(std::string line, const std::function<void()>& callback)
+{
+    // a message or choice that the answer opens goes on from there
+    m_LastLine = std::move(line);
+    try {
+        callback();
+    } catch(...) {
+        m_LastLine.clear();
+        throw;
+    }
+    m_LastLine.clear();
+}
+
+void cWindowManager::CloseDialog(const cDialog& dialog)
+{
+    if(m_WindowStack.empty()) return;
+    auto modal = std::dynamic_pointer_cast<cModalWindow>(m_WindowStack.back());
+    // if others wait behind it, they are next
+    if(modal && !modal->GetTop() && modal->Contains(dialog)) Pop();
+}
+
+std::shared_ptr<cRmlUi> cWindowManager::GetRmlUi()
+{
+    if(!m_RmlUi) m_RmlUi = std::make_shared<cRmlUi>(*m_GFX, *m_Theme);
+    return m_RmlUi;
 }
 
 std::shared_ptr<sGirl> cWindowManager::GetActiveGirl() const
@@ -600,14 +644,6 @@ void cWindowManager::CycleGirlsBackward() {
     if(m_SelectedGirlIndex < 0) {
         m_SelectedGirlIndex = (int)m_GirlCycleList.size() - 1;
     }
-}
-
-void cWindowManager::InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback)
-{
-    auto choice_window = GetModalWindow();
-    auto cb = std::make_unique<cChoice>(224, 112, 352, 384, 0, std::move(question), std::move(options), 16, choice_window.get());
-    cb->SetCallback( std::move(callback) );
-    choice_window->AddWidget(std::move(cb));
 }
 
 void cWindowManager::PopAll() {

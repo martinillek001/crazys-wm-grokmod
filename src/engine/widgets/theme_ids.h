@@ -25,12 +25,6 @@ namespace widgets_theme {
     constexpr const char* CheckBoxBackgroundColor       = "CheckBoxBackground";
     constexpr const char* CheckBoxTextColor             = "CheckBoxText";
 
-    constexpr const char* ChoiceMessageTextColor        = "ChoiceMessageText";
-    constexpr const char* ChoiceMessageBorderColor      = "ChoiceMessageBorder";
-    constexpr const char* ChoiceMessageHeaderColor      = "ChoiceMessageHeader";
-    constexpr const char* ChoiceMessageBackgroundColor  = "ChoiceMessageBackground";
-    constexpr const char* ChoiceMessageSelectedColor    = "ChoiceMessageSelected";
-
     constexpr const char* EditBoxBorderColor            = "EditBoxBorder";
     constexpr const char* EditBoxBackgroundColor        = "EditBoxBackground";
     constexpr const char* EditBoxSelectedColor          = "EditBoxSelected";
@@ -60,14 +54,6 @@ namespace widgets_theme {
     constexpr const char* ListBoxSelectedElement4       = "ListBoxSelectedElement-Positive";
     constexpr const char* ListBoxSelectedElement5       = "ListBoxSelectedElement-Attention";
     constexpr const char* ListBoxSelectedElement6       = "ListBoxSelectedElement-Neutral2";
-
-    constexpr const char* MessageBoxBorderColor         = "MessageBoxBorder";
-    constexpr const char* MessageBoxTextColor           = "MessageBoxText";
-    constexpr const char* MessageBoxBackgroundColor1    = "MessageBoxBackground-Neutral";
-    constexpr const char* MessageBoxBackgroundColor2    = "MessageBoxBackground-Warning";
-    constexpr const char* MessageBoxBackgroundColor3    = "MessageBoxBackground-Emphasis";
-    constexpr const char* MessageBoxBackgroundColor4    = "MessageBoxBackground-Positive";
-    constexpr const char* MessageBoxBackgroundColor5    = "MessageBoxBackground-Attention";
 
     constexpr const char* TextItemColor                 = "TextColor";
 

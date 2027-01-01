@@ -1,0 +1,63 @@
+/* The look of the windows. The pictures are those of the kit, cut into nine parts: "card" is the whole picture, and
+   "card-in" the middle that is stretched. Sizes are in dp: one pixel of a 1080 pixels high screen. */
+@spritesheet card { src: ../../Themes/Default/Kit/popover@2x.png; resolution: 2x; card: 0px 0px 128px 128px; card-in: 44px 44px 40px 40px; }
+@spritesheet shadow { src: ../../Themes/Default/Kit/shadow_e3_r12@2x.png; resolution: 2x; shadow: 0px 0px 496px 496px; shadow-in: 240px 240px 16px 16px; }
+@spritesheet row { src: ../../Themes/Default/Kit/row_selected@2x.png; resolution: 2x; row: 0px 0px 64px 64px; row-in: 20px 12px 32px 40px; }
+@spritesheet key { src: ../../Themes/Default/Kit/input_normal@2x.png; resolution: 2x; key: 0px 0px 48px 48px; key-in: 12px 12px 24px 24px; }
+@spritesheet key-on { src: ../../Themes/Default/Kit/input_focus@2x.png; resolution: 2x; key-on: 0px 0px 48px 48px; key-on-in: 12px 12px 24px 24px; }
+@spritesheet ring { src: ../../Themes/Default/Kit/focus_ring_r8@2x.png; resolution: 2x; ring: 0px 0px 80px 80px; ring-in: 36px 36px 8px 8px; }
+@spritesheet primary { src: ../../Themes/Default/Kit/btn_primary_normal_m@2x.png; resolution: 2x; primary: 0px 0px 64px 80px; primary-in: 16px 38px 32px 4px; }
+@spritesheet primary-hover { src: ../../Themes/Default/Kit/btn_primary_hover_m@2x.png; resolution: 2x; primary-hover: 0px 0px 64px 80px; primary-hover-in: 16px 38px 32px 4px; }
+@spritesheet primary-pressed { src: ../../Themes/Default/Kit/btn_primary_pressed_m@2x.png; resolution: 2x; primary-pressed: 0px 0px 64px 80px; primary-pressed-in: 16px 38px 32px 4px; }
+@spritesheet secondary { src: ../../Themes/Default/Kit/btn_secondary_normal_m@2x.png; resolution: 2x; secondary: 0px 0px 64px 80px; secondary-in: 16px 38px 32px 4px; }
+@spritesheet secondary-hover { src: ../../Themes/Default/Kit/btn_secondary_hover_m@2x.png; resolution: 2x; secondary-hover: 0px 0px 64px 80px; secondary-hover-in: 16px 38px 32px 4px; }
+@spritesheet secondary-pressed { src: ../../Themes/Default/Kit/btn_secondary_pressed_m@2x.png; resolution: 2x; secondary-pressed: 0px 0px 64px 80px; secondary-pressed-in: 16px 38px 32px 4px; }
+@spritesheet danger { src: ../../Themes/Default/Kit/btn_danger_normal_m@2x.png; resolution: 2x; danger: 0px 0px 64px 80px; danger-in: 16px 38px 32px 4px; }
+@spritesheet danger-hover { src: ../../Themes/Default/Kit/btn_danger_hover_m@2x.png; resolution: 2x; danger-hover: 0px 0px 64px 80px; danger-hover-in: 16px 38px 32px 4px; }
+@spritesheet danger-pressed { src: ../../Themes/Default/Kit/btn_danger_pressed_m@2x.png; resolution: 2x; danger-pressed: 0px 0px 64px 80px; danger-pressed-in: 16px 38px 32px 4px; }
+@spritesheet track { src: ../../Themes/Default/Kit/scroll_track@2x.png; resolution: 2x; track: 0px 0px 16px 64px; track-in: 6px 8px 4px 48px; }
+@spritesheet thumb { src: ../../Themes/Default/Kit/scroll_thumb_normal@2x.png; resolution: 2x; thumb: 0px 0px 16px 64px; thumb-in: 6px 8px 4px 48px; }
+@spritesheet thumb-hover { src: ../../Themes/Default/Kit/scroll_thumb_hover@2x.png; resolution: 2x; thumb-hover: 0px 0px 16px 64px; thumb-hover-in: 6px 8px 4px 48px; }
+
+body { width: 100%; height: 100%; font-family: text; font-size: 16dp; color: #F2ECE4; }
+div, p { display: block; }
+strong { font-weight: 600; }
+.card { decorator: ninepatch(card, card-in); }
+.shadow { position: absolute; top: -60dp; right: -60dp; bottom: -60dp; left: -60dp; z-index: -1; decorator: ninepatch(shadow, shadow-in); }
+.muted { color: #B9AFC2; }
+.brass { color: #D9A441; }
+.brass img { image-color: #D9A441; }
+.good { image-color: #4CBF82; } .bad { image-color: #EF6B6F; } .warn { image-color: #EE8A3C; } .info { image-color: #6FA8DC; }
+.icon { width: 20dp; height: 20dp; vertical-align: -4dp; margin-right: 8dp; }
+/* the name of a key */
+.key { display: inline-block; min-width: 10dp; height: 20dp; line-height: 20dp; padding: 0 5dp; text-align: center; font-size: 11dp; font-weight: 600; decorator: ninepatch(key, key-in); }
+.hint { font-size: 13dp; color: #B9AFC2; }
+.hint .key { margin-right: 8dp; }
+
+button { display: inline-block; position: relative; height: 40dp; line-height: 40dp; min-width: 64dp; padding: 0 18dp; text-align: center; font-size: 15dp; font-weight: 600; cursor: pointer; }
+button .key { margin-right: 10dp; vertical-align: 1dp; }
+button.primary { color: #14111A; decorator: ninepatch(primary, primary-in); }
+button.primary:hover { decorator: ninepatch(primary-hover, primary-hover-in); }
+button.primary:active { decorator: ninepatch(primary-pressed, primary-pressed-in); }
+button.secondary { decorator: ninepatch(secondary, secondary-in); }
+button.secondary:hover { decorator: ninepatch(secondary-hover, secondary-hover-in); }
+button.secondary:active { decorator: ninepatch(secondary-pressed, secondary-pressed-in); }
+button.danger { decorator: ninepatch(danger, danger-in); }
+button.danger:hover { decorator: ninepatch(danger-hover, danger-hover-in); }
+button.danger:active { decorator: ninepatch(danger-pressed, danger-pressed-in); }
+/* around the button that Enter presses */
+.ring { position: absolute; top: -4dp; right: -4dp; bottom: -4dp; left: -4dp; decorator: ninepatch(ring, ring-in); }
+
+input { display: block; box-sizing: border-box; height: 44dp; padding: 0 14dp; line-height: 44dp; font-size: 18dp; cursor: text; caret-color: #D9A441; decorator: ninepatch(key, key-in); }
+input:focus { decorator: ninepatch(key-on, key-on-in); }
+input selection { background-color: #5C4826; color: #F2ECE4; }
+
+scrollbarvertical { width: 8dp; margin-left: 10dp; }
+scrollbarvertical slidertrack { width: 8dp; decorator: ninepatch(track, track-in); }
+scrollbarvertical sliderbar { width: 8dp; min-height: 32dp; decorator: ninepatch(thumb, thumb-in); }
+scrollbarvertical sliderbar:hover, scrollbarvertical sliderbar:active { decorator: ninepatch(thumb-hover, thumb-hover-in); }
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0; height: 0; }
+
+/* the first window of a story slides in; those that follow are just there */
+body.animated #box { animation: 0.16s cubic-out rise; }
+@keyframes rise { from { opacity: 0; margin-bottom: -20dp; } to { opacity: 1; margin-bottom: 0dp; } }

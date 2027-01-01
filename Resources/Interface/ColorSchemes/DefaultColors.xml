@@ -10,12 +10,6 @@
     <Color Name = "CheckBoxBackground"                  R="30"  G="25"  B="37"/>
     <Color Name = "CheckBoxText"                        R="242" G="236" B="228"/>
 
-    <Color Name = "ChoiceMessageText"                   R="242" G="236" B="228"/>
-    <Color Name = "ChoiceMessageBorder"                 R="117" G="105" B="127"/>
-    <Color Name = "ChoiceMessageHeader"                 R="42"  G="35"  B="51"/>
-    <Color Name = "ChoiceMessageBackground"             R="30"  G="25"  B="37"/>
-    <Color Name = "ChoiceMessageSelected"               R="92"  G="72"  B="38"/>
-
     <Color Name = "EditBoxBorder"                       R="117" G="105" B="127"/>
     <Color Name = "EditBoxBackground"                   R="20"  G="17"  B="26"/>
     <Color Name = "EditBoxSelected"                     R="42"  G="35"  B="51"/>
@@ -42,14 +36,6 @@
     <Color Name = "ListBoxSelectedElement-Emphasis"     R="34"  G="52"  B="82"/>
     <Color Name = "ListBoxSelectedElement-Positive"     R="28"  G="74"  B="52"/>
     <Color Name = "ListBoxSelectedElement-Attention"    R="112" G="62"  B="24"/>
-
-    <Color Name = "MessageBoxBorder"                    R="117" G="105" B="127"/>
-    <Color Name = "MessageBoxBackground-Neutral"        R="30"  G="25"  B="37"/>
-    <Color Name = "MessageBoxBackground-Warning"        R="110" G="38"  B="42"/>
-    <Color Name = "MessageBoxBackground-Emphasis"       R="34"  G="52"  B="82"/>
-    <Color Name = "MessageBoxBackground-Positive"       R="28"  G="74"  B="52"/>
-    <Color Name = "MessageBoxBackground-Attention"      R="112" G="62"  B="24"/>
-    <Color Name = "MessageBoxText"                      R="242" G="236" B="228"/>
 
     <Color Name = "TextColor"                           R="242" G="236" B="228"/>
     <!-- text that explains or adds detail (XML: Color="TextMutedColor"), and the accents of legends -->

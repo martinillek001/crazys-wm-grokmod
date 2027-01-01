@@ -162,7 +162,9 @@ void cGameWindow::PrepareImage(int id, const std::string& file_name) {
 }
 
 void cGameWindow::UpdateImage(sImagePreset imagetype, std::uint64_t seed) {
-    UpdateImage(get_image_girl()->MakeImageSpec(imagetype), seed);
+    const auto girl = get_image_girl();
+    // without a girl, this hides the picture
+    UpdateImage(girl ? girl->MakeImageSpec(imagetype) : sImageSpec{}, seed);
 }
 
 void cGameWindow::UpdateImage(const sImageSpec& spec, std::uint64_t seed) {

@@ -66,7 +66,7 @@ public:
     virtual void UpdateWindow(int x, int y);
     virtual void MouseClick(int x, int y, bool down);
     virtual void MouseWheel(int x, int y, bool down = false);
-    void TextInput(const char* text);
+    virtual void TextInput(const char* text);
     void Draw(const CGraphics& gfx) override;
     /// TODO make this non-virtual
     virtual void OnKeyPress(sKeyPress keysym);
@@ -242,8 +242,8 @@ protected:
     bool is_ctrl_held() const;
 
     // input handling
-    void input_integer(std::function<void(int)> callback, int def_value=0);
-    void input_confirm(std::function<void()> callback);
+    void input_integer(std::function<void(int)> callback, int def_value=0, std::string prompt={});
+    void input_confirm(std::function<void()> callback, std::string question={}, std::string yes={}, bool danger=false);
     void input_string(std::function<void(const std::string&)> callback, std::string def_value={}, std::string prompt={});
     void input_choice(std::string question, std::vector<std::string> options, std::function<void(int)> callback);
 private:
@@ -264,6 +264,12 @@ public:
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;
     void OnKeyPress(sKeyPress keysym) override;
+    void UpdateWindow(int x, int y) override;
+    void TextInput(const char* text) override;
+    bool OnTabKey(bool backwards) override;
+    /// The first dialog that has not been answered yet, or nullptr.
+    cUIWidget* GetTop() const;
+    bool Contains(const cUIWidget& widget) const;
 private:
     void on_top(const std::function<bool(cUIWidget&)>& handle);
 };

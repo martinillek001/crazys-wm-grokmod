@@ -31,8 +31,12 @@
 #include "interface/fwd.hpp"
 #include "interface/cTooltip.h"
 #include "interface/cToast.h"
+#include "interface/sDialogPicture.h"
 
 class cModalWindow;
+class cDialog;
+class cRmlUi;
+struct sDialog;
 class cUIKit;
 class cBuilding;
 class sGirl;
@@ -110,17 +114,31 @@ public:
     cBuilding* GetActiveBuilding() const;
     void SetActiveBuilding(cBuilding*);
 
-    // input handling
-    void InputInteger(std::function<void(int)> callback, int def_value);
-    void InputConfirm(std::function<void()> callback);
+    // dialogs (see cDialog). Those that are opened while another one is open wait behind it.
+    /// Asks for a whole number. Like InputString and InputConfirm, it only calls back if the player does not cancel, and
+    /// after the dialog is gone.
+    void InputInteger(std::function<void(int)> callback, int def_value, std::string prompt = {});
+    /// `yes` is what the button says; `danger` if it cannot be taken back.
+    void InputConfirm(std::function<void()> callback, std::string question = {}, std::string yes = {}, bool danger = false);
     void InputString(std::function<void(const std::string&)> callback, std::string def_value,
                      std::string prompt);
-    void InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback);
+    /// "(500 gold)" at the end of an option is shown as its price.
+    void InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback,
+                     sDialogPicture picture = {});
+    /// The dialog that waits for the player, or nullptr.
+    cDialog* GetDialog() const;
+
+    // For the dialogs: how they end.
+    void AnswerDialog(std::string line, const std::function<void()>& callback);
+    void CloseDialog(const cDialog& dialog);
+
+    /// RmlUi with the fonts and the renderer of the game, set up when first needed.
+    std::shared_ptr<cRmlUi> GetRmlUi();
 
     // message box
     // Messages and toasts may come from another thread, e.g. while a game is loaded in the background. They wait then
     // until the next UpdateCurrent(), because only the main thread may touch the windows.
-    void PushMessage(std::string text, int color, std::function<void()> cb = {});
+    void PushMessage(std::string text, int color, std::function<void()> cb = {}, sDialogPicture picture = {});
     void PushError(std::string text);
 
     // toasts: short messages in the bottom right corner that do not block the game
@@ -160,6 +178,11 @@ private:
     /// Called from another thread, this keeps `action` for the main thread and returns true.
     bool PostponeToMainThread(std::function<void()> action);
     void RunPostponed();
+
+    void PushDialog(sDialog dialog, std::function<void(int, const std::string&)> on_answer);
+    /// The message that is just being closed, so that the next dialog can still show it.
+    std::string m_LastLine;
+    std::shared_ptr<cRmlUi> m_RmlUi;
 
     // normal windows
     std::vector<std::shared_ptr<cInterfaceWindow>> m_WindowStack;
@@ -202,6 +225,8 @@ private:
     cToastLog m_ToastLog;
     std::function<std::string()> m_ToastStamp;
     std::unique_ptr<cToastView> m_ToastView;
+    /// A dialog is where the toasts would be.
+    bool IsBottomTaken() const;
     std::vector<SDL_Rect> m_ToastRects;     // where the toasts were drawn last
     bool m_ClickOnToast = false;            // a click that started on a toast also ends there
     int ToastAt(int x, int y) const;

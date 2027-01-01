@@ -230,6 +230,7 @@ void cScreenPlayerOffice::refresh()
 
 void cScreenPlayerOffice::ShowVisitor(const sGirl* girl)
 {
+    m_Visitor = girl;
     if (girl) PrepareImage(m_GuestImage_id, *girl, EImageBaseType::PROFILE);
     HideWidget(m_GuestImage_id, girl == nullptr);
 }

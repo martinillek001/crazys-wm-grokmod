@@ -557,7 +557,7 @@ namespace {
                 g_HeadlessDialogs.push_back(std::move(on_closed));
                 return;
             }
-            window_manager().PushMessage(std::move(text), 0, std::move(on_closed));
+            window_manager().PushMessage(std::move(text), 0, std::move(on_closed), m_Picture);
         }
 
         void ShowChoice(std::string question, std::vector<std::string> options, std::function<void(int)> on_choice) override {
@@ -571,12 +571,40 @@ namespace {
                 });
                 return;
             }
-            window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice));
+            window_manager().InputChoice(std::move(question), std::move(options), std::move(on_choice), m_Picture);
         }
+
+        /// Her portrait is in the dialog, unless the screen behind it shows her.
+        void SetGirl(const sGirl* girl) override {
+            m_Picture = {};
+            if(!girl || !has_window_manager()) return;
+            const auto screen = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false));
+            if(screen && screen->ShowsGirl(*girl)) return;
+            // the same one for the whole story
+            const std::uint64_t seed = g_Game->get_weeks_played() + 1000 + girl->GetID();
+            const auto file = g_Game->image_lookup().find_image(girl->GetImageFolder().str(),
+                                                                girl->MakeImageSpec(EImageBaseType::PORTRAIT), seed);
+            // videos and animations are not for so small a place
+            const std::string type = tolower(file.substr(file.find_last_of('.') + 1));
+            if(type != "jpg" && type != "jpeg" && type != "png" && type != "webp") return;
+            m_Picture = {file, girl->FullName(), {}};
+        }
+    private:
+        sDialogPicture m_Picture;
     };
 
     cWindowManagerScriptUI g_DefaultScriptUI;
     IScriptUI* g_ScriptUI = &g_DefaultScriptUI;
+
+    /// Tells the UI which girl the script is about.
+    void tell_girl(lua_State* state) {
+        const sGirl* girl = nullptr;
+        if(sLuaThread::push_girl_context(state)) {
+            girl = &static_cast<const sGirl&>(sLuaGirl::check_type(state, -1));
+            lua_pop(state, 1);
+        }
+        g_ScriptUI->SetGirl(girl);
+    }
 }
 
 std::size_t scripting::answer_headless_dialogs() {
@@ -776,6 +804,7 @@ int cLuaScript::ChoiceBox(lua_State* state)
         thread->resume(1);
     };
 
+    tell_girl(state);
     g_ScriptUI->ShowChoice(std::move(question), std::move(options), callback);
     return 0;
 }
@@ -798,6 +827,7 @@ int cLuaScript::Dialog(lua_State* state)
         return 1;
     }
 
+    tell_girl(state);
     g_ScriptUI->ShowMessage(std::move(text), [state]() {
         sLuaThread* thread = sLuaThread::get_active_thread(state);
         thread->resume(0);

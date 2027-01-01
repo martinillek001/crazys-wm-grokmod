@@ -33,7 +33,7 @@
 #include "screens/cTownMap.h"
 #include "screens/cTownLife.h"
 #include "screens/cHud.h"
-#include "widgets/cScreenGetInput.h"
+#include "widgets/cDialog.h"
 #include "cGold.h"
 #include "cRival.h"
 #include "Establishment.h"
@@ -62,7 +62,6 @@
 #include "sConfig.h"
 
 extern std::unique_ptr<IGame> g_Game;
-extern cScreenGetInput* g_GetInput;
 extern cConfig cfg;
 
 namespace {
@@ -298,11 +297,6 @@ namespace {
                 empty->SetHasHud(true);
                 window_manager().add_window(empty);
             }
-            // the dialog that asks for an amount
-            auto input = std::make_shared<cScreenGetInput>();
-            input->set_name("GetInput");
-            g_GetInput = input.get();
-            window_manager().add_window(input);
             // stage 5b: the girls of a rival, opened from its card
             auto rival_girls = std::make_shared<cScreenRivalGirls>();
             rival_girls->SetHasHud(true);
@@ -321,9 +315,18 @@ namespace {
             ok = true;
         }
         ~sTownUi() {
-            g_GetInput = nullptr;
             if (ok) ShutdownInterface();
             g_Game = std::move(previous);
+        }
+
+        /// The dialog that asks for an amount is open.
+        bool asks_amount() const {
+            const auto dialog = window_manager().GetDialog();
+            return dialog && dialog->content().kind == sDialog::NUMBER;
+        }
+        void give_amount(int amount) {
+            window_manager().GetDialog()->SetValue(std::to_string(amount));
+            window_manager().GetDialog()->Answer();
         }
 
         cTownMap& map() { return town->town_map(); }
@@ -666,7 +669,7 @@ TEST_CASE("buying and visiting from the town map") {
         ui.click(bank);
         CHECK(ui.map().Selected() == ui.lot("bank"));
         ui.click(bank);
-        CHECK(ui.top() == "GetInput");
+        CHECK(ui.asks_amount());
         CHECK(g_Game->GetBankMoney() == 0);     // nothing moves before the amount is given
     }
     SUBCASE("the card of a place opens it with Enter") {
@@ -1366,9 +1369,8 @@ TEST_CASE("the moneylender is a card on the map: savings and loans without leavi
 
     // Enter: deposit, the amount starts at all of it
     ui.press(SDLK_RETURN);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(5000);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(5000);
     CHECK(g_Game->GetBankMoney() == 5000);
     CHECK(g_Game->gold().ival() == 0);
     info = &ui.map().info(ui.lot("bank"));
@@ -1388,30 +1390,26 @@ TEST_CASE("the moneylender is a card on the map: savings and loans without leavi
 
     // 2: withdraw an amount
     ui.press(SDLK_2);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(1200);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(1200);
     CHECK(ui.top() == "Town");
     CHECK(g_Game->GetBankMoney() == 3800);
     CHECK(g_Game->gold().ival() == 1200);
     CHECK(fact(ui.map().info(ui.lot("bank")), "On hand") == "1,200 gold");
     // more than there is: nothing moves
     ui.press(SDLK_2);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(999999);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(999999);
     CHECK(g_Game->GetBankMoney() == 3800);
 
     // 3: borrow; more than the limit lends nothing
     ui.press(SDLK_3);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(2001);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(2001);
     CHECK_FALSE(g_Game->moneylender().owes());
     ui.press(SDLK_3);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(2000);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(2000);
     CHECK(g_Game->moneylender().Debt == 2000);
     CHECK(g_Game->gold().ival() == 3200);
     info = &ui.map().info(ui.lot("bank"));
@@ -1424,9 +1422,8 @@ TEST_CASE("the moneylender is a card on the map: savings and loans without leavi
 
     // 4: repay all of it, early repayment costs nothing
     ui.press(SDLK_4);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(2000);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(2000);
     CHECK_FALSE(g_Game->moneylender().owes());
     CHECK(g_Game->gold().ival() == 1200);
 }
@@ -1569,9 +1566,8 @@ TEST_CASE("the mayor is a card on the map: influence, taxes and bribes") {
 
     // Enter: set the bribes
     ui.press(SDLK_RETURN);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(300);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(300);
     CHECK(g_Game->GetBribeRate() == 300);
     info = &ui.map().info(ui.lot("town_hall"));
     CHECK(fact(*info, "Bribes") == "300 gold a week");
@@ -1604,9 +1600,8 @@ TEST_CASE("stage 3b: the prison is the guard's: its standing, the captain's brib
 
     // 2: bribe the captain
     ui.press(SDLK_2);
-    REQUIRE(ui.top() == "GetInput");
-    g_GetInput->m_IntegerCallback(150);
-    window_manager().Pop();
+    REQUIRE(ui.asks_amount());
+    ui.give_amount(150);
     CHECK(g_Game->factions().guard_bribe() == 150);
     CHECK(g_Game->GetBribeRate() == 0);
     info = &ui.map().info(ui.lot("prison"));
