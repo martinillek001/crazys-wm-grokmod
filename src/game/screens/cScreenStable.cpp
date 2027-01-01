@@ -51,6 +51,7 @@ namespace {
 
     std::string state(const stable::sHorse& horse) {
         if (horse.hurt()) return "Hurt, " + weeks(horse.HealedWeek - static_cast<int>(g_Game->get_weeks_played()));
+        if (horse.Gift) return "Hers";
         return horse.Girl == 0 ? "Free" : horse.Spare ? "Spare" : "Drives";
     }
 }
@@ -108,6 +109,11 @@ void cScreenStable::setup_callbacks() {
     SetCheckBoxCallback(m_SpareToggle_id, [](bool on) { g_Game->stable().Wishes.Spare = on; });
     SetCheckBoxCallback(m_GearToggle_id, [](bool on) { g_Game->stable().Wishes.Gear = on; });
     SetCheckBoxCallback(m_BuysToggle_id, [](bool on) { g_Game->stable().Wishes.Buys = on; });
+    SetCheckBoxCallback(m_HerdToggle_id, [this](bool on) {
+        g_Game->stable().Wishes.Breeding = on;
+        update_wishes();
+    });
+    SetCheckBoxCallback(m_YoungToggle_id, [](bool on) { g_Game->stable().Wishes.Young = on; });
 }
 
 sGirl* cScreenStable::girl() const {
@@ -120,7 +126,7 @@ void cScreenStable::init(bool back) {
     m_Racers.clear();
     for (const auto& building : g_Game->buildings().buildings()) {
         building->girls().apply([&](sGirl& girl) {
-            if (!girl.is_dead() && (races::planned(girl) || g_Game->stable().has_anything(girl))) m_Racers.push_back(&girl);
+            if (!girl.is_dead() && (races::planned(girl) || g_Game->stable().has_anything(girl) || g_Game->stable().wants_horse(girl))) m_Racers.push_back(&girl);
         });
     }
     std::stable_sort(m_Racers.begin(), m_Racers.end(), [](const sGirl* a, const sGirl* b) {
@@ -182,6 +188,15 @@ void cScreenStable::update_woman() {
     if (!her) {
         EditTextItem("", m_WomanHeading_id);
         EditTextItem("Give a girl of your arena the job of a racer, and she gets her horses here.", m_WomanTxt_id);
+        return;
+    }
+    if (!races::planned(*her) && stables.wants_horse(*her)) {
+        std::string text = "She does not race. She wants a horse of her own, and any horse will do. The next one that is free goes to her.";
+        for (const auto& horse : stables.horses()) {
+            if (horse.Gift && horse.Girl == her->GetID()) text = "She does not race. She wished for a horse of her own, and you gave her " + horse.text() + ". It is hers for good.";
+        }
+        EditTextItem(her->FullName(), m_WomanHeading_id);
+        EditTextItem(text, m_WomanTxt_id);
         return;
     }
     const auto strength = races::strength(*her);
@@ -256,7 +271,8 @@ void cScreenStable::update_piece() {
     const int breed = breed_of(m_Piece), gear = gear_of(m_Piece);
     const std::string why = !her ? "" : gear >= 0 ? stables.why_no_gear(*her, gear) : stables.why_no_horse(*her);
     std::stringstream ss;
-    bool give = her && why.empty(), spare = give && gear < 0, order = false, cancel = false;
+    const bool gift = her && !races::planned(*her) && stables.wants_horse(*her);
+    bool give = her && why.empty(), spare = give && gear < 0 && !gift, order = false, cancel = false;
     if (breed) {
         const auto& kind = stable::breed(breed);
         ss << capital(kind.Name) << ": a quality of " << range(breed) << " for " << kind.Price << " gold. Each is at its best in another part of the race.";
@@ -297,6 +313,18 @@ void cScreenStable::update_wishes() {
     SetCheckBox(m_SpareToggle_id, wishes.Spare);
     SetCheckBox(m_GearToggle_id, wishes.Gear);
     SetCheckBox(m_BuysToggle_id, wishes.Buys);
+    SetCheckBox(m_HerdToggle_id, wishes.Breeding);
+    SetCheckBox(m_YoungToggle_id, wishes.Young);
+    const auto& stables = g_Game->stable();
+    std::stringstream ss;
+    if (!g_Game->has_building(BuildingType::FARM)) ss << "You have no farm.";
+    else if (!wishes.Breeding) ss << "The herd costs " << stable::HERD << " gold a week and one shift of a rancher. It gives a horse every " << stable::SEASON << " weeks.";
+    else {
+        ss << "The herd has a quality of " << std::lround(stables.herd()) << ". ";
+        if (const auto* rancher = stables.herder()) ss << rancher->FullName() << " looks after it. The next horse comes in " << weeks(std::max(1, stables.weeks_to_young())) << ".";
+        else ss << "Nobody looks after it: your farm has no rancher.";
+    }
+    EditTextItem(ss.str(), m_HerdTxt_id);
 }
 
 std::shared_ptr<cInterfaceWindow> screens::cStableScreenBase::create() {

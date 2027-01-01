@@ -18,6 +18,10 @@
 #include <cmath>
 #include <tinyxml2.h>
 #include "ArenaBusiness.h"
+#include "Gladiators.h"
+#include "League.h"
+#include "Stamina.h"
+#include "Transfers.h"
 #include "IGame.h"
 #include "Races.h"
 #include "buildings/cBuilding.h"
@@ -98,7 +102,7 @@ bool sHorse::hurt() const { return HealedWeek > this_week(); }
 int sHorse::worth() const {
     // half of it goes in the three years of its service
     const double age = 1 - 0.5 * std::min(1.0, Weeks / static_cast<double>(SERVICE));
-    return static_cast<int>(price(Quality) * age * SELL_PERCENT / 100);
+    return std::min(MOST_WORTH, static_cast<int>(price(Quality) * age * SELL_PERCENT / 100));
 }
 
 std::string sHorse::text() const { return Name + " " + std::to_string(std::lround(Quality)); }
@@ -145,7 +149,7 @@ sTeam& cStable::make_team(const sGirl& girl) {
 
 std::vector<const sHorse*> cStable::horses(const sGirl& girl) const {
     std::vector<const sHorse*> result;
-    for (const auto& horse : m_Horses) if (horse.Girl == girl.GetID()) result.push_back(&horse);
+    for (const auto& horse : m_Horses) if (horse.Girl == girl.GetID() && !horse.Gift) result.push_back(&horse);
     std::stable_sort(result.begin(), result.end(), [](auto* a, auto* b) { return a->Spare < b->Spare; });
     return result;
 }
@@ -193,10 +197,143 @@ std::string cStable::horses_text(const sGirl& girl) const {
     return count == 0 ? "two rented horses" : count == 1 ? text + " and a rented one" : text;
 }
 
+bool cStable::wants_horse(const sGirl& girl) const {
+    const auto* fighter = g_Game->league().find(girl);
+    return fighter && fighter->Terms.Known && (fighter->Terms.Wish == transfers::HORSE || fighter->Terms.Second == transfers::HORSE);
+}
+
+bool cStable::owns_horse(const sGirl& girl) const {
+    return std::any_of(m_Horses.begin(), m_Horses.end(), [&](const sHorse& horse) { return horse.Gift && horse.Girl == girl.GetID(); });
+}
+
+bool cStable::free_horse() const {
+    return std::any_of(m_Horses.begin(), m_Horses.end(), [](const sHorse& horse) { return horse.Girl == 0; });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  The herd
+// ---------------------------------------------------------------------------------------------------------------------
+const sGirl* cStable::herder() const {
+    const sGirl* best = nullptr;
+    double performance = 0;
+    visit_girls([&](const sGirl& girl) {
+        if (!girl.m_Building || girl.m_Building->type() != BuildingType::FARM) return;
+        if (stamina::planned(girl, false) != JOB_RANCHER && stamina::planned(girl, true) != JOB_RANCHER) return;
+        const double hers = girl.job_performance(JOB_RANCHER);
+        if (best && hers <= performance) return;
+        best = &girl;
+        performance = hers;
+    });
+    return best;
+}
+
+bool cStable::tend(const sGirl& rancher, double performance) {
+    if (!Wishes.Breeding || m_TendedWeek == this_week() || herder() != &rancher) return false;
+    m_TendedWeek = this_week();
+    ++m_Tended;
+    m_Skill += std::clamp(performance / 2, 0.0, 100.0);
+    return true;
+}
+
+/// Her present comes first: a fighter goes if her wish is not fulfilled.
+void cStable::give_gifts() {
+    visit_girls([&](const sGirl& girl) {
+        if (!wants_horse(girl) || owns_horse(girl) || races::planned(girl)) return;
+        // she does not ask for a fast one
+        sHorse* gift = nullptr;
+        for (auto& horse : m_Horses) if (horse.Girl == 0 && (!gift || horse.worth() < gift->worth())) gift = &horse;
+        if (!gift) return;
+        gift->Girl = girl.GetID();
+        gift->Gift = true;
+        g_Game->push_message(girl.FullName() + " wished for a horse of her own, and now she has " + gift->Name + ".", COLOR_POSITIVE);
+    });
+}
+
+void cStable::sell(int id, cBuilding& building) {
+    const auto horse = std::find_if(m_Horses.begin(), m_Horses.end(), [&](const sHorse& other) { return other.Id == id; });
+    const int worth = horse->worth();
+    if (building.type() == BuildingType::FARM) building.m_Finance.farm_income(worth);
+    else building.m_Finance.arena_income(worth);
+    building.AddMessage("The town bought the horse " + horse->text() + " for " + std::to_string(worth) + " gold.");
+    m_Horses.erase(horse);
+}
+
+void cStable::place_young(int id, cBuilding& farm) {
+    give_gifts();
+    if (get(id)->Girl) return;
+    const sGirl* next = nullptr;
+    double gain = BETTER;
+    if (arena::any_has(arena::STABLES)) {
+        visit_girls([&](const sGirl& girl) {
+            if (!races::planned(girl) || !why_no_horse(girl).empty()) return;
+            double worst = 100;
+            int own = 0;
+            for (const auto* horse : horses(girl)) {
+                if (horse->Spare) continue;
+                ++own;
+                worst = std::min(worst, horse->old() ? 0 : horse->Quality);
+            }
+            if (own < 2) worst = 0;             // a rented one
+            // among those who need it as much the most experienced
+            const double hers = get(id)->Quality - worst;
+            if (hers < gain || (hers == gain && next && next->m_Racing.Experience >= girl.m_Racing.Experience)) return;
+            next = &girl;
+            gain = hers;
+        });
+    }
+    std::vector<int> free_before;
+    for (const auto& horse : m_Horses) if (horse.Girl == 0) free_before.push_back(horse.Id);
+    if (next) {
+        put(*next, *get(id), false);
+        farm.AddMessage("The young horse " + get(id)->text() + " went to " + next->FullName() + ".");
+    }
+    give_gifts();
+    // the one that made way, or the young one if nobody needs it
+    std::vector<int> left;
+    for (const auto& horse : m_Horses) {
+        const bool was_free = horse.Id != id && std::count(free_before.begin(), free_before.end(), horse.Id);
+        if (horse.Girl == 0 && !was_free) left.push_back(horse.Id);
+    }
+    for (const int horse : left) {
+        // a racer who should have a spare one takes it
+        const sGirl* taker = nullptr;
+        if (Wishes.Spare && !get(horse)->old()) visit_girls([&](const sGirl& girl) {
+            const auto hers = horses(girl);
+            if (!taker && races::planned(girl) && hers.size() == 2 && !hers.back()->Spare) taker = &girl;
+        });
+        if (taker) put(*taker, *get(horse), true);
+        else sell(horse, farm);
+    }
+}
+
+void cStable::breed_week() {
+    if (!Wishes.Breeding) return;
+    cBuilding* farm = nullptr;
+    for (const auto& building : g_Game->buildings().buildings()) if (!farm && building->type() == BuildingType::FARM) farm = building.get();
+    if (!farm) return;
+    farm->m_Finance.building_upkeep(HERD);
+    if (m_Tended < SEASON) return;
+    const double best = HERD_LEAST + HERD_SKILL * m_Skill / m_Tended;
+    m_Herd += (best - m_Herd) * HERD_GROWS;
+    m_Tended = 0;
+    m_Skill = 0;
+    sHorse young;
+    young.Id = m_NextId++;
+    young.Name = a_name(m_Horses);
+    young.Quality = std::round(std::clamp(gladiators::around(m_Herd + YOUNG, YOUNG_SPREAD), 40.0, 90.0));
+    young.Talent = g_Dice.random(races::PARTS);
+    m_Horses.push_back(young);
+    const std::string text = "Your farm has bred a horse: " + young.text() + ", best " + races::data(young.Talent).Part + ".";
+    farm->AddMessage(text);
+    g_Game->push_message(text, COLOR_POSITIVE);
+    if (Wishes.Young) place_young(young.Id, *farm);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 //  What the player does
 // ---------------------------------------------------------------------------------------------------------------------
 std::string cStable::why_no_horse(const sGirl& girl) const {
+    if (wants_horse(girl) && !races::planned(girl)) return owns_horse(girl) ? "She has her horse." : "";
     if (!girl.m_Building || girl.m_Building->type() != BuildingType::ARENA) return "She does not live in an arena.";
     if (!arena::any_has(arena::STABLES)) {
         return "Your arena has no stables. They cost " + std::to_string(arena::equipment_data(arena::STABLES).Price) + " gold in its setup.";
@@ -205,6 +342,7 @@ std::string cStable::why_no_horse(const sGirl& girl) const {
 }
 
 std::string cStable::why_no_gear(const sGirl& girl, int what) const {
+    if (wants_horse(girl) && !races::planned(girl)) return "She does not race.";
     if (const std::string why = why_no_horse(girl); !why.empty()) return why;
     const auto hers = team(girl);
     if (what == CHARIOT && hers.Chariot >= STEPS) return "There is no better chariot.";
@@ -223,6 +361,12 @@ sHorse& cStable::new_horse(int kind) {
 }
 
 void cStable::put(const sGirl& girl, sHorse& horse, bool spare) {
+    if (!races::planned(girl) && wants_horse(girl)) {
+        horse.Girl = girl.GetID();
+        horse.Gift = true;
+        horse.Spare = false;
+        return;
+    }
     auto& team = make_team(girl);
     std::vector<sHorse*> same;
     for (auto& other : m_Horses) if (other.Girl == team.Girl && other.Spare == spare && other.Id != horse.Id) same.push_back(&other);
@@ -248,7 +392,7 @@ bool cStable::buy_horse(sGirl& girl, int kind, bool spare) {
 bool cStable::give(const sGirl& girl, int id, bool spare) {
     auto* horse = get(id);
     if (!horse || !why_no_horse(girl).empty()) return false;
-    if (horse->Girl != 0 && horse->Girl != girl.GetID()) return false;
+    if (horse->Gift || (horse->Girl != 0 && horse->Girl != girl.GetID())) return false;
     if (horse->Girl == girl.GetID() && horse->Spare == spare) return false;
     put(girl, *horse, spare);
     return true;
@@ -292,7 +436,7 @@ void cStable::cancel(const sGirl& girl, int what) {
 
 void cStable::release(std::uint64_t girl) {
     for (auto& horse : m_Horses) {
-        if (horse.Girl != girl) continue;
+        if (horse.Girl != girl || horse.Gift) continue;
         horse.Girl = 0;
         horse.Spare = false;
     }
@@ -343,10 +487,13 @@ void cStable::drop_gone() {
         if (!girl || !girl->m_Building || girl->m_Building->type() != BuildingType::ARENA || (!races::planned(*girl) && league::planned(*girl))) gone.push_back(team.Girl);
     }
     for (const auto girl : gone) release(girl);
+    // her own horse goes with her
+    m_Horses.erase(std::remove_if(m_Horses.begin(), m_Horses.end(), [](const sHorse& horse) { return horse.Gift && !find_girl(horse.Girl); }), m_Horses.end());
 }
 
 void cStable::begin_week() {
     drop_gone();
+    give_gifts();
     if (!arena::any_has(arena::STABLES)) return;
     if (Wishes.Breed == NO_BREED && !Wishes.Spare && !Wishes.Gear) return;
     for (const auto* girl : racers()) {
@@ -383,11 +530,13 @@ void cStable::begin_week() {
 
 void cStable::week_end() {
     drop_gone();
+    breed_week();
     auto* arena = an_arena();
     if (!arena) return;
     if (!m_Horses.empty()) arena->m_Finance.arena_costs(FODDER * static_cast<double>(m_Horses.size()));
     for (auto& horse : m_Horses) {
         ++horse.Weeks;
+        if (horse.Gift) continue;
         if (horse.old() && (horse.Weeks - SERVICE) % FADES == 0) horse.Quality = std::max(20.0, horse.Quality - 1);
         if (horse.Weeks != SERVICE - WARNING || Wishes.Breed != NO_BREED) continue;
         g_Game->push_message("The horse " + horse.Name + " has raced for nearly three years and will soon grow weaker. Look for another one.", COLOR_WARNING);
@@ -419,12 +568,9 @@ void cStable::week_end() {
                 }
                 if (!pays(*girl, kind.Price, std::string("a ") + kind.Name)) break;
                 if (goes) {
-                    auto& old = *get(goes);
-                    old.Girl = 0;
-                    const int worth = old.worth();
-                    girl->m_Building->m_Finance.arena_income(worth);
-                    girl->m_Building->AddMessage("The stables sold " + old.Name + " for " + std::to_string(worth) + " gold.");
-                    m_Horses.erase(std::find_if(m_Horses.begin(), m_Horses.end(), [&](const sHorse& other) { return other.Id == goes; }));
+                    get(goes)->Girl = 0;
+                    give_gifts();
+                    if (get(goes)->Girl == 0) sell(goes, *girl->m_Building);
                 }
                 put(*girl, new_horse(Wishes.Breed), false);
             }
@@ -492,6 +638,12 @@ void cStable::save(tinyxml2::XMLElement& el) const {
     if (Wishes.Spare) el.SetAttribute("SpareHorses", true);
     if (Wishes.Gear) el.SetAttribute("Gear", true);
     if (Wishes.Buys) el.SetAttribute("Buys", true);
+    if (Wishes.Breeding) el.SetAttribute("Breeding", true);
+    if (!Wishes.Young) el.SetAttribute("Young", false);
+    el.SetAttribute("Herd", m_Herd);
+    if (m_Tended) el.SetAttribute("Tended", m_Tended);
+    if (m_Skill > 0) el.SetAttribute("TendedSkill", m_Skill);
+    if (m_TendedWeek >= 0) el.SetAttribute("TendedWeek", m_TendedWeek);
     el.SetAttribute("NextId", m_NextId);
     if (m_Harness) el.SetAttribute("Harness", m_Harness);
     for (int step = 2; step <= STEPS; ++step) {
@@ -507,6 +659,7 @@ void cStable::save(tinyxml2::XMLElement& el) const {
         if (horse.HealedWeek) her.SetAttribute("HealedWeek", horse.HealedWeek);
         if (horse.Girl) her.SetAttribute("Girl", std::to_string(horse.Girl).c_str());
         if (horse.Spare) her.SetAttribute("Spare", true);
+        if (horse.Gift) her.SetAttribute("Gift", true);
     }
     for (const auto& team : m_Teams) {
         auto& hers = PushNewElement(el, "Team");
@@ -526,6 +679,12 @@ void cStable::load(const tinyxml2::XMLElement* el) {
     Wishes.Spare = el->BoolAttribute("SpareHorses", false);
     Wishes.Gear = el->BoolAttribute("Gear", false);
     Wishes.Buys = el->BoolAttribute("Buys", false);
+    Wishes.Breeding = el->BoolAttribute("Breeding", false);
+    Wishes.Young = el->BoolAttribute("Young", true);
+    m_Herd = std::clamp(el->DoubleAttribute("Herd", HERD_START), HERD_LEAST, 100.0);
+    m_Tended = std::clamp(el->IntAttribute("Tended", 0), 0, SEASON);
+    m_Skill = std::max(0.0, el->DoubleAttribute("TendedSkill", 0));
+    m_TendedWeek = el->IntAttribute("TendedWeek", -1);
     m_NextId = std::max(1, el->IntAttribute("NextId", 1));
     m_Harness = std::max(0, el->IntAttribute("Harness", 0));
     for (int step = 2; step <= STEPS; ++step) m_Chariots[step] = std::max(0, el->IntAttribute(("Chariots" + std::to_string(step)).c_str(), 0));
@@ -541,6 +700,7 @@ void cStable::load(const tinyxml2::XMLElement* el) {
         horse.HealedWeek = her.IntAttribute("HealedWeek", 0);
         horse.Girl = her.Unsigned64Attribute("Girl", 0);
         horse.Spare = her.BoolAttribute("Spare", false);
+        horse.Gift = her.BoolAttribute("Gift", false);
         m_NextId = std::max(m_NextId, horse.Id + 1);
         m_Horses.push_back(std::move(horse));
     }

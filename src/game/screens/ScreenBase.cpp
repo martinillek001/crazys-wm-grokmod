@@ -744,6 +744,8 @@ void cStableScreenBase::set_ids() {
     m_CancelBtn_id       = get_id("CancelButton");
     m_GearToggle_id      = get_id("GearToggle");
     m_GiveBtn_id         = get_id("GiveButton");
+    m_HerdToggle_id      = get_id("HerdToggle");
+    m_HerdTxt_id         = get_id("HerdTxt");
     m_OfferHeading_id    = get_id("OfferHeading");
     m_OfferList_id       = get_id("OfferList");
     m_OfferTxt_id        = get_id("OfferTxt");
@@ -759,6 +761,7 @@ void cStableScreenBase::set_ids() {
     m_WishesHeading_id   = get_id("WishesHeading");
     m_WomanHeading_id    = get_id("WomanHeading");
     m_WomanTxt_id        = get_id("WomanTxt");
+    m_YoungToggle_id     = get_id("YoungToggle");
 
     setup_callbacks();
 }

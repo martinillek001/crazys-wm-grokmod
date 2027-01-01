@@ -244,7 +244,7 @@ Open:
   (`ArenaEvents.h`, `ArenaEventsTests.cpp`)
 * [x] Stage 8, the last part: what the gangs and the city guard do for the arena: an escort, scouts and stewards (`ArenaWatch.h`,
   `ArenaWatchTests.cpp`)
-* [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
+* [x] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a trainer of the gangs: the job does not exist yet (the bodyguard does)
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
 * [x] Work out the chariot races and the breeding of horses in the same detail as the gladiators (the project's document on the
@@ -256,7 +256,7 @@ the gladiators; luck is about 15 %; the big race is in the week of the big tourn
 * [x] Stage 1, the races and the leagues with rented horses (`Races.h`, `RacesTests.cpp`, `cScreenLeagueRaces.cpp`)
 * [x] Stage 2, horses of your own with their harmony, a hurt horse and a spare one, the stables, chariots and harness from the
   workshop (`Stable.h`, `StableTests.cpp`, `cScreenStable.cpp`)
-* [ ] Stage 3, the breeding of horses on the farm, kept simple
+* [x] Stage 3, the breeding of horses on the farm, kept simple
 * [ ] Stage 4, famous racers (Martin chooses them), contracts, nicknames, patrons, the hall of fame, and the double laurel
 * [ ] Stage 5, bets
 

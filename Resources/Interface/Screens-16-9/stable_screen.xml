@@ -43,6 +43,9 @@
 <Checkbox   Name="SpareToggle" Text="A spare horse for each racer" XPos="950" YPos="786" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Spare horses" TooltipText="It costs 800 gold and its fodder. It pays for a racer who wants the big prizes, not for the others." />
 <Checkbox   Name="GearToggle" Text="Order better chariots and harness" XPos="950" YPos="822" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Chariots and harness" TooltipText="Each step makes the chariot 2 points better, up to 8. The harness prevents a quarter of the accidents." />
 <Checkbox   Name="BuysToggle" Text="Buy the gear in the town if nobody of yours makes it" XPos="950" YPos="858" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Buy in the town" TooltipText="At the end of the week what is ordered is bought for the full price, if you have no girl of that craft. 1000 gold always stay with you." />
+<Checkbox   Name="HerdToggle" Text="The rancher of your farm breeds horses" XPos="950" YPos="894" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Breeding horses" TooltipText="The best rancher of the farm looks after the horses in one shift a week instead of the beasts. The better she is and the longer she does it, the better are the horses." />
+<Checkbox   Name="YoungToggle" Text="Young horses go to your racers, the rest is sold" XPos="950" YPos="930" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Young horses" TooltipText="A young horse takes the place of the worst one of your racers. What nobody needs is sold for 80 percent of its price. Without this they wait in the stables for you." />
+<Text       Name="HerdTxt" Text="" XPos="950" YPos="966" Width="625" Height="62" FontSize="17" />
 
 <Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="1588" YPos="970" Width="281" Height="56" Transparency="true" PushWindow="<back>" />
 </Screen>
