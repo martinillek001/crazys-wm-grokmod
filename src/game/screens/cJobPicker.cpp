@@ -24,6 +24,8 @@
 #include "ArenaKit.h"
 #include "Gladiators.h"
 #include "League.h"
+#include "Races.h"
+#include "Stable.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "buildings/cBuilding.h"
@@ -560,6 +562,29 @@ void cJobPicker::update_pane() {
                         : "There are no anti-pregnancy potions here. Buy them in the setup of the building.";
             }
         }
+        if (row.job == JOB_RACER) {
+            const sGirl& girl = *m_Girls.front();
+            auto& racing = g_Game->races();
+            const auto hers = races::strength(girl);
+            const auto* place = racing.find(girl);
+            add_info("Strength", std::to_string(std::lround(hers.total())) + " = " + hers.text(), TEXT_100);
+            add_info("Drives", std::string("she ") + races::data(races::way(girl)).Does + ", best " + races::data(races::way(girl)).Part, TEXT_100);
+            add_info("Horses", g_Game->stable().horses_text(girl), TEXT_100);
+            add_info("League", place ? std::string(league::name(place->League)) + ", place " + std::to_string(racing.place(*place))
+                                     : std::string("starts in the qualification"), TEXT_100);
+            if (place) {
+                if (const auto [number, heat] = racing.heat_of(*place); number >= 0) {
+                    add_info("Wins the race", gladiators::percent_text(racing.chance(*place, heat)) + " in " + races::heat_name(heat.League, number), TEXT_100);
+                }
+            }
+            add_info("Costs", std::to_string(g_Game->stable().drive(girl).cost()) + " gold a race for the horses and the chariot", TEXT_100);
+            if (const auto* fighter = g_Game->league().find(girl)) {
+                add_info("Gives up", "her place among the fighters (" + std::string(league::name(fighter->League)) + ")", LOSS);
+            }
+            if (const int weeks = gladiators::weeks_wounded(girl)) {
+                add_info("Wounded", std::to_string(weeks) + (weeks == 1 ? " week more" : " weeks more"), LOSS);
+            }
+        }
         if (gladiators::is_fight(row.job)) {
             sGirl& girl = *m_Girls.front();
             const bool beasts = row.job == JOB_FIGHTBEASTS;
@@ -585,7 +610,8 @@ void cJobPicker::update_pane() {
             }
             if (!beasts) {
                 const auto* place = g_Game->league().find(girl);
-                add_info("League", place ? std::string(league::name(place->League)) + ", place " + std::to_string(g_Game->league().place(*place))
+                add_info("Horses", g_Game->stable().horses_text(girl), TEXT_100);
+            add_info("League", place ? std::string(league::name(place->League)) + ", place " + std::to_string(g_Game->league().place(*place))
                                          : std::string("starts in the qualification"), TEXT_100);
             }
             if (const int weeks = gladiators::weeks_wounded(girl)) {

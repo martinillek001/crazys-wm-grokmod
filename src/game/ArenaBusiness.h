@@ -48,8 +48,9 @@ namespace arena {
         INFIRMARY = 2u,     ///< heals one wound in four weeks a week sooner
         FENCE = 4u,         ///< protects the crowd from spells and blades; the city hall wants it for the gold league
         BOXES = 8u,         ///< room for a second noble patron of a fighter
+        STABLES = 16u,      ///< horses and chariots of your own for the races (Stable.h)
     };
-    constexpr EEquipment ALL_EQUIPMENT[] = {STANDS, INFIRMARY, FENCE, BOXES};
+    constexpr EEquipment ALL_EQUIPMENT[] = {STANDS, INFIRMARY, FENCE, BOXES, STABLES};
 
     struct sClassData {
         const char* Name;

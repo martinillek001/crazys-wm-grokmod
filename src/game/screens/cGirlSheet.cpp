@@ -31,6 +31,8 @@
 #include "Gladiators.h"
 #include "Kitchen.h"
 #include "League.h"
+#include "Races.h"
+#include "Stable.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "Prison.h"
@@ -281,6 +283,75 @@ namespace {
     }
 
     /// How she fights in the arena: for a girl who lives there or who has fought there.
+    /// What a woman of the fights or of the races wants, and her contract.
+    void add_terms(sSheetSection& section, const league::sWoman& woman, const sGirl& girl) {
+        const auto& league = g_Game->league();
+        if (const auto& terms = woman.Terms; league.owner(woman) == league::EOwner::PLAYER && terms.Wish) {
+            const auto& transfers = league.transfers();
+            const bool has = transfers.fulfils(terms.Wish, woman);
+            section.rows.push_back(fact("Wants", transfers::short_wish(terms.Wish) + (has ? ": has it" : ": does not have it"), has ? ESheetTone::GOOD : ESheetTone::NEUTRAL,
+                                      capitalized(transfers.wish_text(terms.Wish, woman)) + (girl.is_slave()
+                                      ? ". A slave out of the leagues who has it obeys more and is happier each week."
+                                      : ". A free woman of the silver or the gold league who does not have it and has no contract can be lured away by a rival.")));
+            if (terms.End) {
+                const int left = std::max(1, terms.End - static_cast<int>(g_Game->get_weeks_played()));
+                section.rows.push_back(fact("Contract", std::to_string(left) + (left == 1 ? " week left" : " weeks left"), left <= transfers::NOTICE_WEEKS ? ESheetTone::WARNING : ESheetTone::NEUTRAL,
+                                          "No rival can lure her away until it ends. The League screen says what the next one costs."));
+            }
+        }
+    }
+
+    /// A racer: what the arena section says of a fighter.
+    sSheetSection races_section(const sGirl& girl) {
+        auto& races = g_Game->races();
+        const auto& her = girl.m_Racing;
+        const auto& way = races::data(races::way(girl));
+        sSheetSection section;
+        section.title = "Races";
+        section.icon = "b-arena";
+        section.columns = 2;
+        sSheetRow experience;
+        experience.kind = sSheetRow::BAR;
+        experience.label = "Experience";
+        experience.value = std::to_string(std::lround(her.Experience));
+        experience.fraction = std::clamp(static_cast<float>(her.Experience) / 100.f, 0.f, 1.f);
+        experience.tone = ESheetTone::BRASS;
+        experience.tooltip = "With no experience she uses half of what she can, with 100 all of it. She learns it only in races, most from a win.";
+        section.rows.push_back(experience);
+        const auto strength = races::strength(girl);
+        section.rows.push_back(fact("Strength", std::to_string(std::lround(strength.total())), ESheetTone::NEUTRAL, strength.text()));
+        section.rows.push_back(fact("Drives", capitalized(way.Name), ESheetTone::NEUTRAL, "She " + std::string(way.Does) + " and is at her best " + way.Part + ". It beats who " + races::data(way.Beats).Does + ": " + way.Why));
+        section.rows.push_back(fact("Effort", capitalized(races::effort_name(her.Effort))));
+        const auto drive = g_Game->stable().drive(girl);
+        section.rows.push_back(fact("Horses", drive.Horses.empty() ? "Rented" : std::to_string(std::lround(drive.Quality)), drive.Substitute ? ESheetTone::DANGER : ESheetTone::NEUTRAL,
+                                    "She drives " + g_Game->stable().horses_text(girl) + ". The Stables button among the races of the league shows what there is for her."));
+        if (her.Races) section.rows.push_back(fact("Races", std::to_string(her.Races) + DOT + std::to_string(her.Wins) + " won"));
+        if (const auto* place = races.find(girl)) {
+            section.rows.push_back(fact("League", capitalized(league::name(place->League)) + ", " + std::to_string(races.place(*place)) + ".",
+                                        place->League < league::QUALIFICATION ? ESheetTone::GOOD : ESheetTone::NEUTRAL,
+                                        "Her place among the racers. The League button among the girls of the arena shows all tables."));
+            if (!place->Nickname.empty()) section.rows.push_back(fact("Known as", capitalized(place->Nickname), ESheetTone::BRASS, "The crowd calls her so."));
+            if (const auto* rival = races.rival(*place)) {
+                section.rows.push_back(fact("Rival", rival->Name, ESheetTone::NEUTRAL, "The crowd pays a quarter more when both are in a race."));
+            }
+            add_terms(section, *place, girl);
+            if (const int pay = races.patron_pay(*place)) {
+                section.rows.push_back(fact("Patron", patrons::cPatrons::patron(place->Patron)->Name, ESheetTone::GOOD, "Likes her way of driving and pays you " + std::to_string(pay) +
+                                            " gold a week, until she goes down into the bronze league or is the third or the last " + std::to_string(races::PATRON_BEHIND) + " times in a row."));
+            }
+            if (const auto [number, heat] = races.heat_of(*place); number >= 0) {
+                section.rows.push_back(fact("Chance", std::to_string(std::max(1L, std::lround(100 * races.chance(*place, heat)))) + " %", ESheetTone::NEUTRAL,
+                                            "To win " + races::heat_name(heat.League, number) + " this week. Four women race."));
+            }
+        }
+        if (const int out = gladiators::weeks_wounded(girl)) {
+            section.rows.push_back(fact("Wounded", weeks(out) + " more", ESheetTone::DANGER, "The healer does not let her race before."));
+        }
+        return section;
+    }
+
+    bool has_races_section(const sGirl& girl) { return races::planned(girl) || girl.m_Racing.Races > 0; }
+
     sSheetSection arena_section(sGirl& girl, bool purchase) {
         namespace g = gladiators;
         const auto& her = girl.m_Gladiator;
@@ -339,19 +410,7 @@ namespace {
                 arena.rows.push_back(fact("Rival", rival->Name, ESheetTone::NEUTRAL, "The crowd pays a quarter more to see the two fight. An announcer "
                                           "brings them together every fourth week."));
             }
-            if (const auto& terms = place->Terms; league.owner(*place) == league::EOwner::PLAYER && terms.Wish) {
-                const auto& transfers = league.transfers();
-                const bool has = transfers.fulfils(terms.Wish, *place);
-                arena.rows.push_back(fact("Wants", transfers::short_wish(terms.Wish) + (has ? ": has it" : ": does not have it"), has ? ESheetTone::GOOD : ESheetTone::NEUTRAL,
-                                          capitalized(transfers.wish_text(terms.Wish, *place)) + (girl.is_slave()
-                                          ? ". A slave out of the league who has it obeys more and is happier each week."
-                                          : ". A free fighter of the silver or the gold league who does not have it and has no contract can be lured away by a rival.")));
-                if (terms.End) {
-                    const int left = std::max(1, terms.End - static_cast<int>(g_Game->get_weeks_played()));
-                    arena.rows.push_back(fact("Contract", std::to_string(left) + (left == 1 ? " week left" : " weeks left"), left <= transfers::NOTICE_WEEKS ? ESheetTone::WARNING : ESheetTone::NEUTRAL,
-                                              "No rival can lure her away until it ends. The League screen says what the next one costs."));
-                }
-            }
+            add_terms(arena, *place, girl);
             if (const int pay = league.patron_pay(*place)) {
                 const auto& patron = *patrons::cPatrons::patron(place->Patron);
                 const std::string who = patron.Female ? "She" : "He";
@@ -427,7 +486,8 @@ namespace {
     }
 
     bool has_arena_section(const sGirl& girl) {
-        return (girl.m_Building && girl.m_Building->type() == BuildingType::ARENA) || gladiators::experience(girl) > 0;
+        // a racer is no fighter, unless she has been one
+        return (girl.m_Building && girl.m_Building->type() == BuildingType::ARENA && !races::planned(girl)) || gladiators::experience(girl) > 0;
     }
 
     sSheetPage overview_page(sGirl& girl, bool purchase) {
@@ -451,6 +511,7 @@ namespace {
             glance.rows.push_back(fact("Pay per customer", std::to_string(girl.askprice()) + " gold",
                                        ESheetTone::NEUTRAL, "What a customer would pay her on average."));
             page.sections.push_back(glance);
+            if (has_races_section(girl)) page.sections.push_back(races_section(girl));
             if (has_arena_section(girl)) page.sections.push_back(arena_section(girl, purchase));
             page.sections.push_back(traits_section(girl));
         }
@@ -470,6 +531,7 @@ namespace {
         condition.rows.push_back(tiredness);
         condition.rows.push_back(stat_bar(girl, STAT_OBEDIENCE, "Obedience"));
         page.sections.push_back(condition);
+        if (has_races_section(girl)) page.sections.push_back(races_section(girl));
         if (has_arena_section(girl)) page.sections.push_back(arena_section(girl, purchase));
 
         sSheetSection glance;

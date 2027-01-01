@@ -539,6 +539,7 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
     m_EveningWeek = pGirl->IntAttribute("EveningWeek", -1);
     m_ProposalWeek = pGirl->IntAttribute("ProposalWeek", -1);
     m_Gladiator.load(*pGirl);
+    m_Racing.load(*pGirl);
 
     // load runayway value
     m_RunAway = pGirl->IntAttribute("RunAway", 0);
@@ -680,6 +681,7 @@ tinyxml2::XMLElement& sGirl::SaveGirlXML(tinyxml2::XMLElement& elRoot)
     if (m_EveningWeek >= 0) elGirl.SetAttribute("EveningWeek", m_EveningWeek);
     if (m_ProposalWeek >= 0) elGirl.SetAttribute("ProposalWeek", m_ProposalWeek);
     m_Gladiator.save(elGirl);
+    m_Racing.save(elGirl);
     if (!m_HidesFrom.empty()) elGirl.SetAttribute("HidesFrom", m_HidesFrom.c_str());
     if (m_Stay.active()) {
         save_job("StayDayJob", m_Stay.DayJob);

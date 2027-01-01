@@ -1,0 +1,52 @@
+<!DOCTYPE Job SYSTEM "job.dtd">
+<Job ShortName="Race" Title="Chariot Racer">
+    <Description>
+        She drives a chariot with two horses in the races of the arena, once a week by day, against three women who
+        stand next to her in the table. Everybody starts in the qualification and can rise to the bronze, the silver
+        and the gold league, where the crowd pays more, most for the main race. Every 13 weeks the best sixteen meet
+        in the big race. Animal handling, agility, confidence and constitution count, and what she learns in the races.
+        Two rented horses cost 60 gold a race. With stables in the arena she can have horses of her own. Nobody dies, but a wound keeps
+        her out for two weeks. The crowd of the day pays in full for the best three racers of yours, or four with
+        stands, half for the next four and 15 percent for the rest. A woman either races or fights.
+    </Description>
+
+    <!-- she gets her share of the prize and no wage besides it: the horses cost enough -->
+    <Config Shift="day-only" DefaultImage="Race" FightingJob="1" BaseWages="0">
+        <Filter>ArenaFight</Filter>
+        <Enjoyment BaseEnjoyment="0" PrimaryAction="Physical" SecondaryAction="Performing"/>
+        <Willingness Level="0" Danger="25"/>
+    </Config>
+
+    <Performance>
+        <!-- what she can do with a chariot comes from the code with a weight of 4 (Races.h) -->
+        <Factor Stat="Fame" Weight="1"/>
+        <Factor Stat="Beauty" Weight="1"/>
+    </Performance>
+
+    <!-- a race teaches her what it needs, see Racer::shift_practice -->
+    <Gains XP="15" Skill="0">
+        <GainTrait Trait="Fearless">
+            <TraitChangeAmount Value="20" Chance="25">
+                <TraitChangeCondition What="JobPerformance" Lower="100" Upper="200" />
+            </TraitChangeAmount>
+            <Text>After all these races ${name} has become Fearless.</Text>
+        </GainTrait>
+    </Gains>
+
+    <Messages>
+        <Message Name="refuse">
+            <Text>${name} refused to race today.</Text>
+        </Message>
+        <Message Name="work">
+            <Text>${name} drove a chariot in the arena.</Text>
+        </Message>
+        <Message Name="victory">
+            <Text>${name} stood up in her chariot and drove a lap of honour.</Text>
+            <Text>The crowd shouted the name of ${name} until the last chariot had left the track.</Text>
+        </Message>
+        <Message Name="last">
+            <Text>${name} led her horses to the stable without a word.</Text>
+            <Text>By the time ${name} came to the finish the crowd was already waiting for the next race.</Text>
+        </Message>
+    </Messages>
+</Job>

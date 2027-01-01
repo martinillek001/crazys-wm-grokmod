@@ -415,7 +415,7 @@ void cScreenBuildingSetup::update_book_widgets()
     EditTextItem(bets::book_text(building), m_ClassInfo_id);
     SetCheckBox(m_HighMarginToggle_id, book->High);
     const std::string week = bets::last_week(building), noble = bets::noble_status(building);
-    EditTextItem((week.empty() ? std::string("No bets yet. Before a big tournament a noble may come with a large sum.") : week) +
+    EditTextItem((week.empty() ? std::string("No bets yet. Before a big tournament or race a noble may come with a large sum.") : week) +
                  (noble.empty() ? "" : "\n" + noble), m_EquipmentInfo_id);
 }
 

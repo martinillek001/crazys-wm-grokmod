@@ -685,27 +685,38 @@ namespace screens {
     
         protected:
             int m_BackBtn_id         = -1;
+            int m_BigRaceList_id     = -1;
             int m_BronzeBtn_id       = -1;
             int m_ContractBtn_id     = -1;
             int m_CupList_id         = -1;
+            int m_EffortBtn_id       = -1;
             int m_FameBtn_id         = -1;
             int m_FameList_id        = -1;
+            int m_FightsBtn_id       = -1;
             int m_GoldBtn_id         = -1;
             int m_KitBtn_id          = -1;
             int m_LeagueName_id      = -1;
             int m_OfferBtn_id        = -1;
             int m_OwnHeading_id      = -1;
             int m_OwnList_id         = -1;
+            int m_OwnRaceList_id     = -1;
             int m_PeaceBtn_id        = -1;
             int m_QualificationBtn_id = -1;
+            int m_RaceContractBtn_id = -1;
+            int m_RaceList_id        = -1;
+            int m_RacePeaceBtn_id    = -1;
+            int m_RaceRetireBtn_id   = -1;
+            int m_RacesBtn_id        = -1;
             int m_RetireBtn_id       = -1;
             int m_ScoutBtn_id        = -1;
             int m_SeasonTxt_id       = -1;
             int m_SilverBtn_id       = -1;
+            int m_StableBtn_id       = -1;
             int m_TableHeading_id    = -1;
             int m_TableList_id       = -1;
             int m_TableTxt_id        = -1;
             int m_TournamentBtn_id   = -1;
+            int m_WayBtn_id          = -1;
             int m_WomanHeading_id    = -1;
             int m_WomanTxt_id        = -1;
             int m_YearBtn_id         = -1;
@@ -988,6 +999,47 @@ namespace screens {
             int m_Studio_id          = -1;
             int m_TraitListT_id      = -1;
             int m_Workshop_id        = -1;
+    };
+
+    class cStableScreenBase : public cInterfaceWindowXML 
+    {
+        public:
+            cStableScreenBase();
+            
+            static std::shared_ptr<cInterfaceWindow> create();
+            
+        private:
+            void process() override { };
+            void set_ids() override;
+            
+            virtual void setup_callbacks() = 0;
+    
+        protected:
+            int m_BackBtn_id         = -1;
+            int m_BreedBtn_id        = -1;
+            int m_BreedTxt_id        = -1;
+            int m_BuysToggle_id      = -1;
+            int m_CancelBtn_id       = -1;
+            int m_GearToggle_id      = -1;
+            int m_GiveBtn_id         = -1;
+            int m_HerdToggle_id      = -1;
+            int m_HerdTxt_id         = -1;
+            int m_OfferHeading_id    = -1;
+            int m_OfferList_id       = -1;
+            int m_OfferTxt_id        = -1;
+            int m_OrderBtn_id        = -1;
+            int m_RacerList_id       = -1;
+            int m_RacersHeading_id   = -1;
+            int m_ReleaseBtn_id      = -1;
+            int m_SellBtn_id         = -1;
+            int m_SpareBtn_id        = -1;
+            int m_SpareToggle_id     = -1;
+            int m_StableName_id      = -1;
+            int m_StoreTxt_id        = -1;
+            int m_WishesHeading_id   = -1;
+            int m_WomanHeading_id    = -1;
+            int m_WomanTxt_id        = -1;
+            int m_YoungToggle_id     = -1;
     };
 
     class cTownScreenBase : public cGameWindow 

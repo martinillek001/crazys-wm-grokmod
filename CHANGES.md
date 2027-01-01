@@ -48,6 +48,144 @@ The farm had an unfinished job for pony girls, with texts like "test message 1",
 with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files
 load as before, and a pack of pictures that names the type beside others keeps the picture for the others.
 
+## Bets on the races
+The fifth and last step of the races.
+* **The book of your casino takes bets on the races, too.** You have nothing to set. The town puts about half as much on them as on the
+  fights, so a third bookmaker can be worth her place, and who has a bet comes to your arena by day as well.
+* **A noble may bet on the winner of the big race** instead of the big tournament, if he likes her way of driving.
+* **You can bet with a rival on a race.** It is the same button on the card of the rival, and still one bet a season with each of them.
+  The two women start in the same heat, and the one who comes in before the other wins the bet.
+* **Repaired:** a girl could die on the farm from the kick of an animal, without any warning. Now it only hurts her, and a message tells
+  you when she is in a bad state.
+
+### Measured
+What the town bets in a week, and what stays in the book:
+
+| | bets | 8 % margin | 15 % margin |
+|---|---|---|---|
+| fights | 4,580 | 350 | 433 |
+| races | 2,408 | 183 | 204 |
+
+(With the margin of 15 % the town bets 40 % less.) The chance that the game shows for a bet with a rival is right: in 336 races the
+woman of the player should have won 174 times, and she did.
+
+## The famous racers
+The fourth step of the races. Twelve women whom the whole town knows make up the gold league of the chariots.
+* **Six are free:** Epona, Rhiannon, Selene, Eos, Amage and Eowyn. **Six are slaves:** Sol, Macha, Medb, Penthesilea, Marya Morevna and
+  Lady Godiva. Each has a story that tells how she came to Crossgate, and the slaves also how they lost their freedom.
+* **Contracts work as with the gladiators.** A free woman signs for 26 weeks, with her wishes, her dislikes and the promises that you
+  make. A slave is bought from her owner. Racers cost 60 percent of what gladiators of the same league cost, because races bring less.
+  There is one limit for both: one woman of the leagues in four weeks.
+* **She brings her horses, her chariot and their harmony with her.** You need the stables of the arena for that.
+* **Rivals** of the races bring 25 percent more at the gate, and you can make peace between them. Racers get nicknames from the way they
+  drive, patrons of their own, a farewell and a place in the hall of fame.
+* **The Double Laurel** goes to the house whose women win the big tournament and the big race of the same season.
+* **Drahomira** takes the place of Eowyn among the gladiators, as Eowyn races now. In a game that you have begun before, an Eowyn who is
+  yours stays a gladiator. If she is not, Drahomira takes her place in the league. The racers come by themselves when you load the game.
+* **Races have pictures of their own.** The new type is `race`, for files like `race1.png`. Without one the game shows sport, animals
+  or a fight.
+
+### Measured
+Half a year with a star in the arena, gold a week after the costs of the arena, against the price of her contract a week:
+
+| | brings | contract |
+|---|---|---|
+| Rhiannon | 730 | 346 |
+| Amage | 651 | 346 |
+
+In 40 seasons without a player the twelve were in the gold league 55 to 89 percent of the time, and the best of them won 9 of the 40
+big races.
+
+## The farm: a rancher breeds horses
+The third step of the races. Switch it on once in the stables of the arena, and the farm does the rest.
+* **The best rancher of the farm looks after the horses** in one shift a week. Her other shift and the other ranchers breed beasts as
+  before. The herd costs 60 gold a week.
+* **Every 13 weeks of work there is a young horse.** How good it is depends on the rancher and on how long your farm has been breeding.
+  Nobody has to choose mares or stallions. After three years the horses are better than the best ones of the town.
+* **The young horse goes to the racer who needs it most.** The horse that it replaces, or the young one if nobody needs it, is sold for
+  80 percent of its price, at most for 3,500 gold. You can switch that off, and then the young horses wait in the stables for you.
+* **Eowyn, Freya, Xena and Arwen want a horse of their own.** A horse that stands in the stables goes to her, or you give her one there.
+  It stays hers, and it does not race. In a game that you have begun before, these four keep the wishes that they had.
+
+### Measured
+A rancher with one shift a week, in the third year:
+
+| skill | quality of the herd | horses, all sold | beasts |
+|---|---|---|---|
+| 50 | 67 | 34 | 244 |
+| 70 | 71 | 94 | 464 |
+| 90 | 74 | 113 | 497 |
+
+The last two are gold a week after all costs. A young horse is 3 points better than the herd. The best ones in the town have 62 to 65.
+
+A racer with a skill of 60, gold a week in the first, second and third year, after the costs of the farm:
+
+| | first | second | third |
+|---|---|---|---|
+| Horses from the town | 115 | 497 | 696 |
+| Horses from the farm | 78 | 464 | 779 |
+| A fighter | 371 | 827 | 1222 |
+
+## The arena: horses and chariots of your own
+The second step of the races. Who does not care goes on with rented horses.
+* **Stables**, new equipment of the arena for 4,000 gold. With them your racers can have horses, chariots and harness of their own. The
+  new button Stables among the races of the league shows everything.
+* **Each racer drives two horses.** A horse has a name, a quality and one part of the race that it is good at. Two of the same quality
+  are better than a good and a bad one. In the town a horse of 52 to 58 costs 800 gold and one of 62 to 65 costs 1,600. The fodder is
+  25 gold a week for each. Rented ones have 45 and cost 60 a race.
+* **Harmony**: two horses that have run twelve races together make a racer 6 points stronger. With a new horse a third of it is left.
+* **Accidents** hurt a horse as often as the woman. It is out for four weeks, and its partner runs with the spare horse, if there is one,
+  or with a rented one. The harmony waits for it. No horse dies.
+* A horse races for three years and then loses a point of its quality every four weeks.
+* **The chariot** has four steps of 2 points, and **the harness** prevents a quarter of the accidents. The blacksmith and the cobbler of
+  the workshop make them, or you buy them in the town.
+* You can choose once for all racers which horses they get, whether they have a spare one, and whether chariots and harness are ordered.
+  It never spends your last 1,000 gold.
+* When a racer leaves the arena or fights, her horses and her chariot stay with you.
+
+### Measured
+Gold a week for one woman after all she costs, without the 4,000 for the stables (12 games of three years):
+
+| | skill 60, 1st, 2nd and 3rd year | skill 80, 1st, 2nd and 3rd year |
+|---|---|---|
+| Rented horses | 111, 189, 256 | 167, 288, 350 |
+| Horses from the town | 123, 478, 663 | 215, 663, 870 |
+| The same and a spare one | 104, 467, 678 | 186, 622, 854 |
+| A fighter with a kit from the town | 365, 816, 1193 | 537, 1142, 1447 |
+
+In the second year a racer with her own horses brings in 58 or 59 % of what the fighter does.
+
+### Repaired
+* The text above the bronze league of the races was cut off in the small window.
+
+## The arena: chariot races by day
+The first step of the races. They follow the rules of the fights: the same season, leagues, qualification and screen.
+* **Chariot Racer** is a new job of the arena for the day shift. A woman either races or fights. Who changes over loses her place in
+  the league she leaves, and with it the terms of her contract there.
+* **Three leagues** of 12, 16 and 20 women, and a qualification for everybody. After round 6 and the big race 3 or 4 move up and down.
+  The points begin at 0 in each new season.
+* **Four women race at a time**, by their order in the table. The first four have the main race, with more points and more pay.
+  A place is worth 5, 3, 2 or 1 points.
+* **The big race** is in the week of the big tournament: the best sixteen, two rounds and a final, with a prize of 8,000 gold for the
+  winner.
+* **Four ways of driving**: to lead, to follow, to take the inside track or to wait for the finish. Each is best in one part of the race
+  and beats one of the others. The game chooses the one that suits her, or you do. You can also tell her to be careful or to give all.
+* Animal handling, agility, confidence and constitution count, then her experience, the horses, and luck with 15 %.
+* **The horses are rented** for 60 gold a race, and the repairs cost 7. Horses of your own come with the next step.
+* Your rivals and the free women of the town race as well.
+* The screen of the league has two new buttons, Fights and Races. The sheet of a racer shows her races.
+* Old games load as before. The leagues of the races form by themselves.
+
+### Measured
+* What a racer brings in for a race, after her share of 40 % and the cost of the horses (8 games of three years with skills of 60):
+  114 gold in the qualification, 214 in the bronze league and 334 in the silver league. A beginner with skills of 35 brings in 90 in
+  the qualification.
+* The four ways win from 25.1 to 25.3 % of their races (40 times three years of all leagues).
+* The strongest of four wins 40 to 48 % of the races.
+
+### Repaired
+* The wound of a fighter without a style or experience was not in the save. She was healthy after loading.
+
 ## The arena and the town: the gangs and the city guard
 The last part of the eighth step of the new arena. All of it are standing orders, so nothing needs a click every week.
 * **Escort fighters**, a new order for your gangs, if you have an arena. They look after your best fighters, one for every five men, the

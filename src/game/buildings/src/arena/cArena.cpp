@@ -26,6 +26,7 @@
 #include "cGangs.h"
 #include "Gladiators.h"
 #include "League.h"
+#include "Races.h"
 #include "TownEvents.h"
 #include "Factions.h"
 #include "cTariff.h"
@@ -96,7 +97,51 @@ int arena::beasts_needed() {
     return fights;
 }
 
+void sArena::record_race(sGirlShiftData& shift, const races::sResult& result, double gold) {
+    m_Races.push_back({&shift, result.League, result.Heat, result.Place, gold});
+}
+
+void sArena::race_costs(int gold) { m_Finance.arena_costs(gold); }
+
+void sArena::end_races() {
+    if (m_Races.empty()) return;
+    const auto crowd = arena::crowd(*this);
+    const double posters = arena::posters_factor(crowd), town = 1.0 + g_Game->town_events().crowd_percent(*this) / 100.0;
+    const double bettors = bets::crowd_factor();
+    for (auto& race : m_Races) race.Gold *= arena::class_factor(m_Business.Class, race.League) * posters * arena::fame_factor() * bettors * town;
+    std::stable_sort(m_Races.begin(), m_Races.end(), [](const auto& a, const auto& b) { return a.Gold > b.Gold; });
+    std::stringstream report;
+    report << "The races of the day:";
+    double posted = 0, bet = 0;
+    int place = 0;
+    for (const auto& race : m_Races) {
+        sGirl& girl = race.Shift->girl();
+        const double part = share(place, full_fights());
+        const int paid = static_cast<int>(race.Gold * part + 0.001);
+        race.Shift->Earnings = paid;
+        posted += paid * (posters - 1) / posters;
+        bet += paid * (bettors - 1) / bettors;
+        std::stringstream ss;
+        ss << "The crowd paid " << paid << " gold for the race of ${name}.";
+        if (part < 1) {
+            ss << " She was number " << place + 1 << " among your racers of the day, and the crowd paid only " << (part >= 0.5 ? "half" : "15 percent") << ".";
+        }
+        if (race.League < arena::class_data(m_Business.Class).League) {
+            ss << " The " << league::name(race.League) << " does not race in your arena, so 15 percent stayed elsewhere.";
+        }
+        girl.AddMessage(ss.str(), EImageBaseType::PROFILE, EVENT_DAYSHIFT);
+        report << " " << girl.FullName() << " came " << races::place_name(race.Place) << " in " << races::heat_name(race.League, race.Heat)
+               << " of the " << league::name(race.League) << " and brought " << paid << " gold.";
+        ++place;
+    }
+    AddMessage(report.str());
+    m_AdvertisingGold += std::lround(posted);
+    m_Given.Bettors += static_cast<int>(std::lround(bet));
+    m_Races.clear();
+}
+
 void sArena::OnEndShift(bool is_night) {
+    end_races();
     const auto crowd = arena::crowd(*this);
     const double announcer = arena::announcer_points(m_Announcer), posters = arena::posters_factor(crowd);
     const double bettors = bets::crowd_factor();
@@ -167,9 +212,9 @@ void sArena::OnEndWeek() {
         m_Finance.advertising_costs(cost);
         AddMessage("The posters of your arena cost " + std::to_string(cost) + " gold. " +
                    (m_AdvertisingGold > 0 ? "The rich guests they brought paid about " + std::to_string(m_AdvertisingGold) + " gold more."
-                                          : std::string("Nobody fought here, so they brought nothing.")));
+                                          : std::string("Nobody fought or raced here, so they brought nothing.")));
     }
-    if (const int gold = g_Game->league().patrons_pay(*this)) m_Finance.arena_income(gold);
+    if (const int gold = g_Game->league().patrons_pay(*this) + g_Game->races().patrons_pay(*this)) m_Finance.arena_income(gold);
     if (g_Game->league().cup_week() && arena::host() == this) {
         m_Finance.arena_income(arena::GATE);
         g_Game->factions().change(factions::EFaction::NOBILITY, arena::GATE_NOBILITY, "the big tournament in your colosseum");

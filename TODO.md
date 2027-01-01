@@ -168,7 +168,8 @@ the other shift free.
    * [x] The town pays less for more of the same goods: the first 1,500 gold a week of a kind in full, the next 1,500 half,
      the rest a quarter
    * [x] A beast costs 80, the marketer brings 60 to 100
-   * [x] The arena: the first four fights of a night in full, the next four half, the rest a quarter; beast fights 50 % more
+   * [x] The arena: the first three fights of a night in full (four with stands), the next four half, the rest 15 %; beast fights
+     pay 50 % more
    * [x] The clinic can hire a doctor of the town for 200 a week
    * [x] The theatre is the road to the nobility: a small profit, and its favour is easy to see. The first 50 seats without
      upkeep, 1 gold for each one after that
@@ -243,11 +244,23 @@ Open:
   (`ArenaEvents.h`, `ArenaEventsTests.cpp`)
 * [x] Stage 8, the last part: what the gangs and the city guard do for the arena: an escort, scouts and stewards (`ArenaWatch.h`,
   `ArenaWatchTests.cpp`)
-* [ ] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
+* [x] A wish for a horse of her own (Eowyn, Freya, Xena, Arwen), together with the breeding of horses
 * [ ] A veteran of the arena as a trainer of the gangs: the job does not exist yet (the bodyguard does)
 * [x] A unique girl whom you meet and do not hire stays in the game (`Meeting.h`, `MeetingTests.cpp`)
-* [ ] Work out the chariot races and the breeding of horses in the same detail as the gladiators: stables, drivers and
-  horses with names, rules, items and links to the farm and the workshop. They are built after the farm or together with it
+* [x] Work out the chariot races and the breeding of horses in the same detail as the gladiators (the project's document on the
+  races)
+
+## The chariot races
+Decided by Martin: a woman either races or fights; four women in a race; leagues of 12, 16 and 20; 3 or 4 move up and down as with
+the gladiators; luck is about 15 %; the big race is in the week of the big tournament.
+* [x] Stage 1, the races and the leagues with rented horses (`Races.h`, `RacesTests.cpp`, `cScreenLeagueRaces.cpp`)
+* [x] Stage 2, horses of your own with their harmony, a hurt horse and a spare one, the stables, chariots and harness from the
+  workshop (`Stable.h`, `StableTests.cpp`, `cScreenStable.cpp`)
+* [x] Stage 3, the breeding of horses on the farm, kept simple
+* [x] Stage 4, the twelve famous racers, contracts, nicknames, patrons, the hall of fame, and the double laurel (`RaceStars.xml`,
+  `RaceStarsTests.cpp`; contracts of both leagues are in `Transfers.h`)
+* [ ] Pictures of the racers and of Drahomira, and `race1.png` for all famous women (Martin makes them)
+* [x] Stage 5, bets: the book of the casino, the noble and the bet of the houses (`ArenaBets.h`, `HouseBets.h`, `RaceBetsTests.cpp`)
 
 ## The list of items (Martin's decision of 29 December)
 * [x] Go through all of the items: 461 of 830 are left. An old save gets a similar item or the gold for what is gone

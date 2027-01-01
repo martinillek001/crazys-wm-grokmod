@@ -36,7 +36,10 @@
 #include "IGame.h"
 #include "League.h"
 #include "Poaching.h"
+#include "ArenaBusiness.h"
 #include "Prison.h"
+#include "Races.h"
+#include "Stable.h"
 #include "Stamina.h"
 #include "cGangManager.hpp"
 #include "cGangs.h"
@@ -64,15 +67,17 @@ namespace transfers {
 using league::EKind;
 using league::EOwner;
 using league::sFighter;
+using league::sWoman;
 
 namespace {
-    constexpr const char* WISHES[NUM_WISHES] = {"", "half", "glory", "gear", "teacher", "safety", "fights", "faith", "strong", "revenge", "learning", "friend"};
+    constexpr const char* WISHES[NUM_WISHES] = {"", "half", "glory", "gear", "teacher", "safety", "fights", "faith", "strong", "revenge", "learning", "friend", "horse"};
     constexpr const char* DISLIKES[NUM_DISLIKES] = {"", "fear", "cruelty", "word", "robbery", "slaves", "weak", "church", "war", "work", "woman"};
 
     constexpr int LATELY = 4;                   ///< weeks for what the player or his men did
     constexpr int BROKEN_WEEKS = 52;            ///< so long nobody forgets a broken word
     constexpr int BEATEN_WEEKS = 26;
     constexpr double TEACHER_KNOWS = 80;
+    constexpr int GOOD_CHARIOT = 3;             ///< a step of the chariot (Stable.h)
     constexpr int STAR_AGE = 25;                ///< all of the stars are grown women
     constexpr double RECORD_GEAR[] = {14, 10, 6, 2};        ///< what her next owner gives her, by the league
     constexpr double GEAR_EXCELLENT = 15, GEAR_DECENT = 8, GEAR_WEAPON = 4;     ///< what of her gear comes with her
@@ -110,7 +115,7 @@ namespace {
     bool only_fights(const sGirl& girl) {
         for (const bool night : {false, true}) {
             const JOBS job = stamina::planned(girl, night);
-            if (job != JOB_RESTING && job != JOB_UNSET && job != JOB_FIGHTTRAIN && job != JOB_GETHEALING && !gladiators::is_fight(job)) return false;
+            if (job != JOB_RESTING && job != JOB_UNSET && job != JOB_FIGHTTRAIN && job != JOB_GETHEALING && job != JOB_RACER && !gladiators::is_fight(job)) return false;
         }
         return true;
     }
@@ -169,6 +174,58 @@ namespace {
         for (STATS stat : {style.First, style.Second, STAT_CONSTITUTION}) exactly(stat, [&](int value) { girl.set_stat(stat, value); });
     }
 
+    /// The same for a racer. In what part of the race she is good comes from a few of her stats, and her hand with horses
+    /// makes up for the difference.
+    void set_racing(sGirl& girl, const races::sRacer& as) {
+        const auto exactly = [&](auto id, double wanted, auto&& set) {
+            const int goal = std::clamp(static_cast<int>(std::lround(wanted)), 0, 100);
+            int value = goal;
+            set(value);
+            for (int i = 0; i < 4 && girl.get_attribute_bare(id) != goal; ++i) {
+                value = std::clamp(value + goal - girl.get_attribute_bare(id), 0, 100);
+                set(value);
+            }
+        };
+        constexpr STATS STATS_OF[races::PARTS] = {STAT_CONFIDENCE, STAT_CONSTITUTION, STAT_AGILITY, STAT_STRENGTH};
+        std::array<double, races::PARTS> wanted{};
+        // 3 points of a stat are one in the race (Races.cpp), but nobody has more than 100: the best are good at everything
+        for (double part = 3; part > 0; part -= 0.5) {
+            const double over = std::max(0.0, as.Skills + part * *std::max_element(as.Parts.begin(), as.Parts.end()) - 100);
+            for (int i = 0; i < races::PARTS; ++i) wanted[i] = as.Skills + part * as.Parts[i] - over;
+            if (as.Skills - 0.20 * wanted[0] - 0.15 * wanted[1] - 0.30 * wanted[2] <= 35) break;
+        }
+        for (int i = 0; i < races::PARTS; ++i) exactly(STATS_OF[i], wanted[i], [&](int value) { girl.set_stat(STATS_OF[i], value); });
+        for (int i = 0; i < 3; ++i) {
+            const double missing = (as.Skills - races::skills(girl)) / 0.35;
+            if (std::abs(missing) < 1) break;
+            exactly(SKILL_ANIMALHANDLING, girl.animalhandling() + missing, [&](int value) { girl.set_skill_direct(SKILL_ANIMALHANDLING, value); });
+        }
+        girl.m_Racing.Experience = as.Experience;
+    }
+
+    const races::sRacer& racer(const sWoman& woman) { return static_cast<const races::sRacer&>(woman); }
+
+    /// What the files say of her, if she is one of the stars.
+    const league::sStory* story_of(const sWoman& woman) {
+        if (!woman.Star) return nullptr;
+        if (woman.Races) return races::star(woman.Name);
+        return league::star(woman.Name);
+    }
+
+    const sWoman* star_of(const sWoman& woman) {
+        if (!woman.Star) return nullptr;
+        if (woman.Races) {
+            const auto* star = races::star(woman.Name);
+            return star ? &star->Racer : nullptr;
+        }
+        const auto* star = league::star(woman.Name);
+        return star ? &star->Fighter : nullptr;
+    }
+
+    int key(const sWoman& woman) { return woman.Races ? -woman.Id : woman.Id; }
+
+    const char* noun(const sWoman& woman) { return woman.Races ? "racer" : "fighter"; }
+
     /// The dice are these while it lives, so that the same woman is always the same girl.
     class sOwnDice {
     public:
@@ -185,7 +242,7 @@ namespace {
 }
 
 std::string short_wish(int wish) {
-    static const char* names[NUM_WISHES] = {"", "Half", "Glory", "Good arms", "A teacher", "Safety", "Only fights", "Faith", "A strong owner", "Revenge", "A school", "A friend"};
+    static const char* names[NUM_WISHES] = {"", "Half", "Glory", "Good arms", "A teacher", "Safety", "Only fights", "Faith", "A strong owner", "Revenge", "A school", "A friend", "A horse"};
     return names[std::clamp<int>(wish, NO_WISH, NUM_WISHES - 1)];
 }
 
@@ -340,13 +397,44 @@ void cTransfers::load(const tinyxml2::XMLElement& league) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+//  Fighters and racers
+// ---------------------------------------------------------------------------------------------------------------------
+sWoman* cTransfers::get(int id) const {
+    if (id < 0) return g_Game->races().get(-id);
+    return m_League.get(id);
+}
+
+sWoman* cTransfers::get(const sGirl& girl) const {
+    sWoman* fighter = m_League.get(girl);
+    sWoman* racer = g_Game->races().get(girl);
+    return fighter && racer ? (racer->League < fighter->League ? racer : fighter) : fighter ? fighter : racer;
+}
+
+const sWoman* cTransfers::find(int id) const { return get(id); }
+
+const sWoman* cTransfers::find(const sGirl& girl) const { return get(girl); }
+
+std::vector<const sWoman*> cTransfers::all_like(const sWoman& woman) const {
+    std::vector<const sWoman*> result;
+    if (woman.Races) for (const auto& [id, other] : g_Game->races().racers()) result.push_back(&other);
+    else for (const auto& [id, other] : m_League.fighters()) result.push_back(&other);
+    return result;
+}
+
+double cTransfers::strength(const sWoman& woman) const {
+    return woman.Races ? g_Game->races().strength(racer(woman)).total() : m_League.strength(static_cast<const sFighter&>(woman));
+}
+
+void cTransfers::tell(const std::string& text) const { m_League.tell(text); }
+
+// ---------------------------------------------------------------------------------------------------------------------
 //  What she wants
 // ---------------------------------------------------------------------------------------------------------------------
-void cTransfers::give_wishes(sFighter& fighter) const {
+void cTransfers::give_wishes(sWoman& fighter) const {
     auto& terms = fighter.Terms;
     if (!terms.Known) {
-        if (const auto* star = fighter.Star ? league::star(fighter.Name) : nullptr) {
-            terms = star->Fighter.Terms;
+        if (const auto* star = star_of(fighter)) {
+            terms = star->Terms;
         } else {
             // every wish that the player can fulfil without a certain woman
             terms.Wish = 1 + static_cast<int>(number_of(fighter.Name, 0) % LEARNING);
@@ -371,17 +459,26 @@ void cTransfers::all_have_wishes() {
     }
 }
 
-bool cTransfers::fulfils(int wish, const sFighter& fighter, sPromise promise) const {
+void cTransfers::all_racers_have_wishes(std::map<int, races::sRacer>& racers) {
+    for (auto& [id, racer] : racers) {
+        if (racer.Terms.Known) continue;
+        give_wishes(racer);
+        if (m_League.owner(racer) == EOwner::PLAYER) racer.Terms.JoinedWeek = std::max(0, this_week() - racer.Starts);
+    }
+}
+
+bool cTransfers::fulfils(int wish, const sWoman& fighter, sPromise promise) const {
     const bool his = m_League.owner(fighter) == EOwner::PLAYER;
     const sGirl* girl = his ? m_League.girl(fighter) : nullptr;
     switch (wish) {
         case HALF: return girl ? girl->house() <= 50 : promise.Half || poaching::player_house_percent() <= 50;
         case ONLY_FIGHTS: return girl ? only_fights(*girl) : promise.OnlyFights;
         case GLORY:
-            for (const auto* woman : m_League.table(league::GOLD)) if (m_League.owner(*woman) == EOwner::PLAYER) return true;
+            for (const auto* woman : all_like(fighter)) if (woman->League == league::GOLD && m_League.owner(*woman) == EOwner::PLAYER) return true;
             return false;
         case GEAR: {
-            const auto as = m_League.as_opponent(fighter);
+            if (fighter.Races) return g_Game->stable().Wishes.Gear || (girl && g_Game->stable().team(*girl).Chariot >= GOOD_CHARIOT);
+            const auto as = m_League.as_opponent(static_cast<const sFighter&>(fighter));
             const auto style = gladiators::EStyle(as.Style);
             if (girl && kit::grade(*girl, kit::WEAPON, style) >= kit::EXCELLENT) return true;
             const auto& armory = g_Game->armory();
@@ -390,6 +487,7 @@ bool cTransfers::fulfils(int wish, const sFighter& fighter, sPromise promise) co
                    (!girl && (armory.spares(kit::WEAPON, magic, kit::EXCELLENT) > 0 || armory.spares(kit::WEAPON, magic, kit::MASTERLY) > 0));
         }
         case TEACHER:
+            if (fighter.Races) return any_girl([&](const sGirl& other) { return &other != girl && races::planned(other) && other.m_Racing.Experience >= TEACHER_KNOWS; });
             return any_girl([](const sGirl& other) { return works_as(other, JOB_DOCTORE) && gladiators::experience(other) >= TEACHER_KNOWS; });
         case SAFETY: return owns(BuildingType::CLINIC) || !lately(m_WoundWeek, LATELY);
         case FAITH: return church_likes_him();
@@ -404,18 +502,22 @@ bool cTransfers::fulfils(int wish, const sFighter& fighter, sPromise promise) co
                 return works_as(other, JOB_TEACHER) && other.m_Building && other.m_Building->type() == BuildingType::SCHOOL;
             });
         case FRIEND: return any_girl([&](const sGirl& other) { return other.FullName() == fighter.Terms.Friend; });
+        // one that stands in the stables is for her
+        case HORSE:
+            if (fighter.Races) return girl ? !g_Game->stable().horses(*girl).empty() : arena::any_has(arena::STABLES);
+            return girl ? g_Game->stable().owns_horse(*girl) : g_Game->stable().free_horse();
         default: return false;
     }
 }
 
-bool cTransfers::stands(const sFighter& fighter) const {
+bool cTransfers::stands(const sWoman& fighter) const {
     int own = 0, slaves = 0, high = 0, elsewhere = 0;
-    for (const auto& [id, other] : m_League.fighters()) {
-        if (id == fighter.Id || m_League.owner(other) != EOwner::PLAYER) continue;
-        const auto* girl = m_League.girl(other);
+    for (const auto* other : all_like(fighter)) {
+        if (other->Id == fighter.Id || m_League.owner(*other) != EOwner::PLAYER) continue;
+        const auto* girl = m_League.girl(*other);
         ++own;
         slaves += girl->is_slave();
-        high += other.League <= league::SILVER;
+        high += other->League <= league::SILVER;
         elsewhere += girl->m_Building && girl->m_Building->type() != BuildingType::ARENA;
     }
     switch (fighter.Terms.Dislike) {
@@ -436,12 +538,22 @@ bool cTransfers::stands(const sFighter& fighter) const {
     }
 }
 
-std::string cTransfers::wish_text(int wish, const sFighter& fighter) const {
-    const auto& style = gladiators::data(gladiators::EStyle(m_League.as_opponent(fighter).Style));
+std::string cTransfers::wish_text(int wish, const sWoman& fighter) const {
+    if (fighter.Races) {
+        switch (wish) {
+            case GLORY: return "a stable with a racer in the gold league";
+            case GEAR: return "a chariot of at least " + std::to_string(GOOD_CHARIOT * stable::STEP_POINTS) + " points, or an owner who buys better ones for all his racers";
+            case TEACHER: return "to race beside a woman with an experience of at least " + std::to_string(std::lround(TEACHER_KNOWS));
+            case ONLY_FIGHTS: return "the word that she only has to race";
+            case HORSE: return "stables with horses of her own";
+            default: break;
+        }
+    }
     switch (wish) {
         case HALF: return "half of what she earns";
         case GLORY: return "a stable with a fighter in the gold league";
-        case GEAR: return std::string(style.Magic ? "a focus" : "a weapon") + " of excellent work";
+        case GEAR: return std::string(gladiators::data(gladiators::EStyle(m_League.as_opponent(static_cast<const sFighter&>(fighter)).Style)).Magic ? "a focus" : "a weapon") +
+                          " of excellent work";
         case TEACHER: return "a Doctore with an experience of at least " + std::to_string(std::lround(TEACHER_KNOWS));
         case SAFETY: return "a safe stable, with a clinic or without a wound in the last four weeks";
         case ONLY_FIGHTS: return "the word that she only has to fight";
@@ -450,33 +562,34 @@ std::string cTransfers::wish_text(int wish, const sFighter& fighter) const {
         case REVENGE: return fighter.Terms.House.empty() ? "revenge on a rival" : "an enemy of " + fighter.Terms.House;
         case LEARNING: return "a school with a teacher";
         case FRIEND: return "to live with " + fighter.Terms.Friend;
+        case HORSE: return "a horse of her own";
         default: return "nothing in particular";
     }
 }
 
-std::string cTransfers::dislike_text(const sFighter& fighter) const {
+std::string cTransfers::dislike_text(const sWoman& fighter) const {
     switch (fighter.Terms.Dislike) {
         case FEAR: return "an owner whom the people around his arena fear";
         case CRUELTY: return "torture";
         case BROKEN_WORD: return "a broken word";
         case ROBBERY: return "robbers and kidnappers";
         case SLAVES: return "a stable with more slaves than free women";
-        case WEAK_STABLE: return "a stable without a fighter in the silver or the gold league";
+        case WEAK_STABLE: return std::string("a stable without a ") + noun(fighter) + " in the silver or the gold league";
         case CHURCH: return "friends of the church";
         case WAR: return "a war with another house";
-        case OTHER_WORK: return "that fighters have to work elsewhere";
+        case OTHER_WORK: return std::string("that ") + noun(fighter) + "s have to work elsewhere";
         case WOMAN: return "to live with " + fighter.Terms.Foe;
         default: return "";
     }
 }
 
-bool cTransfers::knows(const sFighter& fighter) const {
+bool cTransfers::knows(const sWoman& fighter) const {
     if (fighter.Terms.Scouted || (!fighter.Terms.Second && !fighter.Terms.Dislike)) return true;
     // the lasso of the one and the raven of the other
     return any_girl([](const sGirl& girl) { return girl.FullName() == "Diana" || girl.FullName() == "Maleficent"; });
 }
 
-std::string cTransfers::text(const sFighter& fighter) const {
+std::string cTransfers::text(const sWoman& fighter) const {
     const auto owner = m_League.owner(fighter);
     const auto& terms = fighter.Terms;
     const bool his = owner == EOwner::PLAYER;
@@ -506,14 +619,14 @@ std::string cTransfers::text(const sFighter& fighter) const {
             const int last = m_SaleWeek >= 0 ? m_SaleWeek + SALE_WEEKS - week : 0;
             ss << "\nA buyer pays you " << times_text(PRICE_PERCENT[fighter.League]) << ", but only in " << weeks_text(std::max({1, hers, last})) << ".";
         }
-        if (terms.AskedWeek >= 0) ss << " She won the big tournament and asks you for her freedom.";
+        if (terms.AskedWeek >= 0) ss << " She won the big " << (fighter.Races ? "race" : "tournament") << " and asks you for her freedom.";
     } else if (girl && terms.Loyal) {
         ss << "\nYou kept your word and set her free, and she stays with you for good. She needs no contract and never refuses a fight.";
     } else if (girl && terms.End) {
         ss << "\nHer contract ends in " << weeks_text(std::max(1, terms.End - week)) << ". The next one costs " << gold_text(again(fighter)) << ".";
         if (terms.Unmet) ss << " She leaves in " << weeks_text(std::max(1, GRACE_WEEKS + 1 - terms.Unmet)) << " if you do not give her what she wants.";
     } else if (girl) {
-        if (m_Lured == fighter.Id) {
+        if (m_Lured == key(fighter)) {
             ss << "\n" << m_LuredBy << " has made her an offer. She leaves at the end of this week if she does not get what she wants or a contract.";
         }
     } else if (owner == EOwner::FREE) {
@@ -521,7 +634,7 @@ std::string cTransfers::text(const sFighter& fighter) const {
         ss << "\nFor " << gold_text(signing(fighter)) << " she signs a contract for " << weeks_text(CONTRACT_WEEKS) << ". The chance that she does is "
            << known_chance(fighter, promise) << " %" << (promise.Half || promise.OnlyFights ? " with your word." : ".");
     } else if (owner == EOwner::TOWN) {
-        ss << "\nHer owner asks " << gold_text(price(fighter)) << " for her, as a fighter of the " << league::name(fighter.League) << ".";
+        ss << "\nHer owner asks " << gold_text(price(fighter)) << " for her, as a " << noun(fighter) << " of the " << league::name(fighter.League) << ".";
     }
     return ss.str();
 }
@@ -529,42 +642,40 @@ std::string cTransfers::text(const sFighter& fighter) const {
 // ---------------------------------------------------------------------------------------------------------------------
 //  The women of others
 // ---------------------------------------------------------------------------------------------------------------------
-int cTransfers::chance(const sFighter& fighter, sPromise promise) const {
+int cTransfers::chance(const sWoman& fighter, sPromise promise) const { return chance(fighter, promise, true); }
+
+int cTransfers::chance(const sWoman& fighter, sPromise promise, bool all) const {
     const auto& terms = fighter.Terms;
     int points = CHANCE + g_Game->player().disposition() / DISPOSITION_PART;
     if (fulfils(terms.Wish, fighter, promise)) points += CHANCE_WISH;
-    if (fulfils(terms.Second, fighter, promise)) points += CHANCE_SECOND;
-    if (!stands(fighter)) points += CHANCE_DISLIKE;
+    if (all && fulfils(terms.Second, fighter, promise)) points += CHANCE_SECOND;
+    if (all && !stands(fighter)) points += CHANCE_DISLIKE;
     if (lately(terms.BeatenWeek, BEATEN_WEEKS)) points += CHANCE_BEATEN;
     if (lately(terms.NursedWeek, patients::NURSED_WEEKS)) points += patients::CHANCE_NURSED;
     if (lately(terms.KeptWeek, CONTRACT_WEEKS)) points += freedom::CHANCE_KEPT;
-    for (const auto& [id, other] : m_League.fighters()) {
-        const auto& friends = other.Terms.Friends;
-        if (std::count(friends.begin(), friends.end(), fighter.Id) && m_League.owner(other) == EOwner::PLAYER) {
+    for (const auto* other : all_like(fighter)) {
+        const auto& friends = other->Terms.Friends;
+        if (std::count(friends.begin(), friends.end(), fighter.Id) && m_League.owner(*other) == EOwner::PLAYER) {
             points += CHANCE_FRIEND;
             break;
         }
     }
     points += trophies::CHANCE * trophies::shown();
     const int fear = fear_of_arena() / FEAR_PART;
-    points += terms.Wish == STRONG_OWNER || terms.Second == STRONG_OWNER ? fear : -fear;
+    points += terms.Wish == STRONG_OWNER || (all && terms.Second == STRONG_OWNER) ? fear : -fear;
     return std::clamp(points, CHANCE_LEAST, CHANCE_MOST);
 }
 
-int cTransfers::known_chance(const sFighter& fighter, sPromise promise) const {
-    if (knows(fighter)) return chance(fighter, promise);
-    auto seen = fighter;
-    seen.Terms.Second = NO_WISH;
-    seen.Terms.Dislike = NO_DISLIKE;
-    return chance(seen, promise);
+int cTransfers::known_chance(const sWoman& fighter, sPromise promise) const {
+    return chance(fighter, promise, knows(fighter));
 }
 
-int cTransfers::signing(const sFighter& fighter) const { return SIGNING[fighter.League]; }
+int cTransfers::signing(const sWoman& fighter) const { return SIGNING[fighter.League] * (fighter.Races ? RACER_PERCENT : 100) / 100; }
 
 namespace {
-    /// Without her file a star is a random girl with the traits and the story of ArenaStars.xml.
-    void make_star(sGirl& girl, const sFighter& fighter, const sArenaOpponent& as) {
-        const auto* star = league::star(fighter.Name);
+    /// Without her file a star is a random girl with the traits and the story that the stars have.
+    void make_star(sGirl& girl, const sWoman& fighter) {
+        const auto* star = story_of(fighter);
         if (!star) return;
         std::vector<const char*> traits;
         for (const auto& info : girl.raw_traits().get_trait_info()) traits.push_back(info.trait->name().c_str());
@@ -576,29 +687,36 @@ namespace {
         for (const auto& trait : star->Traits) girl.gain_trait(trait.c_str());
         girl.m_Desc = star->Story;
         girl.set_stat(STAT_AGE, std::max(STAR_AGE, girl.age()));
-        set_skills(girl, as);
     }
 }
 
-std::shared_ptr<sGirl> cTransfers::make(const sFighter& fighter) const {
-    const auto as = m_League.as_opponent(fighter);
+std::shared_ptr<sGirl> cTransfers::make(const sWoman& fighter) const {
+    sArenaOpponent as;
+    if (!fighter.Races) as = m_League.as_opponent(static_cast<const sFighter&>(fighter));
+    as.Name = fighter.Name;
     std::shared_ptr<sGirl> girl;
     {
         const sOwnDice dice(number_of(fighter.Name, 2));
         if (fighter.Star) girl = star_from_file(fighter.Name);
-        if (girl) {
-            girl->m_Gladiator.Style = as.Style;
-            girl->m_Gladiator.Experience = as.Experience;
-            girl->set_stat(STAT_AGE, std::max(STAR_AGE, girl->age()));
-            set_skills(*girl, as);
-        } else {
+        if (!girl) {
             girl = come_alive(as);
-            if (girl && fighter.Star) make_star(*girl, fighter, as);
+            if (girl && fighter.Star) make_star(*girl, fighter);
+        }
+        if (girl) {
+            if (fighter.Star) girl->set_stat(STAT_AGE, std::max(STAR_AGE, girl->age()));
+            if (fighter.Races) {
+                girl->m_Gladiator = {};
+                set_racing(*girl, racer(fighter));
+            } else {
+                girl->m_Gladiator.Style = as.Style;
+                girl->m_Gladiator.Experience = as.Experience;
+                set_skills(*girl, as);
+            }
         }
     }
     if (!girl) return girl;
     girl->remove_status(STATUS_ARENA);
-    if (!as.Free) girl->set_slave();
+    if (!fighter.Owner.empty()) girl->set_slave();
     girl->set_default_house_percent();
     girl->set_stat(STAT_HEALTH, 100);
     girl->set_stat(STAT_TIREDNESS, 0);
@@ -608,23 +726,23 @@ std::shared_ptr<sGirl> cTransfers::make(const sFighter& fighter) const {
     return girl;
 }
 
-int cTransfers::price(const sFighter& fighter) const {
+int cTransfers::price(const sWoman& fighter) const {
     // the same girl costs the same as long as nothing about her changes
     const int skills = static_cast<int>(std::lround(fighter.Skills)), experience = static_cast<int>(std::lround(fighter.Experience));
-    if (m_Priced.Name != fighter.Name || m_Priced.Skills != skills || m_Priced.Experience != experience) {
+    if (m_Priced.Races != fighter.Races || m_Priced.Name != fighter.Name || m_Priced.Skills != skills || m_Priced.Experience != experience) {
         const auto girl = make(fighter);
-        m_Priced = {fighter.Name, skills, experience, girl ? g_Game->tariff().slave_buy_price(*girl) : 0};
+        m_Priced = {fighter.Races, fighter.Name, skills, experience, girl ? g_Game->tariff().slave_buy_price(*girl) : 0};
     }
-    return static_cast<int>(std::lround(std::max(m_Priced.Price, WORTH[fighter.League]) * PRICE_PERCENT[fighter.League] / 1000.0)) * 10;
+    return static_cast<int>(std::lround(std::max(m_Priced.Price, WORTH[fighter.League] * (fighter.Races ? RACER_PERCENT : 100) / 100) * PRICE_PERCENT[fighter.League] / 1000.0)) * 10;
 }
 
-bool cTransfers::untouchable(const sFighter& fighter) const {
+bool cTransfers::untouchable(const sWoman& fighter) const {
     if (fighter.League == league::QUALIFICATION) return false;
     int better = 0;
-    const double strength = m_League.strength(fighter);
-    for (const auto& [id, other] : m_League.fighters()) {
-        if (id == fighter.Id || other.rating() < fighter.rating()) continue;
-        if (other.rating() > fighter.rating() || m_League.strength(other) > strength) ++better;
+    const double strength = this->strength(fighter);
+    for (const auto* other : all_like(fighter)) {
+        if (other->Id == fighter.Id || other->rating() < fighter.rating()) continue;
+        if (other->rating() > fighter.rating() || this->strength(*other) > strength) ++better;
         if (better >= UNTOUCHABLE) return false;
     }
     return true;
@@ -637,7 +755,7 @@ cBuilding* cTransfers::home() const {
     return nullptr;
 }
 
-std::string cTransfers::why_not(const sFighter& fighter) const {
+std::string cTransfers::why_not(const sWoman& fighter) const {
     const auto owner = m_League.owner(fighter);
     const int week = this_week();
     if (owner == EOwner::PLAYER) return "She is yours.";
@@ -658,42 +776,53 @@ std::string cTransfers::why_not(const sFighter& fighter) const {
     return "";
 }
 
-void cTransfers::hire(sFighter& fighter, std::shared_ptr<sGirl> girl, cBuilding& arena) {
+void cTransfers::hire(sWoman& fighter, std::shared_ptr<sGirl> girl, cBuilding& arena) {
     const int week = this_week();
     sGirl& her = *girl;
     if (fighter.League < league::QUALIFICATION) m_NewWeek = week;
-    her.m_Gladiator.Wins = fighter.Wins;
-    her.m_Gladiator.Losses = fighter.Losses;
     her.m_Gladiator.HealedWeek = fighter.HealedWeek;
-    // what she has fought with until now
-    const bool magic = gladiators::data(gladiators::style(her)).Magic;
-    const int grade = fighter.Gear >= GEAR_EXCELLENT ? kit::EXCELLENT : fighter.Gear >= GEAR_WEAPON ? kit::DECENT : kit::NO_GRADE;
-    if (grade) her.m_Gladiator.Kit.Pieces[kit::WEAPON] = {grade, magic};
-    if (grade && fighter.Gear >= GEAR_DECENT) her.m_Gladiator.Kit.Pieces[kit::ARMOR] = {grade, magic};
-    fighter.Kind = EKind::GIRL;
+    if (fighter.Races) {
+        const auto& before = racer(fighter);
+        her.m_Racing.Wins = before.Wins;
+        her.m_Racing.Races = before.Starts;
+        her.m_Racing.Effort = before.Effort;
+        // her horses come with her if there is a place for them
+        if (arena::any_has(arena::STABLES)) g_Game->stable().bring(her, before.Horses);
+    } else {
+        auto& before = static_cast<sFighter&>(fighter);
+        her.m_Gladiator.Wins = before.Wins;
+        her.m_Gladiator.Losses = before.Losses;
+        // what she has fought with until now
+        const bool magic = gladiators::data(gladiators::style(her)).Magic;
+        const int grade = before.Gear >= GEAR_EXCELLENT ? kit::EXCELLENT : before.Gear >= GEAR_WEAPON ? kit::DECENT : kit::NO_GRADE;
+        if (grade) her.m_Gladiator.Kit.Pieces[kit::WEAPON] = {grade, magic};
+        if (grade && before.Gear >= GEAR_DECENT) her.m_Gladiator.Kit.Pieces[kit::ARMOR] = {grade, magic};
+        before.Kind = EKind::GIRL;
+        before.Gear = 0;
+    }
     fighter.Girl = her.GetID();
     fighter.Owner.clear();
-    fighter.Gear = 0;
     fighter.Terms.left_player();
     fighter.Terms.JoinedWeek = week;
     fighter.Terms.Scouted = true;
     fighter.Terms.Came = true;
     // two women who were rivals before she came
-    if (const auto* star = fighter.Star ? league::star(fighter.Name) : nullptr) {
-        for (const auto& [id, other] : m_League.fighters()) {
-            if (other.Name != star->Rival || id == fighter.Id) continue;
+    if (const auto* star = story_of(fighter)) {
+        for (const auto* other : all_like(fighter)) {
+            const int id = other->Id;
+            if (other->Name != star->Rival || id == fighter.Id) continue;
             fighter.Rival = id;
             fighter.RivalWeek = week;
             if (!fighter.Past.count(id)) fighter.Past[id] = {1, 1};
         }
     }
     arena.add_girl(std::move(girl));
-    her.m_DayJob = JOB_RESTING;
-    her.m_NightJob = JOB_FIGHTARENAGIRLS;
+    her.m_DayJob = fighter.Races ? JOB_RACER : JOB_RESTING;
+    her.m_NightJob = fighter.Races ? JOB_RESTING : JOB_FIGHTARENAGIRLS;
 }
 
 sAnswer cTransfers::offer(int id, sPromise promise) {
-    auto* fighter = m_League.get(id);
+    auto* fighter = get(id);
     if (!fighter) return {false, "She is not in the league any more."};
     if (const auto problem = why_not(*fighter); !problem.empty()) return {false, problem};
     if (m_League.owner(*fighter) != EOwner::FREE) return {false, "She is not free."};
@@ -722,7 +851,7 @@ sAnswer cTransfers::offer(int id, sPromise promise) {
 }
 
 sAnswer cTransfers::buy(int id) {
-    auto* fighter = m_League.get(id);
+    auto* fighter = get(id);
     if (!fighter) return {false, "She is not in the league any more."};
     if (const auto problem = why_not(*fighter); !problem.empty()) return {false, problem};
     if (m_League.owner(*fighter) != EOwner::TOWN) return {false, "She is not a slave."};
@@ -760,29 +889,29 @@ std::string cTransfers::graduate(const sArenaOpponent& woman, int age, int weeks
     return arena->name();
 }
 
-std::string cTransfers::why_not_scout(const sFighter& fighter) const {
+std::string cTransfers::why_not_scout(const sWoman& fighter) const {
     if (m_League.owner(fighter) == EOwner::PLAYER || knows(fighter)) return "You know what she wants.";
     if (!g_Game->gold().afford(static_cast<double>(SCOUT))) return "A scout costs " + gold_text(SCOUT) + ".";
     return "";
 }
 
 bool cTransfers::scout(int id) {
-    auto* fighter = m_League.get(id);
+    auto* fighter = get(id);
     if (!fighter || !why_not_scout(*fighter).empty()) return false;
     g_Game->gold().misc_debit(static_cast<double>(SCOUT));
     return fighter->Terms.Scouted = true;
 }
 
 void cTransfers::found_out(int id) {
-    if (auto* fighter = m_League.get(id)) fighter->Terms.Scouted = true;
+    if (auto* fighter = get(id)) fighter->Terms.Scouted = true;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 //  The women of the player
 // ---------------------------------------------------------------------------------------------------------------------
-int cTransfers::again(const sFighter& fighter) const { return signing(fighter) * AGAIN_PERCENT / 100; }
+int cTransfers::again(const sWoman& fighter) const { return signing(fighter) * AGAIN_PERCENT / 100; }
 
-std::string cTransfers::why_no_contract(const sFighter& fighter) const {
+std::string cTransfers::why_no_contract(const sWoman& fighter) const {
     const auto* girl = m_League.owner(fighter) == EOwner::PLAYER ? m_League.girl(fighter) : nullptr;
     if (!girl) return "She is not yours.";
     if (girl->is_slave()) return "She is a slave and needs no contract.";
@@ -796,7 +925,7 @@ std::string cTransfers::why_no_contract(const sFighter& fighter) const {
 }
 
 bool cTransfers::sign(int id) {
-    auto* fighter = m_League.get(id);
+    auto* fighter = get(id);
     if (!fighter || !why_no_contract(*fighter).empty()) return false;
     g_Game->gold().misc_debit(static_cast<double>(again(*fighter)));
     fighter->Terms.End = this_week() + CONTRACT_WEEKS;
@@ -808,21 +937,21 @@ bool cTransfers::sign(int id) {
 }
 
 bool cTransfers::contracted(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
+    const auto* fighter = find(girl);
     return fighter && !girl.is_slave() && (fighter->Terms.End > 0 || fighter->Terms.Loyal);
 }
 
-std::string cTransfers::why_no_peace(const sFighter& fighter) const {
-    if (m_League.owner(fighter) != EOwner::PLAYER || !m_League.rival(fighter)) return "She has no rival.";
+std::string cTransfers::why_no_peace(const sWoman& fighter) const {
+    if (m_League.owner(fighter) != EOwner::PLAYER || !fighter.Rival || !find(fighter.Races ? -fighter.Rival : fighter.Rival)) return "She has no rival.";
     if (!g_Game->gold().afford(static_cast<double>(PEACE))) return "A feast for the two costs " + gold_text(PEACE) + ".";
     return "";
 }
 
 std::string cTransfers::make_peace(int id) {
-    auto* fighter = m_League.get(id);
+    auto* fighter = get(id);
     if (!fighter || !why_no_peace(*fighter).empty()) return "";
     g_Game->gold().misc_debit(static_cast<double>(PEACE));
-    auto& other = *m_League.get(fighter->Rival);
+    auto& other = *get(fighter->Races ? -fighter->Rival : fighter->Rival);
     fighter->Rival = 0;
     fighter->Terms.Friends.push_back(other.Id);
     if (m_League.owner(other) == EOwner::PLAYER) {
@@ -836,7 +965,7 @@ std::string cTransfers::make_peace(int id) {
 }
 
 int cTransfers::sale_percent(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
+    const auto* fighter = find(girl);
     const int week = this_week();
     if (!fighter || !girl.is_slave() || fighter->Terms.JoinedWeek < 0 || lately(fighter->Terms.JoinedWeek, SALE_WEEKS, week) ||
         lately(m_SaleWeek, SALE_WEEKS, week)) return 100;
@@ -865,7 +994,7 @@ std::vector<int> cTransfers::sale_prices(const std::vector<sGirl*>& girls) const
 }
 
 void cTransfers::sold(const sGirl& girl) {
-    auto* fighter = m_League.get(girl);
+    auto* fighter = get(girl);
     if (!fighter) return;
     if (sale_percent(girl) > 100) m_SaleWeek = this_week();
     // a girl one can meet goes back to the town
@@ -874,14 +1003,14 @@ void cTransfers::sold(const sGirl& girl) {
 
 void cTransfers::parted(sGirl& girl) {
     freedom::forget(girl);
-    auto* fighter = m_League.get(girl);
+    auto* fighter = get(girl);
     if (!fighter || girl.IsUnique() || girl.is_dead()) return;
     kit::take_off(girl);
     becomes_record(*fighter, girl, "");
 }
 
 std::string cTransfers::freed(sGirl& girl) {
-    auto* fighter = m_League.get(girl);
+    auto* fighter = get(girl);
     if (!fighter || m_League.owner(*fighter) != EOwner::PLAYER) return "";
     fighter->Terms.AskedWeek = -1;
     if (!fighter->Terms.Came || bound(girl) || !girl.m_Building || g_Game->family().leaving(girl)) return "";
@@ -897,7 +1026,7 @@ std::string cTransfers::freed(sGirl& girl) {
 }
 
 int cTransfers::stay_chance(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
+    const auto* fighter = find(girl);
     if (!fighter || bound(girl)) return 100;
     int points = chance(*fighter) + freedom::CHANCE_KEPT + girl.pclove() / freedom::CHANCE_LOVE;
     // until now she got nothing of what she earned, but from now on she gets what every free girl gets
@@ -909,7 +1038,7 @@ int cTransfers::stay_chance(const sGirl& girl) const {
 }
 
 std::string cTransfers::won_freedom(sGirl& girl, bool stays) {
-    auto* fighter = m_League.get(girl);
+    auto* fighter = get(girl);
     if (!fighter || bound(girl) || !girl.m_Building) return "She stays with you.";
     auto& terms = fighter->Terms;
     terms.AskedWeek = -1;
@@ -931,29 +1060,34 @@ std::string cTransfers::won_freedom(sGirl& girl, bool stays) {
 }
 
 bool cTransfers::loyal(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
+    const auto* fighter = find(girl);
     return fighter && fighter->Terms.Loyal && !girl.is_slave();
 }
 
 void cTransfers::not_loyal(const sGirl& girl) {
-    if (auto* fighter = m_League.get(girl)) fighter->Terms.Loyal = false;
+    if (auto* fighter = get(girl)) fighter->Terms.Loyal = false;
 }
 
 void cTransfers::broke_word() { m_BrokenWeek = this_week(); }
 
 int cTransfers::mistrust() const { return lately(m_BrokenWeek, BROKEN_WEEKS) ? BROKEN_WEEKS - (this_week() - m_BrokenWeek) : 0; }
 
-void cTransfers::becomes_record(sFighter& fighter, const sGirl& girl, const std::string& owner) {
-    const auto style = gladiators::style(girl);
-    fighter.Kind = fighter.Star ? EKind::STAR : EKind::WOMAN;
+void cTransfers::becomes_record(sWoman& fighter, const sGirl& girl, const std::string& owner) {
     fighter.Name = girl.FullName();
     fighter.Girl = 0;
-    fighter.Style = style;
-    fighter.Skills = gladiators::skills(girl, style);
-    fighter.Experience = gladiators::experience(girl);
     fighter.HealedWeek = std::max(fighter.HealedWeek, girl.m_Gladiator.HealedWeek);
-    const auto* star = fighter.Star ? league::star(fighter.Name) : nullptr;
-    fighter.Gear = star ? star->Fighter.Gear : RECORD_GEAR[fighter.League];
+    if (fighter.Races) {
+        g_Game->races().becomes_record(static_cast<races::sRacer&>(fighter), girl);
+    } else {
+        auto& her = static_cast<sFighter&>(fighter);
+        const auto style = gladiators::style(girl);
+        const auto* star = her.Star ? league::star(her.Name) : nullptr;
+        her.Kind = her.Star ? EKind::STAR : EKind::WOMAN;
+        her.Style = style;
+        her.Skills = gladiators::skills(girl, style);
+        her.Experience = gladiators::experience(girl);
+        her.Gear = star ? star->Fighter.Gear : RECORD_GEAR[her.League];
+    }
     fighter.Owner = owner;
     fighter.Patron = -1;
     fighter.Rival = 0;
@@ -961,14 +1095,14 @@ void cTransfers::becomes_record(sFighter& fighter, const sGirl& girl, const std:
     fighter.Terms.left_player();
 }
 
-void cTransfers::go(sFighter& fighter, sGirl& girl) {
+void cTransfers::go(sWoman& fighter, sGirl& girl) {
     if (!girl.m_Building) return;
     parted(girl);
     fighter.Terms.RefusedWeek = this_week();
     girl.m_Building->remove_girl(&girl);
 }
 
-void cTransfers::contract_week(sFighter& fighter, sGirl& girl, int week) {
+void cTransfers::contract_week(sWoman& fighter, sGirl& girl, int week) {
     auto& terms = fighter.Terms;
     if (terms.Loyal) return;
     if (bound(girl)) {
@@ -982,7 +1116,7 @@ void cTransfers::contract_week(sFighter& fighter, sGirl& girl, int week) {
         // a woman of his own does not leave because of it, only a rival can try it again
         if (left > 0) return;
         terms.End = 0;
-        m_League.tell("The contract of " + fighter.Name + " is over. She stays with you, but a rival can make her an offer now.");
+        tell("The contract of " + fighter.Name + " is over. She stays with you, but a rival can make her an offer now.");
         return;
     }
     const bool word = !terms.OnlyFights || only_fights(girl);
@@ -995,19 +1129,19 @@ void cTransfers::contract_week(sFighter& fighter, sGirl& girl, int week) {
         const std::string what = word ? wish_text(terms.Wish, fighter) : wish_text(ONLY_FIGHTS, fighter);
         if (terms.Unmet > GRACE_WEEKS && girl.m_Building) {
             if (!word) m_BrokenWeek = week;
-            m_League.tell(fighter.Name + " has left you: she did not get what she wanted, " + what + "." + (word ? "" : " You have broken your word."));
+            tell(fighter.Name + " has left you: she did not get what she wanted, " + what + "." + (word ? "" : " You have broken your word."));
             go(fighter, girl);
             return;
         }
         if (terms.Unmet == 1) {
-            m_League.tell(fighter.Name + " wants " + what + ", and you do not give it to her any more. She leaves in " +
+            tell(fighter.Name + " wants " + what + ", and you do not give it to her any more. She leaves in " +
                           weeks_text(GRACE_WEEKS) + " if it stays like this.");
         }
     }
     const int gold = again(fighter);
     const bool pays = Keeps && g_Game->gold().afford(static_cast<double>(gold));
     if (left == NOTICE_WEEKS) {
-        m_League.tell("The contract of " + fighter.Name + " ends in " + weeks_text(NOTICE_WEEKS) + ". " +
+        tell("The contract of " + fighter.Name + " ends in " + weeks_text(NOTICE_WEEKS) + ". " +
                       (!happy ? "She will leave, because you do not give her what she wants: " + wish_text(terms.Wish, fighter) + "."
                        : Keeps ? "She signs the next one by herself if you have " + gold_text(gold) + " for her then."
                                : "She will leave, because you do not want to go on with the contracts."));
@@ -1017,14 +1151,14 @@ void cTransfers::contract_week(sFighter& fighter, sGirl& girl, int week) {
         g_Game->gold().misc_debit(static_cast<double>(gold));
         terms.End = week + 1 + CONTRACT_WEEKS;
         if (girl.house_promised()) girl.promise_house(girl.house(), terms.End);
-        m_League.tell(fighter.Name + " has signed again for " + weeks_text(CONTRACT_WEEKS) + " and got " + gold_text(gold) + ".");
+        tell(fighter.Name + " has signed again for " + weeks_text(CONTRACT_WEEKS) + " and got " + gold_text(gold) + ".");
     } else if (girl.m_Building) {
-        m_League.tell("The contract of " + fighter.Name + " is over, and she has left you.");
+        tell("The contract of " + fighter.Name + " is over, and she has left you.");
         go(fighter, girl);
     }
 }
 
-void cTransfers::slave_week(sFighter& fighter, sGirl& girl, int week) {
+void cTransfers::slave_week(sWoman& fighter, sGirl& girl, int week) {
     auto& terms = fighter.Terms;
     terms.End = 0;
     if (terms.Came && fulfils(terms.Wish, fighter)) {
@@ -1035,18 +1169,18 @@ void cTransfers::slave_week(sFighter& fighter, sGirl& girl, int week) {
         terms.AskedWeek = -1;
         girl.obedience(OBEDIENCE_UNFREE);
         girl.happiness(HAPPINESS_UNFREE);
-        m_League.tell(fighter.Name + " won the big tournament for you and is still a slave. She obeys you less now.");
+        tell(fighter.Name + (fighter.Races ? " won the big race" : " won the big tournament") + " for you and is still a slave. She obeys you less now.");
     }
 }
 
-void cTransfers::won_cup(sFighter& her, sGirl& girl, int week) {
+void cTransfers::won_cup(sWoman& her, sGirl& girl, int week) {
     if (!girl.is_slave()) return;
     her.Terms.AskedWeek = week;
-    m_League.tell(her.Name + " asks you for her freedom: she has won the big tournament for you. If you do not set her free in the next " +
+    tell(her.Name + " asks you for her freedom: she has won the big " + (her.Races ? "race" : "tournament") + " for you. If you do not set her free in the next " +
                   weeks_text(GRACE_WEEKS) + ", she will obey you less.");
 }
 
-void cTransfers::fought(sFighter& her, sFighter& other, bool won, int week) {
+void cTransfers::fought(sWoman& her, sWoman& other, bool won, int week) {
     (void)her;
     other.Terms.Scouted = true;
     if (won) other.Terms.BeatenWeek = week;
@@ -1056,17 +1190,17 @@ void cTransfers::fought(sFighter& her, sFighter& other, bool won, int week) {
 //  The girls of the rivals
 // ---------------------------------------------------------------------------------------------------------------------
 int cTransfers::league_percent(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
+    const auto* fighter = find(girl);
     return fighter ? PRICE_PERCENT[fighter->League] : 100;
 }
 
 int cTransfers::least_worth(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
-    return fighter && fighter->League < league::QUALIFICATION ? WORTH[fighter->League] : 0;
+    const auto* fighter = find(girl);
+    return fighter && fighter->League < league::QUALIFICATION ? WORTH[fighter->League] * (fighter->Races ? RACER_PERCENT : 100) / 100 : 0;
 }
 
 int cTransfers::court_points(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
+    const auto* fighter = find(girl);
     if (!fighter) return 0;
     const auto& terms = fighter->Terms;
     return (fulfils(terms.Wish, *fighter) ? COURT_WISH : 0) - (stands(*fighter) ? 0 : COURT_WISH) +
@@ -1074,36 +1208,36 @@ int cTransfers::court_points(const sGirl& girl) const {
 }
 
 std::string cTransfers::court_text(const sGirl& girl) const {
-    const auto* fighter = m_League.find(girl);
+    const auto* fighter = find(girl);
     if (!fighter) return "";
     const int points = court_points(girl);
-    return std::string(" As a fighter of the ") + league::name(fighter->League) + " she " +
+    return std::string(" As a ") + noun(*fighter) + " of the " + league::name(fighter->League) + " she " +
            (points > 0 ? "likes you" : points < 0 ? "does not like you" : "does not care about you") + ": the League tells why.";
 }
 
 void cTransfers::lure_week(int week) {
     auto& rivals = g_Game->rivals();
-    const auto wants_more = [&](const sFighter& fighter) {
+    const auto wants_more = [&](const sWoman& fighter) {
         const auto* girl = m_League.owner(fighter) == EOwner::PLAYER ? m_League.girl(fighter) : nullptr;
         return girl && girl->m_Building && !girl->is_slave() && !bound(*girl) && !g_Game->family().leaving(*girl) && !fighter.Terms.End && !fighter.Terms.Loyal;
     };
     if (m_Lured) {
-        auto* fighter = m_League.get(m_Lured);
+        auto* fighter = get(m_Lured);
         auto* rival = rivals.rival_named(m_LuredBy);
         m_Lured = 0;
         m_LuredBy.clear();
         if (!fighter || !rival || rival->is_defeated() || !wants_more(*fighter)) return;
         sGirl& girl = *m_League.girl(*fighter);
         if (fulfils(fighter->Terms.Wish, *fighter)) {
-            m_League.tell(fighter->Name + " turned down the offer of " + rival->m_Name + ": she has what she wants with you.");
-        } else if (Keeps && sign(fighter->Id)) {
-            m_League.tell("You outbid " + rival->m_Name + ": " + fighter->Name + " got " + gold_text(again(*fighter)) + " and stays for " +
+            tell(fighter->Name + " turned down the offer of " + rival->m_Name + ": she has what she wants with you.");
+        } else if (Keeps && sign(key(*fighter))) {
+            tell("You outbid " + rival->m_Name + ": " + fighter->Name + " got " + gold_text(again(*fighter)) + " and stays for " +
                           weeks_text(CONTRACT_WEEKS) + ".");
         } else {
-            m_League.tell(fighter->Name + " has left you for " + rival->m_Name + ".");
+            tell(fighter->Name + " has left you for " + rival->m_Name + ".");
             kit::take_off(girl);
             girl.end_house_promise();
-            fighter->Gear = RECORD_GEAR[fighter->League];
+            if (!fighter->Races) static_cast<sFighter*>(fighter)->Gear = RECORD_GEAR[fighter->League];
             fighter->Terms.left_player();
             // for a fighter of the high leagues it makes room
             if (rival->num_girls() >= rival->max_girls()) rivals.lose_weakest(*rival);
@@ -1112,11 +1246,14 @@ void cTransfers::lure_week(int week) {
         return;
     }
     if (lately(m_LureWeek, LURE_WEEKS, week)) return;
-    const sFighter* best = nullptr;
-    for (const auto& [id, fighter] : m_League.fighters()) {
-        if (fighter.League > league::SILVER || !wants_more(fighter) || fulfils(fighter.Terms.Wish, fighter)) continue;
-        if (arena_watch::is_escorted(*m_League.girl(fighter))) continue;        // no envoy gets near her
-        if (!best || m_League.strength(fighter) > m_League.strength(*best)) best = &fighter;
+    const sWoman* best = nullptr;
+    std::vector<const sWoman*> all;
+    for (const auto& [id, fighter] : m_League.fighters()) all.push_back(&fighter);
+    for (const auto& [id, racer] : g_Game->races().racers()) all.push_back(&racer);
+    for (const auto* fighter : all) {
+        if (fighter->League > league::SILVER || !wants_more(*fighter) || fulfils(fighter->Terms.Wish, *fighter)) continue;
+        if (arena_watch::is_escorted(*m_League.girl(*fighter))) continue;       // no envoy gets near her
+        if (!best || strength(*fighter) > strength(*best)) best = fighter;
     }
     if (!best || !g_Dice.percent(LURE_CHANCE)) return;
     std::vector<cRival*> bidders;
@@ -1125,10 +1262,10 @@ void cTransfers::lure_week(int week) {
     }
     if (bidders.empty()) return;
     auto& rival = *bidders[g_Dice.random(static_cast<int>(bidders.size()))];
-    m_Lured = best->Id;
+    m_Lured = key(*best);
     m_LuredBy = rival.m_Name;
     m_LureWeek = week;
-    m_League.tell(rival.m_Name + " wants " + best->Name + " to fight for it. She wants " + wish_text(best->Terms.Wish, *best) +
+    tell(rival.m_Name + " wants " + best->Name + (best->Races ? " to race" : " to fight") + " for it. She wants " + wish_text(best->Terms.Wish, *best) +
                   ", and you do not give it to her. " +
                   (Keeps ? "At the end of next week you outbid the offer for " + gold_text(again(*best)) + ", if you have them."
                          : "She leaves at the end of next week, unless she gets it or a contract for " + gold_text(again(*best)) + "."));
@@ -1144,8 +1281,9 @@ void cTransfers::week(int week) {
     }
     std::vector<int> ids;
     for (const auto& [id, fighter] : m_League.fighters()) ids.push_back(id);
+    for (const auto& [id, racer] : g_Game->races().racers()) ids.push_back(-id);
     for (const int id : ids) {
-        auto& fighter = *m_League.get(id);
+        auto& fighter = *get(id);
         give_wishes(fighter);           // a rival for her revenge may be new
         if (m_League.owner(fighter) != EOwner::PLAYER) {
             if (fighter.Terms.JoinedWeek >= 0 || fighter.Terms.End) fighter.Terms.left_player();
@@ -1156,7 +1294,7 @@ void cTransfers::week(int week) {
         if (girl.m_Gladiator.HealedWeek > week) m_WoundWeek = std::max(m_WoundWeek, std::min(week, girl.m_Gladiator.HealedWeek - gladiators::WOUND_WEEKS - 1));
     }
     for (const int id : ids) {
-        auto& fighter = *m_League.get(id);
+        auto& fighter = *get(id);
         if (m_League.owner(fighter) != EOwner::PLAYER) continue;
         sGirl& girl = *m_League.girl(fighter);
         if (girl.is_slave()) slave_week(fighter, girl, week);

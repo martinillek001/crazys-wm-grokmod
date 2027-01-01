@@ -114,6 +114,7 @@ enum class EImageBaseType {
     BAKE,                           // Baking
     FARM,                           // Generic farm work
     HERD,                           // working with animals
+    RACE,                           // driving a racing chariot
     ADVERTISE,                      // (prvls. SIGN)
 
     // Activities

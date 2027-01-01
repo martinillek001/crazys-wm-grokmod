@@ -120,7 +120,7 @@ namespace {
         } else if (events().pending() == ETownEvent::DUEL) {
             if (const auto* other = g_Game->league().find(events().other())) {
                 for (const auto& [girl, chance] : best_duelists(*other)) {
-                    all.push_back({FIGHT, "Send " + league::cLeague::full_name(*g_Game->league().find(*girl)) + " (" + gladiators::percent_text(chance) + ")", girl, chance});
+                    all.push_back({FIGHT, "Send " + g_Game->league().find(*girl)->full_name() + " (" + gladiators::percent_text(chance) + ")", girl, chance});
                 }
             }
             all.push_back({DECLINE, "Decline politely"});

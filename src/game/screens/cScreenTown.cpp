@@ -507,7 +507,7 @@ namespace {
         const std::string bet = houses::text(rival);
         if (!bet.empty()) info.description = "Your bet: " + bet + " " + info.description;
         // a click tells him why it does not bet now
-        if (houses::possible() && !for_sale) add_action(ACT_HOUSE_BET, "Bet on a fight", bet);
+        if (houses::possible() && !for_sale) add_action(ACT_HOUSE_BET, "Bet on a fight or race", bet);
         // stage 5b: all its girls, on a screen of their own
         if (rival.num_girls() > 0) {
             const std::size_t i = info.actions.size();
@@ -663,9 +663,7 @@ void cScreenTown::choose_bet_fighter(const std::string& lot)
 {
     const cRival* rival = g_Game->rivals().rival_on(lot);
     if (!rival) return;
-    auto pairs = houses::pairs(*rival);
-    pairs.erase(std::remove_if(pairs.begin(), pairs.end(), [](const auto& pair) { return !pair.Taken; }), pairs.end());
-    if (pairs.size() > houses::FIGHTERS) pairs.resize(houses::FIGHTERS);
+    const auto pairs = houses::choice(*rival);
     std::vector<std::string> options;
     for (const auto& pair : pairs) options.push_back(houses::text(pair));
     options.emplace_back("No bet");

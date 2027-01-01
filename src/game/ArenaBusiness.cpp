@@ -90,7 +90,9 @@ const sEquipmentData& equipment_data(EEquipment e) {
             "allow a colosseum without it."};
     static const sEquipmentData BOXES_DATA = {"Boxes", 6000,
             "A second noble can be the patron of one of your fighters. A colosseum needs them."};
-    return e == STANDS ? STANDS_DATA : e == INFIRMARY ? INFIRMARY_DATA : e == FENCE ? FENCE_DATA : BOXES_DATA;
+    static const sEquipmentData STABLES_DATA = {"Stables", 4000,
+            "Your racers can have horses and chariots of their own. No class needs them."};
+    return e == STABLES ? STABLES_DATA : e == STANDS ? STANDS_DATA : e == INFIRMARY ? INFIRMARY_DATA : e == FENCE ? FENCE_DATA : BOXES_DATA;
 }
 
 void sBusiness::save(tinyxml2::XMLElement& el) const {
@@ -101,7 +103,7 @@ void sBusiness::save(tinyxml2::XMLElement& el) const {
 }
 
 void sBusiness::load(const tinyxml2::XMLElement& el) {
-    constexpr unsigned ALL = STANDS | INFIRMARY | FENCE | BOXES;
+    constexpr unsigned ALL = STANDS | INFIRMARY | FENCE | BOXES | STABLES;
     // an arena from before the classes keeps what it earned
     const bool old = !el.Attribute("ArenaClass");
     Class = static_cast<EClass>(std::clamp(el.IntAttribute("ArenaClass", static_cast<int>(EClass::CITY)), 0, NUM_CLASSES - 1));

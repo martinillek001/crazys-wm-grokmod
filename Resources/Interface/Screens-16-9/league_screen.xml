@@ -2,7 +2,9 @@
 <Window     Name="League Window"                                        XPos="18"       YPos="20"       Width="1883"    Height="1041"   Border="1"  />
 
 <!-- the season and the girls of the player -->
-<Text       Name="LeagueName"       Text="The League of the Arena"      XPos="14"       YPos="12"       Width="906"     Height="40"     FontSize="28" Red="217"  Green="164"  Blue="65" />
+<Text       Name="LeagueName"       Text="The League of the Arena"      XPos="14"       YPos="12"       Width="620"     Height="40"     FontSize="28" Red="217"  Green="164"  Blue="65" />
+<Button     Name="FightsButton"     Label="Fights" Style="secondary"  XPos="656" YPos="8"  Width="127"   Height="46"     Transparency="true" Tooltip="The fights" TooltipText="The league of the gladiatrices, at night."/>
+<Button     Name="RacesButton"     Label="Races" Style="secondary"  XPos="793" YPos="8"  Width="127"   Height="46"     Transparency="true" Tooltip="The races" TooltipText="The leagues of the chariot racers, by day."/>
 <Text       Name="SeasonTxt"        Text=""                             XPos="14"       YPos="58"       Width="906"     Height="110"    FontSize="17" />
 <Text       Name="OwnHeading"       Text="Your Fighters"                XPos="14"       YPos="176"      Width="906"     Height="30"     FontSize="22" />
 <ListBox    Name="OwnList"                                              XPos="14"       YPos="212"      Width="906"     Height="370"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
@@ -13,6 +15,16 @@
 <Column     Name="Fights"           Header="Won-lost"                   Offset="475"  />
 <Column     Name="Next"             Header="Next opponent"              Offset="570"  />
 <Column     Name="Chance"           Header="Chance"                     Offset="795"  />
+</ListBox>
+
+<!-- the same for the races of the day -->
+<ListBox    Name="OwnRaceList"                                              XPos="14"       YPos="212"      Width="906"     Height="370"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
+<Column     Name="Name"             Header="Girl"                       Offset="0"  />
+<Column     Name="League"             Header="League"                       Offset="215"  />
+<Column     Name="Place"             Header="Place"                       Offset="335"  />
+<Column     Name="Points"             Header="Points"                       Offset="400"  />
+<Column     Name="Next"             Header="Next race"                       Offset="475"  />
+<Column     Name="Chance"             Header="Chance"                       Offset="795"  />
 </ListBox>
 
 <!-- who is picked in one of the lists -->
@@ -26,7 +38,7 @@
 <Button     Name="QualificationButton" Label="Qualify" Style="secondary"   XPos="1346" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Qualification" TooltipText="Everybody can fight here. Every fourth week the best four move up into the bronze league."/>
 <Button     Name="YearButton"       Label="Year" Style="secondary"         XPos="1478" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Ranking of the year" TooltipText="The points of the last four seasons. The best four are seeded in the big tournament."/>
 <Button     Name="TournamentButton" Label="Finals" Style="secondary"       XPos="1610" YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Big tournament" TooltipText="The fights of the last big tournament."/>
-<Button     Name="FameButton"       Label="Fame" Style="secondary"         XPos="1742"  YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Hall of fame" TooltipText="The winners of the big tournaments, the longest streaks of wins and the women of yours who ended a great career. Each of yours brings your arenas 1 percent more, up to five."/>
+<Button     Name="FameButton"       Label="Fame" Style="secondary"         XPos="1742"  YPos="12"   Width="127"   Height="46"     Transparency="true" Tooltip="Hall of fame" TooltipText="Winners of the big tournaments and races, the longest streaks of wins and your women who ended a great career. Each of yours brings your arenas 1 percent more, up to five."/>
 <Text       Name="TableHeading"     Text=""                             XPos="950"      YPos="72"       Width="919"     Height="30"     FontSize="22" />
 <Text       Name="TableTxt"         Text=""                             XPos="950"      YPos="104"      Width="919"     Height="50"     FontSize="17" />
 <ListBox    Name="TableList"                                            XPos="950"      YPos="160"      Width="919"     Height="796"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="true"   >
@@ -47,6 +59,24 @@
 <Column     Name="LoserStrength"    Header="Strength"                   Offset="800"  />
 </ListBox>
 
+<!-- the tables of the races -->
+<ListBox    Name="RaceList"                                            XPos="950"      YPos="160"      Width="919"     Height="796"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
+<Column     Name="Place"             Header="Place"                       Offset="0"  />
+<Column     Name="Name"             Header="Name"                       Offset="70"  />
+<Column     Name="Way"             Header="Drives"                       Offset="320"  />
+<Column     Name="Strength"             Header="Strength"                       Offset="430"  />
+<Column     Name="Places"             Header="1st-2nd-3rd-4th"                       Offset="530"  />
+<Column     Name="Points"             Header="Points"                       Offset="680"  />
+<Column     Name="Owner"             Header="Owner"                       Offset="760"  />
+</ListBox>
+<ListBox    Name="BigRaceList"                                              XPos="950"      YPos="160"      Width="919"     Height="796"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
+<Column     Name="Round"             Header="Round"                       Offset="0"  />
+<Column     Name="First"             Header="First"                       Offset="150"  />
+<Column     Name="Second"             Header="Second"                       Offset="345"  />
+<Column     Name="Third"             Header="Third"                       Offset="540"  />
+<Column     Name="Fourth"             Header="Fourth"                       Offset="735"  />
+</ListBox>
+
 <!-- and the hall of fame -->
 <ListBox    Name="FameList"                                             XPos="950"      YPos="160"      Width="919"     Height="796"    FontSize="17"       RowHeight="30"      Border="1"          Events="true"      Multi="false"   ShowHeaders="true"   HeaderDiv="true"   HeaderClicksSort="false"   >
 <Column     Name="Season"           Header="Season"                     Offset="0"  />
@@ -60,6 +90,13 @@
 <Button     Name="ContractButton"     Label="Contract" Style="secondary"  XPos="305" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="Contracts" TooltipText="A free fighter with a contract can not be lured away by a rival. The contracts go on by themselves as long as you want that and have the gold."/>
 <Button     Name="ScoutButton"     Label="Send a scout" Style="secondary"  XPos="305" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="A scout" TooltipText="For 50 gold he finds out what else she wants from an owner and what she can not stand."/>
 <Button     Name="PeaceButton"     Label="Make peace" Style="secondary"  XPos="596" YPos="970"  Width="281"   Height="56"     Transparency="true" Tooltip="Peace between rivals" TooltipText="A feast for 300 gold makes two rivals friends. The crowd pays no more for their fights after that, but if the other one is free she comes to you more easily."/>
+<!-- a racer of the player -->
+<Button     Name="WayButton"     Label="Way of driving" Style="secondary"  XPos="14" YPos="970"  Width="246"   Height="56"     Transparency="true" Tooltip="Her way of driving" TooltipText="The game chooses the way that suits her best. You can choose another one."/>
+<Button     Name="EffortButton"     Label="Effort" Style="secondary"  XPos="270" YPos="970"  Width="246"   Height="56"     Transparency="true" Tooltip="How she drives" TooltipText="Careful, normal or all out. It stays so until you change it."/>
+<Button     Name="RaceContractButton"     Label="Contract" Style="secondary"  XPos="526" YPos="970"  Width="246"   Height="56"     Transparency="true" Tooltip="Contracts" TooltipText="A free racer with a contract can not be lured away by a rival. The contracts go on by themselves as long as you want that and have the gold."/>
+<Button     Name="RacePeaceButton"     Label="Make peace" Style="secondary"  XPos="782" YPos="970"  Width="246"   Height="56"     Transparency="true" Tooltip="Peace between rivals" TooltipText="A feast for 300 gold makes two rivals friends. The crowd pays no more for their races after that, but if the other one is free she comes to you more easily."/>
+<Button     Name="RaceRetireButton"     Label="End her career" Style="secondary"  XPos="1038" YPos="970"  Width="246"   Height="56"     Transparency="true" Tooltip="The end of her career" TooltipText="From an experience of 80 a racer of yours can end her career with a last race that brings a lot of gold and a place in the hall of fame."/>
+<Button     Name="StableButton"        Label="Stables" Style="secondary"         XPos="1296" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="Stable" Tooltip="The stables" TooltipText="Horses, chariots and harness for your racers: from the town and from the workshop."/>
 <Button     Name="KitButton"        Label="Kit" Style="secondary"         XPos="1296" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="Kit" Tooltip="The kit" TooltipText="Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town."/>
 <Button     Name="BackButton"       Label="Back" Icon="back" Style="secondary"         XPos="1588" YPos="970"  Width="281"   Height="56"     Transparency="true" PushWindow="<back>"/>
 </Screen>

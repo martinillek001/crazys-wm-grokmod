@@ -82,7 +82,7 @@ namespace test_game {
             if (ok) ShutdownInterface();
         }
 
-        void open(const std::shared_ptr<cGameWindow>& window, cBuilding& building) {
+        void open(const std::shared_ptr<cInterfaceWindowXML>& window, cBuilding& building) {
             window->SetHasHud(true);
             screen = window.get();
             window_manager().SetActiveBuilding(&building);
@@ -153,7 +153,7 @@ namespace test_game {
         CGraphics gfx;
         bool ok = false;
         std::set<std::string> known;
-        cGameWindow* screen = nullptr;
+        cInterfaceWindowXML* screen = nullptr;
     };
 }
 

@@ -3,19 +3,18 @@
      Style, Skills (0 to 100), Experience (0 to 100) and Gear (0 to 20) are what she brings to a fight. A woman without
      an Owner is free. All of them are grown women, at least 25 years old in the game.
      Wish is what decides whether she comes to the player, Second what helps, Dislike what she can not stand (Transfers.h):
-     half, glory, gear, teacher, safety, fights, faith, strong, revenge, learning or friend (with the name of the Friend);
-     fear, cruelty, word, robbery, slaves, weak, church, war, work or woman (with the name of the Foe). There are no horses
-     in the game yet: they will be the second wish of Xena and Arwen and the first one of Eowyn and Freya, before glory.
+     half, glory, gear, teacher, safety, fights, faith, strong, revenge, learning, horse or friend (with the name of the Friend);
+     fear, cruelty, word, robbery, slaves, weak, church, war, work or woman (with the name of the Foe).
      Traits are those she has as a girl of the player if her file in Resources/Characters/Arena Stars is missing; the file has
      them, too. Rival is the woman who becomes her rival when one of them is his. -->
 <ArenaStars>
     <Star Name="Xena" Style="sword" Skills="91" Experience="96" Gear="19"
-          Wish="friend" Friend="Brunhild" Dislike="fear" Rival="Diana"
+          Wish="friend" Friend="Brunhild" Second="horse" Dislike="fear" Rival="Diana"
           Traits="Strong, Fearless, Adventurer">
         Once a warlord called the Destroyer of Nations, now a woman who wants to make up for it. She fell into the catacombs while she hunted an old enemy. The first person she met here was Brunhild, whom the slavers were leading away in chains, and she has not forgotten it.
     </Star>
     <Star Name="Arwen" Style="sword" Skills="86" Experience="90" Gear="16"
-          Wish="safety" Dislike="cruelty" Rival="Eowyn"
+          Wish="safety" Second="horse" Dislike="cruelty" Rival="Drahomira"
           Traits="Elf, Princess, Compassionate">
         An elf of Rivendell, more than two and a half thousand years old. At the ford she followed a voice into the mist and came out below the city. She fights with a light elven blade, and after the fight she binds the wounds of the woman she has beaten.
     </Star>
@@ -24,10 +23,10 @@
           Traits="Princess, Agile, Assassin">
         A princess of conquered Edenia, more than ten thousand years old, who fights with fans of steel. A portal threw her out in Crossgate, and she looked for an army against the conqueror at once. A merchant promised her one and laid a contract before her. Where she comes from a word is kept, so she signed it without reading. It was her own slavery.
     </Star>
-    <Star Name="Eowyn" Style="ironclad" Skills="90" Experience="94" Gear="18"
-          Wish="glory" Dislike="work" Rival="Arwen"
-          Traits="Noble, Fearless, Tomboy">
-        The shieldmaiden of Rohan who slew the Witch-king, although nobody wanted her in the battle. She fell asleep in a fever and woke up here. She can not bear to be locked up at home, and she rides better than any man in town.
+    <Star Name="Drahomira" Style="ironclad" Skills="90" Experience="94" Gear="18"
+          Wish="revenge" Second="strong" Dislike="church" Rival="Arwen"
+          Traits="Noble, Merciless, Iron Will">
+        A duchess from a pagan family and the mother of Saint Wenceslas. People say that she had her mother-in-law Ludmila strangled with a veil. When she drove out of the gate of Prague the earth opened and swallowed her together with her carriage. The others took it for hell. She drove on, and on the other side was Crossgate. She fights for the gold for an army with which she wants to go back, and she does not step into any church.
     </Star>
     <Star Name="Athena" Style="ironclad" Skills="85" Experience="86" Gear="17" Owner="an organiser of the big tournament"
           Wish="learning" Second="gear" Dislike="weak" Rival="Medusa"
@@ -125,7 +124,7 @@
         The gorgon with snakes for hair, whose look turns people into stone. She felt safe in the catacombs, for every enemy ended as a statue. A trader sent a blind hunter for her. They let her into the arena only with a veil over her eyes. She fights blind, and she wins all the same.
     </Star>
     <Star Name="Freya" Style="illusion" Skills="78" Experience="70" Gear="14"
-          Wish="glory" Dislike="word" Rival="Kitana"
+          Wish="horse" Second="glory" Dislike="word" Rival="Kitana"
           Traits="Goddess, Charismatic, Fearless">
         The northern goddess of love and war, whose chariot is drawn by two cats and to whom half of the fallen belong. She came to fetch the fallen of the arena and learned that nobody dies here. She stayed for the crowd. She wears a cloak of falcon feathers.
     </Star>

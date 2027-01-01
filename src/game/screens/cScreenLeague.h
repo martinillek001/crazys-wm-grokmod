@@ -20,13 +20,17 @@
 #include <vector>
 #include "ScreenBase.h"
 
-namespace league { struct sFighter; }
+struct sGirl;
+namespace league { struct sWoman; }
 
 /**
  * The league of the arena: the girls of the player with their places and their next opponents, the tables of the three
  * leagues and the qualification, the ranking of the year, the last big tournament and the hall of fame. Nothing has to be
  * done here, but the player can end the career of a great fighter, make peace between two rivals, and win over or buy the
  * women of others (Transfers.h).
+ *
+ * The switch at the top shows the chariot races of the day (Races.h) in the same way; that part is in
+ * cScreenLeagueRaces.cpp. There he can choose how his racers drive.
  */
 class cScreenLeague : public screens::cLeagueScreenBase
 {
@@ -51,6 +55,25 @@ private:
     void make_peace();
     void tell(const std::string& text, bool good);  ///< shows what came of it
 
+    /// The woman whom the player has picked, in the fights or in the races, and her ID for the transfers.
+    const league::sWoman* woman() const;
+    int key() const { return m_Races ? -m_Racer : m_Woman; }
+    /// The buttons for the offers, the scout, the contract and the peace.
+    void update_deals(const league::sWoman* fighter, const sGirl* own, int contract, int peace);
+
+    // ----- the races
+    void setup_race_callbacks();
+    void set_races(bool races);     ///< switches between the fights and the races
+    void init_races();
+    void update_race_season();
+    void update_own_racers();
+    void update_race_table();
+    void update_racer();
+    void choose_way();
+    void choose_effort();
+
+    bool m_Races = false;
+    int m_Racer = 0;            ///< her ID in the races
     int m_Tab = 0;
     int m_Woman = 0;            ///< her ID in the league
 };

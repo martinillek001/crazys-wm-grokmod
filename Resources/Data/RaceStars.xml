@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The 12 women who make up the gold league of the chariot races at the start of a game (Races.h). Martin chose them. Six are
+     free and six are slaves of somebody in the town.
+     Skills, Experience and Horses (0 to 100), Chariot (0 to 8) and Harmony (0 to 6) are what she brings to a race. Parts says
+     how much better or worse she is at the start, on the long straight, in the turns and on the home straight: her best part is
+     her way of driving (leads, follows, takes the inside track, waits for the finish).
+     Everything else is as in ArenaStars.xml, and her girl file is in Resources/Characters/Arena Stars, too. -->
+<RaceStars>
+    <Star Name="Epona" Skills="92" Experience="96" Horses="76" Chariot="8" Harmony="6" Parts="-3 7 -2 -2"
+          Wish="horse" Second="safety" Dislike="cruelty" Rival="Rhiannon"
+          Traits="Goddess, Compassionate, Farmer">
+        The goddess of horses, whose picture the riders of the legions carried into every stable. When the last of them forgot her she followed the neighing of the blind horses that the slavers kept in the shafts of the catacombs. She led them up into the light, and they drew her first chariot here. She knows every horse by its name and stays until none in this town is whipped.
+    </Star>
+    <Star Name="Sol" Skills="91" Experience="94" Horses="74" Chariot="8" Harmony="6" Parts="8 0 -3 -5" Owner="the keeper of an inn with stables"
+          Wish="safety" Second="horse" Dislike="fear" Rival="Marya Morevna"
+          Traits="Goddess, Fearless, Strong">
+        She drives the sun across the sky, and the wolf Skoll is always behind her. In an eclipse she fled from him down a dark gate and came up in Crossgate with two horses that could not take another step. The keeper of an inn gave them a stable on credit and wrote down a price for every night. When they could run again she owed him more than she could ever pay. She drives as if the wolf was still there and never looks back.
+    </Star>
+    <Star Name="Macha" Skills="90" Experience="92" Horses="73" Chariot="8" Harmony="5" Parts="-4 -1 -2 7" Owner="a judge of the races"
+          Wish="half" Second="revenge" Dislike="word" Rival="Medb"
+          Traits="Goddess, Fleet of Foot, Iron Will">
+        Her husband boasted that she could outrun the horses of the king, and she had to do it a few days before she gave birth. She won, cursed the men of Ulster for it and walked away into the fog. In Crossgate a landlord with whom she lodged boasted about her once more and put her freedom on it. She came in first again, but the judge had been bought. Now she belongs to him, and nobody may bet in front of her.
+    </Star>
+    <Star Name="Eos" Skills="89" Experience="92" Horses="74" Chariot="8" Harmony="5" Parts="8 -1 -3 -4"
+          Wish="glory" Second="learning" Dislike="weak" Rival="Selene"
+          Traits="Goddess, Charming, Flight">
+        The goddess of the dawn, whose horses Lampos and Phaethon leave before all others. One morning she found the gate of the night still open, because her sister Selene had not come home, and drove through it to fetch her. Selene did not want to go. Now both of them race here, each to show the other who is faster, and Eos is always the first at the start.
+    </Star>
+    <Star Name="Rhiannon" Skills="87" Experience="88" Horses="73" Chariot="7" Harmony="6" Parts="-4 8 0 -4"
+          Wish="fights" Second="horse" Dislike="cruelty" Rival="Epona"
+          Traits="Noble, Elegant, Compassionate">
+        A lady of the other world, whose white mare only ambles and whom no rider has ever caught up with. They accused her of a crime that she had not done, and for years she had to carry guests to the castle on her own back. When the truth came out she mounted her mare and let her go where she wanted. The mare wanted to go to Crossgate. She carries nobody any more, she only drives.
+    </Star>
+    <Star Name="Eowyn" Skills="86" Experience="86" Horses="72" Chariot="7" Harmony="5" Parts="-2 -3 8 -3"
+          Wish="horse" Second="glory" Dislike="work" Rival="Lady Godiva"
+          Traits="Noble, Fearless, Tomboy">
+        The shieldmaiden of Rohan who slew the Witch-king, although nobody wanted her in the battle. She fell asleep in a fever and woke up in the straw of a stable in Crossgate, where a grey horse was breathing into her face. The owner of the horse offered her work in his kitchen. She took the reins instead. She can not bear to be locked up at home, and she rides better than any man in town.
+    </Star>
+    <Star Name="Selene" Skills="85" Experience="86" Horses="73" Chariot="7" Harmony="5" Parts="-7 2 -2 7"
+          Wish="safety" Second="friend" Friend="Eos" Dislike="war" Rival="Eos"
+          Traits="Goddess, Elegant, Strange Eyes">
+        The goddess of the moon, whose chariot is drawn by two white horses. In the nights of the new moon nobody needs her, and she has always slept through them somewhere behind the horizon. Once she woke up later than usual, and the place was Crossgate. She liked it that nobody here asked her for anything. By day she is a little sleepy, so she starts last and wakes up on the home straight.
+    </Star>
+    <Star Name="Penthesilea" Skills="85" Experience="82" Horses="71" Chariot="7" Harmony="4" Parts="8 -3 -2 -3" Owner="a collector of antiquities"
+          Wish="friend" Second="glory" Friend="Hippolyta" Dislike="fear" Rival="Amage"
+          Traits="Queen, Muscular, Fearless">
+        A queen of the Amazons, who rode to the help of Troy to atone for the death of her sister Hippolyta, whom her own spear had hit. In front of the walls she fell herself, and she woke up in the catacombs. There she heard that Hippolyta was alive and the slave of a collector. She offered him herself for the freedom of her sister. He had her sign, and he kept them both.
+    </Star>
+    <Star Name="Amage" Skills="82" Experience="80" Horses="71" Chariot="7" Harmony="5" Parts="-3 8 -2 -3"
+          Wish="strong" Second="gear" Dislike="weak" Rival="Penthesilea"
+          Traits="Queen, Iron Will, Sharp-Eyed">
+        A queen of the Sarmatians who ruled instead of her drunken husband. With 120 riders and three horses for each she rode for a day and a night, broke into the palace of a hostile king and gave his land back to those whom he had robbed. When she rode out the next time the fog swallowed her riders one after another, and the gate that she broke through was that of Crossgate. She races for the gold to hire new ones.
+    </Star>
+    <Star Name="Medb" Skills="81" Experience="78" Horses="72" Chariot="8" Harmony="4" Parts="-2 -3 7 -2" Owner="a cattle dealer"
+          Wish="half" Second="gear" Dislike="woman" Foe="Macha" Rival="Macha"
+          Traits="Queen, Aggressive, Charismatic">
+        The queen of Connacht who began a war because her husband owned one bull more than she did. The bull ran away from her, and she followed its tracks down into the catacombs and up again in Crossgate, where a cattle dealer had it in his yard. They bet who of them owned more, and she put herself on it. They counted everything down to the last spoon. She lost by one bull, and it was the same one.
+    </Star>
+    <Star Name="Marya Morevna" Skills="80" Experience="74" Horses="72" Chariot="7" Harmony="4" Parts="-3 0 -4 7" Owner="a horse dealer"
+          Wish="revenge" Second="horse" Dislike="robbery" Rival="Sol"
+          Traits="Princess, Strong, Fearless">
+        A princess and a warrior who beat whole armies and kept Koschei the Deathless in chains in her cellar. Her husband gave him water, and with that his strength. Koschei carried her off, and each time somebody came for her his horse was the faster one. So that nobody could find her again he brought her to Crossgate and sold her, for a horse that is faster still. Since then she picks her horses herself.
+    </Star>
+    <Star Name="Lady Godiva" Skills="79" Experience="70" Horses="70" Chariot="7" Harmony="4" Parts="-3 0 7 -4" Owner="a tax collector"
+          Wish="faith" Second="learning" Dislike="slaves" Rival="Eowyn"
+          Traits="Noble, Charming, Compassionate">
+        She rode through Coventry, covered by nothing but her long hair, so that her husband would lower the taxes, and everybody stayed behind closed shutters. Her horse went on through the last gate and came out in Crossgate. There a tax collector was just leading the debtors of a whole street to the slave market. She took their debts upon herself and went in their place. She does not regret it, but he raised the taxes again the next year.
+    </Star>
+</RaceStars>

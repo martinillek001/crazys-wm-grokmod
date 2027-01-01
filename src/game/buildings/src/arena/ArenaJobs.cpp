@@ -29,6 +29,8 @@
 #include "ArenaKit.h"
 #include "Gladiators.h"
 #include "League.h"
+#include "Races.h"
+#include "Stable.h"
 #include "sStorage.h"
 #include "cInventory.h"
 #include "buildings/cBuilding.h"
@@ -94,6 +96,21 @@ public:
 private:
     void round_of_league(sGirl& girl, cGirlShift& shift, const league::Present& present) const;
     void tournament(sGirl& girl, cGirlShift& shift, const league::Present& present) const;
+};
+
+/// The chariot races of the day (Races.h).
+class Racer : public cSimpleJob {
+public:
+    Racer() : cSimpleJob(JOB_RACER, "ArenaRacer.xml") {}
+
+    void JobProcessing(sGirl& girl, cGirlShift& shift) const override;
+    double GetPerformance(const sGirl& girl, bool estimate) const override;
+
+protected:
+    sJobValidResult on_is_valid(const sGirl& girl, bool night_shift) const override;
+    bool CheckCanWork(cGirlShift& shift) const override;
+    /// A race teaches her to handle the horses quickly and the rest slowly.
+    std::vector<sPractice> shift_practice(cGirlShift& shift) const override;
 };
 
 /// She tells the crowd who the fighters are and what it sees, so that it likes styles it did not care for
@@ -218,6 +235,7 @@ double ArenaFight::GetPerformance(const sGirl& girl, bool estimate) const {
 
 sJobValidResult ArenaFight::on_is_valid(const sGirl& girl, bool night_shift) const {
     if (girl.m_Gladiator.Retired) return {false, "${name} has ended her career in the arena. She does not fight there any more."};
+    if (const auto why_not = races::why_not_fight(girl); !why_not.empty()) return {false, why_not};
     return cSimpleJob::on_is_valid(girl, night_shift);
 }
 
@@ -282,7 +300,7 @@ void ArenaFight::tire(cGirlShift& shift) const {
 }
 
 namespace {
-    void tell_wound(cGirlShift& shift, const gladiators::sResult& result) {
+    void tell_wound(cGirlShift& shift, const gladiators::sResult& result, const std::string& does = "fight") {
         if (result.Blessed) {
             shift.data().EventMessage << "\n\nShe was wounded, but the blessing of the church closed the wound at once.";
         }
@@ -291,8 +309,8 @@ namespace {
         const bool salve = result.WeeksOut < gladiators::WOUND_WEEKS && !result.Infirmary && !result.Clinic;
         const std::string out = result.WeeksOut == 1 ? "a week" : std::to_string(result.WeeksOut) + " weeks";
         shift.data().EventMessage << "\n\nShe was wounded. The healer closed the wound" << (salve ? " and put your salve on it" : result.Infirmary ? " in the infirmary of your arena" : result.Clinic ? ", your clinic nurses her" : "")
-                                  << ", and she can not fight for " << out << ".";
-        g_Game->push_message(shift.girl().FullName() + " was wounded in the arena and can not fight for " + out + ".", COLOR_WARNING);
+                                  << ", and she can not " << does << " for " << out << ".";
+        g_Game->push_message(shift.girl().FullName() + " was wounded in the arena and can not " + does + " for " + out + ".", COLOR_WARNING);
     }
 
     void tell_pregnancy(cGirlShift& shift) {
@@ -543,6 +561,100 @@ void FightGirls::tournament(sGirl& girl, cGirlShift& shift, const league::Presen
     girl.fame(run->Won ? 15 : 2 * run->Fights);
     girl.enjoyment(EActivity::FIGHTING, run->Won ? 5 : 1);
     shift.data().Earnings = run->Prize;     // she gets her share of it as of any earnings
+}
+
+double Racer::GetPerformance(const sGirl& girl, bool estimate) const {
+    return m_PerformanceData.eval(girl, estimate, static_cast<float>(races::skills(girl)), 4.f);
+}
+
+sJobValidResult Racer::on_is_valid(const sGirl& girl, bool night_shift) const {
+    if (const auto why_not = races::why_not_race(girl); !why_not.empty()) return {false, why_not};
+    return cSimpleJob::on_is_valid(girl, night_shift);
+}
+
+bool Racer::CheckCanWork(cGirlShift& shift) const {
+    const sGirl& girl = shift.girl();
+    if (const int weeks = gladiators::weeks_wounded(girl)) {
+        shift.add_literal("The healer of the arena does not let ${name} race before her wound has closed: this week" +
+                          std::string(weeks > 1 ? " and the next." : "."));
+        return false;    // not refusing
+    }
+    if (girl.health() < gladiators::TOO_HURT) {
+        shift.add_literal("${name} is in no state to race. The healer of the arena sent her home to recover.");
+        return false;
+    }
+    return true;
+}
+
+std::vector<sPractice> Racer::shift_practice(cGirlShift& shift) const {
+    // in the week of the big race only the sixteen best race
+    const auto* racer = g_Game->races().find(shift.girl());
+    if (!racer || racer->RacedWeek != static_cast<int>(g_Game->get_weeks_played())) return {};
+    return {{SKILL_ANIMALHANDLING, true}, {STAT_AGILITY}, {STAT_CONFIDENCE}, {STAT_CONSTITUTION}};
+}
+
+void Racer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
+    auto& league = g_Game->league();
+    auto& ss = shift.data().EventMessage;
+    const league::Present present = [&shift](const sGirl& other) {
+        // the girls of another arena have their shift before or after this one
+        return other.m_Building == &shift.building() ? shift.shift().works(other, JOB_RACER) : races::planned(other);
+    };
+    const auto* result = g_Game->races().race(girl, present);
+    if (!result) {
+        ss << (league.cup_week() ? std::string("It was the day of the big race of ") + league::organiser_name(league.organiser()) +
+                                   ", and ${name} watched the best sixteen women and had a rest."
+                                 : "There was no race for ${name} this week, so she had the day off.");
+        girl.tiredness(-10);
+        shift.generate_event();
+        return;
+    }
+    if (result->First) ss << "It was the first race of ${name}. Everybody starts in the qualification.\n\n";
+    const bool won = result->Place == 0;
+    if (result->Prize) {
+        ss << "${name} was one of the sixteen women in the big race of " << league::organiser_name(league.organiser()) << ".\n\n" << result->Text << "\n";
+        if (result->Champion) ss << "She has won the big race! The prize is " << result->Prize << " gold.";
+        else ss << "She earned " << result->Prize << " gold.";
+    } else {
+        ss << "${name} drove in " << races::heat_name(result->League, result->Heat) << " of the " << league::name(result->League) << ".";
+        if (result->Substitute) ss << " She took the place of a woman who could not come: she is paid like her, but the race does not count in the table.";
+        ss << "\n\n" << result->Text << "\n";
+        if (!result->Rival.empty()) ss << "Her old rival " << result->Rival << " raced against her, and the crowd paid a quarter more to see it.\n";
+        if (!result->House.empty()) {
+            ss << "Your house and the one of " << result->House << " had a bet on this race, and the crowd paid a quarter more to see it. "
+               << (result->HouseWon ? "You have won the bet." : "You have lost the bet.") << "\n";
+        }
+        if (won) shift.add_line("victory");
+        else if (result->Place == races::FIELD - 1) shift.add_line("last");
+        ss << "\nShe came " << races::place_name(result->Place) << " of four";
+        if (result->Points) ss << ": " << result->Points << (result->Points == 1 ? " point." : " points.");
+        else ss << ".";
+    }
+    girl.tiredness(std::max(0, static_cast<int>((300 - shift.performance()) / 10)));    // as Stamina.cpp says
+    tell_wound(shift, result->Wound, "race");
+    if (result->HorseHurt && result->Horse.empty()) {
+        ss << "\n\nOne of her rented horses was hurt. The lender takes it back and brings another one.";
+    } else if (result->HorseHurt) {
+        ss << "\n\nHer horse " << result->Horse << " was hurt and can not race for " << stable::WEEKS_HURT << " weeks.";
+        g_Game->push_message("The horse " + result->Horse + " of " + girl.FullName() + " was hurt and can not race for " + std::to_string(stable::WEEKS_HURT) + " weeks.", COLOR_WARNING);
+    }
+    shift.generate_event();
+
+    auto* arena = dynamic_cast<sArena*>(&shift.building());
+    if (result->Prize) {
+        girl.fame(result->Champion ? 15 : 2 * (result->Heat + 1));
+        girl.enjoyment(EActivity::PHYSICAL, result->Champion ? 5 : 1);
+        shift.data().Earnings = result->Prize;      // she gets her share of it as of any earnings
+    } else {
+        girl.fame(won ? shift.uniform(1, 4) : result->Place == 1 ? 1 : -shift.uniform(0, 1));
+        girl.enjoyment(EActivity::PHYSICAL, won ? shift.uniform(1, 3) : result->Place == races::FIELD - 1 ? -1 : 0);
+        const bool main = result->Heat == 0 && result->League < league::QUALIFICATION;
+        const double gold = races::PAY[result->League][result->Place] / sArena::OWNER_SHARE * (main ? races::MAIN_PAY : 1.0) *
+                            races::appeal(girl) * (result->Rival.empty() && result->House.empty() ? 1.0 : arena::RIVALS_PAY) * shift.uniform(85, 115) / 100.0;
+        shift.data().Earnings = static_cast<int>(gold);
+        if (arena) arena->record_race(shift.data(), *result, gold);
+    }
+    if (arena) arena->race_costs(result->Costs);
 }
 
 namespace {
@@ -1032,6 +1144,7 @@ void RegisterArenaJobs(cJobManager& mgr) {
     mgr.register_job(std::make_unique<FightBeasts>());
     mgr.register_job(std::make_unique<FightGirls>());
     mgr.register_job(std::make_unique<FightTraining>());
+    mgr.register_job(std::make_unique<Racer>());
     mgr.register_job(std::make_unique<AnnouncerJob>());
     mgr.register_job(std::make_unique<cBlacksmithJob>());
     mgr.register_job(std::make_unique<cCobblerJob>());

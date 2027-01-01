@@ -16,6 +16,7 @@
 #ifndef WM_ARENABETS_H
 #define WM_ARENABETS_H
 
+#include <optional>
 #include <string>
 
 class cBuilding;
@@ -37,14 +38,17 @@ namespace tinyxml2 {
  *    bookmakers of the town.
  *  - With a low margin more bets come. Whoever bets stays at the tables, and goes to the arena to see the fight: the
  *    crowd of the player's own arena pays up to 5 % more. With a high margin 40 % fewer bets come, and more of each stays.
+ *  - The races of the arena (Races.h) are in the same book. Together they bring about half as much as the fights.
  *  - Nobody bets on a fight that is arranged: the player can not have his women lose.
- *  - Before a big tournament a noble may want to put a large sum on one woman. The player takes it or not.
+ *  - Before a big tournament a noble may want to put a large sum on one woman, or on a racer in the big race. The player takes it or not.
  */
 namespace bets {
     constexpr int LOW_MARGIN = 8, HIGH_MARGIN = 15;     ///< percent of the stakes
     constexpr int HIGH_STAKES = 60;                     ///< percent of the bets that still come with the high margin
     constexpr int STAKES[] = {160, 80, 40, 20};         ///< on a fight, by the league
     constexpr int CUP_STAKES = 600;                     ///< on a fight of the big tournament
+    constexpr int RACE_STAKES[] = {300, 160, 80, 40};   ///< on a race of four women
+    constexpr int BIG_RACE_STAKES = 750;                ///< on a heat of the big race
     constexpr int CLASS_STAKES[] = {0, 10, 25};         ///< percent more if the player's best arena is of this class
     /// What a bookmaker writes down in a shift: 2,100 gold if she does her work well, 3,300 if she could not do it better.
     constexpr int WRITES = 900, WRITES_PERFORMANCE = 12;
@@ -68,6 +72,7 @@ namespace bets {
         int Pays = 0;                                   ///< what he gets if she wins, with his stake
         double Chance = 0;                              ///< that she does, 0..1
         bool Taken = false;
+        bool Race = false;                              ///< on the winner of the big race, and Fighter is a races::sRacer::Id
     };
 
     /// The book; a part of sCasino.
@@ -75,7 +80,7 @@ namespace bets {
         bool High = false;                              ///< the margin
         double Room = 0;                                ///< what the bookmakers of this week can write down
         // the last week
-        int Stakes = 0, Paid = 0, Fights = 0;
+        int Stakes = 0, Paid = 0, Fights = 0, Races = 0;
         bool Short = false;                             ///< they could not write down everything
         sNobleBet Noble;
 
@@ -91,17 +96,19 @@ namespace bets {
     double writes(double performance);
     /// Whether somebody is down for the job in this casino.
     bool has_bookmaker(const cBuilding& casino);
-    /// What the town would put on the fights of a usual week, with this margin.
+    /// What the town would put on the fights and the races of a usual week, with this margin, and on the races alone.
     int stakes_of_a_week(bool high);
+    int race_stakes_of_a_week(bool high);
 
-    /// The fights of the week are over: the book pays the winners.
+    /// The fights and the races of the week are over: the book pays the winners.
     void settle(sCasino& casino);
     /// 1.0 to 1.05: those who have a bet come to see the fight.
     double crowd_factor();
 
     // ----- the bet of the noble
     /// The invitations to the tournament are out: a noble may come. Asks the player (ArenaBet.lua).
-    void noble_comes();
+    /// With `race` he prefers the big race or the tournament. If he likes nobody there, he takes the other one.
+    void noble_comes(std::optional<bool> race = {});
     std::string noble_text();                           ///< what he wants; empty if there is no such bet
     std::string noble_yes();
     std::string noble_no();

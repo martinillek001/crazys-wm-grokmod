@@ -30,6 +30,7 @@
 #include "Scholarship.h"
 #include "HeroPlay.h"
 #include "IGame.h"
+#include "Stable.h"
 #include "Kitchen.h"
 #include "Outfits.h"
 #include "Trophies.h"
@@ -72,15 +73,16 @@ namespace {
     /// The fighters who wait for a craft that no girl of yours has.
     std::string fighters_wait() {
         std::string crafts;
-        int orders = 0;
+        int orders = 0, racers = 0;
         for (const JOBS craft : {JOB_BLACKSMITH, JOB_MAKEITEM, JOB_TAILOR, JOB_COBBLER, JOB_JEWELER, JOB_BREWER}) {
-            const int waiting = kit::orders(craft);
+            const int gear = g_Game->stable().orders(craft), waiting = kit::orders(craft) + gear;
             if (waiting == 0 || kit::makers(craft) > 0) continue;
             orders += waiting;
+            racers += gear;
             crafts += (crafts.empty() ? "" : ", ") + kit::craft_name(craft);
         }
         if (orders == 0) return "";
-        return count(orders, "order", "orders") + " for the kit of your fighters " + (orders == 1 ? "waits" : "wait") +
+        return count(orders, "order", "orders") + (racers == 0 ? " for the kit of your fighters " : racers == orders ? " for the chariots of your racers " : " for your fighters and racers ") + (orders == 1 ? "waits" : "wait") +
                ". You have no " + crafts + ".";
     }
 
@@ -120,6 +122,11 @@ namespace {
         }
         if (const int beasts = building.m_Produce[produce::BEASTS]) {
             text += (text.empty() ? "It bred " : " It bred ") + count(beasts, "beast", "beasts") + ".";
+        }
+        const auto& stable = g_Game->stable();
+        if (stable.Wishes.Breeding) {
+            text += std::string(text.empty() ? "" : " ") + (stable.herder() ? "The next horse comes in " + count(std::max(1, stable.weeks_to_young()), "week", "weeks") + "."
+                                                                            : std::string("Its horses have no rancher."));
         }
         return text;
     }
@@ -251,7 +258,7 @@ const sOutline& outline(BuildingType type) {
                                   "Whores, and a girl each for cleaning and security.", 900, 4000};
     static const sOutline casino{"Every other rich guest who wins goes on to your brothel. Women in debt sell themselves to you.",
                                  "Dealers first, then barmaids, a bookmaker, waitresses, singers and strippers.", 900, 2300};
-    static const sOutline farm{"Food for your girls, who eat for 10 gold a week each. Beasts for the arena, drinks for the bars.",
+    static const sOutline farm{"Food for your girls, who eat for 10 gold a week each. Beasts and horses for the arena, drinks for the bars.",
                                "Brewers first. Farmers and shepherds feed your girls, a rancher breeds beasts for a marketer to sell.", 1300, 3200};
     static const sOutline arena{"Girls on patrol win over the city guard and calm the suspicion. Fights win you girls.",
                                 "Fighters with a combat or a magic of 60 or more, for one shift each. A wound costs two weeks.", 2200, 6400};

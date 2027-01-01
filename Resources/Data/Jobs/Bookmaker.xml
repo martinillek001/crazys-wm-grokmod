@@ -1,9 +1,9 @@
 <!DOCTYPE Job SYSTEM "job.dtd">
 <Job ShortName="Bkm" Title="Bookmaker">
     <Description>
-        She takes the bets of the town on the fights of the arena. A part of them stays in the book of the casino, a little
+        She takes the bets of the town on the fights and races of the arena. A part of them stays in the book of the casino, a little
         more or less as the favourites win or lose. A good bookmaker writes down bets of about 2,100 gold in a shift. Who has
-        a bet stays for a game at the tables, and goes to the arena to see the fight, so your own arena earns more, too.
+        a bet stays for a game at the tables, and goes to the arena to see how it ends, so your own arena earns more, too.
     </Description>
 
     <Config DefaultImage="Card" BaseWages="50">
@@ -44,10 +44,10 @@
         </Message>
         <Message Name="work">
             <Text>${name} sat behind the board with the odds and wrote down one bet after the other.</Text>
-            <Text>${name} took the bets on the fights of the week and gave everyone a slip with her sign.</Text>
+            <Text>${name} took the bets on the fights and races of the week and gave everyone a slip with her sign.</Text>
         </Message>
         <Message Name="work.perfect">
-            <Text>She knew the odds of every fight by heart, and the queue in front of her never stood still.</Text>
+            <Text>She knew the odds of every fight and race by heart, and the queue in front of her never stood still.</Text>
         </Message>
         <Message Name="work.great">
             <Text>She worked out the odds faster than the guests could ask for them.</Text>

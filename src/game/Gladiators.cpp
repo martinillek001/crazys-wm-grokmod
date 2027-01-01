@@ -551,23 +551,25 @@ void learn(sGirl& girl, bool won, double lead, double part) {
 
 void suffer(sGirl& girl, sResult& result) {
     // what she can lose of her health; nobody dies in the arena
-    constexpr int LEAST_HEALTH = 5, WOUNDED_TO = 30;
+    constexpr int LEAST_HEALTH = 5;
     result.Wounded = g_Dice.randomd(1.0) < wound_chance(girl, result.Won, result.Style);
     const double bruises = (result.Won ? g_Dice.closed_uniform(3, 10) : g_Dice.closed_uniform(10, 22)) * through_armor(girl) *
                            (kit::has(girl, kit::PADDING) ? 0.5 : 1.0) * (kitchen::hearty(girl) ? kitchen::LESS_HURT : 1.0);
     girl.health(-std::clamp(static_cast<int>(std::lround(bruises)), 0, std::max(0, girl.health() - LEAST_HEALTH)));
-    if (result.Wounded && g_Game->league().use_blessing()) {
-        result.Wounded = false;
-        result.Blessed = true;
-    }
-    if (result.Wounded) {
-        result.Clinic = patients::takes(girl);
-        result.Infirmary = !result.Clinic && arena::infirmary_takes(girl);
-        result.WeeksOut = result.Clinic ? patients::WEEKS : result.Infirmary ? WOUND_WEEKS - 1 : g_Game->armory().use_salve(girl) ? kit::SALVE_WEEKS : WOUND_WEEKS;
-        girl.m_Gladiator.HealedWeek = this_week() + result.WeeksOut + 1;
-        if (girl.health() > WOUNDED_TO) girl.health(WOUNDED_TO - girl.health());
-        girl.add_temporary_trait(traits::BRUISES, result.WeeksOut);
-    }
+    if (result.Wounded) wound(girl, result);
+}
+
+void wound(sGirl& girl, sResult& result) {
+    constexpr int WOUNDED_TO = 30;
+    result.Wounded = !g_Game->league().use_blessing();
+    result.Blessed = !result.Wounded;
+    if (result.Blessed) return;
+    result.Clinic = patients::takes(girl);
+    result.Infirmary = !result.Clinic && arena::infirmary_takes(girl);
+    result.WeeksOut = result.Clinic ? patients::WEEKS : result.Infirmary ? WOUND_WEEKS - 1 : g_Game->armory().use_salve(girl) ? kit::SALVE_WEEKS : WOUND_WEEKS;
+    girl.m_Gladiator.HealedWeek = this_week() + result.WeeksOut + 1;
+    if (girl.health() > WOUNDED_TO) girl.health(WOUNDED_TO - girl.health());
+    girl.add_temporary_trait(traits::BRUISES, result.WeeksOut);
 }
 
 sResult fight(sGirl& girl, const sArenaOpponent& opponent, bool beast) {
@@ -646,7 +648,7 @@ using gladiators::style_id;
 
 void sGladiator::save(tinyxml2::XMLElement& girl) const {
     // most girls never see the arena
-    if (Style < 0 && Experience < 0 && Tactics == 0 && Opponent.Name.empty() && Kit.empty() && FreedomFrom < 0) return;
+    if (Style < 0 && Experience < 0 && Tactics == 0 && Opponent.Name.empty() && Kit.empty() && FreedomFrom < 0 && HealedWeek == 0) return;
     auto& element = PushNewElement(girl, "Gladiator");
     if (Style >= 0) element.SetAttribute("Style", style_id(Style));
     if (NewStyle >= 0) {

@@ -20,6 +20,7 @@
 #include "cCrafting.h"
 #include "ArenaKit.h"
 #include "IGame.h"
+#include "Stable.h"
 #include "TownDemand.h"
 #include "Outfits.h"
 #include "cGirls.h"
@@ -100,6 +101,14 @@ void GenericCraftingJob::DoCrafting(cGirlShift& shift) const {
     }
     // and then what a fighter of the arena waits for
     const auto kit = kit::work(shift.building(), girl, job(), points_remaining);
+    const auto gear = g_Game->stable().work(shift.building(), job(), points_remaining);
+    if (gear.Pieces > 0) {
+        shift.data().EventMessage << "\nShe worked for the racers of your arena and made:" << gear.Text << ".";
+    } else if (gear.Pay > 0) {
+        shift.data().EventMessage << "\nShe worked on an order for the racers of your arena.";
+    }
+    shift.data().Cost += gear.Cost;
+    shift.data().Wages += gear.Pay;
     if (kit.Pieces > 0) {
         shift.data().EventMessage << "\nShe worked for the fighters of your arena and made:" << kit.Text << ".";
     } else if (kit.Pay > 0) {

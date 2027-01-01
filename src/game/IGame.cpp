@@ -36,6 +36,8 @@
 #include "TownEvents.h"
 #include "Applicants.h"
 #include "League.h"
+#include "Races.h"
+#include "Stable.h"
 #include "ArenaKit.h"
 #include "Audience.h"
 #include "Family.h"
@@ -85,6 +87,8 @@ IGame::IGame() :
     m_TownEvents( std::make_unique<factions::cTownEvents>() ),
     m_Applicants( std::make_unique<applicants::cApplicants>() ),
     m_League( std::make_unique<league::cLeague>() ),
+    m_Races( std::make_unique<races::cRaces>() ),
+    m_Stable( std::make_unique<stable::cStable>() ),
     m_Armory( std::make_unique<kit::cArmory>() ),
     m_Household( std::make_unique<household::cHousehold>() ),
     m_Family( std::make_unique<family::cFamily>() ),
@@ -293,6 +297,16 @@ factions::cTownEvents& IGame::town_events()
 league::cLeague& IGame::league()
 {
     return *m_League;
+}
+
+stable::cStable& IGame::stable()
+{
+    return *m_Stable;
+}
+
+races::cRaces& IGame::races()
+{
+    return *m_Races;
 }
 
 kit::cArmory& IGame::armory()
