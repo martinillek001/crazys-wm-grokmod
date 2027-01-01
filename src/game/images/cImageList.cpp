@@ -79,6 +79,7 @@ namespace {
         split(split_types, image_types, [](char c ){ return c == ';'; });
         EImageStyle style = parse_image_style(GetDefaultedStringAttribute(entry, "Style", "Unknown"));
         for(auto&& type : split_types) {
+            if(type == "ponygirl") continue;    // removed from the game; an older pack may still list it beside others
             sImageSpec spec{get_image_id(type), part, pregnant, futa, tied};
             callback(sImageRecord{file, source, spec, style, parse_yesno(fallback)});
         }

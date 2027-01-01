@@ -39,6 +39,11 @@ What the shop asks for the things that come out of one point of work, before and
 * The texts of 24 items named other numbers than they had.
 * The game looked for a "Small pack of Cigarettes", which never existed.
 
+## The pony girls are gone
+The farm had an unfinished job for pony girls, with texts like "test message 1", which nobody could ever choose. The job is gone, and
+with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files
+load as before, and a pack of pictures that names the type beside others keeps the picture for the others.
+
 ## The arena and the town: the gangs and the city guard
 The last part of the eighth step of the new arena. All of it are standing orders, so nothing needs a click every week.
 * **Escort fighters**, a new order for your gangs, if you have an arena. They look after your best fighters, one for every five men, the

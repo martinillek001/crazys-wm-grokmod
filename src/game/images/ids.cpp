@@ -35,7 +35,7 @@ const std::array<const char*, (int)EImageBaseType::NUM_TYPES>& get_imgtype_names
             "shop", "craft", "dance", "dinner", "drinks",
             "birthhuman", "birthbeast",
             "refuse", "death", "profile", "portrait", "jail", "torture", "formal", "presented",
-            "brand", "puppygirl", "ponygirl", "catgirl"
+            "brand", "puppygirl", "catgirl"
     };
     return names;
 }

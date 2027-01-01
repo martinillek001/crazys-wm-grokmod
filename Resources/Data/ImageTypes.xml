@@ -588,13 +588,6 @@
         <Fallback>ecchi</Fallback>
         <Fallback>bunny</Fallback>
     </Type>
-    <Type Name="ponygirl">
-        <Display>Pony Girl</Display>
-        <Description>She is acting or looking like a pony.
-		</Description>
-        <Fallback>ecchi</Fallback>
-        <Fallback>bunny</Fallback>
-    </Type>
     <Type Name="catgirl">
         <Display>Cat Girl</Display>
         <Description>She is acting or looking like a cat.

@@ -317,6 +317,22 @@ TEST_CASE("remaining fixes: files and folders with accents are found, also on Wi
     fs::remove_all(top);
 }
 
+TEST_CASE("remaining fixes: a pack that still names the removed pony girls keeps the picture for its other types") {
+    const std::string folder = "ponygirl_pack_test";
+    test_game::sHeadlessGame game;
+    std::filesystem::create_directories(folder);
+    std::ofstream(folder + "/images.xml") << R"(<Images>
+        <Image File="a.png" Type="ponygirl;ecchi" Pregnant="no" Futa="no" TiedUp="no"/>
+        <Image File="b.png" Type="ponygirl" Pregnant="no" Futa="no" TiedUp="no"/>
+    </Images>)";
+    cImageLoader loader;
+    const cImageList& images = loader.lookup_files(folder);
+    std::filesystem::remove_all(folder);
+    std::vector<std::string> found;
+    for (const auto& image : images.iterate(EImageBaseType::ECCHI)) found.push_back(image.FileName);
+    CHECK(found == std::vector<std::string>{"a.png"});
+}
+
 TEST_CASE("remaining fixes: pictures of tentacles are known by the names of their files") {
     namespace fs = std::filesystem;
     test_game::sHeadlessGame game;

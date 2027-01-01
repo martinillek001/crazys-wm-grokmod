@@ -22,7 +22,6 @@ set(BUILDING_SRC
         src/clinic/Surgery.cpp
         src/farm/cFarm.cpp
         src/farm/FarmJobs.cpp
-        src/farm/WorkFarmPonyGirl.cpp
         src/house/cHouse.cpp
         src/house/House.cpp
         src/house/Training.cpp

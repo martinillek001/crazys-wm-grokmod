@@ -684,13 +684,6 @@ will be assigned the associated image type -->
         <TiedUp>no</TiedUp>
     </FileType>
     <FileType>
-        <Pattern>ponygirl.*</Pattern>
-        <Type>ponygirl</Type>
-        <Pregnant>no</Pregnant>
-        <Futa>no</Futa>
-        <TiedUp>no</TiedUp>
-    </FileType>
-    <FileType>
         <Pattern>catgirl.*</Pattern>
         <Type>catgirl</Type>
         <Pregnant>no</Pregnant>

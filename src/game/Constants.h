@@ -318,7 +318,6 @@ enum JOBS {
     JOB_SO_STRAIGHT,        //
     JOB_SO_BISEXUAL,        //
     JOB_SO_LESBIAN,            //
-    //JOB_PONYGIRL,            //        
 
     // Job School (stage 2a): each course teaches a trade and the two attributes that go with it
     JOB_HEADMISTRESS,       // matron of the school
@@ -580,7 +579,6 @@ const char* get_activity_descr(EActivity action);
 // When modifying Training types, search for "Change-Traning-Types"  :  found in >> Constants.h
 enum Training_Types{
     TRAINING_PUPPY = 0,
-    TRAINING_PONY,
     // TRAINING_GENERAL must be the last sction type
     TRAINING_GENERAL,
     NUM_TRAININGTYPES

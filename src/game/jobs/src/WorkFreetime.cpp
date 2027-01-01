@@ -1249,8 +1249,6 @@ void WorkFreetime(sGirl& girl, bool Day0Night1, cRng& rng)
                                 ss << "she seen a cat and chased it up a tree.";
                             }
                         }
-                    } else if (girl.get_training(TRAINING_PONY) >= 10) {
-                        ss << "";
                     }
                 }
 #endif
