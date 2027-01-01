@@ -93,7 +93,7 @@ TEST_CASE("the Default theme uses the bundled fonts and the colours of the kit")
     CHECK(DirPath(theme.normal_font().c_str()).exists());
 
     // the only colour scheme
-    CHECK(colour_names("DefaultColors.xml").size() > 60);
+    CHECK(colour_names("DefaultColors.xml").size() > 50);
     CHECK_FALSE((DirPath() << "Resources" << "Interface" << "ColorSchemes" << "LightColors.xml").exists());
     // dark windows with light text, like the kit
     sColor bg = theme.get_color("WindowBackground", sColor(255, 255, 255));

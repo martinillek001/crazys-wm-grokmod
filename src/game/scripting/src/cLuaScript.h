@@ -41,6 +41,8 @@ namespace scripting {
         /// Asks the player to choose between the given options. 'on_choice' receives the index of the option.
         virtual void ShowChoice(std::string question, std::vector<std::string> options,
                                 std::function<void(int)> on_choice) = 0;
+        /// The girl the script is about, or nullptr. Told before every message and choice.
+        virtual void SetGirl(const sGirl* girl) {}
     };
 
     /// Replaces the UI used by scripts, and returns the previous one. 'nullptr' selects the default (window manager).

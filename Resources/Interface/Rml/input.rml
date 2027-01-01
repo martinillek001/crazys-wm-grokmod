@@ -1,0 +1,25 @@
+<rml>
+<head>
+<title>Input</title>
+<link type="text/rcss" href="kit.rcss"/>
+<style>
+body { background-color: #14111A82; display: flex; align-items: center; justify-content: center; }
+#box { position: relative; width: 540dp; box-sizing: border-box; padding: 28dp; }
+#words { font-size: 19dp; line-height: 1.45; white-space: pre-line; max-height: 50vh; overflow-y: auto; }
+#line { margin-top: 18dp; }
+#field { width: 100%; }
+#answers { display: flex; align-items: center; justify-content: flex-end; margin-top: 26dp; }
+#answers button { margin-left: 12dp; }
+</style>
+</head>
+<body data-model="dialog">
+<div id="box" class="card"><div class="shadow"/>
+  <div id="words">{{text}}</div>
+  <div id="line" data-if="has_field"><input id="field" type="text" maxlength="120" data-value="value" data-event-focus="mark(0)"/></div>
+  <div id="answers">
+    <button id="cancel" class="secondary" data-event-click="cancel()"><span class="key">Esc</span>Cancel<div class="ring" data-if="marked == 1"/></button>
+    <button id="ok" data-class-primary="!danger" data-class-danger="danger" data-event-click="answer(0)">{{yes}}<div class="ring" data-if="marked == 2"/></button>
+  </div>
+</div>
+</body>
+</rml>

@@ -11,7 +11,7 @@ SDL_TTF=3.2.2
 PREFIX=${PREFIX:-/usr/local}
 
 apt-get install -y build-essential cmake curl pkg-config libboost-all-dev \
-    libavformat-dev libswscale-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev
+    libavformat-dev libswscale-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev libfreetype-dev
 
 if apt-get install -y libsdl3-dev libsdl3-image-dev libsdl3-ttf-dev; then
     exit 0
@@ -21,7 +21,7 @@ echo "This distribution has no SDL3 packages, building SDL3 from source"
 # what SDL needs to open windows (X11 and Wayland), and what SDL_ttf needs for the fonts
 apt-get install -y libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
     libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev libgles2-mesa-dev \
-    libdbus-1-dev libibus-1.0-dev libudev-dev libasound2-dev libpulse-dev libfreetype-dev libharfbuzz-dev
+    libdbus-1-dev libibus-1.0-dev libudev-dev libasound2-dev libpulse-dev libharfbuzz-dev
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

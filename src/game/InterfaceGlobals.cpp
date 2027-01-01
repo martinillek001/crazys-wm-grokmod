@@ -25,7 +25,6 @@
 #include "screens/cScreenMainMenu.h"
 #include "screens/cScreenLoadGame.hpp"
 #include "screens/cScreenBrothelManagement.h"
-#include "widgets/cScreenGetInput.h"
 #include "screens/cScreenGameConfig.h"
 #include <tinyxml2.h>
 #include "CLog.h"
@@ -35,8 +34,6 @@
 #include "screens/ScreenBase.h"
 #include "screens/cHud.h"
 #include "screens/cScreenTown.h"
-
-cScreenGetInput*          g_GetInput          = nullptr;
 
 template<class T, class... Args>
 T* load_window(const char* name, bool nonav /* = false*/, Args&&... args);
@@ -62,8 +59,7 @@ void load_window_easy(bool nonav)
 namespace {
     /// Game screens get the HUD bar; dialogs and the game rules of a new game do not.
     bool shows_hud(const char* name) {
-        std::string n = name;
-        return n != "GetInput" && n != "GameSetup";
+        return std::string(name) != "GameSetup";
     }
 }
 
@@ -90,7 +86,6 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<cTransferGirlsBase>(false);
     load_window_easy<cTurnSummaryBase>(false);
     load_window_easy<screens::cGalleryScreenBase>(false);
-    g_GetInput = load_window<cScreenGetInput>("GetInput");
 
     load_window<CBuildingManagementScreenDispatch>("Girl Management");
     load_window<CBuildingScreenDispatch>("Building Management");

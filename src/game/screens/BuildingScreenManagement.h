@@ -38,6 +38,7 @@ public:
     ~IBuildingScreenManagement() override;
 
     void process() override;
+    bool ShowsGirl(const sGirl& girl) override { return selected_girl == &girl; }
 
     // for tests
     cJobPicker& job_picker() { return *m_JobPicker; }

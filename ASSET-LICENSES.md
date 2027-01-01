@@ -26,6 +26,12 @@ part of the game or of this repository's releases; the game has only the renders
 | Cinzel, a typeface | `Resources/Fonts/Cinzel-*.ttf` | SIL Open Font License 1.1 (`Resources/Fonts/Cinzel-OFL.txt`) |
 | Inter, a typeface | `Resources/Fonts/Inter-*.ttf` | SIL Open Font License 1.1 (`Resources/Fonts/Inter-OFL.txt`) |
 
+## Libraries in the game
+
+The dialog windows are drawn by RmlUi 6.3 (MIT, `deps/RmlUi/LICENSE.txt`). Portions of the Windows version are copyright
+© 2024 The FreeType Project (<https://freetype.org>), all rights reserved (FreeType License, `deps/freetype/FTL.TXT`). The
+Windows package has both licences in its folder `Licenses`.
+
 ## Tools
 
 These made the pictures; nothing of theirs is in the files: Blender 4.5 (GPL), Python with Pillow (MIT-CMU) and NumPy

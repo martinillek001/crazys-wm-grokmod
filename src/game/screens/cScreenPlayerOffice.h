@@ -54,6 +54,7 @@ public:
     void OnKeyPress(sKeyPress keysym) override;
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
     void ShowVisitor(const sGirl* girl) override;
+    bool ShowsGirl(const sGirl& girl) override { return m_Visitor == &girl; }
 
     /// Reads the game again.
     void refresh();
@@ -102,4 +103,6 @@ private:
     std::unique_ptr<cOfficeView> m_View;
     std::vector<long long> m_Signature;
     bool m_ClickOnWidget = false;
+private:
+    const sGirl* m_Visitor = nullptr;   // whose picture is shown; only for comparing
 };

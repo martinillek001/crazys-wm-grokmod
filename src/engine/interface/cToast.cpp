@@ -273,16 +273,22 @@ const cToastView::sPrepared& cToastView::prepare(const sToast& toast) {
     return m_Cache.back();
 }
 
-std::vector<SDL_Rect> cToastView::Layout(const std::vector<sToast>& toasts) {
+std::vector<SDL_Rect> cToastView::Layout(const std::vector<sToast>& toasts, bool at_top) {
     std::vector<int> heights;
     heights.reserve(toasts.size());
     for (auto& toast : toasts) heights.push_back(prepare(toast).height);
-    return layout_toasts(heights, m_Theme->ui_px(WIDTH), m_Theme->ui_px(GAP), m_Theme->ui_px(MARGIN),
-                         m_GFX->GetWidth(), m_GFX->GetHeight());
+    auto rects = layout_toasts(heights, m_Theme->ui_px(WIDTH), m_Theme->ui_px(GAP), m_Theme->ui_px(MARGIN),
+                               m_GFX->GetWidth(), m_GFX->GetHeight());
+    if (at_top && !rects.empty()) {
+        int top = rects.front().y;
+        for (auto& rect : rects) top = std::min(top, rect.y);
+        for (auto& rect : rects) rect.y += m_Theme->hud_height() + m_Theme->ui_px(MARGIN) - top;
+    }
+    return rects;
 }
 
-std::vector<SDL_Rect> cToastView::Draw(const std::vector<sToast>& toasts) {
-    auto rects = Layout(toasts);
+std::vector<SDL_Rect> cToastView::Draw(const std::vector<sToast>& toasts, bool at_top) {
+    auto rects = Layout(toasts, at_top);
     const float scale = m_Theme->ui_scale();
     const cNineSlice& shadow = m_Kit->get("shadow_e1_r8");
     const int icon_size = m_Theme->ui_px(ICON_SIZE);

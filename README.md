@@ -15,8 +15,8 @@ Automatically exported from code.google.com/p/crazys-wm-mod
 # Outline
 This repository contains the following subdirectories:
 * src - Source code for the game
-* deps - Dependencies that are included in this repository. These are lua and tinyxml, 
-and precompiled versions of SDL for windows
+* deps - Dependencies that are included in this repository. These are lua, tinyxml and RmlUi,
+and precompiled versions of SDL and FreeType for windows
 * cmake - CMake helper scripts to find dependency libraries
 * Resources - Images, data files, etc
 * Docs&Tools - Other useful stuff, such as an editor for scripts, 
@@ -27,8 +27,8 @@ interface xml generator, old change logs
 # Building
 ## Linux
 WM comes with a CMake build file that should make building relatively easy on linux.
-The game needs SDL3, SDL3_image and SDL3_ttf, boost, FFmpeg and libwebp. On Debian and Ubuntu, `deps.sh` installs all
-of them:
+The game needs SDL3, SDL3_image and SDL3_ttf, boost, FFmpeg, libwebp and FreeType. On Debian and Ubuntu, `deps.sh`
+installs all of them:
 ```sh
 sudo ./deps.sh
 ```
@@ -72,7 +72,7 @@ up may be a bit more work.
 ### MingW
 You need to install MingW and CMake and ensure that the executables are in your `PATH`.
 The SDL dependencies are already bundled in the repository (64-bit only: SDL 3.4.22,
-SDL_image 3.4.10 and SDL_ttf 3.2.2, see `deps/`), and should be automatically
+SDL_image 3.4.10, SDL_ttf 3.2.2 and FreeType 2.13.3, see `deps/`), and should be automatically
 selected by CMake, but [boost](https://www.boost.org) needs to be downloaded manually.
 The easiest way is to simply place the boost headers in your compilers `include` directory,
 you do not need to build boost yourself, WM only uses the header files.

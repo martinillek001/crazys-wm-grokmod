@@ -1202,19 +1202,23 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             refresh();
             return;
         case ACT_DEPOSIT:
-            input_integer([this](int amount) { deposit(amount); }, std::max(0, (int)g_Game->gold().ival()));
+            input_integer([this](int amount) { deposit(amount); }, std::max(0, (int)g_Game->gold().ival()),
+                          "How much gold do you take to the bank?");
             return;
         case ACT_WITHDRAW:
-            input_integer([this](int amount) { withdraw(amount); }, (int)g_Game->GetBankMoney());
+            input_integer([this](int amount) { withdraw(amount); }, (int)g_Game->GetBankMoney(),
+                          "How much gold do you take out of the bank?");
             return;
         case ACT_BORROW:
-            input_integer([this](int amount) { borrow(amount); }, (int)g_Game->moneylender().limit());
+            input_integer([this](int amount) { borrow(amount); }, (int)g_Game->moneylender().limit(),
+                          "How much gold do you borrow? The moneylender lends you up to " + with_thousands(g_Game->moneylender().limit()) + " gold.");
             return;
         case ACT_REPAY: {
             const auto& lender = g_Game->moneylender();
             const long owed = lender.Debt;
             input_integer([this](int amount) { repay(amount); },
-                          (int)std::max(0L, std::min<long>(owed, g_Game->gold().ival())));
+                          (int)std::max(0L, std::min<long>(owed, g_Game->gold().ival())),
+                          "How much gold do you pay back? You owe " + with_thousands(owed) + " gold.");
             return;
         }
         case ACT_GIVE_SLAVES:
@@ -1237,7 +1241,7 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             input_integer([this](int amount) {
                 if (amount >= 0) g_Game->SetBribeRate(amount);
                 m_Map->Refresh();
-            }, g_Game->GetBribeRate());
+            }, g_Game->GetBribeRate(), "How much gold do you pay the town's officials every week?");
             return;
         case ACT_STOP_BRIBES:
             g_Game->SetBribeRate(0);
@@ -1247,7 +1251,7 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             input_integer([this](int amount) {
                 if (amount >= 0) g_Game->factions().guard_bribe(amount);
                 m_Map->Refresh();
-            }, g_Game->factions().guard_bribe());
+            }, g_Game->factions().guard_bribe(), "How much gold do you pay the town guard every week?");
             return;
         case ACT_STOP_GUARD_BRIBE:
             g_Game->factions().guard_bribe(0);

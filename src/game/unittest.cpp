@@ -6,8 +6,6 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
 
-class cScreenGetInput;
-
 // define the global variables that are currently expected by the engine code
 CLog g_LogFile;
 cConfig cfg = cConfig::load();

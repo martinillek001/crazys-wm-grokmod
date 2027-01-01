@@ -1,3 +1,0 @@
-<Screen>
-    <Window Name="Message Box"  XPos="241"      YPos="375"      Width="525"     Height="225"    Border="1"  FontSize="16"   Scale="true"  />
-</Screen>

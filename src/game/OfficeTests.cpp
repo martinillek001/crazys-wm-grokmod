@@ -47,6 +47,10 @@
 #include "Residence.h"
 #include "widgets/cCheckBox.h"
 #include "widgets/IListBox.h"
+#include "widgets/cDialog.h"
+#include "scripting/src/cLuaScript.h"
+#include "scripting/sLuaParameter.h"
+#include <fstream>
 
 extern std::unique_ptr<IGame> g_Game;
 extern cRng g_Dice;
@@ -1027,5 +1031,51 @@ TEST_CASE("the guests of the house on the screens: the office lists them, the pl
     CHECK(feasts.later().Guests == feasts::EGuests::NOBILITY);
     ui.click(button);
     ui.save("feasts_later" + width);
+  }
+}
+
+TEST_CASE("the story of a girl has her portrait in the dialog, unless the screen shows her already") {
+  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    sOfficeUi ui(size.first, size.second);
+    if (!ui.ok) return;
+    const std::string width = "_" + std::to_string(size.first);
+    auto girl = make_girl("Arwen", "Undomiel");
+    const std::string file = "dialog_portrait_test.lua";
+    std::ofstream(file) << R"LUA(
+        function Story(girl)
+            if wm.Dialog("Arwen: \"You wanted to see me?\"") then coroutine.yield() end
+            if wm.Dialog("She sits down on the edge of your desk and looks at the letter in your hand. \"Is that from the city hall? They have asked about me twice this week.\"") then coroutine.yield() end
+            wm.ChoiceBox("How do you answer?", "Give her the letter.", "Burn the letter, and pay her for her trouble. (200 gold)", "Send her back to work.")
+            return coroutine.yield()
+        end
+    )LUA";
+    scripting::cLuaScript script;
+    script.LoadSource(file);
+    std::remove(file.c_str());
+    int answer = -1;
+    auto run = [&] {
+        script.RunAsync("Story", {scripting::sLuaParameter(*girl)}, [&](scripting::sScriptValue v) { answer = 1; });
+    };
+    run();
+    REQUIRE(window_manager().GetDialog());
+    CHECK(window_manager().GetDialog()->content().picture.name == "Arwen Undomiel");
+    REQUIRE_FALSE(window_manager().GetDialog()->content().picture.file.empty());
+    CHECK(window_manager().GetDialog()->Find("#picture").size() == 1);
+    ui.press(SDLK_RETURN);
+    window_manager().UpdateCurrent();
+    ui.save("story_message" + width);
+    ui.press(SDLK_RETURN);
+    window_manager().UpdateCurrent();
+    ui.save("story_choice" + width);
+    ui.press(SDLK_3);
+    CHECK(answer == 1);
+
+    // as the audiences do
+    ui.back_to_office();
+    ui.screen->ShowVisitor(girl.get());
+    run();
+    CHECK(window_manager().GetDialog()->content().picture.file.empty());
+    ui.save("story_visitor" + width);
+    window_manager().PopAll();
   }
 }

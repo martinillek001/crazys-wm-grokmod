@@ -146,6 +146,12 @@ Screens and pictures:
 * [ ] 3 to 11 windows after a week. Count them again after N10
 * [ ] The window of a patron came before the others (`Patrons.cpp` has not changed since)
 * [ ] Cut off columns in tables, and old screens that look empty next to the new ones
+* [ ] Interactions with a girl need a way back (Martin, 1 January). "Interact" has to be carried through once it is
+  clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have
+  no Cancel, and neither may some of the scripts behind them. Cancel before anything has happened must not cost the
+  interaction, which `IGame::TalkToGirl` takes at the start; Esc should do the same
+* [ ] A new design for the interactions and the dialog windows (Martin, 1 January): the windows of RmlUi work, but their
+  look needs more work. Make a design first and show it to Martin. Belongs to the stage that moves the old screens to RmlUi
 * [ ] The same picture for several girls, and texts that repeat
 
 Never tested by the analysis:

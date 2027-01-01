@@ -180,14 +180,14 @@ void cScreenGameConfig::set_ids() {
                 break;
             case 1:
                 input_integer([this, setting](int c){ m_Settings.set_value(setting->tag, c); init(true); },
-                        m_Settings.get_integer(setting->tag));
+                        m_Settings.get_integer(setting->tag), setting->name);
                 break;
             case 2:
             {
                 input_string([this, setting](const std::string& v){
                     float val = std::strtof(v.c_str(), nullptr);
                     m_Settings.set_value(setting->tag, val);
-                    init(true); }, std::to_string(m_Settings.get_float(setting->tag)));
+                    init(true); }, std::to_string(m_Settings.get_float(setting->tag)), setting->name);
                 break;
             }case 3:
             {
@@ -195,7 +195,8 @@ void cScreenGameConfig::set_ids() {
                     float val = std::strtof(v.c_str(), nullptr);
                     val /= 100.f;
                     m_Settings.set_value(setting->tag, sPercent(val));
-                    init(true); }, std::to_string(100.f * float(m_Settings.get_percent(setting->tag))));
+                    init(true); }, std::to_string(100.f * float(m_Settings.get_percent(setting->tag))),
+                    std::string(setting->name) + ", in percent");
                 break;
             }
             case 4:
@@ -211,7 +212,8 @@ void cScreenGameConfig::set_ids() {
                                      init(true);
                                  });
                 } else {
-                    input_string([this, setting](std::string v){ m_Settings.set_value(setting->tag, std::move(v)); init(true); });
+                    input_string([this, setting](std::string v){ m_Settings.set_value(setting->tag, std::move(v)); init(true); },
+                                 {}, setting->name);
                 }
                 break;
         }

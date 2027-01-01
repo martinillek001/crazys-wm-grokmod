@@ -32,6 +32,7 @@
 #include "widgets/cTextItem.h"
 #include "widgets/cImageItem.h"
 #include "widgets/cScrollBar.h"
+#include "widgets/cDialog.h"
 #include "interface/CGraphics.h"
 #include "interface/sColor.h"
 #include <algorithm>
@@ -647,14 +648,14 @@ void cInterfaceWindow::pop_to_window(const std::string& target) const
     window_manager().PopToWindow(target);
 }
 
-void cInterfaceWindow::input_integer(std::function<void(int)> callback, int def_value)
+void cInterfaceWindow::input_integer(std::function<void(int)> callback, int def_value, std::string prompt)
 {
-    window_manager().InputInteger(std::move(callback), def_value);
+    window_manager().InputInteger(std::move(callback), def_value, std::move(prompt));
 }
 
-void cInterfaceWindow::input_confirm(std::function<void()> callback)
+void cInterfaceWindow::input_confirm(std::function<void()> callback, std::string question, std::string yes, bool danger)
 {
-    window_manager().InputConfirm(std::move(callback));
+    window_manager().InputConfirm(std::move(callback), std::move(question), std::move(yes), danger);
 }
 
 void cInterfaceWindow::input_string(std::function<void(const std::string&)> callback, std::string def_value, std::string prompt)
@@ -832,16 +833,28 @@ void cModalWindow::process() {
 
 void cModalWindow::Draw(const CGraphics& gfx)
 {
-    if(!m_Widgets.empty())
-        m_Widgets.front()->Draw(gfx);
+    // one that was just answered is still there, but the next one is shown at once
+    if(auto top = GetTop()) top->Draw(gfx);
+}
+
+cUIWidget* cModalWindow::GetTop() const
+{
+    for(auto& widget : m_Widgets) if(!widget->IsDisabled()) return widget.get();
+    return nullptr;
+}
+
+bool cModalWindow::Contains(const cUIWidget& widget) const
+{
+    return std::any_of(m_Widgets.begin(), m_Widgets.end(), [&](auto& w) { return w.get() == &widget; });
 }
 
 void cModalWindow::on_top(const std::function<bool(cUIWidget&)>& handle)
 {
-    if(m_Widgets.empty()) return;
+    auto top = GetTop();
+    if(!top) return;
     try {
         // what it does may open another dialog here; the widget itself stays where it is
-        if(handle(*m_Widgets.front())) MarkKeyHandled();
+        if(handle(*top)) MarkKeyHandled();
     } catch (std::exception& exception) {
         g_LogFile.error("interface", "Error in a dialog: ", exception.what());
         push_error(exception.what());
@@ -861,6 +874,22 @@ void cModalWindow::MouseWheel(int x, int y, bool down)
 void cModalWindow::OnKeyPress(sKeyPress keysym)
 {
     on_top([&](cUIWidget& widget) { return HandleKeyCallback(keysym) || widget.OnKeyPress(keysym); });
+}
+
+void cModalWindow::UpdateWindow(int x, int y)
+{
+    on_top([&](cUIWidget& widget) { widget.OnMouseMove(x, y); return false; });
+}
+
+void cModalWindow::TextInput(const char* text)
+{
+    on_top([&](cUIWidget& widget) { widget.OnTextInput(text); return false; });
+}
+
+bool cModalWindow::OnTabKey(bool backwards)
+{
+    auto dialog = dynamic_cast<cDialog*>(GetTop());
+    return dialog && dialog->OnTab(backwards);
 }
 
 cModalWindow::cModalWindow() : cInterfaceWindow("ModalWindow") {

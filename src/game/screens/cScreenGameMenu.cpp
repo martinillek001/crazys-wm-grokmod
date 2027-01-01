@@ -29,7 +29,7 @@ void cScreenGameMenu::setup_callbacks()
     SetButtonCallback(m_QuitBtn_id, [this]() {
         input_confirm([this]() {
             pop_to_window("Main Menu");
-        });
+        }, "Leave this game and go to the main menu? What you did since the last save is lost.", "Leave", true);
     });
 
     SetButtonCallback(m_SaveBtn_id, [this]() {
@@ -52,13 +52,15 @@ void cScreenGameMenu::setup_callbacks()
                          {"No, keep it", "Yes, replace it"}, [this, name](int answer) {
                 if (answer == 1) save_as(name);
             });
-        }, current, "Name of the save");
+        }, current, "Under which name do you save the game?");
     });
 }
 
 void cScreenGameMenu::save_as(const std::string& name)
 {
     const bool saved = SaveGameAs(name);
+    // the question whether to replace a saved game is still open above the menu
+    pop_to_window(this->name());
     pop_window();
     if (saved) push_notice("Game saved as '" + g_Game->save_name() + "'", COLOR_POSITIVE);
 }
