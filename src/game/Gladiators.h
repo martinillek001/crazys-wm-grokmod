@@ -228,6 +228,9 @@ namespace gladiators {
     void learn(sGirl& girl, bool won, double lead, double part = 1.0);
     /// Her bruises and maybe a wound, by `result.Won`; says in the result whether she is wounded.
     void suffer(sGirl& girl, sResult& result);
+    /// She has got a wound in the arena: the blessing, the clinic, the infirmary and the salve help her, or she is out for
+    /// WOUND_WEEKS weeks.
+    void wound(sGirl& girl, sResult& result);
     bool wounded(const sGirl& girl);
     int weeks_wounded(const sGirl& girl);
     /// Whether she stands on the stage of a theatre this week, so she does not fight.

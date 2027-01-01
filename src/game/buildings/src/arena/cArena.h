@@ -28,6 +28,7 @@
 #include "buildings/cBuilding.h"
 
 struct sGirlShiftData;
+namespace races { struct sResult; }
 
 // defines a single arena
 class sArena : public cBuilding
@@ -56,6 +57,11 @@ public:
     /// she is paid at the end of the shift, when all fights are known (see share) and the announcer has done her work.
     /// `league`: of the fight, league::NUM_LEAGUES for one against a beast. `rivals`: the two are rivals (League.h).
     void record_fight(sGirlShiftData& shift, int spectators, int gold, int league, bool rivals = false);
+    /// A girl raced, and a crowd of her own day would pay `gold` for it. The crowd of the day pays by the same rule as the
+    /// one of the night, and on its own.
+    void record_race(sGirlShiftData& shift, const races::sResult& result, double gold);
+    /// What the horses and the chariot of a race cost.
+    void rent_horses();
     /// The announcer has worked as well as this. Only the best one of a night counts.
     void record_announcer(double performance) { m_Announcer = std::max(m_Announcer, performance); }
 
@@ -80,6 +86,15 @@ private:
         bool Rivals = false;
         double Style = 1;               ///< what the crowd adds or takes for her style
     };
+    struct sRaceOfDay {
+        sGirlShiftData* Shift = nullptr;
+        int League = 0, Heat = 0, Place = 0;
+        double Gold = 0;
+    };
+    /// Pays for the races of the day and tells in a sentence how each racer did.
+    void end_races();
+
+    std::vector<sRaceOfDay> m_Races;    ///< of the running shift
     std::vector<sFight> m_Fights;       ///< of the running shift
     double m_Announcer = 0;             ///< of the running shift
     arena::sBusiness m_Business;

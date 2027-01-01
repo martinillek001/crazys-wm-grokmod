@@ -27,6 +27,9 @@ namespace league { struct sFighter; }
  * leagues and the qualification, the ranking of the year, the last big tournament and the hall of fame. Nothing has to be
  * done here, but the player can end the career of a great fighter, make peace between two rivals, and win over or buy the
  * women of others (Transfers.h).
+ *
+ * The switch at the top shows the chariot races of the day (Races.h) in the same way; that part is in
+ * cScreenLeagueRaces.cpp. There he can choose how his racers drive.
  */
 class cScreenLeague : public screens::cLeagueScreenBase
 {
@@ -51,6 +54,19 @@ private:
     void make_peace();
     void tell(const std::string& text, bool good);  ///< shows what came of it
 
+    // ----- the races
+    void setup_race_callbacks();
+    void set_races(bool races);     ///< switches between the fights and the races
+    void init_races();
+    void update_race_season();
+    void update_own_racers();
+    void update_race_table();
+    void update_racer();
+    void choose_way();
+    void choose_effort();
+
+    bool m_Races = false;
+    int m_Racer = 0;            ///< her ID in the races
     int m_Tab = 0;
     int m_Woman = 0;            ///< her ID in the league
 };

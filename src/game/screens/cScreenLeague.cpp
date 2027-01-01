@@ -88,10 +88,16 @@ void cScreenLeague::setup_callbacks() {
         m_Woman = id;
         update_woman();
     });
+    setup_race_callbacks();
 }
 
 void cScreenLeague::init(bool back) {
     Focused();
+    set_races(m_Races);
+    if (m_Races) {
+        init_races();
+        return;
+    }
     auto& league = g_Game->league();
     league.sign_up();
     if (!league.find(m_Woman)) m_Woman = 0;
@@ -116,6 +122,13 @@ void cScreenLeague::show(int tab) {
     m_Tab = tab;
     const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id, m_FameBtn_id};
     for (int i = 0; i < NUM_TABS; ++i) DisableWidget(buttons[i], i == tab);
+    if (m_Races) {
+        HideWidget(m_RaceList_id, tab >= TOURNAMENT);
+        HideWidget(m_BigRaceList_id, tab != TOURNAMENT);
+        update_race_table();
+        update_racer();
+        return;
+    }
     HideWidget(m_TableList_id, tab >= TOURNAMENT);
     HideWidget(m_FameList_id, tab != FAME);
     HideWidget(m_CupList_id, tab != TOURNAMENT);

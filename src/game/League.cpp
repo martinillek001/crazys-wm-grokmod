@@ -34,6 +34,7 @@
 #include "Factions.h"
 #include "IGame.h"
 #include "Patrons.h"
+#include "Races.h"
 #include "Stamina.h"
 #include "cGold.h"
 #include "buildings/cBuilding.h"
@@ -512,7 +513,7 @@ void cLeague::rivals_enter(bool first) {
             sGirl* girl = rival->m_Girls.get_girl(i);
             if (!girl || girl->is_dead()) continue;
             if (get(*girl)) ++fighting;
-            else others.push_back(girl);
+            else if (!g_Game->races().find(*girl)) others.push_back(girl);
         }
         auto skills = [](const sGirl* girl) { return gladiators::skills(*girl, gladiators::style(*girl)); };
         std::stable_sort(others.begin(), others.end(), [&](auto* a, auto* b) { return skills(a) > skills(b); });
@@ -1096,9 +1097,9 @@ bool cLeague::use_blessing() {
     return true;
 }
 
-void cLeague::thank(int organiser, sGirl& champion) {
+void cLeague::thank(int organiser, sGirl& champion, const std::string& won) {
     auto& factions = g_Game->factions();
-    std::string text = champion.FullName() + " has won the big tournament of the arena! ";
+    std::string text = champion.FullName() + " has won " + won + " of the arena! ";
     switch (organiser) {
         case CITY_HALL:
             factions.change(factions::EFaction::CITY_HALL, FAVOUR, "the tournament of the arena");

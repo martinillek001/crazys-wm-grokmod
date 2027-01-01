@@ -339,8 +339,9 @@ namespace league {
         int licence_discount() const { return m_LicenceDiscount; }  ///< percent
         void licence_bought() { m_LicenceDiscount = 0; }
         int blessings() const { return m_Blessings; }
+        /// The organiser thanks the owner of the winner of the big tournament or of the big race (Races.h).
+        void thank(int organiser, sGirl& champion, const std::string& won = "the big tournament");
         bool use_blessing();                            ///< a wound heals at once
-        void thank(int organiser, sGirl& champion);
         /// How the player's winner of the tournament goes through the town (Parade.h).
         parade::sParade& parade() { return m_Parade; }
 
