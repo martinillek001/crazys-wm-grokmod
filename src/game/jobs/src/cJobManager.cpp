@@ -136,10 +136,6 @@ void cJobManager::setup(const std::function<void(std::string)>& callback)
     // - House
     JobFilters[JOBFILTER_HOUSE] = sJobFilter{"PlayerHouse", "Player House", "These are jobs your girls can do at your house."};
     register_filter(JOBFILTER_HOUSE, JOB_HEADGIRL, JOB_CLEANHOUSE, {JOB_RESTING});
-    //JobData[JOB_PONYGIRL].name = ("Pony Girl");
-    //JobData[JOB_PONYGIRL].brief = "PGil";
-    //JobData[JOB_PONYGIRL].description = ("She will be trained to become a pony girl.");
-    //JobFunc[JOB_PONYGIRL] = &WorkFarmPonyGirl;
 
     JobFilters[JOBFILTER_HOUSETTRAINING] = sJobFilter{"HouseTraining", "Sex Training", "Training the girl in sexual matters."};
 
@@ -396,11 +392,6 @@ bool cJobManager::HandleSpecialJobs(sGirl& Girl, JOBS JobID, JOBS OldJobID, bool
         if (Girl.has_active_trait(traits::STRAIGHT))/*      */    g_Game->notify("She is already Straight.", COLOR_WARNING);
         else /*                                 */    Girl.m_DayJob = Girl.m_NightJob = JOB_SO_STRAIGHT;
     }
-//    else if (JobID == JOB_PONYGIRL)
-//    {
-//        if (Girl.is_slave())    Girl.m_NightJob = Girl.m_DayJob = JOB_PONYGIRL;
-//        else                    g_Game->notify(("Only slaves can take this training."), COLOR_WARNING);
-//    }
     // Special Farm Jobs
     else if (JobID == JOB_FARMMANGER)
     {

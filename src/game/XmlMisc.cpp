@@ -23,7 +23,7 @@
 const char* trainingTypeNames[] =
 {
     // When modifying Training types, search for "Change-Traning-Types"  :  found in > XmlMisc.cpp
-    "PUPPY", "PONY", "GENERAL"
+    "PUPPY", "GENERAL"
 };
 
 /*

@@ -59,7 +59,6 @@ const char *sGirl::children_type_names[] =
 //  When modifying Training types, search for "Change-Traning-Types"  :  found in >> cGirls.cpp > training_jobs[]
 const char *sGirl::training_jobs[] = {
         "puppy training",
-        "pony training",
         "general training"
 };
 

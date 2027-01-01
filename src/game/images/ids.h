@@ -147,7 +147,6 @@ enum class EImageBaseType {
     PRESENTED,                      // used for Slave Market
     BRAND,                          // getting branded
     PUPPYGIRL,                      // acting or looking like a puppy
-    PONYGIRL,                       // acting or looking like a pony
     CATGIRL,                        // acting or looking like a cat
 
     NUM_TYPES

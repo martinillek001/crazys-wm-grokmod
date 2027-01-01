@@ -43,7 +43,7 @@ def base_from_tag(tag: str, participants: str):
 # "foot*.", "bed*.", "farm*.", "herd*.", "cook*.", "craft*.", "swim*.", "bath*.",
 # "nurse*.", "formal*.", "shop*.", "magic*.", "sign*.", "presented*.", "dom*.",
 # "deep*.", "eatout*.", "dildo*.", "sub*.", "strapon*.", "les69ing*.", "lick*.", "balls*.",
-# "cowgirl*.", "revcowgirl*.", "sexdoggy*.", "jail*.", "puppygirl*.", "ponygirl*.", "catgirl*.",
+# "cowgirl*.", "revcowgirl*.", "sexdoggy*.", "jail*.", "puppygirl*.", "catgirl*.",
 # "brand*.", "rape*.", "beastrape*.", "birthhuman*.", "birthmultiplehuman*.", "birthbeast*.",
 #     "impregsex*.", "impreggroup*.", "impregbdsm*.", "impregbeast*.",
 #     "virginsex*.", "virgingroup*.", "virginbdsm*.", "virginbeast*.",
