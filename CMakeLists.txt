@@ -31,9 +31,9 @@ endif()
 
 set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 find_package(Boost REQUIRED)
-find_package(SDL2 REQUIRED)
-find_package(SDL2Image REQUIRED)
-find_package(SDL2TTF REQUIRED)
+find_package(SDL3 REQUIRED)
+find_package(SDL3_image REQUIRED)
+find_package(SDL3_ttf REQUIRED)
 find_package(FFMPEG REQUIRED)
 
 include(Doxygen)

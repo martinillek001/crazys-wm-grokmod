@@ -10,7 +10,8 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "Factions.h"
@@ -76,8 +77,8 @@ namespace {
             house->set_name("Your House");
             if (reports) add_reports();
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -165,8 +166,8 @@ namespace {
         void click(int x, int y) { down(x, y); up(x, y); }
         void click(const SDL_Rect& r) { REQUIRE(r.w > 0); click(r.x + r.w / 2, r.y + r.h / 2); }
         void click(cUIWidget* w) { REQUIRE(w); click(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}); }
-        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+        void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
         }
@@ -178,10 +179,9 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, 1920, 1080, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         CGraphics gfx;
@@ -275,10 +275,10 @@ TEST_CASE("the week summary filters") {
         CHECK(ui.visible().size() == 7);
     }
     SUBCASE("I shows only what is important") {
-        ui.press(SDLK_i);
+        ui.press(SDLK_I);
         CHECK(feed.filter() == sFeedFilter::important_only());
         CHECK(ui.visible().size() == 3);
-        ui.press(SDLK_i);
+        ui.press(SDLK_I);
         CHECK(ui.visible().size() == 7);
     }
     SUBCASE("a click on a building shows its reports and girls") {
@@ -292,12 +292,12 @@ TEST_CASE("the week summary filters") {
     }
     SUBCASE("Q and E step through the filters") {
         CHECK(feed.filter() == sFeedFilter::all());
-        ui.press(SDLK_q);
+        ui.press(SDLK_Q);
         CHECK(feed.filter() == sFeedFilter::important_only());
-        ui.press(SDLK_q);
+        ui.press(SDLK_Q);
         CHECK(feed.filter() == sFeedFilter::important_only());
-        ui.press(SDLK_e);
-        ui.press(SDLK_e);
+        ui.press(SDLK_E);
+        ui.press(SDLK_E);
         CHECK(feed.filter() == sFeedFilter::kind(EFeedKind::BUILDING));
     }
     SUBCASE("a filter without entries says so") {
@@ -318,7 +318,7 @@ TEST_CASE("the week summary keys move through the entries and reports") {
     cSummaryFeed& feed = ui.feed();
     REQUIRE(ui.selected() == "Ivy Thorne");
 
-    ui.press(SDLK_s);
+    ui.press(SDLK_S);
     std::string second = ui.selected();
     CHECK(second != "Ivy Thorne");
     ui.press(SDLK_UP);
@@ -328,9 +328,9 @@ TEST_CASE("the week summary keys move through the entries and reports") {
 
     // A and D switch between her reports
     CHECK(feed.SelectedReport() == 1);
-    ui.press(SDLK_a);
+    ui.press(SDLK_A);
     CHECK(feed.SelectedReport() == 0);
-    ui.press(SDLK_a);
+    ui.press(SDLK_A);
     CHECK(feed.SelectedReport() == 0);
     ui.press(SDLK_RIGHT);
     CHECK(feed.SelectedReport() == 1);
@@ -404,7 +404,7 @@ TEST_CASE("the week summary shows every event of a shift with its own picture") 
     CHECK(feed.SelectedReport() == 0);
     ui.save("summary_shift_pages");
     // D goes through every report of the week, into the next tab
-    for (int i = 0; i < 4; ++i) ui.press(SDLK_d);
+    for (int i = 0; i < 4; ++i) ui.press(SDLK_D);
     CHECK(feed.SelectedReport() == 4);
     window_manager().UpdateCurrent();
     CHECK(feed.PagerRect(1).w == 0);
@@ -414,7 +414,7 @@ TEST_CASE("the week summary shows every event of a shift with its own picture") 
     CHECK(feed.SelectedReport() == 4);
     // the picture on the whole screen says which customer it is
     feed.Select(found, 1);
-    ui.press(SDLK_f);
+    ui.press(SDLK_F);
     CHECK(feed.IsFullscreen());
     ui.save("summary_shift_pages_fullscreen");
     ui.press(SDLK_ESCAPE);
@@ -427,8 +427,8 @@ TEST_CASE("the week summary opens what an entry is about") {
     cSummaryFeed& feed = ui.feed();
 
     SUBCASE("Space opens the girl, and coming back keeps the place") {
-        ui.press(SDLK_s);
-        ui.press(SDLK_s);
+        ui.press(SDLK_S);
+        ui.press(SDLK_S);
         std::string third = ui.selected();
         feed.Select(ui.entry("Lyra Vale"), 2);
         ui.press(SDLK_SPACE);
@@ -513,12 +513,12 @@ TEST_CASE("the week summary shows a report's picture on the whole screen") {
     CHECK(ui.top() == "Turn Summary");
 
     // F and Escape
-    ui.press(SDLK_f);
+    ui.press(SDLK_F);
     CHECK(feed.IsFullscreen());
     ui.press(SDLK_ESCAPE);
     CHECK_FALSE(feed.IsFullscreen());
     CHECK(ui.top() == "Turn Summary");
-    ui.press(SDLK_f);
+    ui.press(SDLK_F);
     ui.click(500, 500);
     CHECK_FALSE(feed.IsFullscreen());
     CHECK(ui.top() == "Turn Summary");
@@ -528,7 +528,7 @@ TEST_CASE("the week summary shows a report's picture on the whole screen") {
     window_manager().UpdateCurrent();
     CHECK_FALSE(feed.HasPicture());
     CHECK_FALSE(ui.shown(ui.screen->image_widget()));
-    ui.press(SDLK_f);
+    ui.press(SDLK_F);
     CHECK_FALSE(feed.IsFullscreen());
 }
 
@@ -668,7 +668,7 @@ TEST_CASE("the week summary of real weeks") {
         window_manager().Pop();
         CHECK(ui.top() == "Turn Summary");
         ui.press(SDLK_END);
-        ui.press(SDLK_d);
+        ui.press(SDLK_D);
         ui.save("summary_real_week_" + std::to_string(week));
     }
     // most of a week is quiet: the important part stays short

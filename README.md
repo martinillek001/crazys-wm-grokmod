@@ -27,11 +27,14 @@ interface xml generator, old change logs
 # Building
 ## Linux
 WM comes with a CMake build file that should make building relatively easy on linux.
-On Ubuntu-based distributions, the required dependencies can be obtained using
+The game needs SDL3, SDL3_image and SDL3_ttf, boost, FFmpeg and libwebp. On Debian and Ubuntu, `deps.sh` installs all
+of them:
 ```sh
-apt install libsdl2-dev libsdl2-ttf-dev libsdl2-image-dev libboost-all-dev
-apt install libavformat-dev libswscale-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev
+sudo ./deps.sh
 ```
+Some distributions (Ubuntu 24.04, for example) have no packages of SDL3 yet. There, the script downloads the sources of
+the three SDL libraries, builds them (this takes a few minutes) and installs them to `/usr/local`. With
+`sudo PREFIX=/some/folder ./deps.sh`, they go to another folder; then call CMake with `-DCMAKE_PREFIX_PATH=/some/folder`.
 
 To generate documentation (see below), you also need
 ```sh
@@ -68,8 +71,8 @@ up may be a bit more work.
 
 ### MingW
 You need to install MingW and CMake and ensure that the executables are in your `PATH`.
-The SDL dependencies are already bundled in the repository (64-bit only: SDL 2.30.12,
-SDL_image 2.8.12 and SDL_ttf 2.24.0, see `deps/`), and should be automatically
+The SDL dependencies are already bundled in the repository (64-bit only: SDL 3.4.22,
+SDL_image 3.4.10 and SDL_ttf 3.2.2, see `deps/`), and should be automatically
 selected by CMake, but [boost](https://www.boost.org) needs to be downloaded manually.
 The easiest way is to simply place the boost headers in your compilers `include` directory,
 you do not need to build boost yourself, WM only uses the header files.
@@ -92,8 +95,8 @@ Animated WebP files cannot be decoded by FFmpeg, so the game uses libwebp's anim
 **libwebpdemux** (together with libwebp). On Linux, the package `libwebp-dev` (see above) is enough, and CMake finds it
 by itself.
 
-The libraries that are bundled for Windows in `deps/SDL2_image` contain the libwebp DLLs that SDL2_image loads at
-runtime (`libwebp-7.dll` and `libwebpdemux-2.dll`), but there are neither headers nor import libraries for them, and
+The libraries that are bundled for Windows in `deps/SDL3_image` contain the libwebp DLLs that SDL3_image loads at
+runtime (`libwebp-7.dll`, `libwebpdemux-2.dll` and `libwebpmux-3.dll`; it needs all three, also for static images), but there are neither headers nor import libraries for them, and
 the FFmpeg in `deps/ffmpeg` has no WebP animation decoder either. Therefore, a Windows build that only uses the bundled
 libraries works, but it **cannot load animated WebP files** (they are skipped, and CMake says "Animated WebP support:
 not available"). Static WebP images are not affected.

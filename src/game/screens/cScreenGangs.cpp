@@ -99,14 +99,14 @@ void cScreenGangs::setup_callbacks()
     SetButtonCallback(m_BuyHealPotBtn20_id, [this]() { buy_potions(20);});
 
     SetListBoxSelectionCallback(m_MissionList_id, [this](int sel) { on_select_mission(sel); });
-    SetListBoxHotKeys(m_MissionList_id, SDLK_w, SDLK_s);
+    SetListBoxHotKeys(m_MissionList_id, SDLK_W, SDLK_S);
     SetListBoxSelectionCallback(m_GangList_id, [this](int sel) { on_select_gang(sel); });
-    SetListBoxHotKeys(m_GangList_id, SDLK_a, SDLK_d);
+    SetListBoxHotKeys(m_GangList_id, SDLK_A, SDLK_D);
     SetListBoxSelectionCallback(m_RecruitList_id, [this](int sel) {
         update_recruit_btn();
     });
     SetListBoxDoubleClickCallback(m_RecruitList_id, [this](int sel) {hire_recruitable(); });
-    SetListBoxHotKeys(m_RecruitList_id, SDLK_q, SDLK_e);
+    SetListBoxHotKeys(m_RecruitList_id, SDLK_Q, SDLK_E);
 
     AddKeyCallback(SDLK_SPACE, [this](){ hire_recruitable(); });
     // Enter: the mission list of the selected gang
@@ -529,7 +529,7 @@ void cScreenGangs::UpdateWindow(int x, int y)
     cGangsScreenBase::UpdateWindow(x, y);
 }
 
-void cScreenGangs::OnKeyPress(SDL_Keysym keysym)
+void cScreenGangs::OnKeyPress(sKeyPress keysym)
 {
     // the open mission list takes all keys
     if (m_Picker->IsOpen()) {

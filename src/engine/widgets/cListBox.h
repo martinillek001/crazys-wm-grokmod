@@ -24,7 +24,7 @@
 #include <map>
 #include <vector>
 #include <functional>
-#include <SDL_keyboard.h>
+#include <SDL3/SDL_keyboard.h>
 #include <optional>
 
 #include "widgets/IListBox.h"
@@ -90,7 +90,7 @@ public:
     bool IsOver(int x, int y) const override;
     bool HandleClick(int x, int y, bool press) override;
     bool HandleMouseWheel(bool down) override;
-    bool HandleKeyPress(SDL_Keysym key) override;
+    bool HandleKeyPress(sKeyPress key) override;
     void Reset() override;
     void DrawWidget(const CGraphics& gfx) override;
 

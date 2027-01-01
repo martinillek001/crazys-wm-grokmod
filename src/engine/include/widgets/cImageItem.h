@@ -25,7 +25,7 @@
 #include "interface/cAnimatedSurface.h"
 
 
-class SDL_Surface;
+struct SDL_Surface;
 
 
 class cImageItem : public cUIWidget

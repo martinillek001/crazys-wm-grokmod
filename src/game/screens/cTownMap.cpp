@@ -23,8 +23,8 @@
 #include <limits>
 #include <sstream>
 #include <stdexcept>
-#include <SDL_render.h>
-#include <SDL_surface.h>
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_surface.h>
 #include <tinyxml2.h>
 #include "CLog.h"
 #include "xml/util.h"
@@ -595,7 +595,7 @@ void cTownMap::load_lot_images(int index, const std::string& suffix) {
     int mask_w = 0;
     int mask_h = 0;
     if (sprite && sprite.RawSurface() && sprite.RawSurface()->surface()) {
-        SDL_Surface* rgba = SDL_ConvertSurfaceFormat(sprite.RawSurface()->surface(), SDL_PIXELFORMAT_RGBA32, 0);
+        SDL_Surface* rgba = SDL_ConvertSurface(sprite.RawSurface()->surface(), SDL_PIXELFORMAT_RGBA32);
         if (rgba) {
             mask_w = (rgba->w + MASK_STEP - 1) / MASK_STEP;
             mask_h = (rgba->h + MASK_STEP - 1) / MASK_STEP;
@@ -608,7 +608,7 @@ void cTownMap::load_lot_images(int index, const std::string& suffix) {
                 }
             }
             SDL_UnlockSurface(rgba);
-            SDL_FreeSurface(rgba);
+            SDL_DestroySurface(rgba);
         }
     }
     m_Images->sprites[index] = sprite;
@@ -941,7 +941,7 @@ void cTownMap::draw_district_tints() {
         std::vector<SDL_Vertex> vertices;
         for (const auto& p : lot.polygon) {
             SDL_FPoint at = m_Camera.ToScreen(p.x, p.y);
-            vertices.push_back(SDL_Vertex{at, SDL_Color{tint.r, tint.g, tint.b, (std::uint8_t)DISTRICT_TINT_ALPHA},
+            vertices.push_back(SDL_Vertex{at, SDL_FColor{tint.r / 255.f, tint.g / 255.f, tint.b / 255.f, DISTRICT_TINT_ALPHA / 255.f},
                                           SDL_FPoint{0, 0}});
         }
         const std::vector<int> triangles = triangulate(lot.polygon);
@@ -967,7 +967,7 @@ void cTownMap::draw_district_outline(int index, const sColor& color, int alpha) 
     for (float d = -width / 2; d <= width / 2; d += 1.f) {
         std::vector<SDL_FPoint> shifted = points;
         for (auto& p : shifted) p.y += d;
-        SDL_RenderDrawLinesF(renderer, shifted.data(), (int)shifted.size());
+        SDL_RenderLines(renderer, shifted.data(), (int)shifted.size());
     }
 }
 
@@ -1049,7 +1049,7 @@ void cTownMap::draw_district_label(int index) {
         if (const cNineSlice& tag = kit.get("lock_tag")) tag.Draw(tag_x, tag_y, tag_w, px(TAG_H), scale);
         holder.DrawSurface(tag_x + px(10), tag_y + (px(TAG_H) - holder.GetHeight()) / 2);
         SDL_Rect tag{tag_x, tag_y, tag_w, px(TAG_H)};
-        SDL_UnionRect(&area, &tag, &area);
+        SDL_GetRectUnion(&area, &tag, &area);
     }
     m_LabelRects[index] = area;
 }
@@ -1081,7 +1081,7 @@ void cTownMap::draw_medallion_name(int index) {
         image.Draw(tag.x, tag.y, tag.w, tag.h, theme().ui_scale());
     }
     name.DrawSurface(tag.x + px(CAPTION_PAD), tag.y + (tag.h - name.GetHeight()) / 2);
-    SDL_UnionRect(&area, &tag, &area);
+    SDL_GetRectUnion(&area, &tag, &area);
 }
 
 void cTownMap::draw_label(int index) {
@@ -1168,7 +1168,7 @@ void cTownMap::draw_label(int index) {
         }
         if (tag_text) tag_text.DrawSurface(tag_x + px(10) + tag_icon + px(5), tag_mid - tag_text.GetHeight() / 2);
         SDL_Rect tag{tag_x, tag_y, tag_w, px(TAG_H)};
-        SDL_UnionRect(&area, &tag, &area);
+        SDL_GetRectUnion(&area, &tag, &area);
     }
     if (value_tag) draw_overlay_value(index, x + width / 2, y + height - px(4));
     draw_badges(info.badges, x + width / 2, y - px(4));
@@ -1229,7 +1229,7 @@ void cTownMap::draw_overlay_value(int index, int cx, int top) {
         if (filled > 0) gfx.FillRect(SDL_Rect{bx, mid - bh / 2, filled, bh}, BRASS);
     }
     SDL_Rect tag{x, top, width, height};
-    SDL_UnionRect(&m_LabelRects[index], &tag, &m_LabelRects[index]);
+    SDL_GetRectUnion(&m_LabelRects[index], &tag, &m_LabelRects[index]);
 }
 
 void cTownMap::draw_overlay_bar() {
@@ -1294,7 +1294,7 @@ void cTownMap::draw_overlay_bar() {
         SDL_Rect pill{x, y + height + px(6), line.GetWidth() + px(28), ch};
         if (const cNineSlice& image = kit.get("field_pill")) image.Draw(pill.x, pill.y, pill.w, pill.h, scale);
         line.DrawSurface(pill.x + px(14), pill.y + (ch - line.GetHeight()) / 2);
-        SDL_UnionRect(&m_OverlayBar, &pill, &m_OverlayBar);
+        SDL_GetRectUnion(&m_OverlayBar, &pill, &m_OverlayBar);
     }
 }
 
@@ -1387,9 +1387,9 @@ void cTownMap::Draw(std::uint32_t now) {
     if (vp.w <= 0 || vp.h <= 0) return;
 
     SDL_Rect previous_clip;
-    SDL_RenderGetClipRect(renderer, &previous_clip);
-    const bool had_clip = SDL_RenderIsClipEnabled(renderer);
-    SDL_RenderSetClipRect(renderer, &vp);
+    SDL_GetRenderClipRect(renderer, &previous_clip);
+    const bool had_clip = SDL_RenderClipEnabled(renderer);
+    SDL_SetRenderClipRect(renderer, &vp);
 
     gfx.FillRect(vp, BG_900);
     draw_background(now);
@@ -1425,7 +1425,7 @@ void cTownMap::Draw(std::uint32_t now) {
     draw_legend();
     draw_overlay_bar();
 
-    SDL_RenderSetClipRect(renderer, had_clip ? &previous_clip : nullptr);
+    SDL_SetRenderClipRect(renderer, had_clip ? &previous_clip : nullptr);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1882,7 +1882,7 @@ bool cTownMap::Wheel(int x, int y, bool down, std::uint32_t now) {
     return true;
 }
 
-bool cTownMap::Key(const SDL_Keysym& key, std::uint32_t now) {
+bool cTownMap::Key(const sKeyPress& key, std::uint32_t now) {
     const SDL_Rect& vp = m_Camera.viewport();
     const float cx = vp.x + vp.w / 2.f;
     const float cy = vp.y + vp.h / 2.f;
@@ -1922,13 +1922,13 @@ bool cTownMap::Key(const SDL_Keysym& key, std::uint32_t now) {
                 }
             }
             return true;
-        case SDLK_v:
-            if (key.mod & KMOD_SHIFT) m_Overlay = ETownOverlay::NAMES;
+        case SDLK_V:
+            if (key.mod & SDL_KMOD_SHIFT) m_Overlay = ETownOverlay::NAMES;
             else CycleOverlay();
             return true;
         // these pan while they are held, see PanHeld
         case SDLK_LEFT: case SDLK_RIGHT: case SDLK_UP: case SDLK_DOWN:
-        case SDLK_a: case SDLK_d: case SDLK_w: case SDLK_s:
+        case SDLK_A: case SDLK_D: case SDLK_W: case SDLK_S:
             return true;
         default:
             return false;

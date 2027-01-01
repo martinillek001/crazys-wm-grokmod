@@ -20,7 +20,7 @@
 #include "interface/CGraphics.h"
 #include "CLog.h"
 #include "utils/DirPath.h"
-#include <SDL_video.h>
+#include <SDL3/SDL_video.h>
 
 //these static vars defined in the header file need to be specified here
 
@@ -230,7 +230,7 @@ void cSlider::SetHotKeys(SDL_Keycode increase, SDL_Keycode decrease)
     m_DecreaseHotKey = decrease;
 }
 
-bool cSlider::HandleKeyPress(SDL_Keysym key)
+bool cSlider::HandleKeyPress(sKeyPress key)
 {
     if(key.sym == m_IncreaseHotKey && m_IncreaseHotKey != SDLK_UNKNOWN) {
         Value(m_Value + m_IncrementAmount, true);

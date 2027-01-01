@@ -23,7 +23,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <SDL_rect.h>
+#include <SDL3/SDL_rect.h>
 #include "interface/cSurface.h"
 #include "interface/fwd.hpp"
 

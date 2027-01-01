@@ -1,4 +1,11 @@
 # After Velvet Crown 1.5 alpha
+## The game draws with SDL3
+The library that opens the window, draws the pictures and reads the mouse and the keyboard is now SDL3 instead of SDL2. The game looks
+and plays as before. It is the ground for livelier pictures, like lights and weather in the town.
+* On Windows, unpack this version into a folder of its own: the DLLs have other names.
+* To build the game on Linux, run `deps.sh` again. It builds SDL3 if your distribution does not have it, see `README.md`.
+* **Repaired:** the game could crash when it was closed, because it let go of its pictures after the window was gone.
+
 ## The list of items is shorter
 461 items are left of 830. What went: 151 that do not belong into the world of the game (computers, rifles, brands), 90 that did the
 same as another one, 67 whose effect nobody could tell, 39 services that the house offers itself, 17 that did next to nothing, and

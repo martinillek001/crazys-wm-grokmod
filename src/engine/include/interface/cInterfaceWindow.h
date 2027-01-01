@@ -25,8 +25,8 @@
 #include <vector>
 #include <functional>
 #include <map>
-#include <SDL_keyboard.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_video.h>
 #include "interface/cSurface.h"
 #include <stack>
 
@@ -69,7 +69,7 @@ public:
     void TextInput(const char* text);
     void Draw(const CGraphics& gfx) override;
     /// TODO make this non-virtual
-    virtual void OnKeyPress(SDL_Keysym keysym);
+    virtual void OnKeyPress(sKeyPress keysym);
     /// Whether the last call of OnKeyPress found a key callback or widget for the key. Screens that override
     /// OnKeyPress and handle a key themselves without calling the base version leave it false.
     bool WasKeyHandled() const { return m_KeyHandled; }
@@ -78,7 +78,7 @@ protected:
     /// For screens that handle a key in their own OnKeyPress: the key does not go on to the HUD.
     void MarkKeyHandled() { m_KeyHandled = true; }
     /// Does what the window itself does on this key; false if that is nothing.
-    bool HandleKeyCallback(SDL_Keysym keysym);
+    bool HandleKeyCallback(sKeyPress keysym);
 public:
 
     /// Whether the HUD bar is shown above this window. Such a window is laid out below the bar. Set before loading.
@@ -263,7 +263,7 @@ public:
     /// Only the dialog on top gets the keys and the mouse. Those behind it are not drawn yet, and must not be answered.
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
 private:
     void on_top(const std::function<bool(cUIWidget&)>& handle);
 };

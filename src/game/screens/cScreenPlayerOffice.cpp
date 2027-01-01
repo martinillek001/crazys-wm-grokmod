@@ -163,15 +163,15 @@ void cScreenPlayerOffice::setup_callbacks()
 
     // the office's letters stay as they were
     SetButtonHotKey(m_Menu_id, SDLK_ESCAPE);
-    SetButtonHotKey(m_VisitTown_id, SDLK_t);
-    SetButtonHotKey(m_VisitBuildings_id, SDLK_b);
-    SetButtonHotKey(m_Dungeon_id, SDLK_d);
+    SetButtonHotKey(m_VisitTown_id, SDLK_T);
+    SetButtonHotKey(m_VisitBuildings_id, SDLK_B);
+    SetButtonHotKey(m_Dungeon_id, SDLK_D);
 
-    SetButtonHotKey(m_GangManagement_id, SDLK_g);
-    SetButtonHotKey(m_InventoryBtn_id, SDLK_i);
-    SetButtonHotKey(m_Settings_id, SDLK_s);
-    SetButtonHotKey(m_NextWeek_id, SDLK_n);
-    SetButtonHotKey(m_TurnSummary_id, SDLK_m);
+    SetButtonHotKey(m_GangManagement_id, SDLK_G);
+    SetButtonHotKey(m_InventoryBtn_id, SDLK_I);
+    SetButtonHotKey(m_Settings_id, SDLK_S);
+    SetButtonHotKey(m_NextWeek_id, SDLK_N);
+    SetButtonHotKey(m_TurnSummary_id, SDLK_M);
 
     SetButtonCallback(m_NextWeek_id, [this]() { next_week(); });
 }
@@ -1126,7 +1126,7 @@ void cScreenPlayerOffice::UpdateWindow(int x, int y)
     else m_View->MouseMove(x, y);
 }
 
-void cScreenPlayerOffice::OnKeyPress(SDL_Keysym keysym)
+void cScreenPlayerOffice::OnKeyPress(sKeyPress keysym)
 {
     if (m_View && m_View->Key(keysym)) {
         MarkKeyHandled();

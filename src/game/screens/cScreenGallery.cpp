@@ -477,7 +477,7 @@ void cScreenGallery::MouseWheel(int x, int y, bool down)
     screens::cGalleryScreenBase::MouseWheel(x, y, down);
 }
 
-void cScreenGallery::OnKeyPress(SDL_Keysym keysym)
+void cScreenGallery::OnKeyPress(sKeyPress keysym)
 {
     // Escape shows the grid again before it leaves the gallery
     if (keysym.sym == SDLK_ESCAPE && m_Large) {

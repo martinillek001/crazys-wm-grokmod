@@ -9,7 +9,7 @@
 #include <set>
 #include <string>
 #include <tinyxml2.h>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "doctest.h"
 #include "cRng.h"
 #include "IGame.h"
@@ -263,7 +263,7 @@ TEST_CASE("remaining fixes: Reset Potion MK ii takes all of her traits") {
 }
 
 TEST_CASE("remaining fixes: text with accents is as wide as it is drawn") {
-    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
     CGraphics gfx;
     if (!gfx.InitGraphics("test", 640, 480, false)) return;
     cTheme theme;

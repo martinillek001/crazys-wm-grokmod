@@ -98,12 +98,12 @@ TEST_CASE("the frame pacer refuses nonsense rates") {
 }
 
 #include <chrono>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "interface/CGraphics.h"
 
 TEST_CASE("the game loop draws 60 frames per second") {
-    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-    SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+    SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+    SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
     CGraphics gfx;
     if (!gfx.InitGraphics("test", 640, 360, false)) return;
     // 31 frames: the first one starts the schedule, then 30 frames take half a second

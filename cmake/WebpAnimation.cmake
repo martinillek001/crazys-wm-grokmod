@@ -9,8 +9,8 @@
 #   WEBP_ROOT          Optional prefix (with include/ and lib/) in which to look for libwebp and libwebpdemux, e.g. an
 #                      MSYS2 mingw prefix such as C:/msys64/mingw64. CMAKE_PREFIX_PATH works as well.
 #
-# The libraries that are bundled in deps/ for Windows (deps/SDL2_image) contain the libwebp DLLs that SDL2_image
-# loads at runtime (libwebp-7.dll and libwebpdemux-2.dll), but no headers or import libraries of libwebp. So on
+# The libraries that are bundled in deps/ for Windows (deps/SDL3_image) contain the libwebp DLLs that SDL3_image
+# loads at runtime (libwebp-7.dll, libwebpdemux-2.dll and libwebpmux-3.dll), but no headers or import libraries of libwebp. So on
 # Windows, the animation support is only available if you provide libwebp and libwebpdemux yourself (see README).
 #
 # wm_setup_webp_animation(<target>) adds the libraries and the definition WM_HAVE_WEBP_DEMUX to the target if found.

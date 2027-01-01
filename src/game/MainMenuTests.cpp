@@ -13,7 +13,8 @@
 #include <fstream>
 #include <memory>
 #include <string>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "character/cPlayer.h"
@@ -80,8 +81,8 @@ namespace {
         explicit sMenuUi(bool autosave = true, int width = 1920, int height = 1080, const char* theme_name = "Default") :
             saves(autosave), width(width), height(height) {
             previous = std::move(g_Game);
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load(theme_name);
@@ -109,7 +110,7 @@ namespace {
         }
         std::string top() { return window_manager().GetWindow()->name(); }
         void press(SDL_Keycode key) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
             window_manager().UpdateCurrent();
@@ -121,10 +122,9 @@ namespace {
             window_manager().Draw();
             const char* folder = std::getenv("WM_UI_SHOTS");
             if (!folder) return;
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         sSavesFolder saves;
@@ -161,7 +161,7 @@ TEST_CASE("main menu: Continue loads the newest save, also one of the player") {
     CHECK(ui.menu->continue_file() == "The Golden Rose.gam");
     CHECK_FALSE(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
     g_ReturnText.clear();
-    ui.press(SDLK_c);
+    ui.press(SDLK_C);
     CHECK(ui.top() == "Preparing Game");
     CHECK(g_ReturnText.find("The Golden Rose.gam") != std::string::npos);
 }

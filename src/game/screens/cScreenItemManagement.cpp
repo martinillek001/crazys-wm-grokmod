@@ -211,12 +211,12 @@ void cScreenItemManagement::set_ids()
     load_ids(m_LeftData, Side::Left);
     load_ids(m_RightData, Side::Right);
 
-    m_LeftData.owners_list->SetArrowHotKeys(SDLK_t, SDLK_g);
-    m_RightData.owners_list->SetArrowHotKeys(SDLK_y, SDLK_h);
-    SetListBoxHotKeys(m_LeftData.items_id, SDLK_u, SDLK_j);
-    SetListBoxHotKeys(m_RightData.items_id, SDLK_i, SDLK_k);
+    m_LeftData.owners_list->SetArrowHotKeys(SDLK_T, SDLK_G);
+    m_RightData.owners_list->SetArrowHotKeys(SDLK_Y, SDLK_H);
+    SetListBoxHotKeys(m_LeftData.items_id, SDLK_U, SDLK_J);
+    SetListBoxHotKeys(m_RightData.items_id, SDLK_I, SDLK_K);
     SetListBoxSelectionCallback(filter_id, [this](int selection) { on_select_filter(selection); });
-    SetListBoxHotKeys(filter_id, SDLK_r, SDLK_f);
+    SetListBoxHotKeys(filter_id, SDLK_R, SDLK_F);
 
     SetCheckBoxCallback(autouse_id, [this](bool on) { AutoUseItems = on; });
 }

@@ -303,7 +303,7 @@ void cHud::load(cWindowManager* root) {
 
     m_NextWeekId = AddButton("", "", "", 0, 0, 1, 1);
     GetButton(m_NextWeekId)->SetLabel("Next Week", "next-week", EButtonStyle::PRIMARY);
-    SetButtonHotKey(m_NextWeekId, SDLK_n);
+    SetButtonHotKey(m_NextWeekId, SDLK_N);
     SetWidgetTooltip(m_NextWeekId, "End the week",
                      "Your girls work, gangs do their missions and you get the weekly report. The game saves first; "
                      "hold Ctrl to skip the save.");
@@ -573,7 +573,7 @@ void cHud::MouseWheel(int x, int y, bool down) {
     cInterfaceWindow::MouseWheel(x, y, down);
 }
 
-void cHud::OnKeyPress(SDL_Keysym keysym) {
+void cHud::OnKeyPress(sKeyPress keysym) {
     if (m_DropdownOpen) {
         // the list takes the keys while it is open; Escape closes it
         if (keysym.sym == SDLK_ESCAPE) close_dropdown();

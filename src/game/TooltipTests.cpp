@@ -10,7 +10,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
@@ -164,8 +165,8 @@ namespace {
 
     struct sUi {
         explicit sUi(int width = SCREEN_W, int height = SCREEN_H) : width(width), height(height) {
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -190,8 +191,7 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 200, 200, 200, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, surface->pixels, surface->pitch);
+            SDL_Surface* surface = read_screen(renderer);
             return surface;
         }
 
@@ -200,7 +200,7 @@ namespace {
             if (!folder) return;
             SDL_Surface* shot = draw();
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int width;
@@ -265,11 +265,11 @@ TEST_CASE("tooltips of widgets") {
 
     SUBCASE("a key hides the tooltip, but Ctrl and Shift do not") {
         window_manager().UpdateMouseMovement(150, 120);
-        SDL_Keysym ctrl{SDL_SCANCODE_LCTRL, SDLK_LCTRL, KMOD_NONE, 0};
+        sKeyPress ctrl{SDL_SCANCODE_LCTRL, SDLK_LCTRL, SDL_KMOD_NONE};
         window_manager().OnKeyEvent(ctrl, true);
         CHECK_FALSE(window_manager().GetVisibleTooltip().empty());
         window_manager().OnKeyEvent(ctrl, false);
-        SDL_Keysym key{SDL_SCANCODE_X, SDLK_x, KMOD_NONE, 0};
+        sKeyPress key{SDL_SCANCODE_X, SDLK_X, SDL_KMOD_NONE};
         window_manager().OnKeyEvent(key, true);
         CHECK(window_manager().GetVisibleTooltip().empty());
     }
@@ -288,7 +288,7 @@ TEST_CASE("tooltips of widgets") {
     }
 
     SUBCASE("buttons show their keyboard shortcut") {
-        ui.window->SetButtonHotKey(button, SDLK_n);
+        ui.window->SetButtonHotKey(button, SDLK_N);
         window_manager().UpdateMouseMovement(150, 120);
         CHECK(window_manager().GetVisibleTooltip().shortcut == "N");
         ui.window->SetButtonHotKey(button, SDLK_RETURN);
@@ -325,7 +325,7 @@ TEST_CASE("drawing a tooltip") {
     int button = ui.add_button(100, 100, 120, 40);
     ui.window->SetWidgetTooltip(button, "End the week",
                                 "Your girls work, gangs do their missions and you get the weekly report.");
-    ui.window->SetButtonHotKey(button, SDLK_n);
+    ui.window->SetButtonHotKey(button, SDLK_N);
     window_manager().UpdateMouseMovement(150, 120);
 
     cTooltipView view(ui.gfx, theme, window_manager().GetUIKit());
@@ -351,7 +351,7 @@ TEST_CASE("drawing a tooltip") {
         }
     }
     CHECK(brightest > 180);
-    SDL_FreeSurface(shot);
+    SDL_DestroySurface(shot);
     ui.save("tooltip_button");
 
     SUBCASE("at the bottom right corner it flips to the other side of the cursor") {

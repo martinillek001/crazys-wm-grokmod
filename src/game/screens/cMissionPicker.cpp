@@ -387,14 +387,14 @@ void cMissionPicker::HandleMouseMove(int x, int y) {
     if (row >= 0) m_Highlight = row;
 }
 
-void cMissionPicker::HandleKey(const SDL_Keysym& key) {
+void cMissionPicker::HandleKey(const sKeyPress& key) {
     if (!m_Open) return;
     switch (key.sym) {
         case SDLK_ESCAPE:   Close(); return;
         case SDLK_UP:
-        case SDLK_w:        move_highlight(-1); return;
+        case SDLK_W:        move_highlight(-1); return;
         case SDLK_DOWN:
-        case SDLK_s:        move_highlight(1); return;
+        case SDLK_S:        move_highlight(1); return;
         case SDLK_HOME:     move_highlight(-(int)m_Rows.size()); return;
         case SDLK_END:      move_highlight((int)m_Rows.size()); return;
         case SDLK_RETURN:

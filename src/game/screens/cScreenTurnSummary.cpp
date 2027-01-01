@@ -381,7 +381,7 @@ void cScreenTurnSummary::setup_callbacks()
     SetButtonCallback(m_FightBtn_id, [this]() { show_fight(); });
 
     // sorts the girls of a clinic by treatment, and those of a theatre by job
-    AddKeyCallback(SDLK_o, [this]() {
+    AddKeyCallback(SDLK_O, [this]() {
         summarysortorder = summarysortorder == 0 ? 1 : 0;
         rebuild(false);
     });
@@ -881,7 +881,7 @@ void cScreenTurnSummary::UpdateWindow(int x, int y)
     else m_Feed->MouseMove(x, y);
 }
 
-void cScreenTurnSummary::OnKeyPress(SDL_Keysym keysym)
+void cScreenTurnSummary::OnKeyPress(sKeyPress keysym)
 {
     // the feed first: e.g. Escape closes the picture before it leaves the screen
     if (m_Feed && m_Feed->Key(keysym)) {

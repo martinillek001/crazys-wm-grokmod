@@ -7,7 +7,8 @@
 #include <cstdlib>
 #include <memory>
 #include <string>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "cGold.h"
@@ -67,8 +68,8 @@ namespace {
             }
             g_Game->gold().misc_credit(1000000);
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -124,7 +125,7 @@ namespace {
             window_manager().OnMouseClick(x, y, false);
         }
         void press(SDL_Keycode key) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
         }
@@ -141,15 +142,14 @@ namespace {
                 for (int i = 0; i < (int)top->NumWidgets(); ++i) {
                     auto* image = dynamic_cast<cImageItem*>(top->GetWidget(i));
                     if (!image || image->IsHidden()) continue;
-                    SDL_Rect r{image->GetXPos(), image->GetYPos(), image->GetWidth(), image->GetHeight()};
+                    SDL_FRect r{(float)image->GetXPos(), (float)image->GetYPos(), (float)image->GetWidth(), (float)image->GetHeight()};
                     SDL_SetRenderDrawColor(renderer, 42, 36, 49, 255);
                     SDL_RenderFillRect(renderer, &r);
                 }
             }
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int width;

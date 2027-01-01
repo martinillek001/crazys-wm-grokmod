@@ -20,7 +20,7 @@
 #include "cScreenSettings.h"
 #include <algorithm>
 #include <cmath>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "cMenuPanel.h"
 #include "CLog.h"
 #include "sConfig.h"
@@ -81,9 +81,8 @@ void cScreenSettings::setup_callbacks()
     });
     SetCheckBoxCallback(m_Fullscreen_id, [this](bool) { update_fullscreen(); });
 
-    SDL_DisplayMode mode;
-    if (SDL_WasInit(SDL_INIT_VIDEO) && SDL_GetDesktopDisplayMode(0, &mode) == 0) {
-        m_Screen = {mode.w, mode.h};
+    if (SDL_WasInit(SDL_INIT_VIDEO)) {
+        if (const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())) m_Screen = {mode->w, mode->h};
     }
 }
 

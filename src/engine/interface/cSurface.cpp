@@ -20,8 +20,8 @@
 #include "CLog.h"
 #include "interface/CGraphics.h"
 #include "interface/sColor.h"
-#include <SDL_video.h>
-#include <SDL_render.h>
+#include <SDL3/SDL_video.h>
+#include <SDL3/SDL_render.h>
 
 cSurface::cSurface(std::shared_ptr<cCachedSurface> surface, CGraphics* gfx) :
         m_Surface(std::move(surface)),

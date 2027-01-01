@@ -79,7 +79,7 @@ private:
 
     std::shared_ptr<sGirl> m_SelectedGirl = nullptr;
 
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
 
     bool m_Refresh = false;
     bool m_EditNightShift = false;

@@ -22,8 +22,8 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cTooltip.h"
-#include <SDL_keyboard.h>
-#include <SDL_timer.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_timer.h>
 #include "sConfig.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
@@ -1532,7 +1532,7 @@ void cScreenTown::process()
     const float seconds = m_LastFrame ? (float)(now - m_LastFrame) / 1000.f : 0.f;
     m_LastFrame = now;
     if (!m_Map) return;
-    const Uint8* keys = SDL_GetKeyboardState(nullptr);
+    const bool* keys = SDL_GetKeyboardState(nullptr);
     if (!keys) return;
     float dx = (float)((keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) - (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A]));
     float dy = (float)((keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) - (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]));
@@ -1590,7 +1590,7 @@ void cScreenTown::UpdateWindow(int x, int y)
     else m_Map->ClearHover();
 }
 
-void cScreenTown::OnKeyPress(SDL_Keysym keysym)
+void cScreenTown::OnKeyPress(sKeyPress keysym)
 {
     // the map first: Escape closes the card before it leaves the screen
     if (m_Map && m_Map->Key(keysym, SDL_GetTicks())) {

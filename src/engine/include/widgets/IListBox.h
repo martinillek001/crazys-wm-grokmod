@@ -25,8 +25,8 @@
 #include <vector>
 #include "interface/cInterfaceObject.h"
 #include "interface/sColor.h"
-#include <SDL_keyboard.h>
-#include <SDL_rect.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_rect.h>
 
 class FormattedCellData;
 

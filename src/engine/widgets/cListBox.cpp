@@ -20,7 +20,7 @@
 #include <cctype>
 #include <map>
 
-#include <SDL_timer.h>              // needed to detect double clicks
+#include <SDL3/SDL_timer.h>              // needed to detect double clicks
 #include "utils/DirPath.h"
 #include "widgets/cListBox.h"
 #include "interface/CGraphics.h"
@@ -1045,7 +1045,7 @@ void cListBox::SetDoubleClickCallback(std::function<void(int)> cb)
     m_DoubleClickCallback = std::move(cb);
 }
 
-bool cListBox::HandleKeyPress(SDL_Keysym key) {
+bool cListBox::HandleKeyPress(sKeyPress key) {
     if(HasFocus()) {
         if(key.sym == SDLK_UP) {
             ArrowUpList();

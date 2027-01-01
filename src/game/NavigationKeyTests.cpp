@@ -7,7 +7,7 @@
 
 #include <memory>
 #include <string>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "doctest.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
@@ -18,8 +18,8 @@
 namespace {
     struct sUi {
         sUi() {
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", 1920, 1080, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -52,8 +52,8 @@ namespace {
         return screen;
     }
 
-    void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-        SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+    void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+        sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
         window_manager().OnKeyEvent(sym, true);
         window_manager().OnKeyEvent(sym, false);
     }
@@ -117,10 +117,10 @@ TEST_CASE("HotKey names the key of a button") {
         window_manager().push(screen->name());
         int presses = 0;
         screen->SetButtonCallback(screen->get_id("Next Week"), [&presses]() { ++presses; });
-        press(SDLK_n);
+        press(SDLK_N);
         CHECK(presses == 1);
         // Ctrl+N is still Next Week; the button decides about the autosave
-        press(SDLK_n, KMOD_LCTRL);
+        press(SDLK_N, SDL_KMOD_LCTRL);
         CHECK(presses == 2);
     }
 }

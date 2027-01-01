@@ -9,7 +9,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
@@ -41,8 +42,8 @@ TEST_CASE("reading_order") {
 namespace {
     struct sUi {
         explicit sUi(int w = 1920, int h = 1080) : width(w), height(h) {
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -61,8 +62,7 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 200, 200, 200, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, surface->pixels, surface->pitch);
+            SDL_Surface* surface = read_screen(renderer);
             return surface;
         }
 
@@ -71,7 +71,7 @@ namespace {
             if (!folder) return;
             SDL_Surface* shot = draw();
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int add_button(int x, int y, int& presses) {
@@ -99,8 +99,8 @@ namespace {
         void process() override {}
     };
 
-    void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-        SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+    void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+        sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
         window_manager().OnKeyEvent(sym, true);
         window_manager().OnKeyEvent(sym, false);
     }
@@ -148,7 +148,7 @@ TEST_CASE("Tab moves the focus over the buttons of a window") {
     press(SDLK_TAB);
     CHECK(ui.focus() == widget(first_id));
     // Shift+Tab goes back
-    press(SDLK_TAB, KMOD_LSHIFT);
+    press(SDLK_TAB, SDL_KMOD_LSHIFT);
     CHECK(ui.focus() == widget(second_id));
 
     SUBCASE("Enter and Space press the focused button") {
@@ -192,14 +192,14 @@ TEST_CASE("Tab moves the focus over the buttons of a window") {
         // the ring is 2 px of brass, 2 px away from the button
         CHECK((is_brass(pixel(shot, x - 4, y)) || is_brass(pixel(shot, x - 3, y))));
         CHECK_FALSE(is_brass(pixel(shot, x - 8, y)));
-        SDL_FreeSurface(shot);
+        SDL_DestroySurface(shot);
         ui.save("focus_button");
 
         click(5, 5);
         shot = ui.draw();
         CHECK_FALSE(is_brass(pixel(shot, x - 4, y)));
         CHECK_FALSE(is_brass(pixel(shot, x - 3, y)));
-        SDL_FreeSurface(shot);
+        SDL_DestroySurface(shot);
     }
 
     SUBCASE("opening another window hides the ring") {
@@ -276,8 +276,8 @@ TEST_CASE("Tab over a real screen") {
     CHECK(screen->GetFocusedWidget() != next_week);
     ui.save("focus_office");
     // Shift+Tab from the first widget goes to the last one
-    press(SDLK_TAB, KMOD_LSHIFT);
-    press(SDLK_TAB, KMOD_LSHIFT);
+    press(SDLK_TAB, SDL_KMOD_LSHIFT);
+    press(SDLK_TAB, SDL_KMOD_LSHIFT);
     CHECK(screen->GetFocusedWidget() != screen->GetWidget(screen->get_id("Next Week")));
     CHECK(screen->GetFocusedWidget() != nullptr);
 }

@@ -55,7 +55,7 @@ public:
 
     bool HandleClick(int x, int y, bool press) override;
     void HandleMouseMove(bool over, int x, int y) override;
-    bool HandleKeyPress(SDL_Keysym key) override;
+    bool HandleKeyPress(sKeyPress key) override;
 
     void SetDisabled(bool disable) override;
     void DrawWidget(const CGraphics& gfx) override;

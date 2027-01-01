@@ -23,8 +23,8 @@
 #include <functional>
 #include <string>
 #include <vector>
-#include <SDL_keyboard.h>
-#include <SDL_rect.h>
+#include "interface/KeyPress.h"
+#include <SDL3/SDL_rect.h>
 #include "cKitPainter.h"
 
 struct sGang;
@@ -70,7 +70,7 @@ public:
     /// Clicks inside are used. A press outside closes the picker and returns false, so that the screen can use it.
     bool HandleClick(int x, int y, bool down);
     void HandleMouseMove(int x, int y);
-    void HandleKey(const SDL_Keysym& key);
+    void HandleKey(const sKeyPress& key);
 
     // for tests
     const SDL_Rect& Rect() const { return m_Rect; }

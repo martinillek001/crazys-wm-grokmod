@@ -10,7 +10,8 @@
 #include <tuple>
 #include <utility>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "Gladiators.h"
 #include "doctest.h"
 #include "IGame.h"
@@ -99,8 +100,8 @@ namespace {
             mela = make_girl("Mela", "Ross");
             brothel->add_girl(mela);
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -178,8 +179,8 @@ namespace {
             window_manager().OnMouseClick(x, y, false);
             window_manager().UpdateCurrent();
         }
-        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+        void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
             window_manager().UpdateCurrent();
@@ -197,16 +198,15 @@ namespace {
             for (int i = 0; cover && top && i < (int)top->NumWidgets(); ++i) {
                 auto* image = dynamic_cast<cImageItem*>(top->GetWidget(i));
                 if (!image || image->IsHidden() || image->GetWidth() < 200) continue;
-                SDL_Rect r{image->GetXPos(), image->GetYPos(), image->GetWidth(), image->GetHeight()};
+                SDL_FRect r{(float)image->GetXPos(), (float)image->GetYPos(), (float)image->GetWidth(), (float)image->GetHeight()};
                 SDL_SetRenderDrawColor(gfx.GetRenderer(), 42, 36, 49, 255);
                 SDL_RenderFillRect(gfx.GetRenderer(), &r);
             }
             const char* folder = std::getenv("WM_UI_SHOTS");
             if (!folder) return;
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(gfx.GetRenderer(), nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(gfx.GetRenderer());
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int width;
@@ -300,12 +300,12 @@ TEST_CASE("girl details: tabs, S and the wheel turn and scroll the pages") {
     CHECK(sheet.Scroll() == scrolled);
     ui.save("details_stats");
 
-    ui.press(SDLK_s);
+    ui.press(SDLK_S);
     CHECK(sheet.Page() == SHEET_JOBS);
     CHECK(sheet.Scroll() == 0);
-    ui.press(SDLK_s);
+    ui.press(SDLK_S);
     CHECK(sheet.Page() == SHEET_OVERVIEW);
-    ui.press(SDLK_s, KMOD_LSHIFT);
+    ui.press(SDLK_S, SDL_KMOD_LSHIFT);
     CHECK(sheet.Page() == SHEET_JOBS);
 
     // job ratings: her building first, a letter for each job
@@ -320,11 +320,11 @@ TEST_CASE("girl details: tabs, S and the wheel turn and scroll the pages") {
     ui.save("details_jobs");
 
     // the next girl: the same page, from the top
-    ui.press(SDLK_d);
+    ui.press(SDLK_D);
     CHECK(ui.screen->get_image_girl() == ui.mela.get());
     CHECK(sheet.Page() == SHEET_JOBS);
     CHECK(sheet.Scroll() == 0);
-    ui.press(SDLK_a);
+    ui.press(SDLK_A);
     CHECK(ui.screen->get_image_girl() == ui.ivy.get());
 
     // Escape is Back
@@ -442,38 +442,38 @@ TEST_CASE("girl details: H and J move the share of the house by one point") {
     REQUIRE(ivy.house() == 60);
 
     // J: one point more; the slider and the text follow
-    ui.press(SDLK_j);
+    ui.press(SDLK_J);
     CHECK(ivy.house() == 61);
     CHECK(slider->Value() == 61);
     CHECK(text() == "House Percentage: 61%");
     // H: one point less
-    ui.press(SDLK_h);
-    ui.press(SDLK_h);
+    ui.press(SDLK_H);
+    ui.press(SDLK_H);
     CHECK(ivy.house() == 59);
     CHECK(slider->Value() == 59);
     CHECK(text() == "House Percentage: 59%");
 
     // they stop at nothing and at everything
     slider->Value(0, true);
-    ui.press(SDLK_h);
+    ui.press(SDLK_H);
     CHECK(ivy.house() == 0);
-    ui.press(SDLK_j);
+    ui.press(SDLK_J);
     CHECK(ivy.house() == 1);
     slider->Value(100, true);
-    ui.press(SDLK_j);
+    ui.press(SDLK_J);
     CHECK(ivy.house() == 100);
     CHECK(text() == "House Percentage: 100%");
-    ui.press(SDLK_h);
+    ui.press(SDLK_H);
     CHECK(ivy.house() == 99);
 
     // and at the share he promised a girl he courted
     ivy.promise_house(50, (int)g_Game->get_weeks_played() + 26);
     ui.screen->init(false);
-    ui.press(SDLK_j);
+    ui.press(SDLK_J);
     CHECK(ivy.house() == 50);
     CHECK(slider->Value() == 50);
     CHECK(text() == "House: 50%, promised 50%");
-    ui.press(SDLK_h);
+    ui.press(SDLK_H);
     CHECK(ivy.house() == 49);
     CHECK(text() == "House: 49%, promised 50%");
 }
@@ -511,7 +511,7 @@ TEST_CASE("prison: every prisoner is listed, with her sheet and what her release
     sheet.SetPage(SHEET_STATS);
     prison->SetSelectedItemInList(prison->list_id(), 2, true);
     CHECK(sheet.Page() == SHEET_STATS);
-    ui.press(SDLK_s);
+    ui.press(SDLK_S);
     CHECK(sheet.Page() == SHEET_JOBS);
 
     // the sheet sits beside the list and the buttons
@@ -1062,7 +1062,7 @@ TEST_CASE("girl details: the sheet of a fighter shows her strength, and the aren
         other.Skills = 60;
         other.Experience = 50;
         arena.add_girl(ui.brothel->remove_girl(ui.mela.get()));
-        ui.press(SDLK_d);
+        ui.press(SDLK_D);
         CHECK_FALSE(button->IsHidden());
         const SDL_Rect own{button->GetXPos(), button->GetYPos(), button->GetWidth(), button->GetHeight()};
         int covered = 0;

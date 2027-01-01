@@ -19,7 +19,7 @@
 #pragma once
 
 #include <memory>
-#include <SDL_rect.h>
+#include <SDL3/SDL_rect.h>
 #include "cGameWindow.h"
 #include "cItemTransfer.h"
 

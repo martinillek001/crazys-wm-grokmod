@@ -16,6 +16,7 @@
 
 // Stage 4 of the arena: the kit of the fighters (ArenaKit.h).
 
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include <algorithm>
@@ -37,7 +38,7 @@
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "character/sGirl.h"
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
@@ -677,8 +678,8 @@ namespace {
             wear(*girls[1], GUARD);
             girls[2]->add_item(g_Game->inventory_manager().GetItem("Long Sword"));
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -722,10 +723,9 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + "_" + std::to_string(width) + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         const sNames names_of_the_game;

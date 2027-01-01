@@ -29,7 +29,8 @@
 #include "interface/cTheme.h"
 
 #include <sstream>
-#include <SDL_events.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_main.h>
 
 #include "utils/DirPath.h"
 
@@ -94,48 +95,50 @@ int main(int ac, char* av[])    // `J` Bookmark - #1 - Entering the game
         SDL_Event vent;
         while (SDL_PollEvent(&vent))
         {
-            if (vent.type == SDL_QUIT)
+            // from the pixels of the window to the ones of the game
+            SDL_ConvertEventToRenderCoordinates(graphics.GetRenderer(), &vent);
+            if (vent.type == SDL_EVENT_QUIT)
             {
                 running = false;
             }
-            else if (vent.type == SDL_MOUSEBUTTONUP)
+            else if (vent.type == SDL_EVENT_MOUSE_BUTTON_UP)
             {
                 if (vent.button.button == SDL_BUTTON_LEFT)
-                    window_manager().OnMouseClick(vent.button.x, vent.button.y, false);
+                    window_manager().OnMouseClick((int)vent.button.x, (int)vent.button.y, false);
             }
-            else if (vent.type == SDL_MOUSEWHEEL) {
-                int x, y;
-                SDL_GetMouseState(&x, &y);
-                window_manager().OnMouseWheel(x, y, vent.wheel.y < 0);
+            else if (vent.type == SDL_EVENT_MOUSE_WHEEL) {
+                // whole notches only: touchpads and smooth wheels also send the steps between them
+                if (vent.wheel.integer_y != 0)
+                    window_manager().OnMouseWheel((int)vent.wheel.mouse_x, (int)vent.wheel.mouse_y, vent.wheel.integer_y < 0);
             }
-            else if (vent.type == SDL_MOUSEBUTTONDOWN)
+            else if (vent.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
             {
                 if (vent.button.button == SDL_BUTTON_LEFT)
                 {
                     //srand(SDL_GetTicks());
-                    window_manager().OnMouseClick(vent.button.x, vent.button.y, true);
+                    window_manager().OnMouseClick((int)vent.button.x, (int)vent.button.y, true);
                 }
                 else {
                     // do nothing ...
                 }
             }
-            else if (vent.type == SDL_KEYUP)
+            else if (vent.type == SDL_EVENT_KEY_UP)
             {
-                window_manager().OnKeyEvent(vent.key.keysym, false);
+                window_manager().OnKeyEvent(sKeyPress{vent.key.scancode, vent.key.key, vent.key.mod}, false);
             }
-            else if (vent.type == SDL_KEYDOWN)
+            else if (vent.type == SDL_EVENT_KEY_DOWN)
             {
-                window_manager().OnKeyEvent(vent.key.keysym, true);
+                window_manager().OnKeyEvent(sKeyPress{vent.key.scancode, vent.key.key, vent.key.mod}, true);
             }
-            else if (vent.type == SDL_MOUSEMOTION)
+            else if (vent.type == SDL_EVENT_MOUSE_MOTION)
             {
                 // if dragging a scrollbar, send movements to it exclusively until mouseup
-                window_manager().UpdateMouseMovement(vent.motion.x, vent.motion.y);
+                window_manager().UpdateMouseMovement((int)vent.motion.x, (int)vent.motion.y);
             }
-            else if(vent.type == SDL_TEXTINPUT) {
+            else if(vent.type == SDL_EVENT_TEXT_INPUT) {
                 window_manager().OnTextInput(vent.text.text);
             }
-            else if (vent.type == SDL_WINDOWEVENT && vent.window.event == SDL_WINDOWEVENT_LEAVE)
+            else if (vent.type == SDL_EVENT_WINDOW_MOUSE_LEAVE)
             {
                 window_manager().OnMouseLeave();
             }

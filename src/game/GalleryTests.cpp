@@ -15,7 +15,8 @@
 #include <thread>
 #include <utility>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "character/sGirl.h"
@@ -55,13 +56,13 @@ namespace {
             auto add = [&](const std::string& type, int n, Uint8 r, Uint8 g, Uint8 b) {
                 for (int i = 1; i <= n; ++i) {
                     std::string file = type + "_" + std::to_string(i) + ".bmp";
-                    SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, 300, 400, 32, SDL_PIXELFORMAT_ARGB8888);
-                    SDL_FillRect(s, nullptr, SDL_MapRGB(s->format, r, g, b));
+                    SDL_Surface* s = SDL_CreateSurface(300, 400, SDL_PIXELFORMAT_ARGB8888);
+                    SDL_FillSurfaceRect(s, nullptr, SDL_MapSurfaceRGB(s, r, g, b));
                     SDL_Rect inner{30, 30 + (i % 5) * 40, 240, 140};
-                    SDL_FillRect(s, &inner, SDL_MapRGB(s->format, (Uint8)(r / 2 + 100), (Uint8)(g / 2 + 100),
+                    SDL_FillSurfaceRect(s, &inner, SDL_MapSurfaceRGB(s, (Uint8)(r / 2 + 100), (Uint8)(g / 2 + 100),
                                                        (Uint8)(b / 2 + 100)));
                     SDL_SaveBMP(s, (dir + "/" + file).c_str());
-                    SDL_FreeSurface(s);
+                    SDL_DestroySurface(s);
                     files.push_back(file);
                     xml += "<Image File=\"" + file + "\" Type=\"" + type +
                            "\" Pregnant=\"no\" Futa=\"no\" TiedUp=\"no\" Participants=\"solo\" Source=\"test\"/>\n";
@@ -93,8 +94,8 @@ namespace {
             girl->SetName("Ivy", "", "Thorne");
             girl->SetImageFolder(DirPath(pictures.dir.c_str()));
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load(theme_name);
@@ -130,7 +131,7 @@ namespace {
             screen->process();
         }
         void press(SDL_Keycode key) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
             window_manager().UpdateCurrent();
@@ -160,10 +161,9 @@ namespace {
             for (int i = 0; i < 10; ++i) draw();
             const char* folder = std::getenv("WM_UI_SHOTS");
             if (!folder) return;
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(gfx.GetRenderer(), nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(gfx.GetRenderer());
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
         std::vector<std::pair<std::string, SDL_Rect>> widgets() {
             std::vector<std::pair<std::string, SDL_Rect>> found;

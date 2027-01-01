@@ -53,7 +53,7 @@ public:
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;
     void UpdateWindow(int x, int y) override;
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
 
     /// Asks for the target of the planned heist and when to strike.
     void plan_heist();

@@ -608,7 +608,7 @@ void cInterfaceWindow::update()
     process();
 }
 
-bool cInterfaceWindow::HandleKeyCallback(SDL_Keysym keysym)
+bool cInterfaceWindow::HandleKeyCallback(sKeyPress keysym)
 {
     auto callback = m_KeyCallbacks.find(keysym.sym);
     if(callback == m_KeyCallbacks.end()) return false;
@@ -617,7 +617,7 @@ bool cInterfaceWindow::HandleKeyCallback(SDL_Keysym keysym)
     return true;
 }
 
-void cInterfaceWindow::OnKeyPress(SDL_Keysym keysym)
+void cInterfaceWindow::OnKeyPress(sKeyPress keysym)
 {
     try {
         if(HandleKeyCallback(keysym)) return;
@@ -858,7 +858,7 @@ void cModalWindow::MouseWheel(int x, int y, bool down)
     on_top([&](cUIWidget& widget) { widget.OnMouseWheel(down, x, y, false); return false; });
 }
 
-void cModalWindow::OnKeyPress(SDL_Keysym keysym)
+void cModalWindow::OnKeyPress(sKeyPress keysym)
 {
     on_top([&](cUIWidget& widget) { return HandleKeyCallback(keysym) || widget.OnKeyPress(keysym); });
 }

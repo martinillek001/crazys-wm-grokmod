@@ -19,16 +19,17 @@
 #ifndef __CGRAPHICS_H
 #define __CGRAPHICS_H
 
+#include <cstdint>
 #include <string>
 #include <memory>
 #include <vector>
 #include <map>
 #include "interface/cImageCache.h"
 
-class SDL_Surface;
-class SDL_Texture;
-class SDL_Window;
-class SDL_Renderer;
+struct SDL_Surface;
+struct SDL_Texture;
+struct SDL_Window;
+struct SDL_Renderer;
 class sColor;
 class cFramePacer;
 
@@ -60,9 +61,10 @@ public:
     cFont LoadFont(const std::string& font, int size);
 
     SDL_Renderer* GetRenderer();
-    void RenderTexture(SDL_Texture* texture, SDL_Rect* src, SDL_Rect* dst);
-    /// Fills a rectangle of the screen with a colour.
-    void FillRect(const SDL_Rect& rect, const sColor& color);
+    SDL_Window* GetSdlWindow();
+    void RenderTexture(SDL_Texture* texture, const SDL_Rect* src, const SDL_Rect* dst);
+    /// Fills a rectangle of the screen with a colour; with an alpha below 255 what is under it shows through.
+    void FillRect(const SDL_Rect& rect, const sColor& color, std::uint8_t alpha = 255);
 
 private:
     // scaling

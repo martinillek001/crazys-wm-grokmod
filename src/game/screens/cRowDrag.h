@@ -21,7 +21,7 @@
 #define WM_CROWDRAG_H
 
 #include <string>
-#include <SDL_rect.h>
+#include <SDL3/SDL_rect.h>
 
 class IListBox;
 class cUIWidget;

@@ -45,5 +45,5 @@ private:
     int rival_button(int index) const;
 
     void setup_callbacks() override;
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
 };

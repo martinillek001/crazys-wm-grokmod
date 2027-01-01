@@ -27,8 +27,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL_keyboard.h>
-#include <SDL_rect.h>
+#include "interface/KeyPress.h"
+#include <SDL3/SDL_rect.h>
 #include "interface/cFont.h"
 #include "interface/cSurface.h"
 #include "interface/sColor.h"
@@ -329,7 +329,7 @@ public:
     bool MouseUp(int x, int y, std::uint32_t now);
     void MouseMove(int x, int y);
     bool Wheel(int x, int y, bool down, std::uint32_t now);
-    bool Key(const SDL_Keysym& key, std::uint32_t now);
+    bool Key(const sKeyPress& key, std::uint32_t now);
     /// Pans while arrow or WASD keys are held: `dx` and `dy` are -1, 0 or 1.
     void PanHeld(float dx, float dy, float seconds, bool fast);
     /// Whether the card or the map should get the click at (x, y) before the widgets of the screen.

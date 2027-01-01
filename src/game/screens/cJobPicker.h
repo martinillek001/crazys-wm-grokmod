@@ -25,8 +25,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL_keyboard.h>
-#include <SDL_rect.h>
+#include "interface/KeyPress.h"
+#include <SDL3/SDL_rect.h>
 #include "Constants.h"
 #include "jobs/IGenericJob.h"
 #include "interface/cFont.h"
@@ -98,7 +98,7 @@ public:
     bool HandleClick(int x, int y, bool down);
     void HandleMouseMove(int x, int y);
     void HandleWheel(int x, int y, bool down);
-    void HandleKey(const SDL_Keysym& key);
+    void HandleKey(const sKeyPress& key);
 
     // for tests
     const SDL_Rect& Rect() const { return m_Rect; }

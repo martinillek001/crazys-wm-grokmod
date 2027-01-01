@@ -61,7 +61,7 @@ protected:
 protected:
     std::string job_change_message(const sGirl& girl, JOBS new_job);
 private:
-    void OnKeyPress(SDL_Keysym keysym) override;
+    void OnKeyPress(sKeyPress keysym) override;
     void Draw(const CGraphics& gfx) override;
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;

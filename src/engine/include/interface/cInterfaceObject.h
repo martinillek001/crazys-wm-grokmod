@@ -19,10 +19,11 @@
 #ifndef __CINTERFACEOBJECT_H
 #define __CINTERFACEOBJECT_H
 
+#include "interface/KeyPress.h"
 #include <string>
 #include <memory>
 #include <functional>
-#include <SDL_keyboard.h>
+#include <SDL3/SDL_keyboard.h>
 #include "interface/fwd.hpp"
 
 class cInterfaceObject
@@ -137,7 +138,7 @@ public:
         return HandleMouseWheel(down);
     }
 
-    bool OnKeyPress(SDL_Keysym keysym) {
+    bool OnKeyPress(sKeyPress keysym) {
         if(m_Disabled) return false;
         return HandleKeyPress(keysym);
     }
@@ -158,7 +159,7 @@ private:
     virtual void DrawWidget(const CGraphics& gfx) = 0;
     virtual bool HandleClick(int x, int y, bool press) { return false; }
     virtual void HandleMouseMove(bool over, int x, int y) { };
-    virtual bool HandleKeyPress(SDL_Keysym sym) { return false; };
+    virtual bool HandleKeyPress(sKeyPress sym) { return false; };
     virtual bool HandleMouseWheel(bool down)    { return false; }
     virtual bool HandleSetFocus(bool focus) { return false; }
     virtual void HandleTextInput(const char* t) { }

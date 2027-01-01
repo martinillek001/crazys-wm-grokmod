@@ -106,7 +106,7 @@ void cScreenLoadGame::update_buttons()
     }
 }
 
-void cScreenLoadGame::OnKeyPress(SDL_Keysym keysym)
+void cScreenLoadGame::OnKeyPress(sKeyPress keysym)
 {
     if(keysym.sym == SDLK_BACKSPACE || keysym.sym == SDLK_ESCAPE) {
         MarkKeyHandled();

@@ -22,7 +22,7 @@
 #include "cMenuPanel.h"
 #include "utils/FileList.h"
 #include "Revision.h"
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "IGame.h"
 
 extern std::string g_ReturnText;
@@ -38,9 +38,9 @@ void cScreenMainMenu::set_ids()
     int settings_id   = get_id("Settings");
     int quit_id       = get_id("Quit Game");
 
-    SetButtonHotKey(new_id, SDLK_n);
-    SetButtonHotKey(load_id, SDLK_l);
-    SetButtonHotKey(settings_id, SDLK_s);
+    SetButtonHotKey(new_id, SDLK_N);
+    SetButtonHotKey(load_id, SDLK_L);
+    SetButtonHotKey(settings_id, SDLK_S);
     SetButtonCallback(continue_id, [this]()
     {
         if (!m_Latest) return;
@@ -48,15 +48,15 @@ void cScreenMainMenu::set_ids()
         g_ReturnText = (DirPath(m_SaveGamesPath.c_str()) << m_Latest->File).str();
         push_window("Preparing Game");
     });
-    SetButtonHotKey(continue_id, SDLK_c);
+    SetButtonHotKey(continue_id, SDLK_C);
 
     SetButtonCallback(quit_id, [this]()
     {
-        SDL_Event evn;
-        evn.type = SDL_QUIT;
+        SDL_Event evn{};
+        evn.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&evn);
     });
-    SetButtonHotKey(quit_id, SDLK_q);
+    SetButtonHotKey(quit_id, SDLK_Q);
 
 }
 

@@ -12,7 +12,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "buildings/cBuildingManager.h"
@@ -197,8 +198,8 @@ namespace {
             kira = &add_girl(*brothel, "Kira", "Moon", JOB_CLEANING, JOB_RESTING);
             lyra = &add_girl(*brothel, "Lyra", "Vale", JOB_RESTING, JOB_MASSEUSE);
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -238,8 +239,8 @@ namespace {
             REQUIRE(r.w > 0);
             click(r.x + r.w / 2, r.y + r.h / 2);
         }
-        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+        void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
         }
@@ -247,7 +248,7 @@ namespace {
             for (char c : text) press((SDL_Keycode)c);
         }
         void hold(SDL_Keycode key, bool down) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, KMOD_NONE, 0};
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
             window_manager().OnKeyEvent(sym, down);
         }
         void save(const std::string& name) {
@@ -258,10 +259,9 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int width;
@@ -318,7 +318,7 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
     }
     SUBCASE("Shift+Enter gives the job for the day and the night") {
         ui.type("clean");
-        ui.press(SDLK_RETURN, KMOD_LSHIFT);
+        ui.press(SDLK_RETURN, SDL_KMOD_LSHIFT);
         CHECK(ui.mela->m_NightJob == JOB_CLEANING);
         CHECK(ui.mela->m_DayJob == JOB_CLEANING);
     }
@@ -333,7 +333,7 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
         CHECK(window_manager().GetWindow() == ui.screen);
     }
     SUBCASE("N types into the search and does not end the week") {
-        ui.press(SDLK_n);
+        ui.press(SDLK_N);
         CHECK(ui.picker().Search() == "n");
         CHECK(g_Game->get_weeks_played() == 0);
     }
@@ -420,20 +420,20 @@ TEST_CASE("the keys of the old job lists still work") {
     CHECK_FALSE(ui.screen->is_night_shift());
     CHECK(ui.table().GetActiveColumn() == "DayJob");
 
-    ui.press(SDLK_c);
+    ui.press(SDLK_C);
     CHECK(ui.screen->is_night_shift());
     CHECK(ui.table().GetActiveColumn() == "NightJob");
     JOBS before = ui.mela->m_NightJob;
-    ui.press(SDLK_q);
+    ui.press(SDLK_Q);
     CHECK(ui.mela->m_NightJob != before);
-    ui.press(SDLK_e);
+    ui.press(SDLK_E);
     CHECK(ui.mela->m_NightJob == before);
     // W / S jump to another group of jobs: from the brothel back to the general jobs
-    ui.press(SDLK_w);
+    ui.press(SDLK_W);
     CHECK_FALSE(g_Game->job_manager().is_in_filter(JOBFILTER_BROTHEL, ui.mela->m_NightJob));
     CHECK(ui.mela->m_DayJob == JOB_MASSEUSE);
 
-    ui.press(SDLK_z);
+    ui.press(SDLK_Z);
     CHECK_FALSE(ui.screen->is_night_shift());
     // Enter opens the list for the active shift
     ui.press(SDLK_RETURN);

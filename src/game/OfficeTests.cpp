@@ -7,7 +7,8 @@
 #include <cstdlib>
 #include <memory>
 #include <string>
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
 #include "cRng.h"
@@ -89,8 +90,8 @@ namespace {
             house->set_name("Your House");
             if (problems) add_problems();
 
-            SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
+            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
             if (!gfx.InitGraphics("test", width, height, false)) return;
             auto theme = std::make_unique<cTheme>();
             theme->load("Default");
@@ -165,8 +166,8 @@ namespace {
         }
         void click(const SDL_Rect& r) { REQUIRE(r.w > 0); click(r.x + r.w / 2, r.y + r.h / 2); }
         void click(cUIWidget* w) { REQUIRE(w); click(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}); }
-        void press(SDL_Keycode key, Uint16 mod = KMOD_NONE) {
-            SDL_Keysym sym{SDL_GetScancodeFromKey(key), key, mod, 0};
+        void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
         }
@@ -178,10 +179,9 @@ namespace {
             SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
             SDL_RenderClear(renderer);
             window_manager().Draw();
-            SDL_Surface* shot = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
-            SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, shot->pixels, shot->pitch);
+            SDL_Surface* shot = read_screen(renderer);
             SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_FreeSurface(shot);
+            SDL_DestroySurface(shot);
         }
 
         int width;
@@ -396,7 +396,7 @@ TEST_CASE("from the office to a building and back") {
     // B, as before, now over the office too
     window_manager().push("Player's Office");
     window_manager().SetActiveBuilding(ui.brothel);
-    ui.press(SDLK_b);
+    ui.press(SDLK_B);
     CHECK(ui.top() == "Brothel Management");
     ui.press(SDLK_ESCAPE);
     REQUIRE(ui.top() == "Player's Office");
@@ -431,16 +431,16 @@ TEST_CASE("the arrow keys pick a line of the office and Enter does its first act
     ui.back_to_office();
 
     // the office's letters still work
-    ui.press(SDLK_g);
+    ui.press(SDLK_G);
     CHECK(ui.top() == "Gangs");
     ui.back_to_office();
-    ui.press(SDLK_d);
+    ui.press(SDLK_D);
     CHECK(ui.top() == "Dungeon");
     ui.back_to_office();
-    ui.press(SDLK_m);
+    ui.press(SDLK_M);
     CHECK(ui.top() == "Turn Summary");
     ui.back_to_office();
-    ui.press(SDLK_t);
+    ui.press(SDLK_T);
     CHECK(ui.top() == "Town");
     ui.back_to_office();
 }

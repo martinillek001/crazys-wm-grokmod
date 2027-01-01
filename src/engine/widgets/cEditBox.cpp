@@ -77,7 +77,7 @@ bool cEditBox::HandleClick(int x, int y, bool press)
     return true;
 }
 
-bool cEditBox::HandleKeyPress(SDL_Keysym sym)
+bool cEditBox::HandleKeyPress(sKeyPress sym)
 {
     if(!HasFocus()) return false;
 

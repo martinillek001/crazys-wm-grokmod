@@ -122,7 +122,7 @@ void cMessageBox::PushMessage(std::string text, int color)
     }
 }
 
-bool cMessageBox::HandleKeyPress(SDL_Keysym key) {
+bool cMessageBox::HandleKeyPress(sKeyPress key) {
     if(IsHidden()) {
         SetHidden(false);
         return true;

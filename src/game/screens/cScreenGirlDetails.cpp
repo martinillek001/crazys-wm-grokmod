@@ -54,8 +54,8 @@ void cScreenGirlDetails::setup_callbacks()
 
     SetButtonCallback(m_NextBtn_id, [this]( ) { NextGirl(); });
     SetButtonCallback(m_PrevBtn_id, [this]( ) { PrevGirl(); });
-    SetButtonHotKey(m_PrevBtn_id, SDLK_a);
-    SetButtonHotKey(m_NextBtn_id, SDLK_d);
+    SetButtonHotKey(m_PrevBtn_id, SDLK_A);
+    SetButtonHotKey(m_NextBtn_id, SDLK_D);
 
     SetButtonCallback(m_InteractBtn_id, [this]( ) { do_interaction(); });
     SetButtonCallback(m_SendDungeonBtn_id, [this]( ) { send_to_dungeon(); });
@@ -619,15 +619,15 @@ void cScreenGirlDetails::take_gold(sGirl& girl)
     init(true);
 }
 
-void cScreenGirlDetails::OnKeyPress(SDL_Keysym keysym)
+void cScreenGirlDetails::OnKeyPress(sKeyPress keysym)
 {
     auto key = keysym.sym;
 
-    if (key == SDLK_h || key == SDLK_j)
+    if (key == SDLK_H || key == SDLK_J)
     {
         // H and J move the share of the house by one point (the slider moves it by ten). Before, they set it to
         // -1 and 1, which made it 0% and 1%.
-        const int mod = (key == SDLK_h ? -1 : 1);
+        const int mod = (key == SDLK_H ? -1 : 1);
         m_SelectedGirl->house(m_SelectedGirl->house() + mod);
         SliderValue(m_HousePercSlider_id, m_SelectedGirl->house());
         show_house_percentage();
@@ -635,15 +635,15 @@ void cScreenGirlDetails::OnKeyPress(SDL_Keysym keysym)
         refresh_sheet();
         MarkKeyHandled();
     }
-    if (key == SDLK_s)
+    if (key == SDLK_S)
     {
         // S: the next page of the sheet; Shift+S: her job ratings
-        if (keysym.mod & KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
+        if (keysym.mod & SDL_KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
         else                         m_Sheet->NextPage();
         MarkKeyHandled();
         return;
     }
-    if (key == SDLK_h || key == SDLK_j) return;
+    if (key == SDLK_H || key == SDLK_J) return;
     // the buttons' keys: A and D for the previous and next girl, Space for the gallery, Escape for Back
     cGirlDetailsScreenBase::OnKeyPress(keysym);
 }
