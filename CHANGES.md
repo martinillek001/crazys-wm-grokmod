@@ -43,6 +43,10 @@ What the shop asks for the things that come out of one point of work, before and
 An old save tells in message boxes what has changed. They were opened by the part of the game that loads in the background, while the
 screen was being drawn, and now and then the game crashed (seen with the Windows build). Now they wait for the next frame.
 
+## The stables of the racers open
+The button Stables on the screen of the races did nothing, so nobody could buy a horse or order a chariot. The screen was there, but the
+game did not load it at the start.
+
 ## The pony girls are gone
 The farm had an unfinished job for pony girls, with texts like "test message 1", which nobody could ever choose. The job is gone, and
 with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files

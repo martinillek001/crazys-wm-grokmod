@@ -47,6 +47,8 @@ public:
     ~cWindowManager();
 
     void add_window(std::shared_ptr<cInterfaceWindow> win);
+    /// There is a window of this name, so that push() can open it.
+    bool HasWindow(const std::string& name) const { return windows.count(name) != 0; }
 
     // navigation
     void push(const std::string& window_name);

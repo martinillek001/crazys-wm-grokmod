@@ -6,12 +6,16 @@
  */
 
 #include <cstdlib>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
 #include <thread>
 #include <SDL.h>
+#include <tinyxml2.h>
 #include "doctest.h"
+#include "sConfig.h"
+#include "InterfaceProcesses.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
@@ -20,6 +24,8 @@
 #include "interface/cToast.h"
 #include "interface/cNineSlice.h"
 #include "interface/constants.h"
+
+extern cConfig cfg;
 
 TEST_CASE("message colours become toast kinds") {
     CHECK(toast_kind_from_color(COLOR_WARNING) == EToastKind::WARNING);
@@ -300,6 +306,29 @@ TEST_CASE("toasts on the screen") {
         window_manager().PushNotice("  \n ", COLOR_NEUTRAL);
         CHECK(window_manager().GetVisibleToasts().size() == 2);
     }
+}
+
+TEST_CASE("every screen that a button opens is loaded with the game") {
+    sUi ui;
+    if (!ui.ok) return;
+    LoadInterface(cfg);
+    int buttons = 0;
+    for (const char* folder : {"Screens-16-9", "Screens-4-3"}) {
+        for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path("Resources") / "Interface" / folder)) {
+            if (entry.path().extension() != ".xml") continue;
+            tinyxml2::XMLDocument doc;
+            REQUIRE(doc.LoadFile(entry.path().string().c_str()) == tinyxml2::XML_SUCCESS);
+            for (auto* el = doc.RootElement()->FirstChildElement(); el; el = el->NextSiblingElement()) {
+                const char* target = el->Attribute("PushWindow");
+                if (!target || std::string(target) == "<back>") continue;
+                CAPTURE(entry.path().string());
+                CAPTURE(std::string(target));
+                CHECK(window_manager().HasWindow(target));
+                ++buttons;
+            }
+        }
+    }
+    CHECK(buttons > 10);
 }
 
 TEST_CASE("messages from another thread wait for the main thread") {
