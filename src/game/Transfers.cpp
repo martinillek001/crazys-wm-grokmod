@@ -37,6 +37,7 @@
 #include "League.h"
 #include "Poaching.h"
 #include "Prison.h"
+#include "Stable.h"
 #include "Stamina.h"
 #include "cGangManager.hpp"
 #include "cGangs.h"
@@ -66,7 +67,7 @@ using league::EOwner;
 using league::sFighter;
 
 namespace {
-    constexpr const char* WISHES[NUM_WISHES] = {"", "half", "glory", "gear", "teacher", "safety", "fights", "faith", "strong", "revenge", "learning", "friend"};
+    constexpr const char* WISHES[NUM_WISHES] = {"", "half", "glory", "gear", "teacher", "safety", "fights", "faith", "strong", "revenge", "learning", "friend", "horse"};
     constexpr const char* DISLIKES[NUM_DISLIKES] = {"", "fear", "cruelty", "word", "robbery", "slaves", "weak", "church", "war", "work", "woman"};
 
     constexpr int LATELY = 4;                   ///< weeks for what the player or his men did
@@ -185,7 +186,7 @@ namespace {
 }
 
 std::string short_wish(int wish) {
-    static const char* names[NUM_WISHES] = {"", "Half", "Glory", "Good arms", "A teacher", "Safety", "Only fights", "Faith", "A strong owner", "Revenge", "A school", "A friend"};
+    static const char* names[NUM_WISHES] = {"", "Half", "Glory", "Good arms", "A teacher", "Safety", "Only fights", "Faith", "A strong owner", "Revenge", "A school", "A friend", "A horse"};
     return names[std::clamp<int>(wish, NO_WISH, NUM_WISHES - 1)];
 }
 
@@ -404,6 +405,8 @@ bool cTransfers::fulfils(int wish, const sFighter& fighter, sPromise promise) co
                 return works_as(other, JOB_TEACHER) && other.m_Building && other.m_Building->type() == BuildingType::SCHOOL;
             });
         case FRIEND: return any_girl([&](const sGirl& other) { return other.FullName() == fighter.Terms.Friend; });
+        // one that stands in the stables is for her
+        case HORSE: return girl ? g_Game->stable().owns_horse(*girl) : g_Game->stable().free_horse();
         default: return false;
     }
 }
@@ -450,6 +453,7 @@ std::string cTransfers::wish_text(int wish, const sFighter& fighter) const {
         case REVENGE: return fighter.Terms.House.empty() ? "revenge on a rival" : "an enemy of " + fighter.Terms.House;
         case LEARNING: return "a school with a teacher";
         case FRIEND: return "to live with " + fighter.Terms.Friend;
+        case HORSE: return "a horse of her own";
         default: return "nothing in particular";
     }
 }

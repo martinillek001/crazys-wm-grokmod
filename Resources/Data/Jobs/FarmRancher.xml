@@ -2,7 +2,8 @@
 <Job ShortName="Rancher" Title="Rancher">
     <Description>
         She breeds beasts: for the fights of your arena, or for a marketer to sell. They also give a little meat. A shepherd
-        of her shift helps the herd to grow.
+        of her shift helps the herd to grow. If you want that in the stables of your arena, the best rancher breeds horses
+        for the races in one shift a week.
     </Description>
 
     <Config DefaultImage="Herd" BaseWages="20">

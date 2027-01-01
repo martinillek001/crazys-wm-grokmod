@@ -37,6 +37,11 @@ namespace tinyxml2 { class XMLElement; }
  *  - A horse races for about three years and then grows weaker. None dies.
  *  - The chariot has four steps of two points each. The harness prevents a quarter of the accidents.
  *
+ *  - A rancher of the farm can breed horses instead of beasts, for one shift a week. After each season of that there is a young
+ *    horse, as good as she and the herd are. The herd grows better with every season. Nobody has to choose mares or stallions.
+ *    The young horse goes to the racer who needs it most, and what is left over is sold, if the player wants that.
+ *  - Some of the best fighters want a horse of their own (transfers::HORSE). It stays hers.
+ *
  * All of it belongs to the stables and not to the girl: when she goes, it stays. Horses come from the town, chariots and
  * harness from the workshop or the town. Nothing is bought until the player asks for it, once for a racer or for good for
  * all of them.
@@ -59,6 +64,13 @@ namespace stable {
     constexpr double HARNESS = 0.75;            ///< of the accidents that are left
     constexpr int RESERVE = 1000;               ///< gold that the purchases without asking leave
 
+    constexpr int HERD = 60;                    ///< gold a week for the herd of the farm
+    constexpr int SEASON = 13;                  ///< weeks of work for a young horse
+    constexpr double HERD_START = 50, HERD_GROWS = 0.15;    ///< a season, of what is missing to the best she can reach
+    constexpr double HERD_LEAST = 45, HERD_SKILL = 0.33;     ///< that is so much, and more for each point of the rancher
+    constexpr double YOUNG = 3, YOUNG_SPREAD = 4;           ///< a young horse is better than the herd
+    constexpr int MOST_WORTH = 3500;
+
     enum EBreed { NO_BREED, SOUND, FINE, NUM_BREEDS };
     struct sBreed {
         const char* Name;
@@ -76,6 +88,7 @@ namespace stable {
         int HealedWeek = 0;
         std::uint64_t Girl = 0;                 ///< who drives it, 0 for nobody
         bool Spare = false;
+        bool Gift = false;                      ///< it belongs to Girl, who is no racer and wished for it
 
         bool hurt() const;
         bool old() const { return Weeks >= SERVICE; }
@@ -116,6 +129,8 @@ namespace stable {
             bool Spare = false;
             bool Gear = false;                  ///< better chariots and a harness
             bool Buys = false;                  ///< the town sells the gear that nobody of his makes
+            bool Breeding = false;              ///< a rancher of the farm breeds horses
+            bool Young = true;                  ///< the young ones go to the racers, and what is left over is sold
         };
         sWishes Wishes;
 
@@ -131,6 +146,18 @@ namespace stable {
         sDrive drive(const sGirl& girl) const;
         bool has_anything(const sGirl& girl) const;
         std::string horses_text(const sGirl& girl) const;               ///< "Storm 64 and Ash 58"
+
+        /// She wants a horse of her own, and whether she has it.
+        bool wants_horse(const sGirl& girl) const;
+        bool owns_horse(const sGirl& girl) const;
+        bool free_horse() const;                                        ///< there is one that nobody has
+
+        // ----- the herd
+        double herd() const { return m_Herd; }
+        int weeks_to_young() const { return SEASON - m_Tended; }
+        const sGirl* herder() const;                                    ///< the best rancher of the farm, or nobody
+        /// A rancher begins her shift: whether she looks after the horses in it. Notes the work of the week.
+        bool tend(const sGirl& rancher, double performance);
 
         // ----- what the player does. The reason why it can not be done, or empty.
         std::string why_no_horse(const sGirl& girl) const;
@@ -165,12 +192,20 @@ namespace stable {
         void finish(sTeam& team, int what);
         void release(std::uint64_t girl);
         void drop_gone();
+        void give_gifts();
+        void sell(int horse, cBuilding& building);
+        void breed_week();
+        void place_young(int horse, cBuilding& farm);
 
         std::vector<sHorse> m_Horses;
         std::vector<sTeam> m_Teams;
         int m_NextId = 1;
         int m_Chariots[STEPS + 1] = {};         ///< that nobody uses, by their step
         int m_Harness = 0;
+        double m_Herd = HERD_START;
+        int m_Tended = 0;                       ///< weeks of this season
+        double m_Skill = 0;                     ///< the sum of the rancher's skill in them
+        int m_TendedWeek = -1;
     };
 }
 

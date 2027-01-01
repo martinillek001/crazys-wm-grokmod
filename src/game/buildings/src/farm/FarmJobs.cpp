@@ -30,6 +30,7 @@
 #include "sStorage.h"
 #include "Kitchen.h"
 #include "cFarm.h"
+#include "Stable.h"
 #include "TownDemand.h"
 #include "cInventory.h"
 #include "cGold.h"
@@ -49,6 +50,7 @@ namespace {
     /// the part of her performance that goes into the kitchen after the fields, and after the herd
     constexpr double BAKING_SHARE = 0.5;
     constexpr double BUTCHERING_SHARE = 0.5;
+    constexpr int HORSES_PAY = 5;       ///< for a shift with the horses
 }
 
 cFarmJobFarmer::cFarmJobFarmer() : GenericCraftingJob(JOB_FARMER, "Farmer.xml") {
@@ -476,6 +478,17 @@ cFarmJobRancher::cFarmJobRancher() : cSimpleJob(JOB_RANCHER, "FarmRancher.xml") 
 
 void cFarmJobRancher::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     add_performance_text(shift);
+    auto& stable = g_Game->stable();
+    if (stable.tend(girl, shift.performance())) {
+        // the horses know her, and none of them kicks
+        shift.data().Enjoyment += shift.uniform(0, 2);
+        shift.data().Wages += HORSES_PAY;
+        shift.data().EventMessage << "\n${name} looked after the horses of the farm. ";
+        const int weeks = stable.weeks_to_young();
+        if (weeks > 0) shift.data().EventMessage << "The next young horse needs " << weeks << (weeks == 1 ? " week" : " weeks") << " more.";
+        else shift.data().EventMessage << "A young horse is ready for the races.";
+        return;
+    }
     const int roll = shift.d100() + performance_based_lookup(shift, -10, -2, 0, 2, 5, 10);
     double yield = performance_based_lookup(shift, 0.5, 0.8, 1.0, 1.2, 1.6, 2.0);
     if (!work_with_animals(girl, shift, roll, yield)) return;

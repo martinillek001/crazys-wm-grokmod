@@ -44,6 +44,36 @@ The farm had an unfinished job for pony girls, with texts like "test message 1",
 with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files
 load as before, and a pack of pictures that names the type beside others keeps the picture for the others.
 
+## The farm: a rancher breeds horses
+The third step of the races. Switch it on once in the stables of the arena, and the farm does the rest.
+* **The best rancher of the farm looks after the horses** in one shift a week. Her other shift and the other ranchers breed beasts as
+  before. The herd costs 60 gold a week.
+* **Every 13 weeks of work there is a young horse.** How good it is depends on the rancher and on how long your farm has been breeding.
+  Nobody has to choose mares or stallions. After three years the horses are better than the best ones of the town.
+* **The young horse goes to the racer who needs it most.** The horse that it replaces, or the young one if nobody needs it, is sold for
+  80 percent of its price, at most for 3,500 gold. You can switch that off, and then the young horses wait in the stables for you.
+* **Eowyn, Freya, Xena and Arwen want a horse of their own.** A horse that stands in the stables goes to her, or you give her one there.
+  It stays hers, and it does not race. In a game that you have begun before, these four keep the wishes that they had.
+
+### Measured
+A rancher with one shift a week, in the third year:
+
+| skill | quality of the herd | horses, all sold | beasts |
+|---|---|---|---|
+| 50 | 67 | 34 | 244 |
+| 70 | 71 | 94 | 464 |
+| 90 | 74 | 113 | 497 |
+
+The last two are gold a week after all costs. A young horse is 3 points better than the herd. The best ones in the town have 62 to 65.
+
+A racer with a skill of 60, gold a week in the first, second and third year, after the costs of the farm:
+
+| | first | second | third |
+|---|---|---|---|
+| Horses from the town | 115 | 497 | 696 |
+| Horses from the farm | 78 | 464 | 779 |
+| A fighter | 371 | 827 | 1222 |
+
 ## The arena: horses and chariots of your own
 The second step of the races. Who does not care goes on with rented horses.
 * **Stables**, new equipment of the arena for 4,000 gold. With them your racers can have horses, chariots and harness of their own. The

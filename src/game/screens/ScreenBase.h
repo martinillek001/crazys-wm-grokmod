@@ -1019,6 +1019,8 @@ namespace screens {
             int m_CancelBtn_id       = -1;
             int m_GearToggle_id      = -1;
             int m_GiveBtn_id         = -1;
+            int m_HerdToggle_id      = -1;
+            int m_HerdTxt_id         = -1;
             int m_OfferHeading_id    = -1;
             int m_OfferList_id       = -1;
             int m_OfferTxt_id        = -1;
@@ -1034,6 +1036,7 @@ namespace screens {
             int m_WishesHeading_id   = -1;
             int m_WomanHeading_id    = -1;
             int m_WomanTxt_id        = -1;
+            int m_YoungToggle_id     = -1;
     };
 
     class cTownScreenBase : public cGameWindow 

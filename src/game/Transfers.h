@@ -47,7 +47,7 @@ namespace tinyxml2 {
  * The three best women of the year are not to be had. Nothing here has to be done, and contracts go on by themselves.
  */
 namespace transfers {
-    enum EWish { NO_WISH, HALF, GLORY, GEAR, TEACHER, SAFETY, ONLY_FIGHTS, FAITH, STRONG_OWNER, REVENGE, LEARNING, FRIEND, NUM_WISHES };
+    enum EWish { NO_WISH, HALF, GLORY, GEAR, TEACHER, SAFETY, ONLY_FIGHTS, FAITH, STRONG_OWNER, REVENGE, LEARNING, FRIEND, HORSE, NUM_WISHES };
     enum EDislike { NO_DISLIKE, FEAR, CRUELTY, BROKEN_WORD, ROBBERY, SLAVES, WEAK_STABLE, CHURCH, WAR, OTHER_WORK, WOMAN, NUM_DISLIKES };
 
     // ----- to win over a free woman, in points of 100

@@ -123,6 +123,11 @@ namespace {
         if (const int beasts = building.m_Produce[produce::BEASTS]) {
             text += (text.empty() ? "It bred " : " It bred ") + count(beasts, "beast", "beasts") + ".";
         }
+        const auto& stable = g_Game->stable();
+        if (stable.Wishes.Breeding) {
+            text += std::string(text.empty() ? "" : " ") + (stable.herder() ? "The next horse comes in " + count(std::max(1, stable.weeks_to_young()), "week", "weeks") + "."
+                                                                            : std::string("Its horses have no rancher."));
+        }
         return text;
     }
 
@@ -253,7 +258,7 @@ const sOutline& outline(BuildingType type) {
                                   "Whores, and a girl each for cleaning and security.", 900, 4000};
     static const sOutline casino{"Every other rich guest who wins goes on to your brothel. Women in debt sell themselves to you.",
                                  "Dealers first, then barmaids, a bookmaker, waitresses, singers and strippers.", 900, 2300};
-    static const sOutline farm{"Food for your girls, who eat for 10 gold a week each. Beasts for the arena, drinks for the bars.",
+    static const sOutline farm{"Food for your girls, who eat for 10 gold a week each. Beasts and horses for the arena, drinks for the bars.",
                                "Brewers first. Farmers and shepherds feed your girls, a rancher breeds beasts for a marketer to sell.", 1300, 3200};
     static const sOutline arena{"Girls on patrol win over the city guard and calm the suspicion. Fights win you girls.",
                                 "Fighters with a combat or a magic of 60 or more, for one shift each. A wound costs two weeks.", 2200, 6400};
