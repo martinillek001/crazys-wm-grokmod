@@ -718,11 +718,11 @@ void cTownLife::draw_rain(const SDL_Rect& vp, float time) {
     for (int i = 0; i < count; ++i) {
         const auto n = (std::uint32_t)i;
         const float near = random(n * 4);
-        const float turn = time * (1.5f + 1.1f * near) + random(n * 4 + 1);
+        const float turn = time * (0.5f + 0.4f * near) + random(n * 4 + 1);
         // each fall is at another place
         const float x = random(n * 4 + 2 + 7919u * (std::uint32_t)std::floor(turn)) * 1.25f - 0.05f;
         const float y = fraction(turn) * 1.15f - 0.08f;
-        const float half_h = (16 + 26 * near) * scale;
+        const float half_h = (12 + 18 * near) * scale;
         drops.add((float)vp.x + x * (float)vp.w - y * 0.16f * (float)vp.h, (float)vp.y + y * (float)vp.h,
                   (1.1f + 0.9f * near) * std::max(scale, 0.8f), half_h,
                   SDL_FColor{0.78f * bright, 0.86f * bright, 1.f * bright, 0.34f + 0.34f * near}, half_h * 0.16f);
