@@ -32,6 +32,7 @@
 #include "Kitchen.h"
 #include "League.h"
 #include "Races.h"
+#include "Stable.h"
 #include "IGame.h"
 #include "Stamina.h"
 #include "Prison.h"
@@ -303,6 +304,9 @@ namespace {
         section.rows.push_back(fact("Strength", std::to_string(std::lround(strength.total())), ESheetTone::NEUTRAL, strength.text()));
         section.rows.push_back(fact("Drives", capitalized(way.Name), ESheetTone::NEUTRAL, "She " + std::string(way.Does) + " and is at her best " + way.Part + ". It beats who " + races::data(way.Beats).Does + ": " + way.Why));
         section.rows.push_back(fact("Effort", capitalized(races::effort_name(her.Effort))));
+        const auto drive = g_Game->stable().drive(girl);
+        section.rows.push_back(fact("Horses", drive.Horses.empty() ? "Rented" : std::to_string(std::lround(drive.Quality)), drive.Substitute ? ESheetTone::DANGER : ESheetTone::NEUTRAL,
+                                    "She drives " + g_Game->stable().horses_text(girl) + ". The Stables button among the races of the league shows what there is for her."));
         if (her.Races) section.rows.push_back(fact("Races", std::to_string(her.Races) + DOT + std::to_string(her.Wins) + " won"));
         if (const auto* place = races.find(girl)) {
             section.rows.push_back(fact("League", capitalized(league::name(place->League)) + ", " + std::to_string(races.place(*place)) + ".",

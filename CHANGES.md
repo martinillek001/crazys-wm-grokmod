@@ -44,6 +44,38 @@ The farm had an unfinished job for pony girls, with texts like "test message 1",
 with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files
 load as before, and a pack of pictures that names the type beside others keeps the picture for the others.
 
+## The arena: horses and chariots of your own
+The second step of the races. Who does not care goes on with rented horses.
+* **Stables**, new equipment of the arena for 4,000 gold. With them your racers can have horses, chariots and harness of their own. The
+  new button Stables among the races of the league shows everything.
+* **Each racer drives two horses.** A horse has a name, a quality and one part of the race that it is good at. Two of the same quality
+  are better than a good and a bad one. In the town a horse of 52 to 58 costs 800 gold and one of 62 to 65 costs 1,600. The fodder is
+  25 gold a week for each. Rented ones have 45 and cost 60 a race.
+* **Harmony**: two horses that have run twelve races together make a racer 6 points stronger. With a new horse a third of it is left.
+* **Accidents** hurt a horse as often as the woman. It is out for four weeks, and its partner runs with the spare horse, if there is one,
+  or with a rented one. The harmony waits for it. No horse dies.
+* A horse races for three years and then loses a point of its quality every four weeks.
+* **The chariot** has four steps of 2 points, and **the harness** prevents a quarter of the accidents. The blacksmith and the cobbler of
+  the workshop make them, or you buy them in the town.
+* You can choose once for all racers which horses they get, whether they have a spare one, and whether chariots and harness are ordered.
+  It never spends your last 1,000 gold.
+* When a racer leaves the arena or fights, her horses and her chariot stay with you.
+
+### Measured
+Gold a week for one woman after all she costs, without the 4,000 for the stables (12 games of three years):
+
+| | skill 60, 1st, 2nd and 3rd year | skill 80, 1st, 2nd and 3rd year |
+|---|---|---|
+| Rented horses | 111, 189, 256 | 167, 288, 350 |
+| Horses from the town | 123, 478, 663 | 215, 663, 870 |
+| The same and a spare one | 104, 467, 678 | 186, 622, 854 |
+| A fighter with a kit from the town | 365, 816, 1193 | 537, 1142, 1447 |
+
+In the second year a racer with her own horses brings in 58 or 59 % of what the fighter does.
+
+### Repaired
+* The text above the bronze league of the races was cut off in the small window.
+
 ## The arena: chariot races by day
 The first step of the races. They follow the rules of the fights: the same season, leagues, qualification and screen.
 * **Chariot Racer** is a new job of the arena for the day shift. A woman either races or fights. Who changes over loses her place in

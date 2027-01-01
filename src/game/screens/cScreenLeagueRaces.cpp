@@ -30,6 +30,7 @@
 #include "IGame.h"
 #include "League.h"
 #include "Races.h"
+#include "Stable.h"
 
 namespace {
     std::string capital(std::string text) {
@@ -108,6 +109,7 @@ void cScreenLeague::set_races(bool races) {
     HideWidget(m_WayBtn_id, true);
     HideWidget(m_EffortBtn_id, true);
     HideWidget(m_KitBtn_id, races);
+    HideWidget(m_StableBtn_id, !races);
     HideWidget(m_FameBtn_id, races);
     const auto size = [](int league) { return std::to_string(races::PLACES[league]); };
     const auto moves = [](int league) { return std::to_string(league::MOVES[league]); };
@@ -156,8 +158,7 @@ void cScreenLeague::update_race_season() {
            << " comes in " << weeks(league::SEASON_WEEKS - round) << ".";
     }
     ss << " The prize is " << races::PRIZES[0] << " gold, and the owner of the winner gets " << league::organiser_thanks(league.organiser()) << "."
-       << "\nFour women race by day, as the lines in the tables show it. The horses of your racers are rented for " << races::RENT
-       << " gold a race, and the repairs cost " << races::CARE << ".";
+       << "\nFour women race by day, as the lines in the tables show it. Who has no horses of her own rents two for " << stable::RENT << " gold a race.";
     EditTextItem(ss.str(), m_SeasonTxt_id);
 }
 
@@ -266,14 +267,14 @@ void cScreenLeague::update_race_table() {
             text << "Points are the average of her last " << league::RECENT << " races, or of 4 if she has had fewer. Every " << league::QUALIFYING_WEEKS << " weeks the best "
                  << league::MOVES[league::BRONZE] << " with at least " << league::ENOUGH << " races and more than " << races::QUALIFIED << " points move up.";
         } else {
-            text << "5, 3, 2 and 1 points, in the main race 2 more for the first and 1 for the second. ";
+            text << "5, 3, 2 and 1 points; in the main race 7, 4, 2 and 1. ";
             if (m_Tab == races::GOLD) text << "The last " << league::MOVES[league::GOLD] << " go down after round 6 and the big race.";
             else {
                 text << "After round 6 and the big race the best " << league::MOVES[m_Tab - 1] << " go up"
                      << (m_Tab == races::SILVER ? " and the last " + std::to_string(league::MOVES[m_Tab]) + " down."
                                                 : ". The last " + std::to_string(league::MOVES[m_Tab]) + " can go down every " + std::to_string(league::QUALIFYING_WEEKS) + " weeks.");
             }
-            if (resting) text << " Somebody from the qualification races for the wounded.";
+            if (resting) text << " Candidates race for the wounded.";
         }
     }
     EditTextItem(heading.str(), m_TableHeading_id);
@@ -331,8 +332,12 @@ void cScreenLeague::update_racer() {
             }
             ss << ". She has " << gladiators::percent_text(races.chance(*racer, heat)) << " to win.";
         }
+        const auto drive = g_Game->stable().drive(*own);
+        ss << "\n\nShe drives " << g_Game->stable().horses_text(*own);
+        if (drive.Harmony > 0) ss << ", who have raced together " << std::lround(g_Game->stable().team(*own).Together) << " of " << stable::TOGETHER << " times";
+        ss << ". A race costs " << drive.cost() << " gold.";
         const int second = races::second_way(*own);
-        ss << "\n\nWay of driving: she " << way.Does << (own->m_Racing.Way < 0 ? ", chosen by the game" : ", chosen by you")
+        ss << "\nWay of driving: she " << way.Does << (own->m_Racing.Way < 0 ? ", chosen by the game" : ", chosen by you")
            << (second >= 0 ? std::string(", or ") + races::data(second).Does + " if that is better in a race" : "") << ". Effort: " << races::effort_name(own->m_Racing.Effort) << ".";
         const auto why_not = races::why_not_race(*own);
         if (!races::planned(*own) && !why_not.empty()) ss << " She fights at night now and gives up her place here with her next fight.";

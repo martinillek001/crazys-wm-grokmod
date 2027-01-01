@@ -93,6 +93,7 @@
 <!-- a racer of the player -->
 <Button     Name="WayButton"     Label="Way of driving" Style="secondary"  XPos="7" YPos="690"  Width="150"   Height="40"     Transparency="true" Tooltip="Her way of driving" TooltipText="The game chooses the way that suits her best. You can choose another one."/>
 <Button     Name="EffortButton"     Label="Effort" Style="secondary"  XPos="163" YPos="690"  Width="150"   Height="40"     Transparency="true" Tooltip="How she drives" TooltipText="Careful, normal or all out. It stays so until you change it."/>
+<Button     Name="StableButton"        Label="Stables" Style="secondary"         XPos="690" YPos="690"  Width="150"   Height="40"     Transparency="true" PushWindow="Stable" Tooltip="The stables" TooltipText="Horses, chariots and harness for your racers: from the town and from the workshop."/>
 <Button     Name="KitButton"        Label="Kit" Style="secondary"         XPos="690" YPos="690"  Width="150"   Height="40"     Transparency="true" PushWindow="Kit" Tooltip="The kit" TooltipText="Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town."/>
 <Button     Name="BackButton"       Label="Back" Icon="back" Style="secondary"         XPos="847" YPos="690"  Width="150"   Height="40"     Transparency="true" PushWindow="<back>"/>
 </Screen>

@@ -65,6 +65,7 @@ namespace factions { class cFactions; class cTownEvents; }
 namespace applicants { class cApplicants; }
 namespace league { class cLeague; }
 namespace races { class cRaces; }
+namespace stable { class cStable; }
 namespace kit { class cArmory; }
 namespace family { class cFamily; }
 namespace household { class cHousehold; }
@@ -197,6 +198,8 @@ public:
     league::cLeague& league();
     /// The chariot races of the arena, by day what the league is at night (Races.h).
     races::cRaces& races();
+    /// The horses and the chariots of the player's racers (Stable.h).
+    stable::cStable& stable();
     /// The store of the arena: the kit of its fighters and what the player wants for all of them.
     kit::cArmory& armory();
     /// The player's household: the onboarding, the positions of the house and his own lessons.
@@ -359,6 +362,7 @@ protected:
     std::unique_ptr<applicants::cApplicants> m_Applicants;
     std::unique_ptr<league::cLeague> m_League;
     std::unique_ptr<races::cRaces> m_Races;
+    std::unique_ptr<stable::cStable> m_Stable;
     std::unique_ptr<kit::cArmory> m_Armory;
     std::unique_ptr<household::cHousehold> m_Household;
     std::unique_ptr<family::cFamily> m_Family;

@@ -30,6 +30,7 @@
 #include "Scholarship.h"
 #include "HeroPlay.h"
 #include "IGame.h"
+#include "Stable.h"
 #include "Kitchen.h"
 #include "Outfits.h"
 #include "Trophies.h"
@@ -72,15 +73,16 @@ namespace {
     /// The fighters who wait for a craft that no girl of yours has.
     std::string fighters_wait() {
         std::string crafts;
-        int orders = 0;
+        int orders = 0, racers = 0;
         for (const JOBS craft : {JOB_BLACKSMITH, JOB_MAKEITEM, JOB_TAILOR, JOB_COBBLER, JOB_JEWELER, JOB_BREWER}) {
-            const int waiting = kit::orders(craft);
+            const int gear = g_Game->stable().orders(craft), waiting = kit::orders(craft) + gear;
             if (waiting == 0 || kit::makers(craft) > 0) continue;
             orders += waiting;
+            racers += gear;
             crafts += (crafts.empty() ? "" : ", ") + kit::craft_name(craft);
         }
         if (orders == 0) return "";
-        return count(orders, "order", "orders") + " for the kit of your fighters " + (orders == 1 ? "waits" : "wait") +
+        return count(orders, "order", "orders") + (racers == 0 ? " for the kit of your fighters " : racers == orders ? " for the chariots of your racers " : " for your fighters and racers ") + (orders == 1 ? "waits" : "wait") +
                ". You have no " + crafts + ".";
     }
 

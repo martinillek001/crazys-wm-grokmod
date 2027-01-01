@@ -254,8 +254,8 @@ Open:
 Decided by Martin: a woman either races or fights; four women in a race; leagues of 12, 16 and 20; 3 or 4 move up and down as with
 the gladiators; luck is about 15 %; the big race is in the week of the big tournament.
 * [x] Stage 1, the races and the leagues with rented horses (`Races.h`, `RacesTests.cpp`, `cScreenLeagueRaces.cpp`)
-* [ ] Stage 2, horses of your own with their harmony, a wounded horse and a spare one, the stable, chariots and harness from the
-  workshop
+* [x] Stage 2, horses of your own with their harmony, a hurt horse and a spare one, the stables, chariots and harness from the
+  workshop (`Stable.h`, `StableTests.cpp`, `cScreenStable.cpp`)
 * [ ] Stage 3, the breeding of horses on the farm, kept simple
 * [ ] Stage 4, famous racers (Martin chooses them), contracts, nicknames, patrons, the hall of fame, and the double laurel
 * [ ] Stage 5, bets

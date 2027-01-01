@@ -48,6 +48,7 @@
 #include "ArenaKit.h"
 #include "League.h"
 #include "Races.h"
+#include "Stable.h"
 #include "Audience.h"
 #include "Family.h"
 #include "Household.h"
@@ -176,6 +177,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     applicants().reset();
     league().reset();
     races().reset();
+    stable().reset();
     armory().reset();
     household().reset();
     family().reset();
@@ -260,6 +262,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     // the league of the arena (an older save starts with a new one)
     league().load(source.FirstChildElement("League"));
     races().load(source.FirstChildElement("Races"));
+    stable().load(source.FirstChildElement("Stable"));
     armory().load(source.FirstChildElement("Armory"));
     household().load(source.FirstChildElement("Household"));
     family().load(source.FirstChildElement("Family"));
@@ -497,6 +500,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     applicants().save(PushNewElement(el, "Applicant"));
     league().save(PushNewElement(el, "League"));
     races().save(PushNewElement(el, "Races"));
+    stable().save(PushNewElement(el, "Stable"));
     armory().save(PushNewElement(el, "Armory"));
     household().save(PushNewElement(el, "Household"));
     family().save(PushNewElement(el, "Family"));
@@ -607,6 +611,7 @@ void cGame::NextWeek()
     household().begin_week();
     family().begin_week();
     armory().begin_week();
+    stable().begin_week();
     gang_manager().GangStartOfShift();
 
     auto parallel_buildings = [&](auto&& f){
@@ -632,6 +637,7 @@ void cGame::NextWeek()
     kitchen::week();
     outfits::week();
     armory().week_end();
+    stable().week_end();
     // the winner of the big tournament has been the guest of a brothel
     evening::week();
     // the hostesses of your house may have a feast ready for the nobility

@@ -1,0 +1,48 @@
+<Screen Name="Stable">
+<Window     Name="Stable Window" XPos="18" YPos="20" Width="1883" Height="1041" Border="1" />
+
+<!-- the store and the racers of the player -->
+<Text       Name="StableName" Text="The Stables of Your Racers" XPos="14" YPos="12" Width="906" Height="40" FontSize="28" Red="217" Green="164" Blue="65" />
+<Text       Name="StoreTxt" Text="" XPos="14" YPos="58" Width="906" Height="110" FontSize="17" />
+<Text       Name="RacersHeading" Text="Your Racers" XPos="14" YPos="176" Width="906" Height="30" FontSize="22" />
+<ListBox    Name="RacerList" XPos="14" YPos="212" Width="906" Height="430" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="true">
+<Column     Name="Name" Header="Girl" Offset="0" />
+<Column     Name="League" Header="League" Offset="215" />
+<Column     Name="Strength" Header="Strength" Offset="345" />
+<Column     Name="First" Header="First horse" Offset="440" />
+<Column     Name="Second" Header="Second horse" Offset="575" />
+<Column     Name="Chariot" Header="Chariot" Offset="710" />
+<Column     Name="Harmony" Header="Harmony" Offset="800" />
+</ListBox>
+
+<!-- the one who is picked -->
+<Text       Name="WomanHeading" Text="" XPos="14" YPos="654" Width="906" Height="30" FontSize="22" />
+<Text       Name="WomanTxt" Text="" XPos="14" YPos="690" Width="906" Height="270" FontSize="17" />
+
+<!-- what there is for her -->
+<Text       Name="OfferHeading" Text="" XPos="950" YPos="12" Width="919" Height="30" FontSize="22" />
+<ListBox    Name="OfferList" XPos="950" YPos="48" Width="919" Height="400" FontSize="17" RowHeight="30" Border="1" Events="true" Multi="false" ShowHeaders="true" HeaderDiv="true" HeaderClicksSort="false">
+<Column     Name="Piece" Header="Piece" Offset="0" />
+<Column     Name="Does" Header="What it does" Offset="230" />
+<Column     Name="Workshop" Header="Workshop" Offset="560" />
+<Column     Name="Town" Header="Town" Offset="665" />
+<Column     Name="Can" Header="State" Offset="745" />
+</ListBox>
+<Text       Name="OfferTxt" Text="" XPos="950" YPos="458" Width="919" Height="100" FontSize="17" />
+<Button     Name="GiveButton" Label="Give her" Style="secondary" XPos="950" YPos="566" Width="179" Height="46" Transparency="true" Tooltip="Give her" TooltipText="She gets it at once: a horse or gear from the town for its price, or a horse from your stables. A new horse takes the place of the worse one of her two." />
+<Button     Name="SpareButton" Label="As a spare" Style="secondary" XPos="1135" YPos="566" Width="179" Height="46" Transparency="true" Tooltip="As a spare horse" TooltipText="It learns with her two and runs when one of them is hurt, with half of their harmony." />
+<Button     Name="OrderButton" Label="Order" Style="secondary" XPos="1320" YPos="566" Width="179" Height="46" Transparency="true" Tooltip="Order" TooltipText="The workshop makes it for her before anything it sells. The materials are paid when it is finished." />
+<Button     Name="CancelButton" Label="Cancel" Style="secondary" XPos="1505" YPos="566" Width="179" Height="46" Transparency="true" Tooltip="Cancel the order" TooltipText="The workshop does not make it. The work in it is lost." />
+<Button     Name="SellButton" Label="Sell" Style="secondary" XPos="1690" YPos="566" Width="179" Height="46" Transparency="true" Tooltip="Sell the horse" TooltipText="The town pays less for an older horse. Only a healthy one that nobody drives can be sold." />
+<Button     Name="ReleaseButton" Label="Take it all back" Style="secondary" XPos="950" YPos="624" Width="220" Height="46" Transparency="true" Tooltip="Take it all back" TooltipText="Her horses, her chariot and her harness go back to the stables for another racer. She drives rented horses then." />
+
+<!-- for all fighters, without asking -->
+<Text       Name="WishesHeading" Text="For All Racers, without Asking You" XPos="950" YPos="690" Width="919" Height="30" FontSize="22" />
+<Button     Name="BreedButton" Label="Horses" Style="secondary" XPos="950" YPos="728" Width="220" Height="46" Transparency="true" Tooltip="Horses for all" TooltipText="Every racer gets two horses of this kind, and a new one when one has grown weak. The old one is sold. 1000 gold always stay with you." />
+<Text       Name="BreedTxt" Text="" XPos="1182" YPos="738" Width="687" Height="34" FontSize="17" />
+<Checkbox   Name="SpareToggle" Text="A spare horse for each racer" XPos="950" YPos="786" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Spare horses" TooltipText="It costs 800 gold and its fodder. It pays for a racer who wants the big prizes, not for the others." />
+<Checkbox   Name="GearToggle" Text="Order better chariots and harness" XPos="950" YPos="822" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Chariots and harness" TooltipText="Each step makes the chariot 2 points better, up to 8. The harness prevents a quarter of the accidents." />
+<Checkbox   Name="BuysToggle" Text="Buy the gear in the town if nobody of yours makes it" XPos="950" YPos="858" Width="22" Height="22" FontSize="17" LeftOrRight="false" Tooltip="Buy in the town" TooltipText="At the end of the week what is ordered is bought for the full price, if you have no girl of that craft. 1000 gold always stay with you." />
+
+<Button     Name="BackButton" Label="Back" Icon="back" Style="secondary" XPos="1588" YPos="970" Width="281" Height="56" Transparency="true" PushWindow="<back>" />
+</Screen>
