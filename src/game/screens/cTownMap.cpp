@@ -1404,7 +1404,6 @@ void cTownMap::Draw(std::uint32_t now) {
         if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_lot(i, now);
     }
     while (next_decor < m_Layout.decor.size()) draw_decor(m_Layout.decor[next_decor++]);
-    if (after_world) after_world(now);
     // stage 6b: the districts: their colours in the Districts overlay, the outline of the one in focus
     if (m_Overlay == ETownOverlay::DISTRICTS) draw_district_tints();
     for (int i : {m_Hovered, m_Selected}) {

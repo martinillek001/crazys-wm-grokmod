@@ -282,8 +282,3 @@ if(WIN32)
     set_property(SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/res/velvet_crown.rc APPEND PROPERTY OBJECT_DEPENDS
                  ${CMAKE_CURRENT_SOURCE_DIR}/res/velvet_crown.manifest)
 endif()
-
-option(WM_UI_DEMO "Build the demo of the study of the graphics technology" OFF)
-if (WM_UI_DEMO)
-    add_subdirectory(${CMAKE_SOURCE_DIR}/src/uidemo ${CMAKE_BINARY_DIR}/uidemo)
-endif ()
