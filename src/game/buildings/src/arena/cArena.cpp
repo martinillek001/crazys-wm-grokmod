@@ -101,7 +101,7 @@ void sArena::record_race(sGirlShiftData& shift, const races::sResult& result, do
     m_Races.push_back({&shift, result.League, result.Heat, result.Place, gold});
 }
 
-void sArena::rent_horses() { m_Finance.arena_costs(races::RENT + races::CARE); }
+void sArena::race_costs(int gold) { m_Finance.arena_costs(gold); }
 
 void sArena::end_races() {
     if (m_Races.empty()) return;

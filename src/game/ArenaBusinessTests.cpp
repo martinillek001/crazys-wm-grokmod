@@ -813,7 +813,7 @@ TEST_CASE("Business: the setup of the arena buys its equipment and its class") {
 
         ui.click("ArenaEquipmentButton");
         ui.save("arena_equipment");
-        ui.choose(4);                                                // not now
+        ui.choose(5);                                                // not now
         CHECK(arena.business().Equipment == 0);
         ui.click("ArenaEquipmentButton");
         ui.choose(0);
@@ -830,12 +830,12 @@ TEST_CASE("Business: the setup of the arena buys its equipment and its class") {
         ui.check_texts(fits);
         ui.save("arena_city");
 
-        for (int i = 0; i < 2; ++i) {
+        for (int i = 0; i < 3; ++i) {
             ui.click("ArenaEquipmentButton");
             ui.choose(0);
             ui.read_message();
         }
-        CHECK(arena.business().Equipment == EVERYTHING);
+        CHECK(arena.business().Equipment == (EVERYTHING | arena::STABLES));
         CHECK(ui.widget("ArenaEquipmentButton")->IsDisabled());
         ui.click("UpgradeClassButton");
         ui.read_message();

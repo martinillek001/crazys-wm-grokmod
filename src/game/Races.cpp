@@ -21,6 +21,7 @@
 #include <sstream>
 #include <tinyxml2.h>
 #include "IGame.h"
+#include "Stable.h"
 #include "Stamina.h"
 #include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
@@ -257,8 +258,10 @@ sStrength strength(const sGirl& girl) {
     sStrength result;
     result.Skills = skills(girl);
     result.Experience = girl.m_Racing.Experience;
-    result.Horses = RENTED_HORSES;
-    result.Chariot = RENTED_CHARIOT;
+    const auto drive = g_Game->stable().drive(girl);
+    result.Horses = drive.Quality;
+    result.Chariot = drive.Chariot;
+    result.Harmony = drive.Harmony;
     result.Effort = EFFORT_POINTS * girl.m_Racing.Effort;
     result.Tired = std::max(0, girl.tiredness() - 50) / 5.0 + std::max(0, 60 - girl.health()) / 6.0;   // as a fighter
     return result;
@@ -266,6 +269,7 @@ sStrength strength(const sGirl& girl) {
 
 std::array<double, PARTS> parts(const sGirl& girl) {
     std::array<double, PARTS> result{girl.confidence() / 3.0, girl.constitution() / 3.0, girl.agility() / 3.0, girl.strength() / 3.0};
+    for (const auto* horse : g_Game->stable().drive(girl).Horses) result[horse->Talent] += stable::TALENT + 1;
     center(result);
     return result;
 }
@@ -657,13 +661,19 @@ void cRaces::learn(sRacer& racer, int place) {
     if (!her) return;
     ++her->m_Racing.Races;
     her->m_Racing.Wins += place == 0;
+    if (owner(racer) == league::EOwner::PLAYER) g_Game->stable().raced(*her);
 }
 
 /// What the race did to her. `result` is there for a girl of the player.
 void cRaces::hurt(sRacer& racer, int place, sResult* result) {
     auto* her = girl(racer);
-    if (!g_Dice.percent(100 * wound_chance(result ? her->m_Racing.Effort : racer.Effort, place == 0))) return;
-    if (result) {
+    auto& stable = g_Game->stable();
+    const double harness = result && stable.drive(*her).Harness ? stable::HARNESS : 1;
+    if (!g_Dice.percent(100 * harness * wound_chance(result ? her->m_Racing.Effort : racer.Effort, place == 0))) return;
+    if (result && g_Dice.percent(50)) {
+        result->HorseHurt = true;
+        result->Horse = stable.hurt(*her);
+    } else if (result) {
         result->Wound.Wounded = true;
         gladiators::wound(*her, result->Wound);
     } else {
@@ -729,6 +739,7 @@ void cRaces::round(const league::Present* present) {
             sResult* result = nullptr;
             if (owner(racer) == league::EOwner::PLAYER) {
                 result = &m_Results[racer.Girl];
+                result->Costs = g_Game->stable().drive(*girl(racer)).cost();
                 result->League = league;
                 result->Heat = number;
                 result->Substitute = substitute;
@@ -809,6 +820,7 @@ void cRaces::big(const league::Present* present) {
                 if (note.Own[place]) {
                     result = &m_Results[racer.Girl];
                     result->First |= girl(racer)->m_Racing.Races == 0;
+                    result->Costs = g_Game->stable().drive(*girl(racer)).cost();
                     result->League = racer.League;
                     result->Place = place;
                     result->Heat = round;

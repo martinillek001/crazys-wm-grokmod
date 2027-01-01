@@ -523,6 +523,7 @@ void cLeagueScreenBase::set_ids() {
     m_ScoutBtn_id        = get_id("ScoutButton");
     m_SeasonTxt_id       = get_id("SeasonTxt");
     m_SilverBtn_id       = get_id("SilverButton");
+    m_StableBtn_id       = get_id("StableButton");
     m_TableHeading_id    = get_id("TableHeading");
     m_TableList_id       = get_id("TableList");
     m_TableTxt_id        = get_id("TableTxt");
@@ -729,6 +730,35 @@ void cSlavemarketScreenBase::set_ids() {
     m_Studio_id          = get_id("Studio");
     m_TraitListT_id      = get_id("TraitListT");
     m_Workshop_id        = get_id("Workshop");
+
+    setup_callbacks();
+}
+
+cStableScreenBase::cStableScreenBase() : cInterfaceWindowXML("stable_screen.xml") { };
+
+void cStableScreenBase::set_ids() {
+    m_BackBtn_id         = get_id("BackButton");
+    m_BreedBtn_id        = get_id("BreedButton");
+    m_BreedTxt_id        = get_id("BreedTxt");
+    m_BuysToggle_id      = get_id("BuysToggle");
+    m_CancelBtn_id       = get_id("CancelButton");
+    m_GearToggle_id      = get_id("GearToggle");
+    m_GiveBtn_id         = get_id("GiveButton");
+    m_OfferHeading_id    = get_id("OfferHeading");
+    m_OfferList_id       = get_id("OfferList");
+    m_OfferTxt_id        = get_id("OfferTxt");
+    m_OrderBtn_id        = get_id("OrderButton");
+    m_RacerList_id       = get_id("RacerList");
+    m_RacersHeading_id   = get_id("RacersHeading");
+    m_ReleaseBtn_id      = get_id("ReleaseButton");
+    m_SellBtn_id         = get_id("SellButton");
+    m_SpareBtn_id        = get_id("SpareButton");
+    m_SpareToggle_id     = get_id("SpareToggle");
+    m_StableName_id      = get_id("StableName");
+    m_StoreTxt_id        = get_id("StoreTxt");
+    m_WishesHeading_id   = get_id("WishesHeading");
+    m_WomanHeading_id    = get_id("WomanHeading");
+    m_WomanTxt_id        = get_id("WomanTxt");
 
     setup_callbacks();
 }

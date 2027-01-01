@@ -38,7 +38,7 @@ namespace tinyxml2 { class XMLElement; }
  * What counts is the woman, her two horses and her chariot, how the four ways of driving meet, and luck: 15 percent of the
  * strength of the four, the same in all leagues. Nobody dies. A woman either races or fights.
  *
- * So far the player's women drive rented horses.
+ * The player's women drive rented horses until they get some of their own (Stable.h).
  */
 namespace races {
     // ----- one race
@@ -95,7 +95,6 @@ namespace races {
     constexpr double WOMAN_PART = 0.55, HORSES_PART = 0.45;
     constexpr double RENTED_HORSES = 45;        ///< the quality of two rented horses
     constexpr int RENTED_CHARIOT = 2;           ///< and what the chariot that comes with them adds
-    constexpr int RENT = 60, CARE = 7;          ///< gold for a race: the horses with their fodder, and the repairs
 
     struct sStrength {
         double Skills = 0;          ///< 0..100
@@ -112,7 +111,7 @@ namespace races {
 
     /// 0..100: animal handling, agility, confidence and constitution.
     double skills(const sGirl& girl);
-    sStrength strength(const sGirl& girl);          ///< with rented horses
+    sStrength strength(const sGirl& girl);          ///< of a girl of the player, with what she drives this week
     std::array<double, PARTS> parts(const sGirl& girl);
     int way(const sGirl& girl);                     ///< the one the player chose, or the one that suits her best
     int second_way(const sGirl& girl);              ///< below 0 without the experience for it
@@ -180,9 +179,12 @@ namespace races {
         bool Substitute = false;        ///< she took the place of a wounded woman of a league
         int Place = 0;                  ///< 0 for the first
         int Points = 0;
+        int Costs = 0;                  ///< of the horses and the chariot that day
         int Prize = 0;                  ///< of the big race, 0 for an ordinary one
         bool Champion = false;
         gladiators::sResult Wound;      ///< only what it says about a wound
+        bool HorseHurt = false;         ///< an accident, and not she was hurt but a horse
+        std::string Horse;              ///< its name, empty for a rented one
         bool First = false;             ///< her first race
         std::string Text;
     };

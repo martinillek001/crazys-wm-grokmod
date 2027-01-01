@@ -61,7 +61,7 @@ public:
     /// one of the night, and on its own.
     void record_race(sGirlShiftData& shift, const races::sResult& result, double gold);
     /// What the horses and the chariot of a race cost.
-    void rent_horses();
+    void race_costs(int gold);
     /// The announcer has worked as well as this. Only the best one of a night counts.
     void record_announcer(double performance) { m_Announcer = std::max(m_Announcer, performance); }
 

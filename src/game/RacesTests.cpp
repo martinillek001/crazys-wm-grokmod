@@ -28,6 +28,7 @@
 #include "ArenaBusiness.h"
 #include "Races.h"
 #include "League.h"
+#include "Stable.h"
 #include "cGold.h"
 #include "cRival.h"
 #include "cRng.h"
@@ -310,7 +311,7 @@ TEST_CASE("Races: a girl with the job races by day, is paid for it and pays for 
     CHECK(says(*mira, "The crowd paid "));
     CHECK(the_races().find(*mira)->RacedWeek == 0);
     CHECK(the_races().find(*mira)->Form.size() == 1);
-    CHECK(arena.m_Finance.total_upkeep() == races::RENT + races::CARE);
+    CHECK(arena.m_Finance.total_upkeep() == stable::RENT + stable::REPAIRS + stable::STEP_POINTS);
     CHECK(arena.m_Finance.total_earned() > 0);
     arena.RunShift(true);
     CHECK(mira->m_Racing.Races == 1);       // once a week
@@ -553,6 +554,7 @@ TEST_CASE("Races: the screen switches between the fights and the races") {
         ui.save("races_gold");
         ui.click("BronzeButton");
         CHECK(ui.screen->GetListBoxSize(table) == 25);
+        ui.check_texts({"TableTxt"});
         ui.click("QualificationButton");
         CHECK(ui.text("TableHeading").find("The Qualification") == 0);
         ui.save("races_qualification");

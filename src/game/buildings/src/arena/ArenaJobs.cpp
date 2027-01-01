@@ -30,6 +30,7 @@
 #include "Gladiators.h"
 #include "League.h"
 #include "Races.h"
+#include "Stable.h"
 #include "sStorage.h"
 #include "cInventory.h"
 #include "buildings/cBuilding.h"
@@ -626,6 +627,12 @@ void Racer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
     }
     girl.tiredness(std::max(0, static_cast<int>((300 - shift.performance()) / 10)));    // as Stamina.cpp says
     tell_wound(shift, result->Wound, "race");
+    if (result->HorseHurt && result->Horse.empty()) {
+        ss << "\n\nOne of her rented horses was hurt. The lender takes it back and brings another one.";
+    } else if (result->HorseHurt) {
+        ss << "\n\nHer horse " << result->Horse << " was hurt and can not race for " << stable::WEEKS_HURT << " weeks.";
+        g_Game->push_message("The horse " + result->Horse + " of " + girl.FullName() + " was hurt and can not race for " + std::to_string(stable::WEEKS_HURT) + " weeks.", COLOR_WARNING);
+    }
     shift.generate_event();
 
     auto* arena = dynamic_cast<sArena*>(&shift.building());
@@ -642,7 +649,7 @@ void Racer::JobProcessing(sGirl& girl, cGirlShift& shift) const {
         shift.data().Earnings = static_cast<int>(gold);
         if (arena) arena->record_race(shift.data(), *result, gold);
     }
-    if (arena) arena->rent_horses();
+    if (arena) arena->race_costs(result->Costs);
 }
 
 namespace {
