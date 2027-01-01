@@ -33,6 +33,7 @@
 #include "pregnancy.h"
 #include "obedience.h"
 #include "gladiator.h"
+#include "racing.h"
 #include "utils/DirPath.h"
 #include "utils/lookup.h"
 
@@ -157,6 +158,7 @@ struct sGirl : public ICharacter, public std::enable_shared_from_this<sGirl>
     int m_Evenings = 0;             ///< spent together with the player (Family.h)
     int m_EveningWeek = -1;         ///< the week of the last one, also if it was spoiled
     int m_ProposalWeek = -1;        ///< the week in which the player asked her to marry him
+    sRacing m_Racing;               ///< how she drives a chariot in the arena (Races.h)
     sGladiator m_Gladiator;         ///< her style, experience and next fight in the arena (Gladiators.h)
 
     bool m_UseAntiPreg;                            // if true she will use anit preg measures

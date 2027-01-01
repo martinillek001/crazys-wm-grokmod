@@ -685,19 +685,25 @@ namespace screens {
     
         protected:
             int m_BackBtn_id         = -1;
+            int m_BigRaceList_id     = -1;
             int m_BronzeBtn_id       = -1;
             int m_ContractBtn_id     = -1;
             int m_CupList_id         = -1;
+            int m_EffortBtn_id       = -1;
             int m_FameBtn_id         = -1;
             int m_FameList_id        = -1;
+            int m_FightsBtn_id       = -1;
             int m_GoldBtn_id         = -1;
             int m_KitBtn_id          = -1;
             int m_LeagueName_id      = -1;
             int m_OfferBtn_id        = -1;
             int m_OwnHeading_id      = -1;
             int m_OwnList_id         = -1;
+            int m_OwnRaceList_id     = -1;
             int m_PeaceBtn_id        = -1;
             int m_QualificationBtn_id = -1;
+            int m_RaceList_id        = -1;
+            int m_RacesBtn_id        = -1;
             int m_RetireBtn_id       = -1;
             int m_ScoutBtn_id        = -1;
             int m_SeasonTxt_id       = -1;
@@ -706,6 +712,7 @@ namespace screens {
             int m_TableList_id       = -1;
             int m_TableTxt_id        = -1;
             int m_TournamentBtn_id   = -1;
+            int m_WayBtn_id          = -1;
             int m_WomanHeading_id    = -1;
             int m_WomanTxt_id        = -1;
             int m_YearBtn_id         = -1;

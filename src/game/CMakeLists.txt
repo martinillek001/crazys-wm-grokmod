@@ -30,6 +30,7 @@ set(SCREENS_SRC
         screens/cScreenMainMenu.cpp
         screens/cScreenRepertoire.cpp
         screens/cScreenLeague.cpp
+        screens/cScreenLeagueRaces.cpp
         screens/cScreenKit.cpp
         screens/cScreenNewGame.cpp
         screens/cScreenPreparingGame.cpp
@@ -62,7 +63,7 @@ set(SRC cEvents.cpp
         Factions.cpp
         Patrons.cpp
         TownEvents.cpp
-        Applicants.cpp League.cpp Transfers.cpp
+        Applicants.cpp League.cpp Races.cpp Transfers.cpp
         Gladiators.cpp ArenaKit.cpp ArenaBusiness.cpp ArenaBets.cpp ArenaPatients.cpp Scholarship.cpp HeroPlay.cpp
         WinnersEvening.cpp Bodyguard.cpp Trophies.cpp ShowFight.cpp FreedomFight.cpp Admirers.cpp HouseBets.cpp Parade.cpp TournamentWeek.cpp ArenaEvents.cpp ArenaWatch.cpp
         Meeting.cpp
@@ -254,7 +255,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         MainMenuTests.cpp
         GalleryTests.cpp
         TheatreTests.cpp
-        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp LeagueTests.cpp ArenaKitTests.cpp ArenaBusinessTests.cpp TransfersTests.cpp ArenaLinksTests.cpp ArenaLessonsTests.cpp ArenaHouseTests.cpp ArenaFarmTests.cpp ArenaAdmirersTests.cpp ArenaTownTests.cpp TournamentWeekTests.cpp ArenaEventsTests.cpp ArenaWatchTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
+        AnalysisFixesTests.cpp BugPackageTests.cpp ProduceTests.cpp ApplicantsTests.cpp GladiatorTests.cpp LeagueTests.cpp RacesTests.cpp ArenaKitTests.cpp ArenaBusinessTests.cpp TransfersTests.cpp ArenaLinksTests.cpp ArenaLessonsTests.cpp ArenaHouseTests.cpp ArenaFarmTests.cpp ArenaAdmirersTests.cpp ArenaTownTests.cpp TournamentWeekTests.cpp ArenaEventsTests.cpp ArenaWatchTests.cpp MeetingTests.cpp AdvertisingTests.cpp PrisonTests.cpp
         BalanceTests.cpp
         LinksTests.cpp
         RebuildTests.cpp

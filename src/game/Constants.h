@@ -240,12 +240,12 @@ enum JOBS {
     JOB_FIGHTBEASTS,        // customers come to place bets on who will win (uses beasts resource)
     JOB_FIGHTARENAGIRLS,
     JOB_FIGHTTRAIN,
+    JOB_RACER,              // drives a chariot in the races of the day (Races.h)
     //JOB_JOUSTING        = ;
     //JOB_MAGICDUEL        = ;
     //JOB_ARMSDUEL        = ;
     //JOB_FIGHTBATTLE    = ;
     //JOB_ATHELETE        = ;
-    //JOB_RACING,                //    
     // `J` Job Arena - Staff
     JOB_DOCTORE,            //Matron of arena
     JOB_CITYGUARD,            //

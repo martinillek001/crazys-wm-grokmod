@@ -47,6 +47,7 @@
 #include "FreedomFight.h"
 #include "ArenaKit.h"
 #include "League.h"
+#include "Races.h"
 #include "Audience.h"
 #include "Family.h"
 #include "Household.h"
@@ -174,6 +175,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     town_events().reset();
     applicants().reset();
     league().reset();
+    races().reset();
     armory().reset();
     household().reset();
     family().reset();
@@ -257,6 +259,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     applicants().load(source.FirstChildElement("Applicant"));
     // the league of the arena (an older save starts with a new one)
     league().load(source.FirstChildElement("League"));
+    races().load(source.FirstChildElement("Races"));
     armory().load(source.FirstChildElement("Armory"));
     household().load(source.FirstChildElement("Household"));
     family().load(source.FirstChildElement("Family"));
@@ -493,6 +496,7 @@ void cGame::SaveGame(tinyxml2::XMLElement& root) {
     town_events().save(PushNewElement(el, "TownEvents"));
     applicants().save(PushNewElement(el, "Applicant"));
     league().save(PushNewElement(el, "League"));
+    races().save(PushNewElement(el, "Races"));
     armory().save(PushNewElement(el, "Armory"));
     household().save(PushNewElement(el, "Household"));
     family().save(PushNewElement(el, "Family"));
@@ -636,6 +640,7 @@ void cGame::NextWeek()
     residence::week();
     // all fights of the arena are over before the casino pays the bets and the clinic takes in the wounded
     league().play_out();
+    races().play_out();
     g_LogFile.info("turn", "Processing buildings: EndWeek");
     for(auto& building : buildings().buildings()) {
         checked_call(*this, *building, &cBuilding::EndWeek);
@@ -684,6 +689,7 @@ void cGame::NextWeek()
 
     // the other women of the arena fight, and the league is ready for the next week
     g_LogFile.info("turn", "League");
+    races().week_end();         // it reads the round of the league
     league().week_end();
     bets::noble_comes();
     parade::ask();

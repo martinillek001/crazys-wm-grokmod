@@ -44,6 +44,34 @@ The farm had an unfinished job for pony girls, with texts like "test message 1",
 with it the pony training and the type of picture `ponygirl`. Nothing that could be seen in the game changes. Old saves and girl files
 load as before, and a pack of pictures that names the type beside others keeps the picture for the others.
 
+## The arena: chariot races by day
+The first step of the races. They follow the rules of the fights: the same season, leagues, qualification and screen.
+* **Chariot Racer** is a new job of the arena for the day shift. A woman either races or fights. Who changes over loses her place in
+  the league she leaves, and with it the terms of her contract there.
+* **Three leagues** of 12, 16 and 20 women, and a qualification for everybody. After round 6 and the big race 3 or 4 move up and down.
+  The points begin at 0 in each new season.
+* **Four women race at a time**, by their order in the table. The first four have the main race, with more points and more pay.
+  A place is worth 5, 3, 2 or 1 points.
+* **The big race** is in the week of the big tournament: the best sixteen, two rounds and a final, with a prize of 8,000 gold for the
+  winner.
+* **Four ways of driving**: to lead, to follow, to take the inside track or to wait for the finish. Each is best in one part of the race
+  and beats one of the others. The game chooses the one that suits her, or you do. You can also tell her to be careful or to give all.
+* Animal handling, agility, confidence and constitution count, then her experience, the horses, and luck with 15 %.
+* **The horses are rented** for 60 gold a race, and the repairs cost 7. Horses of your own come with the next step.
+* Your rivals and the free women of the town race as well.
+* The screen of the league has two new buttons, Fights and Races. The sheet of a racer shows her races.
+* Old games load as before. The leagues of the races form by themselves.
+
+### Measured
+* What a racer brings in for a race, after her share of 40 % and the cost of the horses (8 games of three years with skills of 60):
+  114 gold in the qualification, 214 in the bronze league and 334 in the silver league. A beginner with skills of 35 brings in 90 in
+  the qualification.
+* The four ways win from 25.1 to 25.3 % of their races (40 times three years of all leagues).
+* The strongest of four wins 40 to 48 % of the races.
+
+### Repaired
+* The wound of a fighter without a style or experience was not in the save. She was healthy after loading.
+
 ## The arena and the town: the gangs and the city guard
 The last part of the eighth step of the new arena. All of it are standing orders, so nothing needs a click every week.
 * **Escort fighters**, a new order for your gangs, if you have an arena. They look after your best fighters, one for every five men, the

@@ -500,19 +500,25 @@ cLeagueScreenBase::cLeagueScreenBase() : cGameWindow("league_screen.xml") { };
 
 void cLeagueScreenBase::set_ids() {
     m_BackBtn_id         = get_id("BackButton");
+    m_BigRaceList_id     = get_id("BigRaceList");
     m_BronzeBtn_id       = get_id("BronzeButton");
     m_ContractBtn_id     = get_id("ContractButton");
     m_CupList_id         = get_id("CupList");
+    m_EffortBtn_id       = get_id("EffortButton");
     m_FameBtn_id         = get_id("FameButton");
     m_FameList_id        = get_id("FameList");
+    m_FightsBtn_id       = get_id("FightsButton");
     m_GoldBtn_id         = get_id("GoldButton");
     m_KitBtn_id          = get_id("KitButton");
     m_LeagueName_id      = get_id("LeagueName");
     m_OfferBtn_id        = get_id("OfferButton");
     m_OwnHeading_id      = get_id("OwnHeading");
     m_OwnList_id         = get_id("OwnList");
+    m_OwnRaceList_id     = get_id("OwnRaceList");
     m_PeaceBtn_id        = get_id("PeaceButton");
     m_QualificationBtn_id = get_id("QualificationButton");
+    m_RaceList_id        = get_id("RaceList");
+    m_RacesBtn_id        = get_id("RacesButton");
     m_RetireBtn_id       = get_id("RetireButton");
     m_ScoutBtn_id        = get_id("ScoutButton");
     m_SeasonTxt_id       = get_id("SeasonTxt");
@@ -521,6 +527,7 @@ void cLeagueScreenBase::set_ids() {
     m_TableList_id       = get_id("TableList");
     m_TableTxt_id        = get_id("TableTxt");
     m_TournamentBtn_id   = get_id("TournamentButton");
+    m_WayBtn_id          = get_id("WayButton");
     m_WomanHeading_id    = get_id("WomanHeading");
     m_WomanTxt_id        = get_id("WomanTxt");
     m_YearBtn_id         = get_id("YearButton");
