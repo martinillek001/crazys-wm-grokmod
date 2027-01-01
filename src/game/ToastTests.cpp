@@ -9,6 +9,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <thread>
 #include <SDL.h>
 #include "doctest.h"
 #include "interface/CGraphics.h"
@@ -299,6 +300,27 @@ TEST_CASE("toasts on the screen") {
         window_manager().PushNotice("  \n ", COLOR_NEUTRAL);
         CHECK(window_manager().GetVisibleToasts().size() == 2);
     }
+}
+
+TEST_CASE("messages from another thread wait for the main thread") {
+    sUi ui;
+    if (!ui.ok) return;
+    window_manager().PopAll();
+    REQUIRE(window_manager().GetWindow() == nullptr);
+
+    // an old save tells what has changed while it is loaded in the background
+    std::thread loading([] {
+        window_manager().PushMessage("Brothels now have a class", COLOR_WARNING);
+        window_manager().PushNotice("Game loaded", COLOR_POSITIVE);
+    });
+    loading.join();
+    // the windows are as they were, whatever the main thread is doing with them
+    CHECK(window_manager().GetWindow() == nullptr);
+    CHECK(window_manager().GetVisibleToasts().empty());
+
+    window_manager().UpdateCurrent();
+    CHECK(window_manager().GetWindow() != nullptr);
+    CHECK(window_manager().GetVisibleToasts().size() == 1);
 }
 
 TEST_CASE("a long toast wraps and grows") {

@@ -130,8 +130,27 @@ void cWindowManager::PopToWindow(const std::string& window_name)
     m_WindowStack.back()->init(true);
 }
 
+bool cWindowManager::PostponeToMainThread(std::function<void()> action)
+{
+    if (std::this_thread::get_id() == m_MainThread) return false;
+    std::lock_guard<std::mutex> lock(m_PostponedMutex);
+    m_Postponed.push_back(std::move(action));
+    return true;
+}
+
+void cWindowManager::RunPostponed()
+{
+    std::vector<std::function<void()>> actions;
+    {
+        std::lock_guard<std::mutex> lock(m_PostponedMutex);
+        actions.swap(m_Postponed);
+    }
+    for (auto& action : actions) action();
+}
+
 void cWindowManager::UpdateCurrent()
 {
+    RunPostponed();
     if (!m_WindowStack.empty()) {
         m_WindowStack.back()->update();
     }
@@ -357,6 +376,8 @@ void cWindowManager::DrawToasts()
 
 void cWindowManager::PushToast(EToastKind kind, std::string title, std::string text)
 {
+    if (PostponeToMainThread([=] { PushToast(kind, title, text); })) return;
+
     g_LogFile.info("interface", "Toast: ", title, (text.empty() ? "" : " - "), text);
     sToast toast{kind, std::move(title), std::move(text)};
     m_ToastLog.Add(toast, m_ToastStamp ? m_ToastStamp() : std::string{});
@@ -513,6 +534,7 @@ void cWindowManager::PushMessage(std::string text, int color, std::function<void
     if(text.empty()) {
         return;
     }
+    if (PostponeToMainThread([=] { PushMessage(text, color, callback); })) return;
 
     auto window = GetModalWindow();
 

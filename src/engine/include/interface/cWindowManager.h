@@ -24,6 +24,8 @@
 #include <memory>
 #include <functional>
 #include <map>
+#include <mutex>
+#include <thread>
 #include <cstdint>
 #include "interface/fwd.hpp"
 #include "interface/cTooltip.h"
@@ -114,6 +116,8 @@ public:
     void InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback);
 
     // message box
+    // Messages and toasts may come from another thread, e.g. while a game is loaded in the background. They wait then
+    // until the next UpdateCurrent(), because only the main thread may touch the windows.
     void PushMessage(std::string text, int color, std::function<void()> cb = {});
     void PushError(std::string text);
 
@@ -147,6 +151,14 @@ public:
     bool IsCtrlHeld() const;
     bool IsShiftHeld() const;
 private:
+    // what other threads want to show; the main thread does it in UpdateCurrent()
+    const std::thread::id m_MainThread = std::this_thread::get_id();
+    std::mutex m_PostponedMutex;
+    std::vector<std::function<void()>> m_Postponed;
+    /// Called from another thread, this keeps `action` for the main thread and returns true.
+    bool PostponeToMainThread(std::function<void()> action);
+    void RunPostponed();
+
     // normal windows
     std::vector<std::shared_ptr<cInterfaceWindow>> m_WindowStack;
 
