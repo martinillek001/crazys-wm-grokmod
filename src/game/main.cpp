@@ -51,7 +51,6 @@ std::string monthnames[13]
 };
 
 bool g_AltKeys = true;          // Toggles the alternate hotkeys --PP
-bool playershopinventory = false;
 
 
 // logfile

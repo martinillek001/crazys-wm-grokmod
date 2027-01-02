@@ -1,821 +1,686 @@
 /*
-* Copyright 2009, 2010, The Pink Petal Development Team.
-* The Pink Petal Devloment Team are defined as the game's coders
-* who meet on http://pinkpetal.org
-*
-* This program is free software: you can redistribute it and/or modify
-* it under the terms of the GNU General Public License as published by
-* the Free Software Foundation, either version 3 of the License, or
-* (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*/
-#include <sstream>
-#include <xml/util.h>
-#include "interface/sColor.h"
+ * Copyright 2019-2026, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include "cScreenItemManagement.h"
+#include <algorithm>
+#include <cstdio>
+#include <utility>
+#include "IGame.h"
+#include "Inventory.h"
+#include "TownDemand.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
-#include "character/cPlayer.h"
-#include "widgets/IListBox.h"
-#include "widgets/cTextItem.h"
-#include "cTariff.h"
-#include "interface/cWindowManager.h"
-#include "interface/CGraphics.h"
 #include "cGirls.h"
-#include "IGame.h"
-#include "cInventory.h"
-#include "cShop.h"
-#include "CLog.h"
-#include "interface/cTheme.h"
-#include "character/predicates.h"
-#include "cItemTransfer.h"
 #include "cGirlSheet.h"
+#include "cGold.h"
+#include "cInventory.h"
 #include "cItemCard.h"
-#include "Inventory.h"
-#include "cKitPainter.h"
-#include "cRowDrag.h"
+#include "cItemTransfer.h"
+#include "cShop.h"
+#include "character/cPlayer.h"
+#include "character/sAttribute.h"
+#include "character/sGirl.h"
+#include "interface/cTheme.h"
+#include "interface/cWindowManager.h"
 
-namespace settings {
-    extern const char* MONEY_SELL_ITEM;
-}
-
-
-// TODO make this a config
-static bool AutoUseItems = false;
-
-namespace {
-    /// Whether the filter of the item lists shows an item of this type (0 shows all; consumables include makeup).
-    bool filter_shows(int filter, int type) {
-        return filter == 0 || type == filter || (filter == sInventoryItem::Food && type == sInventoryItem::Makeup);
-    }
-    /// How many kinds of items an inventory has that the filter shows.
-    int kinds_shown(const Inventory& inventory, int filter) {
-        int kinds = 0;
-        for (const auto& entry : inventory.all_items()) {
-            if (filter_shows(filter, entry.first->m_Type)) ++kinds;
-        }
-        return kinds;
-    }
-}
-
-
-struct cInventoryProviderPlayer: public IInventoryProvider {
-    FormattedCellData get_data(int filter, const std::string& column) const override {
-        if(column == "Name") {
-            return mk_text("You");
-        } else if (column == "Number") {
-            int num_items = g_Game->player().inventory().get_num_items();
-            return mk_num(num_items);
-        } else if (column == "CatNum") {
-            return mk_num(kinds_shown(g_Game->player().inventory(), filter));
-        }
-        assert(false);
-    }
-
-    void enumerate_items(const std::function<void(const sInventoryItem *, int)> &callback) const override
-    {
-        for(auto entry : g_Game->player().inventory().all_items()) {
-            callback(entry.first, entry.second.count);
-        }
-    }
-
-    item_transfer::IItemHolder& holder() override { return m_Items; }
-
-    bool equippable(const sInventoryItem *item, bool equip) const override { return false; }
-private:
-    item_transfer::cPlayerItems m_Items;
-};
-
-struct cInventoryProviderShop : public IInventoryProvider {
-    FormattedCellData get_data(int filter, const std::string& column) const override {
-        if(column == "Name") {
-            return mk_text("Shop");
-        } else if (column == "Number") {
-            int num_items = g_Game->shop().GetInventory().get_num_items();
-            return mk_num(num_items);
-        } else if (column == "CatNum") {
-            return mk_num(kinds_shown(g_Game->shop().GetInventory(), filter));
-        }
-        assert(false);
-    }
-
-    void enumerate_items(const std::function<void(const sInventoryItem*, int)> &callback) const override
-    {
-        g_Game->shop().IterateItems(callback);
-    }
-
-    item_transfer::IItemHolder& holder() override { return m_Items; }
-
-    bool equippable(const sInventoryItem *item, bool equip) const override { return false; }
-private:
-    item_transfer::cShopItems m_Items;
-};
-
-
-
-struct cInventoryProviderGirl : public IInventoryProvider {
-    explicit cInventoryProviderGirl(std::shared_ptr<sGirl> girl) : m_Girl(girl), m_Items(girl, &AutoUseItems) { }
-    FormattedCellData get_data(int filter, const std::string& column) const override {
-        if(column == "Name") {
-            return mk_text(m_Girl->FullName());
-        } else if (column == "Number") {
-            int num_items = m_Girl->inventory().get_num_items();
-            return mk_num(num_items);
-        } else if (column == "CatNum") {
-            return mk_num(kinds_shown(m_Girl->inventory(), filter));
-        }
-        assert(false);
-    }
-
-    std::string get_details() const override
-    {
-        return cGirls::GetSimpleDetails(*m_Girl);
-    }
-
-    void enumerate_items(const std::function<void(const sInventoryItem *, int)> &callback) const override
-    {
-        for (auto & item : m_Girl->inventory().all_items()) {
-            callback(item.first, item.second.count);
-        }
-    }
-
-    item_transfer::IItemHolder& holder() override { return m_Items; }
-
-    bool equippable(const sInventoryItem *item, bool equip) const override {
-        // Note that 'can_equip' alone only checks for a free slot. It does not notice that the item is already worn,
-        // so girls would be offered to equip and unequip the same item at the same time.
-        return equip ? item_transfer::can_equip_more(*m_Girl, item) : item_transfer::can_unequip(*m_Girl, item);
-    }
-
-    std::shared_ptr<sGirl> m_Girl;
-    std::shared_ptr<sGirl> girl() const override { return m_Girl; }
-private:
-    item_transfer::cGirlItems m_Items;
-};
+using namespace screen_parts;
 
 extern bool g_AllTogle;
-extern bool playershopinventory;
 
-cScreenItemManagement::cScreenItemManagement() : cGameWindow("itemmanagement_screen.xml"),
-    m_Card(std::make_unique<cGirlSheetView>()), m_Drag(std::make_unique<cRowDrag>())
-{
-    m_Card->SetEmptyText("Select an item to see what it does.");
+namespace {
+    constexpr const char* DOT = " \xC2\xB7 ";
+    constexpr const char* MINUS = "\xE2\x88\x92";
+    constexpr int ALL_OF_THEM = Inventory::MAX_ITEM_COUNT;
+
+    struct sGroup {
+        const char* label;
+        const char* tile;           // the class of its colour
+        std::vector<int> types;
+    };
+    const std::vector<sGroup>& groups() {
+        using item = sInventoryItem;
+        static const std::vector<sGroup> all{
+            {"All", "", {}},
+            {"Clothes", "clothes", {item::Dress, item::Underwear, item::Swimsuit, item::Shoes, item::Hat, item::Glasses}},
+            {"Jewelry", "jewelry", {item::Ring, item::Necklace, item::Armband}},
+            {"Weapons", "weapons", {item::Weapon, item::SmWeapon}},
+            {"Armor", "armor", {item::Armor, item::Helmet, item::Shield, item::Combatshoes}},
+            {"Consumables", "food", {item::Food, item::Makeup}},
+            {"Misc", "misc", {item::Misc}},
+        };
+        return all;
+    }
+    int group_of(int type) {
+        for(std::size_t i = 1; i < groups().size(); ++i) {
+            const auto& types = groups()[i].types;
+            if(std::find(types.begin(), types.end(), type) != types.end()) return int(i);
+        }
+        return int(groups().size()) - 1;
+    }
+
+    const char* type_icon(int type) {
+        switch(type) {
+            case sInventoryItem::Ring:        return "gold";
+            case sInventoryItem::Necklace:    return "crown";
+            case sInventoryItem::Armband:     return "chain";
+            case sInventoryItem::Shoes:
+            case sInventoryItem::Combatshoes: return "walk";
+            case sInventoryItem::Glasses:     return "eye";
+            case sInventoryItem::Food:        return "food";
+            case sInventoryItem::Makeup:      return "fame";
+            case sInventoryItem::Weapon:
+            case sInventoryItem::SmWeapon:    return "gangs";
+            case sInventoryItem::Armor:
+            case sInventoryItem::Helmet:
+            case sInventoryItem::Shield:      return "security";
+            case sInventoryItem::Misc:        return "star";
+            default:                          return "items";
+        }
+    }
+
+    bool is_used_up(const sInventoryItem& item) { return item.m_Type == sInventoryItem::Food || item.m_Type == sInventoryItem::Makeup; }
+
+    std::string rarity_color(const sInventoryItem& item) {
+        const auto color = window_manager().GetTheme().get_color("ItemRarity" + std::to_string(int(item.m_Rarity)), sColor{242, 236, 228});
+        char text[8];
+        std::snprintf(text, sizeof text, "#%02x%02x%02x", color.r, color.g, color.b);
+        return text;
+    }
+
+    /// "+4 Charisma, Cute" and "-10 Obedience": what it does in a few words.
+    void describe(const sInventoryItem& item, Rml::String& good, Rml::String& bad) {
+        auto add = [](Rml::String& text, const std::string& what) { text += (text.empty() ? "" : ", ") + what; };
+        for(const auto& effect : item.m_Effects) {
+            if(item.repeats_effect(effect)) continue;
+            std::string name;
+            switch(effect.m_Affects) {
+                case sEffect::Stat:       name = attribute_label(get_all_stats()[effect.m_EffectID]); break;
+                case sEffect::Skill:      name = get_all_skills()[effect.m_EffectID].Name; break;
+                case sEffect::Enjoy:      name = std::string("joy of ") + get_activity_name(EActivity(effect.m_EffectID)); break;
+                case sEffect::Trait:      add(good, (effect.m_Amount == 1 ? "" : "not ") + effect.m_Trait); continue;
+                case sEffect::GirlStatus: add(good, (effect.m_Amount >= 1 ? "" : "cures ") + std::string(get_status_name(STATUS(effect.m_EffectID)))); continue;
+                case sEffect::Nothing:    continue;
+            }
+            if(effect.m_Amount == 0) continue;
+            add(effect.m_Amount > 0 ? good : bad, (effect.m_Amount > 0 ? "+" : MINUS) + std::to_string(std::abs(effect.m_Amount)) + " " + name);
+        }
+        if(!good.empty() && !bad.empty()) good += ", ";
+    }
+
+    const char* tone_class(ESheetTone tone) {
+        switch(tone) {
+            case ESheetTone::GOOD:    return "text-good";
+            case ESheetTone::WARNING: return "text-warn";
+            case ESheetTone::DANGER:  return "text-bad";
+            case ESheetTone::BRASS:   return "brass";
+            default:                  return "";
+        }
+    }
+    const char* chip_class(ESheetTone tone) {
+        switch(tone) {
+            case ESheetTone::WARNING: return "warn";
+            case ESheetTone::DANGER:  return "bad";
+            case ESheetTone::INFO:    return "info";
+            case ESheetTone::BRASS:   return "worn";
+            default:                  return "";
+        }
+    }
+
+    int sells_for(const sInventoryItem& item) { return int(g_Game->town_demand().offer(item)); }
+
+    /// What she would have to take off to put it on, or nullptr.
+    const sInventoryItem* in_the_way(const sGirl& girl, const sInventoryItem& item) {
+        if(is_used_up(item) || item.m_Type == sInventoryItem::Misc || girl.can_equip(&item)) return nullptr;
+        for(const auto* worn : girl.inventory().equipped_items()) if(worn->m_Type == item.m_Type) return worn;
+        return nullptr;
+    }
+    bool can_wear(const sInventoryItem& item) { return g_Game->inventory_manager().IsItemEquipable(&item); }
 }
 
+bool cScreenItemManagement::s_ShowShop = false;
+
+cScreenItemManagement::cScreenItemManagement() : cRmlScreen("Item Management", "items.rml") {}
 cScreenItemManagement::~cScreenItemManagement() = default;
 
-static int filter = 0;
-
-void cScreenItemManagement::load_ids(sItemTransferSide& target, Side side)
+void cScreenItemManagement::bind(Rml::DataModelConstructor& model)
 {
-    std::string side_str = side == Side::Left ? "Left" : "Right";
-    Side opposite = (side == Side::Left) ? Side::Right : Side::Left;
-    target.sell10_id    = get_id("Sell10" + side_str + "Button");
-    target.sellall_id   = get_id("SellAll" + side_str + "Button");
-    target.buy10_id     = get_id("Buy10" + side_str + "Button");
-    target.shift_id     = get_id("Shift" + side_str + "Button");
-    target.equip_id     = get_id("Equip" + side_str + "Button");
-    target.unequip_id   = get_id("Unequip" + side_str + "Button");
-    target.owners_list  = GetListBox(get_id("Owners" + side_str + "List"));
-    target.items_id     = get_id("Items" + side_str + "List");
-    target.detail_id     = get_id("Owners" + side_str + "Details", "*Optional*");
-    target.header_id     = get_id("Items" + side_str + "Header", "*Optional*");
-    SortColumns(target.items_id, {"Name", "Type", "Count", "Worn"});
-
-    // even though it seems weird that buy and sell have the same source, note that when the left
-    // sell button is visible, only the right buy button will be shown and vice versa, so in practice
-    // these buttons really do have opposite effect
-    SetButtonCallback(target.buy10_id, [this, opposite]() { attempt_transfer(opposite, 10); });
-    SetButtonCallback(target.sell10_id, [this, opposite]() { attempt_transfer(opposite, 10); });
-    SetButtonCallback(target.sellall_id, [this, opposite]() { attempt_transfer(opposite, 999); });
-    SetButtonCallback(target.shift_id, [this, opposite]() { attempt_transfer(opposite); });
-    SetButtonCallback(target.equip_id, [this, side]() { change_equip(side, true); });
-    SetButtonCallback(target.unequip_id, [this, side]() { change_equip(side, false); });
-    target.owners_list->SetSelectionCallback([this, side](int selection) { refresh_item_list(side); });
-    SetListBoxSelectionCallback(target.items_id, [this, side](int selection) { on_select_item(side, selection); });
-}
-
-
-void cScreenItemManagement::set_ids()
-{
-    desc_id            = get_id("ItemDesc");
-    filter_id        = get_id("FilterList");
-    autouse_id        = get_id("AutoUseItems");
-    load_ids(m_LeftData, Side::Left);
-    load_ids(m_RightData, Side::Right);
-
-    m_LeftData.owners_list->SetArrowHotKeys(SDLK_T, SDLK_G);
-    m_RightData.owners_list->SetArrowHotKeys(SDLK_Y, SDLK_H);
-    SetListBoxHotKeys(m_LeftData.items_id, SDLK_U, SDLK_J);
-    SetListBoxHotKeys(m_RightData.items_id, SDLK_I, SDLK_K);
-    SetListBoxSelectionCallback(filter_id, [this](int selection) { on_select_filter(selection); });
-    SetListBoxHotKeys(filter_id, SDLK_R, SDLK_F);
-
-    SetCheckBoxCallback(autouse_id, [this](bool on) { AutoUseItems = on; });
-}
-
-void cScreenItemManagement::init_side(sItemTransferSide& target, int owner, int item)
-{
-    target.owners_list->Clear();
-    ClearListBox(target.items_id);
-
-    for(std::size_t i = 0; i < m_OwnerList.size(); ++i) {
-        /// TODO define colors
-        target.owners_list->AddRow(i, [&](const std::string& col){ return m_OwnerList[i]->get_data(filter, col); }, COLOR_NEUTRAL);
+    register_parts(model);
+    if(auto row = model.RegisterStruct<sRow>()) {
+        row.RegisterMember("id", &sRow::id);
+        row.RegisterMember("name", &sRow::name);
+        row.RegisterMember("color", &sRow::color);
+        row.RegisterMember("type", &sRow::type);
+        row.RegisterMember("icon", &sRow::icon);
+        row.RegisterMember("tile", &sRow::tile);
+        row.RegisterMember("good", &sRow::good);
+        row.RegisterMember("bad", &sRow::bad);
+        row.RegisterMember("count", &sRow::count);
+        row.RegisterMember("worn", &sRow::worn);
+        row.RegisterMember("price", &sRow::price);
+        row.RegisterMember("chosen", &sRow::chosen);
     }
-
-    /// this works because here ID == index
-    if(owner >= 0) {
-        target.owners_list->SetSelectedID(owner, true, true);
-        SetSelectedItemInList(target.items_id, item);
+    model.RegisterArray<std::vector<sRow>>();
+    if(auto tab = model.RegisterStruct<sTab>()) {
+        tab.RegisterMember("label", &sTab::label);
+        tab.RegisterMember("count", &sTab::count);
     }
+    model.RegisterArray<std::vector<sTab>>();
+    if(auto owner = model.RegisterStruct<sOwner>()) {
+        owner.RegisterMember("name", &sOwner::name);
+        owner.RegisterMember("place", &sOwner::place);
+        owner.RegisterMember("on", &sOwner::on);
+    }
+    model.RegisterArray<std::vector<sOwner>>();
+    if(auto worn = model.RegisterStruct<sWorn>()) {
+        worn.RegisterMember("name", &sWorn::name);
+        worn.RegisterMember("type", &sWorn::type);
+    }
+    model.RegisterArray<std::vector<sWorn>>();
+    if(auto fact = model.RegisterStruct<sFact>()) {
+        fact.RegisterMember("label", &sFact::label);
+        fact.RegisterMember("value", &sFact::value);
+        fact.RegisterMember("tone", &sFact::tone);
+        fact.RegisterMember("tip", &sFact::tip);
+    }
+    model.RegisterArray<std::vector<sFact>>();
+    if(auto section = model.RegisterStruct<sSection>()) {
+        section.RegisterMember("title", &sSection::title);
+        section.RegisterMember("text", &sSection::text);
+        section.RegisterMember("note", &sSection::note);
+        section.RegisterMember("wide", &sSection::wide);
+        section.RegisterMember("facts", &sSection::facts);
+    }
+    model.RegisterArray<std::vector<sSection>>();
+    if(auto deed = model.RegisterStruct<sDeed>()) {
+        deed.RegisterMember("deed", &sDeed::deed);
+        deed.RegisterMember("label", &sDeed::label);
+        deed.RegisterMember("icon", &sDeed::icon);
+        deed.RegisterMember("key", &sDeed::key);
+        deed.RegisterMember("why_not", &sDeed::why_not);
+        deed.RegisterMember("primary", &sDeed::primary);
+    }
+    model.RegisterArray<std::vector<sDeed>>();
 
-    update_details(target);
-
-    // nothing is selected yet, so there is nothing to equip or unequip
-    update_equip_buttons(target);
+    auto& v = m_View;
+    for(auto [name, value] : {std::pair{"search", &v.search}, {"sort", &v.sort}, {"nobody", &v.nobody}, {"price_head", &v.price_head},
+                              {"girl", &v.girl}, {"girl_place", &v.girl_place}, {"girl_about", &v.girl_about}, {"name", &v.name},
+                              {"color", &v.color}}) {
+        model.Bind(name, value);
+    }
+    for(auto [name, value] : {std::pair{"source", &v.source}, {"group", &v.group}, {"num_chosen", &v.num_chosen}}) model.Bind(name, value);
+    for(auto [name, value] : {std::pair{"down", &v.down}, {"has_girl", &v.has_girl}, {"girls_open", &v.girls_open}, {"dragging", &v.dragging}}) model.Bind(name, value);
+    model.Bind("sources", &v.sources);
+    model.Bind("groups", &v.groups);
+    model.Bind("rows", &v.rows);
+    model.Bind("girls", &v.girls);
+    model.Bind("worn", &v.worn);
+    model.Bind("chips", &v.chips);
+    model.Bind("sections", &v.sections);
+    model.Bind("deeds", &v.deeds);
 }
 
-void cScreenItemManagement::update_details(const sItemTransferSide& target)
+void cScreenItemManagement::setup()
 {
-    if (target.detail_id > -1)
-    {
-        int index = target.owners_list->GetSelectedID();
-        if(index >= 0 && index < m_OwnerList.size()) {
-            EditTextItem(m_OwnerList[index]->get_details(), target.detail_id, true);
-        } else {
-            EditTextItem("", target.detail_id);
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("back", [this](action) { go_back(); });
+    page().OnAction("source", [this](action a) { show(ESource(a.number())); });
+    page().OnAction("group", [this](action a) { m_View.group = a.number(); refresh(); });
+    page().OnAction("filter", [this](action) { refresh(); });
+    page().OnAction("sort_by", [this](action a) {
+        // the first click shows the most
+        m_View.down = m_View.sort == a.text() ? !m_View.down : a.text() == "count" || a.text() == "price";
+        m_View.sort = a.text();
+        refresh();
+    });
+    page().OnAction("choose", [this](action a) { click_row(a); });
+    page().OnAction("toggle", [this](action a) { choose(a.number(), true); });
+    page().OnAction("all", [this](action) {
+        const bool all = m_View.num_chosen == int(m_View.rows.size());
+        m_Chosen.clear();
+        if(!all) for(const auto& row : m_View.rows) m_Chosen.insert(m_Items[row.id].item);
+        refresh();
+    });
+    page().OnAction("girls", [this](action) { m_View.girls_open = !m_View.girls_open; page().Refresh(); });
+    page().OnAction("girl", [this](action a) {
+        if(a.number() >= 0 && a.number() < int(m_Girls.size())) choose_girl(m_Girls[a.number()]);
+    });
+    page().OnAction("step_girl", [this](action a) { step_girl(a.number()); });
+    page().OnAction("worn", [this](action a) {
+        if(!m_Girl) return;
+        const auto worn = m_Girl->inventory().equipped_items();
+        if(a.number() < 0 || a.number() >= int(worn.size())) return;
+        const auto* item = worn[a.number()];
+        m_View.group = 0;
+        m_View.search.clear();
+        show(HER);
+        m_Chosen = {item};
+        m_Cursor = item;
+        refresh();
+        page().ScrollTo(".row.chosen");
+    });
+    page().OnAction("drag", [this](action a) {
+        // what is dragged, or all that are chosen if it is one of them
+        if(a.number() >= 0 && a.number() < int(m_Items.size()) && !m_Chosen.count(m_Items[a.number()].item)) {
+            m_Chosen = {m_Items[a.number()].item};
+            m_Cursor = m_Items[a.number()].item;
         }
-    }
-}
+        m_View.dragging = true;
+        refresh();
+    });
+    page().OnAction("dragged", [this](action) { m_View.dragging = false; page().Refresh(); });
+    page().OnAction("drop", [this](action a) { drop(ESource(a.number())); });
+    page().OnAction("act", [this](action a) { act(EDeed(a.number())); });
 
-void cScreenItemManagement::remember_selection(sItemTransferSide& side)
-{
-    side.owner_is_girl = false;
-    side.selected_girl.reset();
-    if(side.selected_owner >= 0 && side.selected_owner < (int)m_OwnerList.size()) {
-        if(auto girl = m_OwnerList[side.selected_owner]->girl()) {
-            side.owner_is_girl = true;
-            side.selected_girl = girl;
-        }
-    }
-    side.owners_scroll = side.owners_list->GetTopPosition();
-    side.items_scroll  = GetListBox(side.items_id)->GetTopPosition();
-
-    int item = GetLastSelectedItemFromList(side.items_id);
-    side.selected_item_ptr = (item >= 0 && item < (int)side.items.size()) ? side.items[item] : nullptr;
-}
-
-int cScreenItemManagement::find_owner(const sItemTransferSide& side) const
-{
-    if(side.owner_is_girl) {
-        for(std::size_t i = 0; i < m_OwnerList.size(); ++i) {
-            if(m_OwnerList[i]->girl() == side.selected_girl) return (int)i;
-        }
-        return -1;      // she is gone
-    }
-    // the player and the shop are always the first two entries
-    if(side.selected_owner == 0 || side.selected_owner == 1) return side.selected_owner;
-    return -1;
-}
-
-void cScreenItemManagement::restore_item_selection(sItemTransferSide& side)
-{
-    if(side.selected_item_ptr) {
-        for(std::size_t i = 0; i < side.items.size(); ++i) {
-            if(side.items[i] == side.selected_item_ptr) {
-                SetSelectedItemInList(side.items_id, (int)i);
-                break;
-            }
-        }
-    }
-    side.items_scroll = std::max(0, std::min(side.items_scroll, GetListBox(side.items_id)->NumItems() - 1));
-    GetListBox(side.items_id)->SetTopPosition(side.items_scroll);
-}
-
-void cScreenItemManagement::init(bool back)    // `J` bookmark
-{
-    Focused();
-
-    // Remember what was selected, before the lists are rebuilt. The screen is a single object that lives for the whole
-    // game, so this also works when it is opened again later.
-    if(!m_OwnerList.empty()) {
-        remember_selection(m_LeftData);
-        remember_selection(m_RightData);
-    }
-
-    if (playershopinventory)    // `J` to set player and shop when pressing ctrl-I to get to inventory
-    {
-        if (m_LeftData.selected_owner != 0)                                                m_LeftData.selected_item = -1;
-        if (m_LeftData.selected_item < 0 && !g_Game->player().inventory().empty())        m_LeftData.selected_item = 0;
-        if (m_RightData.selected_owner != 1)                                            m_RightData.selected_item = -1;
-        if (m_RightData.selected_item < 0 && !g_Game->shop().empty())                    m_RightData.selected_item = 0;
-        m_LeftData.selected_owner = 0;    m_RightData.selected_owner = 1;
-        m_LeftData.owner_is_girl = false;
-        m_RightData.owner_is_girl = false;
-    }
-    playershopinventory = false;
-
-
-    // clear list boxes
-    ClearListBox(filter_id);
-
-    // setup the filter
-    AddToListBox(filter_id, 0, "All");
-    AddToListBox(filter_id, sInventoryItem::Food, "Consumables");
-    AddToListBox(filter_id, sInventoryItem::Misc, "Misc");
-    AddToListBox(filter_id, sInventoryItem::Hat, "Hats");
-    AddToListBox(filter_id, sInventoryItem::Glasses, "Glasses");
-    AddToListBox(filter_id, sInventoryItem::Necklace, "Necklaces");
-    AddToListBox(filter_id, sInventoryItem::Armband, "Armbands");
-    AddToListBox(filter_id, sInventoryItem::Ring, "Rings");
-    AddToListBox(filter_id, sInventoryItem::Dress, "Dress");
-    AddToListBox(filter_id, sInventoryItem::Underwear, "Underwear");
-    AddToListBox(filter_id, sInventoryItem::Swimsuit, "Swimsuits");
-    AddToListBox(filter_id, sInventoryItem::Shoes, "Shoes");
-    AddToListBox(filter_id, sInventoryItem::SmWeapon, "Small Weapons");
-    AddToListBox(filter_id, sInventoryItem::Weapon, "Large Weapons");
-    AddToListBox(filter_id, sInventoryItem::Helmet, "Helmets");
-    AddToListBox(filter_id, sInventoryItem::Armor, "Armor");
-    AddToListBox(filter_id, sInventoryItem::Shield, "Shields");
-    AddToListBox(filter_id, sInventoryItem::Combatshoes, "Combat Shoes");
-
-    if (filter < 0) filter = 0;
-    SetSelectedItemInList(filter_id, filter, false);
-    
-    // shop and player
-    m_OwnerList.clear();
-    m_OwnerList.push_back(std::make_unique<cInventoryProviderPlayer>());
-    m_OwnerList.push_back(std::make_unique<cInventoryProviderShop>());
-
-    // and girls from current brothel to list
-    for(auto& b : g_Game->buildings().buildings()) {
-        AddGirlsFromBuilding(b.get());
-    }
-
-    // add current dungeon girls to list
-    for(sDungeonGirl& girl : g_Game->dungeon().girls())
-    {
-        int i = m_OwnerList.size();
-        m_OwnerList.push_back(std::make_unique<cInventoryProviderGirl>(girl.m_Girl));
-    }
-
-    // Find the remembered owners again (girls may have come or gone since the last visit).
-    int left_owner = find_owner(m_LeftData);
-    int right_owner = find_owner(m_RightData);
-    bool from_girl_details = false;
-    if (g_AllTogle) {
-        // opened from the details of a girl: show her on the right
-        for(std::size_t i = 2; i < m_OwnerList.size(); ++i) {
-            if (selected_girl() && m_OwnerList[i]->girl() == selected_girl()) {
-                right_owner = (int)i;
-                from_girl_details = true;
-            }
-        }
-    }
-    if (right_owner < 0)    right_owner = 1;
-    if (left_owner < 0)     left_owner = (right_owner == 0 ? 1 : 0);
-    if (left_owner == right_owner) {
-        if (from_girl_details) left_owner = (right_owner == 0 ? 1 : 0);
-        else                   right_owner = (left_owner == 1 ? 0 : 1);
-    }
-    m_LeftData.selected_owner = left_owner;
-    m_RightData.selected_owner = right_owner;
-
-    // Always rebuild the lists, also when coming back from another screen, so that they show the current state.
-    init_side(m_LeftData, left_owner, -1);
-    init_side(m_RightData, right_owner, -1);
-    restore_item_selection(m_LeftData);
-    restore_item_selection(m_RightData);
-    for (auto* side : {&m_LeftData, &m_RightData}) {
-        side->owners_scroll = std::max(0, std::min(side->owners_scroll, side->owners_list->NumItems() - 1));
-        side->owners_list->SetTopPosition(side->owners_scroll);
-    }
-    update_button_states(Left);
-    update_button_states(Right);
-    update_card();
-
-    g_AllTogle = false;
-}
-
-void cScreenItemManagement::AddGirlsFromBuilding(cBuilding * brothel) {
-    brothel->girls().visit([&](const sGirl& girl){
-        int i = m_OwnerList.size();
-        m_OwnerList.push_back(std::make_unique<cInventoryProviderGirl>(brothel->girls().get_ref_counted(&girl)));
+    on_key(SDLK_ESCAPE, [this]() {
+        if(!m_View.girls_open) { go_back(); return; }
+        m_View.girls_open = false;
+        page().Refresh();
+    });
+    on_key(SDLK_UP, [this]() { step(-1); });
+    on_key(SDLK_DOWN, [this]() { step(1); });
+    on_key(SDLK_A, [this]() { step_girl(-1); });
+    on_key(SDLK_D, [this]() { step_girl(1); });
+    for(auto [key, source] : {std::pair{SDLK_1, YOU}, {SDLK_2, SHOP}, {SDLK_3, HER}}) on_key(key, [this, source = source]() { show(source); });
+    for(auto [key, by] : {std::pair{SDLK_R, -1}, {SDLK_F, 1}}) on_key(key, [this, by = by]() {
+        m_View.group = std::clamp(m_View.group + by, 0, int(groups().size()) - 1);
+        refresh();
+    });
+    for(auto [key, name] : {std::pair{SDLK_E, "E"}, {SDLK_G, "G"}, {SDLK_B, "B"}, {SDLK_DELETE, "Del"}}) on_key(key, [this, name = name]() { press(name); });
+    for(auto key : {SDLK_RETURN, SDLK_KP_ENTER}) on_key(key, [this]() {
+        for(const auto& deed : m_View.deeds) if(deed.primary && deed.why_not.empty()) { act(EDeed(deed.deed)); return; }
     });
 }
 
-int cScreenItemManagement::owner_index(const std::shared_ptr<sGirl>& girl) const
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the screen shows
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenItemManagement::init(bool back)
 {
-    for (std::size_t i = 0; i < m_OwnerList.size(); ++i) {
-        if (m_OwnerList[i]->girl() == girl) return (int)i;
+    page().Blur();
+    m_View.girls_open = m_View.dragging = false;
+    if(!back) m_View.search.clear();
+
+    m_Girls.clear();
+    m_View.girls.clear();
+    for(const auto& building : g_Game->buildings().buildings()) {
+        for(int i = 0; i < building->num_girls(); ++i) {
+            m_Girls.push_back(building->get_girl(i)->shared_from_this());
+            m_View.girls.push_back({m_Girls.back()->FullName(), building->name()});
+        }
     }
-    return -1;
+    for(auto& prisoner : g_Game->dungeon().girls()) {
+        m_Girls.push_back(prisoner.m_Girl);
+        m_View.girls.push_back({prisoner.m_Girl->FullName(), "Dungeon"});
+    }
+
+    auto here = [this](const std::shared_ptr<sGirl>& girl) { return girl && std::find(m_Girls.begin(), m_Girls.end(), girl) != m_Girls.end(); };
+    // from the details of a girl
+    if(g_AllTogle && here(selected_girl())) {
+        m_Girl = selected_girl();
+        m_Source = YOU;
+    }
+    if(!here(m_Girl)) m_Girl = m_Girls.empty() ? nullptr : m_Girls.front();
+    if(s_ShowShop) m_Source = SHOP;
+    if(!m_Girl && m_Source == HER) m_Source = YOU;
+    g_AllTogle = s_ShowShop = false;
+    refresh();
 }
 
-void cScreenItemManagement::update_card()
+void cScreenItemManagement::show(ESource source)
 {
-    const sItemTransferSide& own = m_CardSide == Left ? m_LeftData : m_RightData;
-    const sItemTransferSide& other = m_CardSide == Left ? m_RightData : m_LeftData;
-    int index = GetLastSelectedItemFromList(own.items_id);
-    if (index < 0 || index >= (int)own.items.size() || own.selected_owner < 0 ||
-        own.selected_owner >= (int)m_OwnerList.size()) {
-        m_CardItem = nullptr;
-        m_Card->SetSheet(sGirlSheet{}, false);
+    if(source == HER && !m_Girl) return;
+    if(source != m_Source) {
+        m_Source = source;
+        m_Chosen.clear();
+        m_Cursor = nullptr;
+        m_Place = 0;
+    }
+    refresh();
+}
+
+void cScreenItemManagement::choose_girl(const std::shared_ptr<sGirl>& girl)
+{
+    m_Girl = girl;
+    m_View.girls_open = false;
+    if(m_Source == HER) {
+        m_Chosen.clear();
+        m_Cursor = nullptr;
+        m_Place = 0;
+    }
+    refresh();
+}
+
+void cScreenItemManagement::refresh()
+{
+    read_items();
+    fill_rows();
+    fill_girl();
+    fill_card();
+    fill_deeds();
+    page().Refresh();
+}
+
+void cScreenItemManagement::read_items()
+{
+    m_Items.clear();
+    const Inventory& inventory = m_Source == SHOP ? g_Game->shop().GetInventory() : m_Source == HER ? m_Girl->inventory() : g_Game->player().inventory();
+    for(const auto& [item, entry] : inventory.all_items()) {
+        sItem one;
+        one.item = item;
+        one.count = entry.count;
+        one.worn = m_Source == HER ? entry.equipped : 0;
+        one.group = group_of(item->m_Type);
+        one.price = m_Source == SHOP ? item->m_Cost : sells_for(*item);
+        auto& row = one.row;
+        row.id = int(m_Items.size());
+        row.name = item->m_Name;
+        row.color = rarity_color(*item);
+        row.type = item_type_name(item->m_Type);
+        row.icon = icon_file(type_icon(item->m_Type));
+        row.tile = groups()[one.group].tile;
+        describe(*item, row.good, row.bad);
+        // the shop has some items without end
+        row.count = one.count >= Inventory::MAX_ITEM_COUNT || (m_Source == SHOP && item->m_Infinite) ? "plenty" : std::to_string(one.count);
+        if(one.worn > 0) row.worn = one.worn == one.count ? "Worn" : "Worn " + std::to_string(one.worn) + " of " + std::to_string(one.count);
+        row.price = std::to_string(one.price);
+        m_Items.push_back(std::move(one));
+    }
+}
+
+void cScreenItemManagement::fill_rows()
+{
+    auto& v = m_View;
+    v.source = m_Source;
+    v.sources = {{"Your items", int(g_Game->player().inventory().all_items().size())}, {"Shop", int(g_Game->shop().GetInventory().all_items().size())}};
+    if(m_Girl) v.sources.push_back({m_Girl->FirstName() + "'s items", int(m_Girl->inventory().all_items().size())});
+    v.price_head = m_Source == SHOP ? "Price" : "Sells for";
+    v.groups.clear();
+    for(const auto& group : groups()) v.groups.push_back({group.label, 0});
+
+    std::vector<const sItem*> shown;
+    const std::string search = lower(v.search);
+    for(const auto& one : m_Items) {
+        if(!search.empty() && lower(one.row.name + " " + one.row.type + " " + one.row.good + " " + one.row.bad).find(search) == std::string::npos) continue;
+        ++v.groups[0].count;
+        ++v.groups[one.group].count;
+        if(v.group == 0 || v.group == one.group) shown.push_back(&one);
+    }
+    auto sort_by = [&](auto value) {
+        std::stable_sort(shown.begin(), shown.end(), [&](const sItem* a, const sItem* b) { return v.down ? value(*b) < value(*a) : value(*a) < value(*b); });
+    };
+    if(v.sort == "name") sort_by([](const sItem& one) { return lower(one.row.name); });
+    else if(v.sort == "type") sort_by([](const sItem& one) { return one.row.type; });
+    else if(v.sort == "count") sort_by([](const sItem& one) { return one.row.count == "plenty" ? ALL_OF_THEM : one.count; });
+    else if(v.sort == "price") sort_by([](const sItem& one) { return one.price; });
+    // what she wears is above the rest
+    if(m_Source == HER && v.sort.empty()) std::stable_partition(shown.begin(), shown.end(), [](const sItem* one) { return one->worn > 0; });
+
+    // only what is shown is chosen; if that is gone, the next one is
+    std::set<const sInventoryItem*> still;
+    for(const auto* one : shown) if(m_Chosen.count(one->item)) still.insert(one->item);
+    const bool lost = !m_Chosen.empty() || !m_Cursor;
+    m_Chosen = std::move(still);
+    const int last = int(shown.size()) - 1;
+    if(m_Chosen.empty() && lost && last >= 0) {
+        m_Cursor = shown[std::clamp(m_Place, 0, last)]->item;
+        m_Chosen = {m_Cursor};
+    }
+    if(last < 0) m_Cursor = nullptr;
+    v.rows.clear();
+    for(const auto* one : shown) {
+        if(one->item == m_Cursor) m_Place = int(v.rows.size());
+        v.rows.push_back(one->row);
+        v.rows.back().chosen = m_Chosen.count(one->item) > 0;
+    }
+    v.num_chosen = int(m_Chosen.size());
+    v.nobody = !v.search.empty() ? "Nothing fits your search." : !m_Items.empty() ? "There is nothing of this kind." :
+               m_Source == SHOP ? "The shelves are empty. New goods come every week." : m_Source == HER ? "She has nothing." : "You have no items.";
+}
+
+void cScreenItemManagement::fill_girl()
+{
+    auto& v = m_View;
+    v.has_girl = m_Girl != nullptr;
+    v.worn.clear();
+    for(std::size_t i = 0; i < m_Girls.size(); ++i) {
+        v.girls[i].on = m_Girls[i] == m_Girl;
+        if(!v.girls[i].on) continue;
+        v.girl = v.girls[i].name;
+        v.girl_place = v.girls[i].place;
+    }
+    if(!m_Girl) return;
+    for(const auto* worn : m_Girl->inventory().equipped_items()) v.worn.push_back({worn->m_Name, item_type_name(worn->m_Type)});
+    v.girl_about = "Happiness " + std::to_string(m_Girl->happiness()) + DOT + "Beauty " + std::to_string(m_Girl->beauty()) + DOT + "Charisma " +
+                   std::to_string(m_Girl->charisma());
+}
+
+std::vector<const cScreenItemManagement::sItem*> cScreenItemManagement::chosen_items() const
+{
+    std::vector<const sItem*> items;
+    for(const auto& one : m_Items) if(m_Chosen.count(one.item)) items.push_back(&one);
+    return items;
+}
+
+void cScreenItemManagement::fill_card()
+{
+    auto& v = m_View;
+    v.name.clear();
+    v.color = "#f2ece4";
+    v.chips.clear();
+    v.sections.clear();
+    const auto items = chosen_items();
+    if(items.empty()) return;
+    if(items.size() > 1) {
+        v.name = std::to_string(items.size()) + " items";
+        int price = 0;
+        sSection section;
+        for(const auto* one : items) {
+            price += one->price;
+            section.text += (section.text.empty() ? "" : ", ") + one->item->m_Name;
+        }
+        section.text += ".";
+        section.facts.push_back({m_Source == SHOP ? "Price for one of each" : "One of each sells for", std::to_string(price) + " gold"});
+        section.wide = true;
+        v.sections.push_back(std::move(section));
         return;
     }
 
+    const auto& one = *items.front();
     sItemCardContext context;
-    context.item = own.items[index];
-    context.auto_use = AutoUseItems;
-    const int count = index < (int)own.counts.size() ? own.counts[index] : 0;
-    auto owner_girl = m_OwnerList[own.selected_owner]->girl();
-    std::shared_ptr<sGirl> other_girl;
-    if (other.selected_owner >= 0 && other.selected_owner < (int)m_OwnerList.size()) {
-        other_girl = m_OwnerList[other.selected_owner]->girl();
+    context.item = one.item;
+    context.girl = m_Girl.get();
+    context.girl_has_it = context.other_side_takes = m_Source == HER;
+    context.count_label = m_Source == HER ? "She has" : m_Source == SHOP ? "In the shop" : "You have";
+    context.count_value = one.row.count;
+    const auto sheet = build_item_card(context);
+    v.name = one.row.name;
+    v.color = one.row.color;
+    for(const auto& part : sheet.pages.front().sections) {
+        for(const auto& chip : part.chips) v.chips.push_back({chip.label, chip_class(chip.tone), chip.tooltip});
+        sSection section{part.title, part.text, part.note, part.columns == 1};
+        for(const auto& row : part.rows) section.facts.push_back({row.label, row.value, tone_class(row.tone), row.tooltip});
+        v.sections.push_back(std::move(section));
     }
-    if (owner_girl) {
-        context.girl = owner_girl.get();
-        context.girl_has_it = true;
-        context.other_side_takes = other.selected_owner >= 0;
-        context.count_label = "She has";
+    if(m_Girl && one.worn == 0 && v.sections.size() > 1) {
+        if(const auto* other = in_the_way(*m_Girl, *one.item)) {
+            auto& note = v.sections[1].note;
+            note += std::string(note.empty() ? "" : " ") + "She takes off " + other->m_Name + " for it, and loses what that gives her.";
+        }
+    }
+}
+
+void cScreenItemManagement::add_deed(EDeed deed, std::string label, const char* icon, const char* key, std::string why_not)
+{
+    m_View.deeds.push_back({deed, std::move(label), icon_file(icon), key, std::move(why_not)});
+}
+
+void cScreenItemManagement::fill_deeds()
+{
+    auto& v = m_View;
+    v.deeds.clear();
+    const auto items = chosen_items();
+    if(items.empty()) return;
+    const bool one = items.size() == 1;
+    const std::string it = one ? "it" : "them";
+    const std::string her = m_Girl ? m_Girl->FirstName() : "";
+    auto any = [&](auto fits) { return std::any_of(items.begin(), items.end(), [&](const sItem* item) { return fits(*item); }); };
+    const bool all_used_up = !any([](const sItem& item) { return !is_used_up(*item.item); });
+    int price = 0;
+    for(const auto* item : items) price += item->price;
+    const std::string gold = DOT + std::to_string(price) + " gold";
+
+    if(m_Source == SHOP) {
+        const std::string poor = g_Game->gold().afford(price) ? "" : "You cannot pay for that.";
+        add_deed(BUY, "Buy" + gold, "buy", "B", poor);
+        if(any([](const sItem& item) { return item.item->m_Infinite || item.count >= 10; })) {
+            add_deed(BUY_10, one ? "Buy 10" : "Buy 10 of each", "buy", "", g_Game->gold().afford(price * 10.0) ? "" : "You cannot pay for ten.");
+        }
+        if(m_Girl) add_deed(GIVE, "Buy for " + her, "give-item", "G", poor);
+    } else if(m_Source == YOU) {
+        if(m_Girl) {
+            if(any([](const sItem& item) { return can_wear(*item.item); })) {
+                add_deed(WEAR, all_used_up ? her + " uses " + it : "Put on " + her, all_used_up ? "heal" : "check", "E");
+            }
+            add_deed(GIVE, "Give to " + her, "give-item", "G");
+        }
     } else {
-        context.girl = other_girl.get();
-        context.count_label = own.selected_owner == 0 ? "You have" : "In the shop";
+        // a thing that is worn cannot be put on once more, except if she has several
+        if(any([](const sItem& item) { return can_wear(*item.item) && item.worn < item.count; })) add_deed(WEAR, all_used_up ? "Use " + it : "Put on", all_used_up ? "heal" : "check", "E");
+        if(any([](const sItem& item) { return item.worn > 0; })) add_deed(TAKE_OFF, "Take off", "minus", v.deeds.empty() ? "E" : "");
+        add_deed(TAKE_BACK, "Take back", "arrow-left", "B");
     }
-    context.count_value = count >= Inventory::MAX_ITEM_COUNT || (own.selected_owner == 1 && context.item->m_Infinite)
-                          ? "plenty" : std::to_string(count);
-
-    const bool same = context.item == m_CardItem;
-    m_CardItem = context.item;
-    m_Card->SetSheet(build_item_card(context), same);
-}
-
-void cScreenItemManagement::on_select_item(Side side, int selected)
-{
-    auto& own_side = side == Side::Left ? m_LeftData : m_RightData;
-    auto& other_side = side == Side::Right ? m_LeftData : m_RightData;
-    own_side.selected_item = GetLastSelectedItemFromList(own_side.items_id);
-
-    // the card shows the item selected last, on either side
-    if (selected != -1) m_CardSide = side;
-    // (the equip buttons are updated together with the other buttons)
-
-    update_button_states(Side::Left);
-    update_button_states(Side::Right);
-    update_card();
-}
-
-void cScreenItemManagement::on_select_filter(int selection)
-{
-    filter    = selection;
-    int filterpos = GetListBox(filter_id)->GetTopPosition();
-    sync_owner_selection(m_LeftData);
-    sync_owner_selection(m_RightData);
-    init_side(m_LeftData, m_LeftData.selected_owner, 0);
-    init_side(m_RightData, m_RightData.selected_owner, 0);
-    update_button_states(Left);
-    update_button_states(Right);
-
-    GetListBox(filter_id)->SetTopPosition(filterpos);
-}
-
-void cScreenItemManagement::sync_owner_selection(const sItemTransferSide& side)
-{
-    if (side.owners_list->GetSelectedID() != side.selected_owner) {
-        side.owners_list->SetSelectedID(side.selected_owner, true, true);
+    // to sell is never the first thing to do
+    if(!v.deeds.empty()) v.deeds.front().primary = true;
+    if(m_Source != SHOP) {
+        add_deed(SELL, "Sell" + gold, "sell", "Del");
+        if(m_Source == YOU && any([](const sItem& item) { return item.count > 10; })) add_deed(SELL_10, "Sell 10", "sell", "");
+        if(m_Source == YOU && any([](const sItem& item) { return item.count > 1; })) add_deed(SELL_ALL, "Sell all", "sell", "");
     }
-}
-
-void cScreenItemManagement::change_equip(Side side, bool equip)
-{
-    sItemTransferSide& own_side = side == Side::Left ? m_LeftData : m_RightData;
-    sItemTransferSide& other_side = side == Side::Right ? m_LeftData : m_RightData;
-
-    auto targetGirl = dynamic_cast<cInventoryProviderGirl&>(*m_OwnerList.at(own_side.selected_owner)).m_Girl;
-
-    int item = GetLastSelectedItemFromList(own_side.items_id);
-    if (item != -1)
-    {
-        if(equip) {
-            targetGirl->equip(own_side.items[item], true);
-        } else {
-            targetGirl->unequip(own_side.items[item]);
-        }
-        sync_owner_selection(own_side);
-        sync_owner_selection(other_side);
-    }
-    refresh_item_list(side);
-    update_button_states(Right);
-    update_card();
-}
-
-void cScreenItemManagement::update_button_states(Side side)
-{
-    sItemTransferSide& data = (side == Side::Left) ? m_LeftData : m_RightData;
-    sItemTransferSide& other_data = (side == Side::Right) ? m_LeftData : m_RightData;
-    const sInventoryItem* item  = nullptr;
-    if(other_data.selected_item >= 0) {
-        item = other_data.items[other_data.selected_item];
-    }
-    
-    // check the shop for infinite items and check Player for multiples of the same item
-    int disable_shift   = 0;        // 0 = hidden
-    int disable_buy10   = 0;        // 1 = off
-    int disable_sell10  = 0;        // 2 = on
-    int disable_sellall = 0;    //
-    
-    disable_shift = (item  ? 2 : 1);
-
-    if (data.selected_owner == 0/*Player*/ && other_data.selected_owner == 1/*Shop*/)
-    {
-        disable_buy10 = (item  && item->m_Infinite && g_Game->gold().afford(item->m_Cost * 10) ? 2 : 1);
-        disable_shift = (item  && g_Game->gold().afford(item->m_Cost) ? 2 : 1);
-    }
-    if (data.selected_owner == 1/*Shop*/ && other_data.selected_owner == 0/*Player*/)
-    {
-        disable_sell10  = (item ? 2 : 1);
-        if(!item) {
-            disable_sellall = 1;
-        } else {
-            disable_sellall = (g_Game->player().inventory().get_num_items(item) > 0 ? 2 : 1);
-        }
-    }
-    DisableWidget(data.shift_id, disable_shift <= 1);
-    HideWidget(data.buy10_id, disable_buy10 == 0);
-    DisableWidget(data.buy10_id, disable_buy10 <= 1);
-    HideWidget(data.sell10_id, disable_sell10 == 0);
-    DisableWidget(data.sell10_id, disable_sell10 <= 1);
-    HideWidget(data.sellall_id, disable_sellall == 0);
-    DisableWidget(data.sellall_id, disable_sellall <= 1);
-
-    update_equip_buttons(data);
-}
-
-void cScreenItemManagement::update_equip_buttons(const sItemTransferSide& data)
-{
-    // Only show what can be done with the selected item: equip, unequip, or both if she wears some of them, but
-    // not all.
-    bool can_equip = false;
-    bool can_unequip = false;
-    int item_index = GetLastSelectedItemFromList(data.items_id);
-    if(data.selected_owner >= 0 && data.selected_owner < m_OwnerList.size() &&
-       item_index >= 0 && item_index < data.items.size()) {
-        const sInventoryItem* item = data.items[item_index];
-        can_equip = m_OwnerList[data.selected_owner]->equippable(item, true);
-        can_unequip = m_OwnerList[data.selected_owner]->equippable(item, false);
-    }
-    HideWidget(data.equip_id, !can_equip);
-    DisableWidget(data.equip_id, !can_equip);
-    HideWidget(data.unequip_id, !can_unequip);
-    DisableWidget(data.unequip_id, !can_unequip);
-}
-
-void cScreenItemManagement::refresh_item_list(Side which_list)
-{
-    sItemTransferSide& data = (which_list == Side::Left) ? m_LeftData : m_RightData;
-    sItemTransferSide& other = (which_list == Side::Right) ? m_LeftData : m_RightData;
-
-    update_details(m_LeftData);
-    update_details(m_RightData);
-
-    int selected_item = GetListBox(data.items_id)->GetSelectedIndex();
-    ClearListBox(data.items_id);
-    data.items.clear();
-    data.counts.clear();
-
-    int selection = data.owners_list->GetSelectedID();
-
-    // prevent selecting the same on both sides. in that case, just reset to old selection.
-    if (selection == other.selected_owner) {
-        if(selection == data.selected_owner)
-            std::cout << "THIS IS WEIRD\n";
-        else {
-            data.owners_list->SetSelectedID(data.selected_owner, true, true);
-        }
-        return;
-    } else {
-        data.selected_owner = selection;
-    }
-
-    if (selection != -1)
-    {
-        int i = 0;
-        m_OwnerList[selection]->enumerate_items([this, selection, &data, &i](const sInventoryItem* item, int amount) {
-            if (!filter_shows(filter, item->m_Type)) return;
-            std::vector<FormattedCellData> row(4);
-            row[0] = mk_text(item->m_Name);
-            row[1] = mk_text(item_type_name(item->m_Type));
-            // the shop has some items without end
-            row[2] = amount >= 999 ? mk_text("plenty") : mk_num(amount);
-            int worn = 0;
-            if (auto girl = m_OwnerList[selection]->girl()) worn = girl->inventory().num_equipped(item);
-            row[3] = worn <= 0 ? mk_text("") : mk_text(worn == amount ? "yes" : std::to_string(worn) + " of " + std::to_string(amount));
-            AddToListBox(data.items_id, i, std::move(row));
-            std::string color_lookup = "ItemRarity_";
-            color_lookup[color_lookup.size()-1] = char(item->m_Rarity) + '0';
-            SetSelectedItemTextColor(data.items_id, i,
-                                     window_manager().GetTheme().get_color(color_lookup, {0, 0, 0}));
-
-            data.items.push_back(item);
-            data.counts.push_back(amount);
-            ++i;
-        });
-
-        // whose items these are
-        if (data.header_id >= 0) {
-            std::string owner = std::get<std::string>(m_OwnerList[selection]->get_data(filter, "Name").val_);
-            std::string heading = owner == "You" ? "Your items" : owner == "Shop" ? "In the shop" : owner + "'s items";
-            if (filter != 0) heading += " \xC2\xB7 filtered";
-            EditTextItem(heading, data.header_id);
-        }
-    }
-
-    SortListItems(data.items_id, "Name");
-
-    if(selected_item >= 0 && selected_item < GetListBox(data.items_id)->NumItems())
-        GetListBox(data.items_id)->SetSelectedIndex(selected_item, true, true);
-    data.selected_item = GetLastSelectedItemFromList(data.items_id);
-
-    if (data.selected_item < 0)
-    {
-        DisableWidget(data.shift_id, true);
-    }
-
-    update_button_states(Left);
-    update_button_states(Right);
-    update_card();
-}
-
-void cScreenItemManagement::attempt_transfer(Side transfer_from, int num)
-{
-    sItemTransferSide& from_data = (transfer_from == Side::Left) ? m_LeftData : m_RightData;
-    sItemTransferSide& to_data = (transfer_from == Side::Right) ? m_LeftData : m_RightData;
-
-    if (from_data.selected_owner == -1 || to_data.selected_owner == -1) return;
-
-    m_LeftData.selected_item  = GetLastSelectedItemFromList(m_LeftData.items_id);
-    m_RightData.selected_item = GetLastSelectedItemFromList(m_RightData.items_id);
-
-    ForAllSelectedItems(from_data.items_id, [&](int selection) {
-        const sInventoryItem* item = from_data.items[selection];
-        auto& from = m_OwnerList[from_data.selected_owner]->holder();
-        auto& to = m_OwnerList[to_data.selected_owner]->holder();
-        // Only what fits and what we can pay for is moved. (Previously, everything was taken from the source first,
-        // and what did not fit was given back -- for the shop at the sell factor, and without restocking it.)
-        auto result = item_transfer::transfer_items(from, to, item, num);
-        if(result.Limit == item_transfer::eLimit::Space) {
-            g_Game->notify(to.full_message(), COLOR_WARNING);
-        } else if(result.Limit == item_transfer::eLimit::Money) {
-            g_Game->notify("You cannot afford that many", COLOR_WARNING);
-        }
-    });
-
-    // update the item lists
-    refresh_item_list(Side::Left);
-    refresh_item_list(Side::Right);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-//  the card of the selected item
+//  What is chosen
 // ---------------------------------------------------------------------------------------------------------------------
 
-void cScreenItemManagement::Draw(const CGraphics& gfx)
+void cScreenItemManagement::choose(int id, bool add)
 {
-    cGameWindow::Draw(gfx);
-    // the card of the item in place of the description text, on its own panel (also on the light legacy themes)
-    if (cUIWidget* desc = GetWidget(desc_id)) {
-        if (!desc->IsHidden()) desc->SetHidden(true);
-        SDL_Rect panel{desc->GetXPos(), desc->GetYPos(), desc->GetWidth(), desc->GetHeight()};
-        cKitPainter kit;
-        kit.Panel(panel, "card");
-        const int pad = kit_px(16);
-        SDL_Rect inner{panel.x + pad, panel.y + pad, panel.w - 2 * pad, panel.h - 2 * pad};
-        const SDL_Rect& area = m_Card->Area();
-        if (inner.x != area.x || inner.y != area.y || inner.w != area.w || inner.h != area.h) m_Card->SetArea(inner);
+    if(id < 0 || id >= int(m_Items.size())) return;
+    const auto* item = m_Items[id].item;
+    if(!add) m_Chosen = {item};
+    else if(!m_Chosen.erase(item)) m_Chosen.insert(item);
+    m_Cursor = item;
+    refresh();
+}
+
+void cScreenItemManagement::click_row(const cRmlPage::sAction& action)
+{
+    const auto& rows = m_View.rows;
+    const auto to = std::find_if(rows.begin(), rows.end(), [&](const sRow& row) { return row.id == action.number(); });
+    const auto from = std::find_if(rows.begin(), rows.end(), [&](const sRow& row) { return m_Items[row.id].item == m_Cursor; });
+    if(action.shift && from != rows.end() && to != rows.end()) {
+        for(auto row = std::min(from, to); row <= std::max(from, to); ++row) m_Chosen.insert(m_Items[row->id].item);
+        m_Cursor = m_Items[to->id].item;
+        refresh();
+    } else {
+        choose(action.number(), action.ctrl);
     }
-    m_Card->Draw();
-    draw_drag();
 }
 
-SDL_Rect cScreenItemManagement::drop_area(Side side) const
+void cScreenItemManagement::step(int direction)
 {
-    const sItemTransferSide& data = side == Left ? m_LeftData : m_RightData;
-    auto* self = const_cast<cScreenItemManagement*>(this);
-    return cRowDrag::Around(data.owners_list, self->GetWidget(data.items_id));
+    const auto& rows = m_View.rows;
+    if(rows.empty()) return;
+    const int id = rows[std::clamp(m_Place + direction, 0, int(rows.size()) - 1)].id;
+    m_Cursor = m_Items[id].item;
+    if(!window_manager().IsShiftHeld()) m_Chosen.clear();
+    m_Chosen.insert(m_Cursor);
+    refresh();
+    page().ScrollTo("#row-" + std::to_string(id));
 }
 
-bool cScreenItemManagement::drop_on(Side to, int x, int y) const
+void cScreenItemManagement::step_girl(int direction)
 {
-    return cRowDrag::Contains(drop_area(to), x, y);
+    if(m_Girls.empty()) return;
+    const int number = int(m_Girls.size());
+    const int now = int(std::find(m_Girls.begin(), m_Girls.end(), m_Girl) - m_Girls.begin());
+    choose_girl(m_Girls[(now + direction + number) % number]);
 }
 
-bool cScreenItemManagement::dragging() const
+// ---------------------------------------------------------------------------------------------------------------------
+//  What can be done
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenItemManagement::drop(ESource to)
 {
-    return m_Drag->Active();
+    if(to != m_Source && (to != HER || m_Girl)) move(to, 1);
 }
 
-void cScreenItemManagement::MouseClick(int x, int y, bool down)
+void cScreenItemManagement::press(const char* key)
 {
-    if (down ? m_Card->MouseDown(x, y) : m_Card->MouseUp(x, y)) return;
-    if (down) {
-        // a press on an item may start a drag to the other side
-        m_Drag->Cancel();
-        m_Drag->Press(GetListBox(m_LeftData.items_id), Left, x, y);
-        m_Drag->Press(GetListBox(m_RightData.items_id), Right, x, y);
-        cGameWindow::MouseClick(x, y, down);
+    for(const auto& deed : m_View.deeds) {
+        if(deed.key != key || !deed.why_not.empty()) continue;
+        act(EDeed(deed.deed));
         return;
     }
-
-    auto drop = m_Drag->Release();
-    Side from = drop.side == Left ? Left : Right;
-    Side to = from == Left ? Right : Left;
-    if (!drop.active || !drop_on(to, x, y)) {
-        cGameWindow::MouseClick(x, y, down);
-        return;
-    }
-
-    // dropped on the other side: the dragged item moves (or all selected items, if it is one of them)
-    sItemTransferSide& source = from == Left ? m_LeftData : m_RightData;
-    sItemTransferSide& target = to == Left ? m_LeftData : m_RightData;
-    cRowDrag::SelectDragged(*GetListBox(source.items_id), drop.row);
-
-    // dropped on one of the owners there: the item goes to her
-    IListBox* owners = target.owners_list;
-    if (owners && owners->IsOver(x, y)) {
-        int owner = owners->HoveredRow();
-        if (owner >= 0 && owner != source.selected_owner && owner != target.selected_owner) {
-            owners->SetSelectedID(owner, true, true);
-        }
-    }
-    attempt_transfer(from, 1);
 }
 
-void cScreenItemManagement::draw_drag()
+void cScreenItemManagement::act(EDeed deed)
 {
-    if (!m_Drag->Active()) return;
-    Side from = m_Drag->Side() == Left ? Left : Right;
-    Side to = from == Left ? Right : Left;
-    const sItemTransferSide& source = from == Left ? m_LeftData : m_RightData;
-    const sItemTransferSide& target = to == Left ? m_LeftData : m_RightData;
-    const int row = m_Drag->Row();
-    const int mx = m_Drag->X();
-    const int my = m_Drag->Y();
-
-    // what moves: the item under the mouse, or all selected items if it is one of them
-    int count = cRowDrag::Moving(*GetListBox(source.items_id), row);
-    std::string what;
-    if (count > 1) {
-        what = std::to_string(count) + " items";
-    } else if (row >= 0 && row < (int)source.items.size()) {
-        what = source.items[row]->m_Name;
+    switch(deed) {
+        case WEAR:
+            if(m_Source == YOU) {
+                move(HER, 1, true);
+                return;
+            }
+            for(const auto* one : chosen_items()) if(can_wear(*one->item) && one->worn < one->count) m_Girl->equip(one->item, true);
+            break;
+        case TAKE_OFF:
+            for(const auto* one : chosen_items()) if(one->worn > 0) m_Girl->unequip(one->item);
+            break;
+        case GIVE:      move(HER, 1); return;
+        case BUY:
+        case TAKE_BACK: move(YOU, 1); return;
+        case BUY_10:    move(YOU, 10); return;
+        case SELL:      move(SHOP, 1); return;
+        case SELL_10:   move(SHOP, 10); return;
+        case SELL_ALL:  move(SHOP, ALL_OF_THEM); return;
     }
+    refresh();
+}
 
-    // what letting go does: the owner under the mouse, or the one shown there
-    const bool over = drop_on(to, mx, my);
-    std::string hint = "Drop it on the other side";
-    if (over) {
-        IListBox* owners = target.owners_list;
-        int owner = owners && owners->IsOver(mx, my) ? owners->HoveredRow() : -1;
-        if (owner < 0 || owner >= (int)m_OwnerList.size() || owner == source.selected_owner) {
-            owner = target.selected_owner;
-        }
-        const bool from_shop = source.selected_owner == 1;
-        if (owner == 0) {
-            hint = from_shop ? "Release to buy it" : "Release to take it";
-        } else if (owner == 1) {
-            hint = "Release to sell it";
-        } else if (owner > 1 && owner < (int)m_OwnerList.size() && m_OwnerList[owner]->girl()) {
-            const std::string name = m_OwnerList[owner]->girl()->FirstName();
-            hint = from_shop ? "Release to buy it for " + name : "Release to give it to " + name;
-        } else {
-            hint = "Release to move it";
-        }
+std::unique_ptr<item_transfer::IItemHolder> cScreenItemManagement::holder(ESource source) const
+{
+    if(source == SHOP) return std::make_unique<item_transfer::cShopItems>();
+    if(source == HER) return std::make_unique<item_transfer::cGirlItems>(m_Girl);
+    return std::make_unique<item_transfer::cPlayerItems>();
+}
+
+void cScreenItemManagement::move(ESource to, int number, bool wear)
+{
+    const auto from_whom = holder(m_Source), to_whom = holder(to);
+    for(const auto* one : chosen_items()) {
+        const auto result = item_transfer::transfer_items(*from_whom, *to_whom, one->item, number);
+        if(result.Limit == item_transfer::eLimit::Space) g_Game->notify(to_whom->full_message(), COLOR_WARNING);
+        else if(result.Limit == item_transfer::eLimit::Money) g_Game->notify("You cannot afford that many", COLOR_WARNING);
+        if(wear && result.Moved > 0 && can_wear(*one->item)) m_Girl->equip(one->item, true);
     }
-    m_Drag->Draw(drop_area(to), over, what, hint);
-}
-
-void cScreenItemManagement::MouseWheel(int x, int y, bool down)
-{
-    if (m_Card->Wheel(x, y, down)) return;
-    cGameWindow::MouseWheel(x, y, down);
-}
-
-void cScreenItemManagement::UpdateWindow(int x, int y)
-{
-    cGameWindow::UpdateWindow(x, y);
-    m_Card->MouseMove(x, y);
-    m_Drag->Move(x, y);
-}
-
-bool cScreenItemManagement::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
-{
-    return m_Card->TooltipAt(x, y, key, content);
+    refresh();
 }

@@ -1,4 +1,17 @@
 # After Velvet Crown 1.5 alpha
+## A new items screen
+* **One table** shows your items, those of the shop or those of a girl, with what each does, how many there are and the price. Tabs
+  switch between them and between the kinds of items. The search also finds effects, such as "charisma" or a trait.
+* **The card** at the right has the girl, what she wears, and what the chosen item changes: her values now and after, and how she
+  takes the gift.
+* **Put on** gives her the item and puts it on in one step. If she wears something of that kind already, she takes that off and
+  keeps it; the card says so before. You had to take it off yourself until now. It replaces the box "Auto Use".
+* **Give, buy for her, take back and sell** are buttons of their own. They work for several items at once.
+* **Drag** an item to the girl or to one of the tabs.
+* The shop in the town opens this screen with the shelves of the shop.
+* **Keys:** 1, 2 and 3 for whose items you see, R and F for the kind, A and D for the girl, E puts on or takes off, G gives, B buys or
+  takes back, Delete sells one, Shift with the arrow keys chooses several.
+
 ## A new gangs screen
 * **One table** has your gangs and, below them, those for hire, with the same columns and the same order. The best value of each
   column is golden, so you see at once whom it is worth to hire. Each gang for hire has its own button.

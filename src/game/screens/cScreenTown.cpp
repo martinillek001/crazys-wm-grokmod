@@ -50,6 +50,7 @@
 #include "Recruiting.h"
 #include "Residence.h"
 #include "Stamina.h"
+#include "cScreenItemManagement.h"
 #include "cScreenRivalGirls.h"
 #include "TownLots.h"
 #include "BuildingLinks.h"
@@ -61,7 +62,6 @@
 #include "character/cGirlPool.h"
 #include "character/cPlayer.h"
 
-extern bool                        g_AllTogle;
 extern cConfig cfg;
 
 namespace settings {
@@ -1282,7 +1282,7 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
         case ACT_OPEN:
             m_Map->CloseCard();
             if (lot.name == "shop") {
-                g_AllTogle = false;
+                cScreenItemManagement::show_shop_next();
                 push_window("Item Management");
             } else if (lot.name == "slave_market") {
                 push_window("Slave Market");

@@ -1,460 +1,406 @@
 /*
- * Tests for the items screen: the card of the selected item compares the girl's values now and after, says what
- * giving or taking it does to her, the filter shows how many kinds of items each owner has, items can be dragged
- * from one side to the other, and nothing on the screen overlaps. Drawing uses SDL's "dummy" video driver, so it
- * needs neither a display nor a graphics card. If the video cannot be initialized, the tests do nothing. If the
- * environment variable WM_UI_SHOTS is set to a folder, screenshots are written there.
+ * Copyright 2019-2026, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#include <algorithm>
-#include <cstdlib>
+
+// The items screen: the card of the chosen item compares her values now and after, and says what giving or taking it
+// does to her; buying, selling, giving, putting on and taking off, by buttons, keys and by dragging.
+
+#include "doctest.h"
+#include <chrono>
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
-#include <SDL3/SDL.h>
-#include "ReadScreen.h"
-#include "doctest.h"
+#include "PageProbe.h"
+#include "ScreenTestGame.h"
 #include "IGame.h"
+#include "Inventory.h"
 #include "buildings/cBuildingManager.h"
-#include "buildings/brothel/cBrothel.h"
 #include "cGold.h"
 #include "cInventory.h"
 #include "cShop.h"
-#include "Inventory.h"
 #include "character/cPlayer.h"
 #include "character/sGirl.h"
-#include "interface/CGraphics.h"
-#include "interface/cTheme.h"
-#include "interface/cWindowManager.h"
-#include "screens/cGirlSheet.h"
-#include "screens/cHud.h"
-#include "screens/cItemCard.h"
-#include "screens/cKitPainter.h"
+#include "interface/cRmlUi.h"
 #include "screens/cScreenItemManagement.h"
-#include "widgets/cButton.h"
-#include "widgets/cCheckBox.h"
-#include "widgets/cListBox.h"
-#include "widgets/cTextItem.h"
 
-extern std::unique_ptr<IGame> g_Game;
+extern bool g_AllTogle;
 
 namespace {
-    using Side = cScreenItemManagement::Side;
+    class Screen : public cScreenItemManagement {
+    public:
+        void look_at(const std::shared_ptr<sGirl>& girl) { set_active_girl(girl); }
+    };
 
     class cEmptyScreen : public cInterfaceWindow {
     public:
-        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) { SetHasHud(true); }
         void process() override {}
     };
 
-    struct sSilentSink : public IMessageSink {
-        void message(const std::string& text, int) override { messages.push_back(text); }
-        void error(const std::string&) override {}
-        std::vector<std::string> messages;
-    };
-
-    std::shared_ptr<sGirl> make_girl(const char* first, const char* last) {
-        auto girl = std::make_shared<sGirl>(false);
-        girl->SetName(first, "", last);
-        girl->set_stat(STAT_HEALTH, 100);
-        girl->set_stat(STAT_HAPPINESS, 50);
-        girl->set_stat(STAT_TIREDNESS, 0);
-        return girl;
-    }
-
-    /// A game with a brothel and two girls; you have three pieces of underwear, Ivy wears a nose ring.
-    struct sItemsUi {
-        explicit sItemsUi(int width = 1920, int height = 1080, const char* theme_name = "Default") :
-            width(width), height(height) {
-            previous = std::move(g_Game);
-            g_Game = IGame::CreateGame();
-            sink = std::make_shared<sSilentSink>();
-            g_Game->set_message_sink(sink);
-            g_Game->NewGame([](std::string) {});
-            brothel = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
-            brothel->m_NumRooms = 20;
-            brothel->set_name("The Golden Rose");
-            ivy = make_girl("Ivy", "Thorne");
-            ivy->set_stat(STAT_CHARISMA, 40);
-            ivy->set_stat(STAT_BEAUTY, 98);
-            brothel->add_girl(ivy);
-            mela = make_girl("Mela", "Ross");
-            brothel->add_girl(mela);
-
+    /// Two girls; you have three pieces of underwear, Ivy wears a nose ring.
+    struct sItemsUi : test_game::sScreens {
+        explicit sItemsUi(int width = 1920, int height = 1080, bool with_girls = true) : sScreens(width, height) {
+            if (!ok) return;
+            cRmlUi::set_animated(false);
+            g_Game->gold().misc_credit(50000);
             underwear = g_Game->inventory_manager().GetItem("Adorable Underwear");
             ring = g_Game->inventory_manager().GetItem("Nose Ring");
             REQUIRE(underwear);
             REQUIRE(ring);
-            // you start with some items; start with only the underwear
             std::vector<const sInventoryItem*> own;
             for (const auto& entry : g_Game->player().inventory().all_items()) own.push_back(entry.first);
             for (const auto* item : own) g_Game->player().remove_item(item, 10000);
             g_Game->player().add_item(underwear, 3);
-            ivy->add_item(ring);
-            ivy->equip(ring, true);
-            g_Game->gold().cheat();
-
-            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", width, height, false)) return;
-            auto theme = std::make_unique<cTheme>();
-            theme->load(theme_name);
-            gfx.SetTheme(*theme);
-            InitInterface(&gfx, std::move(theme));
-            window_manager().SetActiveBuilding(brothel);
-            window_manager().SetHud(std::make_shared<cHud>());
-            for (const char* name : {"Player's Office"}) {
-                auto empty = std::make_shared<cEmptyScreen>(name);
-                empty->SetHasHud(true);
-                window_manager().add_window(empty);
+            if (with_girls) {
+                ivy = add("Ivy", "Thorne");
+                ivy->set_stat(STAT_CHARISMA, 40);
+                ivy->set_stat(STAT_BEAUTY, 98);
+                ivy->add_item(ring);
+                ivy->equip(ring, true);
+                mela = add("Mela", "Ross");
             }
-            auto made = std::make_shared<cScreenItemManagement>();
-            made->set_name("Item Management");
-            made->SetHasHud(true);
-            screen = made.get();
-            window_manager().add_window(made);
+            window_manager().SetActiveBuilding(game.brothel);
+            window_manager().add_window(std::make_shared<cEmptyScreen>("Player's Office"));
+            screen = std::make_shared<Screen>();
+            screen->SetHasHud(true);
+            window_manager().add_window(screen);
+        }
+        std::shared_ptr<sGirl> add(const char* first, const char* last) {
+            auto girl = std::make_shared<sGirl>(false);
+            girl->SetName(first, "", last);
+            girl->set_stat(STAT_HEALTH, 100);
+            girl->set_stat(STAT_HAPPINESS, 50);
+            girl->set_stat(STAT_TIREDNESS, 0);
+            game.brothel->add_girl(girl);
+            return girl;
+        }
+        test_game::cPageProbe see() {
             window_manager().PopAll();
             window_manager().push("Player's Office");
             window_manager().push("Item Management");
             window_manager().UpdateCurrent();
-            // the filter is remembered between visits (and so between tests): show everything
-            screen->SetSelectedItemInList(screen->filter_list_id(), 0, true, true);
-            ok = true;
+            return test_game::cPageProbe(screen->page());
         }
-        ~sItemsUi() {
-            if (ok) ShutdownInterface();
-            g_Game = std::move(previous);
-        }
+        std::string top() { return window_manager().GetWindow()->name(); }
+        /// What she says about a gift.
+        void read() { for (int i = 0; i < 5 && top() != "Item Management"; ++i) read_message(); }
+        int yours(const sInventoryItem* item) { return g_Game->player().inventory().get_num_items(item); }
+        static std::string deed(int number) { return "#deed-" + std::to_string(number); }
 
-        const sItemTransferSide& side(Side which) { return screen->side(which); }
-        IListBox& items(Side which) { return *screen->GetListBox(side(which).items_id); }
-        void select_owner(Side which, int owner) {
-            side(which).owners_list->SetSelectedID(owner, true, true);
-            window_manager().UpdateCurrent();
-        }
-        int item_id(Side which, const sInventoryItem* item) {
-            const auto& list = side(which).items;
-            for (int i = 0; i < (int)list.size(); ++i) {
-                if (list[i] == item) return i;
-            }
-            return -1;
-        }
-        void select_item(Side which, const sInventoryItem* item) {
-            int id = item_id(which, item);
-            REQUIRE(id >= 0);
-            screen->SetSelectedItemInList(side(which).items_id, id, true, true);
-            window_manager().UpdateCurrent();
-        }
-
-        const sSheetPage& card() {
-            REQUIRE(screen->card().Sheet().pages.size() == 1);
-            return screen->card().Sheet().pages[0];
-        }
-        const sSheetSection* section(const std::string& title) {
-            for (const auto& s : card().sections) {
-                if (s.title == title) return &s;
-            }
-            return nullptr;
-        }
-        static const sSheetRow* row(const sSheetSection* s, const std::string& label) {
-            if (!s) return nullptr;
-            for (const auto& r : s->rows) {
-                if (r.label == label) return &r;
-            }
-            return nullptr;
-        }
-        static std::string value(const sSheetSection* s, const std::string& label) {
-            const sSheetRow* r = row(s, label);
-            return r ? r->value : "<none>";
-        }
-        bool has_chip(const std::string& text) {
-            for (const auto& chip : card().sections.at(0).chips) {
-                if (chip.label == text) return true;
-            }
-            return false;
-        }
-
-        void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
-        void click(int x, int y) {
-            move(x, y);
-            window_manager().OnMouseClick(x, y, true);
-            window_manager().OnMouseClick(x, y, false);
-            window_manager().UpdateCurrent();
-        }
-        void click_widget(int id) {
-            cUIWidget* w = screen->GetWidget(id);
-            REQUIRE(w);
-            REQUIRE_FALSE(w->IsHidden());
-            REQUIRE_FALSE(w->IsDisabled());
-            click(w->GetXPos() + w->GetWidth() / 2, w->GetYPos() + w->GetHeight() / 2);
-        }
-        SDL_Point item_point(Side which, const sInventoryItem* item) {
-            SDL_Rect cell = items(which).GetCellRect(item_id(which, item), "Name");
-            REQUIRE(cell.w > 0);
-            return SDL_Point{cell.x + cell.w / 3, cell.y + cell.h / 2};
-        }
-        /// Presses the mouse at `from`, moves it to `to` in a few steps, and, if `release`, lets go there.
-        void drag(SDL_Point from, SDL_Point to, bool release = true) {
-            move(from.x, from.y);
-            window_manager().OnMouseClick(from.x, from.y, true);
-            for (int step = 1; step <= 4; ++step) {
-                move(from.x + (to.x - from.x) * step / 4, from.y + (to.y - from.y) * step / 4);
-            }
-            if (release) {
-                window_manager().OnMouseClick(to.x, to.y, false);
-                window_manager().UpdateCurrent();
-            }
-        }
-
-        void draw() {
-            SDL_Renderer* renderer = gfx.GetRenderer();
-            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
-            SDL_RenderClear(renderer);
-            window_manager().Draw();
-        }
-        void save(const std::string& name) {
-            draw();
-            const char* folder = std::getenv("WM_UI_SHOTS");
-            if (!folder) return;
-            SDL_Surface* shot = read_screen(gfx.GetRenderer());
-            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_DestroySurface(shot);
-        }
-        /// The visible widgets the player reads or uses, as shown.
-        std::vector<std::pair<std::string, SDL_Rect>> widgets() {
-            std::vector<std::pair<std::string, SDL_Rect>> found;
-            for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
-                cUIWidget* w = screen->GetWidget(i);
-                if (!w || w->IsHidden()) continue;
-                std::string kind;
-                if (dynamic_cast<cButton*>(w)) kind = "button";
-                else if (dynamic_cast<cCheckBox*>(w)) kind = "checkbox";
-                else if (dynamic_cast<cListBox*>(w)) kind = "list";
-                else if (dynamic_cast<cTextItem*>(w)) kind = "text";
-                else continue;
-                found.emplace_back(kind + " " + std::to_string(i),
-                                   SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
-            }
-            return found;
-        }
-
-        int width;
-        int height;
-        std::unique_ptr<IGame> previous;
-        std::shared_ptr<sSilentSink> sink;
-        cBuilding* brothel = nullptr;
-        std::shared_ptr<sGirl> ivy;
-        std::shared_ptr<sGirl> mela;
+        std::shared_ptr<sGirl> ivy, mela;
         const sInventoryItem* underwear = nullptr;
         const sInventoryItem* ring = nullptr;
-        CGraphics gfx;
-        bool ok = false;
-        cScreenItemManagement* screen = nullptr;
+        std::shared_ptr<Screen> screen;
     };
+    enum { WEAR, TAKE_OFF, GIVE, BUY, BUY_10, TAKE_BACK, SELL, SELL_10, SELL_ALL };
 
-    bool overlap(const SDL_Rect& a, const SDL_Rect& b) {
-        return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    bool inside(const SDL_Rect& a, const SDL_Rect& b) {
+        return a.w > 0 && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
     }
-    bool inside(const SDL_Rect& outer, const SDL_Rect& r) {
-        return r.x >= outer.x && r.y >= outer.y && r.x + r.w <= outer.x + outer.w && r.y + r.h <= outer.y + outer.h;
-    }
+    bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 }
 
-TEST_CASE("items: the card compares her values now and after she puts it on, and what the gift does") {
-    sItemsUi ui;
-    if (!ui.ok) return;
-    REQUIRE(ui.side(Side::Left).selected_owner == 0);      // you
-    REQUIRE(ui.side(Side::Right).selected_owner == 1);     // the shop
-    ui.select_owner(Side::Right, ui.screen->owner_index(ui.ivy));
-    ui.select_item(Side::Left, ui.underwear);
-    CHECK(ui.card().name == "Adorable Underwear");
-    CHECK(ui.has_chip("Underwear"));
-    CHECK(ui.has_chip("Shop, rare"));
-    const sSheetSection* facts = &ui.card().sections.at(0);
-    CHECK(sItemsUi::value(facts, "Price") == "800 gold");
-    CHECK(sItemsUi::value(facts, "You have") == "3");
-
-    const sSheetSection* effects = ui.section("If Ivy puts it on");
-    REQUIRE(effects);
-    // +4 from the item and +10 from the trait Cute that it gives her
-    REQUIRE_FALSE(ui.ivy->has_active_trait("Cute"));
-    CHECK(sItemsUi::value(effects, "Charisma") == "40 \xE2\x86\x92 54");
-    CHECK(sItemsUi::row(effects, "Charisma")->tooltip == "Charisma: +4 from the item, +10 from Cute.");
-    // as far as it goes: 98 + 3 + 5 is 100
-    CHECK(sItemsUi::value(effects, "Beauty") == "98 \xE2\x86\x92 100");
-    CHECK(sItemsUi::row(effects, "Charisma")->tone == ESheetTone::GOOD);
-    CHECK(sItemsUi::row(effects, "Age") == nullptr);       // the underwear does not touch her age
-    CHECK(sItemsUi::value(effects, "Gains trait") == "Cute");
-    CHECK_FALSE(sItemsUi::row(effects, "Gains trait")->tooltip.empty());
-
-    // older is neither good nor bad
-    const sInventoryItem* ring = g_Game->inventory_manager().GetItem("Ring of the MILF");
-    REQUIRE(ring);
-    g_Game->player().add_item(ring, 1);
-    ui.screen->init(true);
-    ui.select_item(Side::Left, ring);
-    const sSheetSection* older = ui.section("If Ivy puts it on");
-    REQUIRE(older);
-    REQUIRE(sItemsUi::row(older, "Age"));
-    CHECK(sItemsUi::row(older, "Age")->tone == ESheetTone::NEUTRAL);
-    ui.select_item(Side::Left, ui.underwear);
-
-    // 800 gold with badness 18: 80 gold of value, 1 happiness
-    const sSheetSection* gift = ui.section("Giving it to Ivy");
-    REQUIRE(gift);
-    CHECK(sItemsUi::value(gift, "Happiness") == "+1");
-    CHECK(sItemsUi::value(gift, "Love") == "+2");
-    CHECK(sItemsUi::value(gift, "Obedience") == "+2");
-    CHECK(ui.section("Description"));
-    CHECK(ui.section("Taking it from Ivy") == nullptr);
-    ui.save("items_card_preview");
-
-    // the card shows the right values without changing her
-    CHECK(ui.ivy->get_stat(STAT_CHARISMA) == 40);
-    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 0);
-
-    // after a good gift this week, there is no obedience for the next one
-    ui.ivy->m_ObedienceTracker.Rewarded = true;
-    ui.select_item(Side::Left, ui.underwear);
-    ui.screen->on_select_item(Side::Left, ui.item_id(Side::Left, ui.underwear));
-    CHECK(sItemsUi::row(ui.section("Giving it to Ivy"), "Obedience") == nullptr);
-}
-
-TEST_CASE("items: a worn item shows what it adds now, and what taking it away does to her") {
-    sItemsUi ui;
-    if (!ui.ok) return;
-    ui.select_owner(Side::Right, ui.screen->owner_index(ui.ivy));
-    ui.select_item(Side::Right, ui.ring);
-    CHECK(ui.card().name == "Nose Ring");
-    CHECK(ui.has_chip("Worn"));
-    CHECK(sItemsUi::value(&ui.card().sections.at(0), "She has") == "1");
-    const sSheetSection* effects = ui.section("Ivy wears it");
-    REQUIRE(effects);
-    const sSheetRow* bdsm = sItemsUi::row(effects, "BDSM");
-    REQUIRE(bdsm);
-    CHECK(bdsm->value.find("+2") == 0);
-    CHECK(bdsm->value.find("now " + std::to_string(ui.ivy->get_skill(SKILL_BDSM))) != std::string::npos);
-    CHECK(bdsm->tooltip.find("The item adds +2 BDSM.") == 0);
-    // she dislikes the ring (badness 21): taking it makes her happier
-    const sSheetSection* take = ui.section("Taking it from Ivy");
-    REQUIRE(take);
-    CHECK(sItemsUi::value(take, "Happiness") == "+5");
-    CHECK(ui.section("Giving it to Ivy") == nullptr);
-    ui.save("items_card_worn");
-
-    // the table says what she wears
-    auto& list = ui.items(Side::Right);
-    CHECK(list.NumItems() == 1);
-}
-
-TEST_CASE("items: moving an item to her and putting it on; the card follows") {
-    sItemsUi ui;
-    if (!ui.ok) return;
-    ui.select_owner(Side::Right, ui.screen->owner_index(ui.ivy));
-    ui.select_item(Side::Left, ui.underwear);
-    ui.click_widget(ui.side(Side::Right).shift_id);     // "Move right"
-    CHECK(g_Game->player().inventory().get_num_items(ui.underwear) == 2);
-    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
-
-    ui.select_item(Side::Right, ui.underwear);
-    REQUIRE(ui.section("If Ivy puts it on"));
-    CHECK(sItemsUi::value(ui.section("If Ivy puts it on"), "Charisma") == "40 \xE2\x86\x92 54");
-    CHECK(sItemsUi::value(ui.section("Taking it from Ivy"), "Happiness") == "\xE2\x88\x92" "1");
-    ui.click_widget(ui.side(Side::Right).equip_id);      // "Put on / Use"
-    CHECK(ui.ivy->inventory().num_equipped(ui.underwear) == 1);
-    REQUIRE(ui.section("Ivy wears it"));
-    // the preview was right
-    CHECK(ui.ivy->get_stat(STAT_CHARISMA) == 54);
-    CHECK(sItemsUi::value(ui.section("Ivy wears it"), "Charisma") == "+4  \xC2\xB7  now 54");
-    CHECK(ui.has_chip("Worn"));
-    // what is worn can be taken off, and nothing more can be put on
-    CHECK_FALSE(ui.screen->GetWidget(ui.side(Side::Right).unequip_id)->IsHidden());
-    CHECK(ui.screen->GetWidget(ui.side(Side::Right).equip_id)->IsHidden());
-}
-
-TEST_CASE("items: an item dragged to the other side moves there, to the owner it is dropped on") {
-    sItemsUi ui;
-    if (!ui.ok) return;
-    REQUIRE(ui.side(Side::Right).selected_owner == 1);     // the shop
-    // a click is not a drag: it selects and moves nothing
-    SDL_Point from = ui.item_point(Side::Left, ui.underwear);
-    ui.click(from.x, from.y);
-    CHECK(g_Game->player().inventory().get_num_items(ui.underwear) == 3);
-    CHECK(ui.card().name == "Adorable Underwear");
-
-    // dragged on the shop's items: sold, like with the Move button
-    long gold = g_Game->gold().ival();
-    cUIWidget* shop_items = ui.screen->GetWidget(ui.side(Side::Right).items_id);
-    SDL_Point to{shop_items->GetXPos() + shop_items->GetWidth() / 2, shop_items->GetYPos() + shop_items->GetHeight() - 20};
-    ui.drag(from, to, false);
-    CHECK(ui.screen->dragging());
-    ui.save("items_drag");
-    window_manager().OnMouseClick(to.x, to.y, false);
-    window_manager().UpdateCurrent();
-    CHECK_FALSE(ui.screen->dragging());
-    CHECK(g_Game->player().inventory().get_num_items(ui.underwear) == 2);
-    CHECK(g_Game->gold().ival() > gold);
-
-    // dropped on Ivy in the owners on the right: she gets it
-    from = ui.item_point(Side::Left, ui.underwear);
-    SDL_Rect ivy_row = ui.side(Side::Right).owners_list->GetCellRect(ui.screen->owner_index(ui.ivy), "Name");
-    REQUIRE(ivy_row.w > 0);
-    ui.drag(from, SDL_Point{ivy_row.x + 30, ivy_row.y + ivy_row.h / 2});
-    CHECK(ui.side(Side::Right).selected_owner == ui.screen->owner_index(ui.ivy));
-    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
-    CHECK(g_Game->player().inventory().get_num_items(ui.underwear) == 1);
-
-    // dropped back on its own side: nothing moves
-    from = ui.item_point(Side::Left, ui.underwear);
-    cUIWidget* own_items = ui.screen->GetWidget(ui.side(Side::Left).items_id);
-    ui.drag(from, SDL_Point{own_items->GetXPos() + 40, own_items->GetYPos() + own_items->GetHeight() - 10});
-    CHECK(g_Game->player().inventory().get_num_items(ui.underwear) == 1);
-    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
-}
-
-TEST_CASE("items: the filter shows one kind of item, and how many of that kind each owner has") {
-    sItemsUi ui;
-    if (!ui.ok) return;
-    ui.select_owner(Side::Right, ui.screen->owner_index(ui.ivy));
-    CHECK(ui.side(Side::Left).items.size() == 1);
-    CHECK(ui.side(Side::Right).items.size() == 1);
-    ui.screen->SetSelectedItemInList(ui.screen->filter_list_id(), sInventoryItem::Ring, true, true);
-    CHECK(ui.side(Side::Left).items.empty());
-    REQUIRE(ui.side(Side::Right).items.size() == 1);
-    CHECK(ui.side(Side::Right).items[0] == ui.ring);
-    ui.save("items_filter");
-    ui.screen->SetSelectedItemInList(ui.screen->filter_list_id(), 0, true, true);
-    CHECK(ui.side(Side::Left).items.size() == 1);
-}
-
-TEST_CASE("items: the lists, buttons and the card do not overlap") {
-    struct sSize { int w; int h; const char* theme; };
-    for (auto [w, h, theme] : {sSize{1920, 1080, "Default"}, sSize{1366, 768, "Default"}, sSize{1024, 768, "Default"},
-                               sSize{1024, 768, "Default"}}) {
-        sItemsUi ui(w, h, theme);
+TEST_CASE("items: the table and the card fit the screen") {
+    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1366, 768}, std::pair{1024, 768}}) {
+        CAPTURE(width);
+        sItemsUi ui(width, height);
         if (!ui.ok) return;
-        INFO(w << "x" << h << " " << theme);
-        ui.select_owner(Side::Right, ui.screen->owner_index(ui.ivy));
-        ui.select_item(Side::Right, ui.ring);
-        ui.draw();      // the card takes the place of the description text, which it hides
-        auto found = ui.widgets();
-        CHECK(found.size() > 12);
-        for (size_t a = 0; a < found.size(); ++a) {
-            for (size_t b = a + 1; b < found.size(); ++b) {
-                INFO(found[a].first << " and " << found[b].first);
-                CHECK_FALSE(overlap(found[a].second, found[b].second));
-            }
-            INFO(found[a].first);
-            CHECK(inside(SDL_Rect{0, kit_theme().hud_height(), w, h - kit_theme().hud_height()}, found[a].second));
+        int number = 0;
+        for (const char* name : {"Long Sword", "Apple Tart", "Ring of the MILF", "Cat", "Silken Dress", "Dancer Slippers"}) {
+            if (const auto* item = g_Game->inventory_manager().GetItem(name)) g_Game->player().add_item(item, ++number * 3);
         }
-        CHECK(ui.screen->card().Area().w > 0);
-        for (const auto& widget : found) {
-            const SDL_Rect& r = widget.second;
-            const SDL_Rect& card = ui.screen->card().Area();
-            INFO(widget.first << " at " << r.x << "," << r.y << " " << r.w << "x" << r.h << "; the card at " << card.x
-                 << "," << card.y << " " << card.w << "x" << card.h);
-            CHECK_FALSE(overlap(ui.screen->card().Area(), widget.second));
+        auto page = ui.see();
+        CHECK(page.text("#source-0").rfind("Your items", 0) == 0);
+        CHECK(page.text("#source-2") == "Ivy's items1");
+        CHECK(page.text("#row-0 .name") == "Adorable Underwear");
+        CHECK(page.text("#what .title") == "Adorable Underwear");
+        ui.save("items");
+        const SDL_Rect card = page.area("#card"), list = page.area("#list");
+        CHECK(list.x + list.w <= card.x);
+        CHECK(card.x + card.w <= width);
+        for (const char* part : {"#girl", "#next", "#worn", "#what", "#deed-0", "#deed-2", "#deed-6", "#deed-8"}) {
+            CAPTURE(part);
+            CHECK(inside(page.area(part), card));
         }
-        ui.save(std::string("items_") + std::to_string(w) + "x" + std::to_string(h) + "_" + theme);
+        CHECK(page.area("#what").h > height / 4);
+        CHECK(page.area("#what").y + page.area("#what").h <= page.area("#deed-0").y);
+        for (const char* part : {"#back", "#sources", "#search", "#groups", "#group-6", "#row-0", "#row-0 .c-price", "#foot"}) {
+            CAPTURE(part);
+            CHECK(inside(page.area(part), list));
+        }
+        CHECK(page.area("#search").w > width / 15);
+        for (const char* cell : {".c-effects", ".c-count", ".c-price"}) {
+            CHECK(std::abs(page.area(std::string(".heads ") + cell).x - page.area(std::string("#row-0 ") + cell).x) <= 2);
+        }
+        page.click("#source-1");
+        ui.save("items_shop");
+        CHECK(ui.screen->source() == Screen::SHOP);
+        CHECK(inside(page.area("#deed-3"), card));
+        page.click("#source-2");
+        ui.save("items_her");
+        CHECK(page.text("#row-0 .type") == "Ring \xC2\xB7 Worn");
+        for (int button : {TAKE_OFF, TAKE_BACK, SELL}) CHECK(inside(page.area(ui.deed(button)), card));
     }
+}
+
+TEST_CASE("items: the card compares her values now and after, and what the gift does") {
+    sItemsUi ui;
+    if (!ui.ok) return;
+    REQUIRE_FALSE(ui.ivy->has_active_trait("Cute"));
+    auto page = ui.see();
+    std::string facts = page.text("#part-0");
+    CHECK(has(facts, "Price800 gold"));
+    CHECK(has(facts, "You have3"));
+    CHECK(has(page.text("#part-1"), "If Ivy puts it on"));
+    // +4 from the item and +10 from the trait Cute that it gives her; 98 + 3 + 5 is 100
+    CHECK(has(page.text("#part-1"), "Charisma40 \xE2\x86\x92 54"));
+    CHECK(has(page.text("#part-1"), "Beauty98 \xE2\x86\x92 100"));
+    CHECK(has(page.text("#part-1"), "Gains traitCute"));
+    CHECK(has(page.text("#part-2"), "Giving it to Ivy"));
+    CHECK(has(page.text("#part-2"), "Love+2"));
+    CHECK(has(page.text("#part-2"), "Obedience+2"));
+    // it only shows it
+    CHECK(ui.ivy->get_stat(STAT_CHARISMA) == 40);
+
+    // for the next girl
+    ui.press(SDLK_D);
+    CHECK(ui.screen->girl() == ui.mela);
+    CHECK(has(page.text("#part-1"), "If Mela puts it on"));
+    ui.press(SDLK_A);
+    page.click("#girl");
+    CHECK(page.shown("#girl-1"));
+    ui.save("items_girls");
+    page.click("#girl-1");
+    CHECK(ui.screen->girl() == ui.mela);
+    CHECK_FALSE(page.shown("#girl-1"));
+    page.click("#previous");
+
+    // what she wears; a click shows it
+    page.click("#worn-0");
+    CHECK(ui.screen->source() == Screen::HER);
+    CHECK(page.text("#what .title") == "Nose Ring");
+    CHECK(has(page.text("#part-1"), "Ivy wears it"));
+    CHECK(has(page.text("#part-2"), "Taking it from Ivy"));
+    CHECK(has(page.text("#part-2"), "Happiness+5"));
+}
+
+TEST_CASE("items: give, put on, take off, take back and sell") {
+    sItemsUi ui;
+    if (!ui.ok) return;
+    auto page = ui.see();
+    page.click(ui.deed(GIVE));
+    ui.read();
+    CHECK(ui.yours(ui.underwear) == 2);
+    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
+    CHECK(ui.ivy->inventory().num_equipped(ui.underwear) == 0);
+
+    ui.press(SDLK_3);
+    REQUIRE(ui.screen->source() == Screen::HER);
+    page.click("#row-0 .name");
+    CHECK(page.text("#what .title") == "Adorable Underwear");
+    CHECK_FALSE(page.shown(ui.deed(TAKE_OFF)));
+    page.click(ui.deed(WEAR));
+    CHECK(ui.ivy->inventory().num_equipped(ui.underwear) == 1);
+    CHECK(ui.ivy->get_stat(STAT_CHARISMA) == 54);       // as the card said
+    CHECK_FALSE(page.shown(ui.deed(WEAR)));
+    ui.press(SDLK_E);
+    CHECK(ui.ivy->inventory().num_equipped(ui.underwear) == 0);
+    ui.press(SDLK_B);
+    CHECK(ui.yours(ui.underwear) == 3);
+    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 0);
+    // the next item is chosen
+    CHECK(page.text("#what .title") == "Nose Ring");
+
+    // at once: she gets it and puts it on
+    ui.press(SDLK_1);
+    ui.press(SDLK_RETURN);
+    ui.read();
+    CHECK(ui.ivy->inventory().num_equipped(ui.underwear) == 1);
+
+    // what she wears of this kind makes room
+    const sInventoryItem* other = nullptr;
+    for (const auto& entry : g_Game->shop().GetInventory().all_items()) if (entry.first->m_Type == sInventoryItem::Underwear && entry.first != ui.underwear) other = entry.first;
+    if (!other) other = g_Game->inventory_manager().GetItem("Plain Underwear");
+    if (other) {
+        g_Game->player().add_item(other, 1);
+        ui.screen->init(true);
+        page.click("#row-" + std::string(other->m_Name < ui.underwear->m_Name ? "0" : "1") + " .name");
+        CHECK(has(page.text("#part-1"), "She takes off Adorable Underwear for it"));
+        page.click(ui.deed(WEAR));
+        ui.read();
+        CHECK(ui.ivy->inventory().num_equipped(other) == 1);
+        CHECK(ui.ivy->inventory().num_equipped(ui.underwear) == 0);
+        CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
+    }
+
+    const int gold = g_Game->gold().ival();
+    REQUIRE(ui.yours(ui.underwear) == 2);
+    ui.press(SDLK_DELETE);
+    CHECK(ui.yours(ui.underwear) == 1);
+    CHECK(g_Game->gold().ival() > gold);
+    g_Game->player().add_item(ui.underwear, 30);
+    ui.screen->init(true);
+    page.click(ui.deed(SELL_10));
+    CHECK(ui.yours(ui.underwear) == 21);
+    page.click(ui.deed(SELL_ALL));
+    CHECK(ui.yours(ui.underwear) == 0);
+    CHECK(page.shown("#nobody"));
+    CHECK(page.shown("#empty"));
+    for (auto key : {SDLK_UP, SDLK_DOWN, SDLK_RETURN, SDLK_E, SDLK_G, SDLK_B, SDLK_DELETE}) ui.press(key);
+    CHECK(ui.top() == "Item Management");
+}
+
+TEST_CASE("items: the shop") {
+    sItemsUi ui;
+    if (!ui.ok) return;
+    g_Game->shop().AddItem(ui.underwear, 12);
+    Screen::show_shop_next();
+    auto page = ui.see();
+    REQUIRE(ui.screen->source() == Screen::SHOP);
+    page.click("#search");
+    window_manager().OnTextInput("adorable under");
+    window_manager().UpdateCurrent();
+    ui.press(SDLK_RETURN);
+    REQUIRE(page.text("#what .title") == "Adorable Underwear");
+    const int gold = g_Game->gold().ival();
+    page.click(ui.deed(BUY));
+    CHECK(ui.yours(ui.underwear) == 4);
+    CHECK(gold - g_Game->gold().ival() == ui.underwear->m_Cost);
+    page.click(ui.deed(BUY_10));
+    CHECK(ui.yours(ui.underwear) == 14);
+    page.click(ui.deed(GIVE));
+    ui.read();
+    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
+
+    g_Game->shop().AddItem(ui.underwear, 12);
+    g_Game->gold().reset();
+    g_Game->gold().misc_credit(ui.underwear->m_Cost - g_Game->gold().ival() - 1);
+    ui.screen->init(true);
+    CHECK(page.disabled(ui.deed(BUY)));
+    ui.press(SDLK_B);
+    CHECK(ui.yours(ui.underwear) == 14);
+}
+
+TEST_CASE("items: kinds, search, order and several at once") {
+    sItemsUi ui;
+    if (!ui.ok) return;
+    g_Game->player().add_item(ui.ring, 7);
+    auto page = ui.see();
+    CHECK(page.text("#group-0") == "All2");
+    CHECK(page.text("#group-2") == "Jewelry1");
+    page.click("#group-2");
+    CHECK_FALSE(page.shown("#row-0"));
+    CHECK(page.text("#what .title") == "Nose Ring");
+    ui.press(SDLK_R);
+    CHECK(page.text("#what .title") == "Adorable Underwear");
+    ui.press(SDLK_R);
+    page.click(".heads .c-count");
+    CHECK(page.area("#row-1").y < page.area("#row-0").y);
+    page.click(".heads .by-name");
+    CHECK(page.area("#row-0").y < page.area("#row-1").y);
+
+    page.click("#all");
+    CHECK(ui.screen->chosen().size() == 2);
+    CHECK(page.text("#what .title") == "2 items");
+    ui.save("items_many");
+    page.click(ui.deed(GIVE));
+    ui.read();
+    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
+    CHECK(ui.ivy->inventory().get_num_items(ui.ring) == 2);
+    CHECK(ui.screen->chosen().size() == 2);
+}
+
+TEST_CASE("items: an item is dragged to the girl or to a tab") {
+    sItemsUi ui;
+    if (!ui.ok) return;
+    auto page = ui.see();
+    auto drag = [&](const std::string& from, const std::string& to, const char* shot = nullptr) {
+        const SDL_Rect a = page.area(from), b = page.area(to);
+        REQUIRE(a.w > 0);
+        REQUIRE(b.w > 0);
+        const int x = a.x + 15, y = a.y + a.h / 2, dx = b.x + b.w / 2 - x, dy = b.y + b.h / 2 - y;
+        window_manager().UpdateMouseMovement(x, y);
+        window_manager().OnMouseClick(x, y, true);
+        for (int i = 1; i <= 4; ++i) window_manager().UpdateMouseMovement(x + dx * i / 4, y + dy * i / 4);
+        CHECK(page.has_class(".screen", "dragging"));
+        if (shot) ui.save(shot);
+        window_manager().OnMouseClick(x + dx, y + dy, false);
+        window_manager().UpdateCurrent();
+        ui.read();
+        CHECK_FALSE(page.has_class(".screen", "dragging"));
+    };
+    drag("#row-0 .c-item", "#card", "items_drag");
+    CHECK(ui.yours(ui.underwear) == 2);
+    CHECK(ui.ivy->inventory().get_num_items(ui.underwear) == 1);
+    const int gold = g_Game->gold().ival();
+    drag("#row-0 .c-item", "#source-1");
+    CHECK(ui.yours(ui.underwear) == 1);
+    CHECK(g_Game->gold().ival() > gold);
+    // back on the table: nothing
+    drag("#row-0 .c-item", "#foot");
+    CHECK(ui.yours(ui.underwear) == 1);
+    page.click("#source-2");
+    drag("#row-0 .c-item", "#source-0");
+    CHECK(ui.yours(ui.underwear) + ui.yours(ui.ring) == 2);
+}
+
+TEST_CASE("items: without girls, and from the details of a girl") {
+    {
+        sItemsUi ui(1920, 1080, false);
+        if (!ui.ok) return;
+        auto page = ui.see();
+        CHECK(page.shown("#nogirl"));
+        CHECK_FALSE(page.shown("#source-2"));
+        CHECK_FALSE(page.shown(ui.deed(GIVE)));
+        for (auto key : {SDLK_3, SDLK_A, SDLK_D, SDLK_RETURN, SDLK_E, SDLK_G}) ui.press(key);
+        CHECK(ui.screen->source() == Screen::YOU);
+        ui.save("items_nogirl");
+        CHECK(ui.yours(ui.underwear) == 3);
+        ui.press(SDLK_ESCAPE);
+        CHECK(ui.top() == "Player's Office");
+    }
+    sItemsUi ui;
+    ui.screen->look_at(ui.mela);
+    g_AllTogle = true;
+    ui.see();
+    CHECK(ui.screen->girl() == ui.mela);
+    CHECK_FALSE(g_AllTogle);
+}
+
+TEST_CASE("items: a full store is quick") {
+    sItemsUi ui;
+    if (!ui.ok) return;
+    std::vector<const sInventoryItem*> items;
+    for (int i = 0; i < 2000 && items.size() < 300; ++i) {
+        if (const auto* item = g_Game->inventory_manager().GetRandomItem()) {
+            if (!ui.yours(item)) items.push_back(item);
+            g_Game->player().add_item(item, 1);
+        }
+    }
+    auto page = ui.see();
+    using clock = std::chrono::steady_clock;
+    const auto start = clock::now();
+    for (int i = 0; i < 5; ++i) {
+        ui.press(SDLK_DOWN);
+        window_manager().UpdateCurrent();
+        window_manager().Draw();
+    }
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(clock::now() - start).count() / 5;
+    MESSAGE("ms for a step in a list of " << items.size() << ": " << ms);
+    CHECK(ms < 400);
 }

@@ -19,4 +19,3 @@ std::string monthnames[13]
         "No Month", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"
 };
 bool g_AltKeys = true;          // Toggles the alternate hotkeys --PP
-bool playershopinventory = false;
