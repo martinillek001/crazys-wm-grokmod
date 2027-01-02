@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -19,74 +19,110 @@
 
 #pragma once
 
-#include "ScreenBase.h"
-#include "cDestinationRow.h"
-#include "Constants.h"
+#include <cstdint>
+#include <set>
+#include <string>
+#include <vector>
+#include "cRmlScreen.h"
 #include "DungeonActions.h"
 
-class cScreenDungeon : public screens::cDungeonScreenBase
+class cBuilding;
+struct sDungeonGirl;
+
+/// The dungeon: a table of the prisoners, and a card with what the player can do with those he has chosen.
+class cScreenDungeon : public cRmlScreen
 {
 public:
     cScreenDungeon();
 
-    enum {
-        GirlLoses = 0,
-        GirlWins = 1
-    };
-    bool    torture_possible();
-    int     enslave();
-    int     view_girl();
-    void    init(bool back) override;
-    void    process() override {};
-    void    selection_change();
-    void    select_all_customers();
-    void    select_all_girls();
-    void    sell_slaves();
-    void    set_feeding(bool feed);
-    void    torture();
-    void    change_release(BuildingType type, int index);
-    void    release();
-    void    hand_over();
-    void    talk();
-    void    update_image();
-    void    update_potions();
-
+    void init(bool back) override;
     sGirl* get_image_girl() override;
 
+    /// The building that released girls go to.
+    const cBuilding* release_target() const { return m_Target; }
+    void set_release_target(cBuilding* building);
+
+    /// Chooses the prisoner with this number: first the girls, then the customers, as in dungeon::select.
+    void choose(int id, bool add = false);
+    /// The numbers of the chosen prisoners.
+    const std::set<int>& chosen() const { return m_Chosen; }
+
 private:
-    int        selection;
-    enum    {
-        Return,
-        Continue
+    struct sChip { Rml::String text, tone; };
+    struct sStat { Rml::String label; int value = 0; Rml::String tone; };
+    struct sEffect { Rml::String label, text, tone; };
+    struct sRow {
+        int id = 0;
+        Rml::String name, letters;
+        int face = 0;
+        std::vector<sChip> chips;
+        sStat health, happiness, obedience;
+        int weeks = 0;
+        bool fed = true;
+        Rml::String regime, why;
+        bool chosen = false;
+    };
+    struct sPlace {
+        Rml::String name, icon, rooms;
+        bool free = false;
+        bool on = false;
+        cBuilding* building = nullptr;
+    };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        int num_girls = 0, num_customers = 0, num_chosen = 0, died = 0, tab = 0;
+        Rml::String talks, search, sort, hungry, hungry_who, hungry_whom, nobody;
+        bool down = false;
+        std::vector<sRow> girls, customers;
+        int potions = 0, potions_price = 0;
+        bool potions_auto = false;
+
+        Rml::String kind = "none", name, regime, info, place, place_icon, place_rooms;
+        std::vector<sChip> chips;
+        std::vector<sStat> stats;
+        std::vector<sEffect> effects;
+        bool fed = false, starved = false, has_girls = false, has_customers = false, places_open = false, place_free = false;
+        std::vector<sPlace> places;
+        // why something cannot be done now; empty if it can
+        Rml::String release_not, talk_not, details_not, fight_not, hand_over_not, brand_not, torture_not, sell_not;
+        Rml::String release_tip, fight_tip, hand_over_tip, brand_label, brand_text, torture_text, sell_text;
     };
 
-    void setup_callbacks() override;
-    dungeon::sSelection selected_prisoners();
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
 
-    cBuilding* m_ReleaseBuilding = nullptr;
-    /// the "release to" buttons: the player's buildings
-    cDestinationRow m_Destinations;
-    /// stage 3b: the brand button's tooltip from the screen file; a free girl's says what branding her costs
-    std::string m_BrandTooltip;
-    void set_brand_tooltip(const sGirl* girl, int reason);
-    /// Whether the chosen prisoner can fight for her freedom, and why not.
-    void set_freedom_button(const sGirl* girl);
+    /// Shows the dungeon as it is now.
+    void refresh();
+    void fill_rows();
+    void fill_card();
+    void fill_girl(const sDungeonGirl& prisoner);
+    void fill_customer(const sDungeonCust& customer);
+    void fill_places();
+    void fill_actions();
+    void update_image();
+
+    /// Chooses the next or the previous prisoner of the table; `extend` keeps the others.
+    void step(int direction);
+    void click_row(const cRmlPage::sAction& action);
+    void select_range(int from, int to);
+    std::vector<int> shown_ids() const;
+    dungeon::sSelection selected() const;
+    /// After something that may have removed prisoners.
+    void done();
+
+    void view_details(int id);
+    void set_feeding(const dungeon::sSelection& prisoners, bool feed);
+    void release();
+    void hand_over();
+    void talk();
+    void enslave();
+    void torture();
+    void sell();
     void fight_for_freedom();
+    void buy_potions();
 
-public:
-    // for tests
-    const cBuilding* release_target() const { return m_ReleaseBuilding; }
-    const cDestinationRow& destinations() const { return m_Destinations; }
-    int list_id() const { return m_GirlList_id; }
-    int hand_over_button() const { return m_HandOverBtn_id; }
-    int freedom_button() const { return m_FreedomBtn_id; }
-    int release_button() const { return m_ReleaseBtn_id; }
-    int rooms_text_id() const { return m_RoomsFree_id; }
-    int brand_button() const { return m_BrandSlaveBtn_id; }
-    int buy_potions_button() const { return m_BuyPotionsBtn_id; }
-    int potions_text_id() const { return m_AntiPregPotions_id; }
-    int auto_buy_toggle() const { return m_AutoBuyPotionToggle_id; }
-    int interact_button() const { return m_InteractBtn_id; }
-    int interact_text_id() const { return m_InteractCount_id; }
-    int feed_button() const { return m_AllowFoodBtn_id; }
+    sView m_View;
+    std::set<int> m_Chosen;
+    int m_Cursor = -1;              ///< where the arrow keys go on from
+    cBuilding* m_Target = nullptr;
 };

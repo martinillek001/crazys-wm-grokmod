@@ -75,17 +75,15 @@ TEST_CASE("every column of the girl tables has a value") {
             }
         }
         CHECK(checked > 40);
-
-        // the dungeon's table, with what the dungeon knows about her
-        auto dungeon_columns = columns(theme, "dungeon_screen.xml", "GirlList");
-        CHECK(dungeon_columns.size() >= 10);
-        sDungeonGirl prisoner(girl);
-        prisoner.m_Reason = DUNGEON_GIRLWHIM;
-        for (const auto& column : dungeon_columns) {
-            INFO(theme << "/dungeon_screen.xml: " << column);
-            CHECK_FALSE(is_error(prisoner.GetDetail(column)));
-        }
-        CHECK(prisoner.GetDetail("Obedience").fmt_ == "37");
     }
+
+    // the dungeon's table, with what the dungeon knows about her
+    sDungeonGirl prisoner(girl);
+    prisoner.m_Reason = DUNGEON_GIRLWHIM;
+    for (const char* column : {"LegalStatus", "Regime", "Reason", "Obedience"}) {
+        INFO(column);
+        CHECK_FALSE(is_error(prisoner.GetDetail(column)));
+    }
+    CHECK(prisoner.GetDetail("Obedience").fmt_ == "37");
     g_Game = std::move(previous);
 }

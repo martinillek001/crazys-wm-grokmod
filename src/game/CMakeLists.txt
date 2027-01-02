@@ -8,6 +8,7 @@ set(SCREENS_SRC
         screens/BuildingScreenManagement.cpp
         screens/cScreenBrothelManagement.cpp
         screens/cScreenBuildingSetup.cpp
+        screens/cRmlScreen.cpp
         screens/cScreenDungeon.cpp
         screens/cScreenGallery.cpp
         screens/cScreenGangs.cpp
@@ -154,7 +155,7 @@ make_generated_file(
         OUTPUT "screens/ScreenBase.cpp")
 
 add_library(WmGameObjects OBJECT ${SCREENS_SRC} screens/ScreenBase.cpp ${SRC})
-target_link_libraries(WmGameObjects PUBLIC WMEngineObjects pthread doctest::doctest WmScriptingObjects WmCharacterObjects WmBuildingObjects WmJobsObjects)
+target_link_libraries(WmGameObjects PUBLIC WMEngineObjects pthread doctest::doctest RmlUi::Core WmScriptingObjects WmCharacterObjects WmBuildingObjects WmJobsObjects)
 add_dependencies(WmGameObjects generate_event_ids)
 target_include_directories(WmGameObjects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -246,6 +247,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         WeekSummaryTests.cpp
         OfficeTests.cpp
         DestinationRowTests.cpp
+        DungeonScreenTests.cpp
         ListBoxTests.cpp
         GirlDetailsTests.cpp
         TableColumnsTests.cpp

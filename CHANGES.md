@@ -1,4 +1,16 @@
 # After Velvet Crown 1.5 alpha
+## A new dungeon screen
+The dungeon is the first of the old screens in the new look.
+* **The table** shows the health, the happiness and the obedience of everybody as bars, and who gets food. Girls and customers have
+  a tab each, there is a search, and a click on a heading sorts. A red line says who starves, with a button that feeds them all.
+* **The card** at the right shows the one you have chosen: her picture, what each week in here changes for her, and in how many weeks
+  she reaches the next step of obedience.
+* **Release** has a list of your buildings with their free rooms. A full one cannot be chosen.
+* **What cannot be undone** is apart in a red box: to brand, to torture, to sell. It says what it costs or brings, or why it is not
+  possible now, and asks you first.
+* Choose several with the boxes, with Ctrl or Shift and a click, or with Shift and the arrow keys.
+* **Keys:** Enter or Space opens the details, T talks, R releases, Esc goes back, and Tab goes through all buttons.
+
 ## New dialog windows
 The messages, questions and stories have new windows in the look of the rest of the game. They are at the side of the screen, with
 letters that are large enough to read on any screen, and you still see where you are and the picture of the girl.

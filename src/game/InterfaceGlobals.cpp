@@ -33,6 +33,7 @@
 #include "interface/cTheme.h"
 #include "screens/ScreenBase.h"
 #include "screens/cHud.h"
+#include "screens/cScreenDungeon.h"
 #include "screens/cScreenTown.h"
 
 template<class T, class... Args>
@@ -107,7 +108,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<IBuildingScreen>("Theatre Screen", false, BuildingType::THEATRE);
     load_window<IBuildingScreen>("School Screen", false, BuildingType::SCHOOL);
     load_window<IBuildingScreen>("Workshop Screen", false, BuildingType::WORKSHOP);
-    load_window_easy<screens::cDungeonScreenBase>(false);
+    load_window<cScreenDungeon>("Dungeon");
     load_window_easy<screens::cTownScreenBase>(false);
     load_window_easy<screens::cSlavemarketScreenBase>(false);
     load_window_easy<screens::cBuildingSetupScreenBase>(false);

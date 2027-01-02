@@ -23,6 +23,7 @@
 #include "interface/cInterfaceWindowXML.h"
 #include "widgets/cButton.h"
 #include "screens/cHud.h"
+#include "screens/cScreenDungeon.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -247,7 +248,9 @@ TEST_CASE("the HUD's navigation opens the pages") {
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
     auto gangs = add_screen("gangs_screen.xml");
-    auto dungeon = add_screen("dungeon_screen.xml");
+    auto dungeon = std::make_shared<cScreenDungeon>();
+    dungeon->SetHasHud(true);
+    window_manager().add_window(dungeon);
     window_manager().PopAll();
     window_manager().push(office->name());
     window_manager().push(dungeon->name());

@@ -81,7 +81,7 @@ TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
     sUi ui;
     if (!ui.ok) return;
     for (const char* file : {"gangs_screen.xml", "building_setup_screen.xml", "TurnSummary.xml", "LoadMenu.xml",
-                             "settings.xml", "dungeon_screen.xml", "girl_management_screen.xml"}) {
+                             "settings.xml", "girl_management_screen.xml"}) {
         CAPTURE(file);
         auto screen = add_screen(file);
         cButton* back = screen->button("BackButton");

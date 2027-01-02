@@ -1,0 +1,169 @@
+<rml>
+<head>
+<title>Dungeon</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#card { width: 588dp; }
+#top { height: 40dp; }
+#top .hint { flex: 1; margin-left: 16dp; }
+#search { width: 260dp; height: 40dp; line-height: 40dp; margin-left: 14dp; font-size: 15dp; }
+#hungry { margin-top: 14dp; height: 48dp; box-sizing: border-box; padding: 0 14dp; }
+#hungry .words { flex: 1; }
+.c-check { flex: 0 0 auto; width: 44dp; padding-left: 14dp; box-sizing: border-box; }
+.c-name { flex: 1 1 260dp; min-width: 0; padding-left: 10dp; }
+.head.c-name { flex: 1 1 294dp; padding-left: 0; }
+.c-name .name { font-weight: 600; line-height: 20dp; margin-bottom: 4dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-name .chips { height: 24dp; white-space: nowrap; overflow: hidden; }
+.c-stat { flex: 0 0 auto; width: 122dp; } .c-stat.none { padding-left: 20dp; } .head.c-stat { padding-left: 6dp; }
+.c-weeks { flex: 0 0 auto; width: 70dp; text-align: right; }
+.c-food { flex: 0 0 auto; width: 104dp; } .c-food .icon { width: 16dp; height: 16dp; margin-right: 6dp; vertical-align: -3dp; }
+.c-regime { flex: 0 0 auto; width: 96dp; }
+.c-why { flex: 0 1 236dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 12dp; }
+#customers { margin: 14dp 0 6dp 0; }
+#nobody { padding: 40dp 0; text-align: center; }
+#foot { border-top: 1dp #3A3145; margin-top: 8dp; padding-top: 12dp; }
+#foot .line { height: 32dp; }
+#foot .link { margin-left: 18dp; } #foot .line { white-space: nowrap; }
+#foot .space { flex: 1; }
+#foot .hint .key { margin: 0 6dp 0 12dp; }
+#auto { cursor: pointer; margin-left: 14dp; } #auto .check { margin-right: 8dp; }
+
+#who { display: flex; }
+#frame { flex: 0 0 auto; width: 236dp; height: 236dp; margin-right: 20dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; }
+#picture { width: 228dp; height: 228dp; margin: 4dp; }
+#about { flex: 1 1 0; min-width: 0; }
+#about .name { font-size: 23dp; line-height: 28dp; font-weight: 600; margin-bottom: 8dp; }
+#about .stat { height: 28dp; } #about .stat .label { flex: 0 0 auto; width: 84dp; color: #B9AFC2; }
+#bars { margin-top: 6dp; }
+#card h2 { margin: 18dp 0 10dp 0; }
+#regime { margin-left: 14dp; }
+#effects { display: flex; flex-wrap: wrap; margin-top: 8dp; padding: 7dp 14dp; }
+#effects .effect { display: flex; width: 50%; line-height: 24dp; } #effects .label { width: 110dp; color: #B9AFC2; }
+#goto { display: flex; align-items: center; } #goto .pick { flex: 1 1 0; } #goto .pick .small { margin-left: 10dp; } #goto button { flex: 0 0 auto; margin-left: 10dp; height: 44dp; line-height: 44dp; min-width: 130dp; }
+#more { display: flex; flex-wrap: wrap; margin-top: 10dp; } #more button { margin: 0 8dp 8dp 0; padding: 0 14dp; }
+#info { margin-top: 6dp; display: flex; } #info .icon { flex: 0 0 auto; margin-right: 12dp; } #info .words { flex: 1; line-height: 20dp; }
+#final { padding: 12dp 16dp 4dp 16dp; }
+#final h2 { margin: 0 0 10dp 0; color: #EF6B6F; } #final h2 .rule { background-color: transparent; } #final h2 .note { font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 13dp; color: #B9AFC2; }
+#final .line { min-height: 34dp; margin-bottom: 8dp; } #final button { flex: 0 0 auto; width: 156dp; box-sizing: border-box; padding: 0; margin-right: 14dp; }
+#final .words { flex: 1; color: #D8CFDF; }
+#empty { margin-top: 30dp; text-align: center; line-height: 24dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  #card { padding: 14dp 20dp; }
+  #card h2 { margin: 12dp 0 8dp 0; }
+  #frame { width: 198dp; height: 198dp; } #picture { width: 190dp; height: 190dp; }
+  #about .stat { height: 24dp; }
+  #final .line { min-height: 32dp; margin-bottom: 6dp; }
+  #card { width: 560dp; }
+  .c-why { display: none; }
+  .c-stat { width: 108dp; }
+}
+/* a 4:3 screen has less room for the table */
+@media (max-aspect-ratio: 3/2) {
+  .panel { padding: 16dp; }
+  #card { width: 450dp; padding: 14dp 16dp; }
+  #card h2.soft { display: none; }
+  #feeding { margin-top: 12dp; } #goto { margin-top: 12dp; }
+  #frame { width: 158dp; height: 158dp; margin-right: 14dp; } #picture { width: 150dp; height: 150dp; }
+  #about .name { font-size: 20dp; line-height: 24dp; margin-bottom: 6dp; } #about .stat .label { width: 76dp; } #about .stat { height: 22dp; }
+  #regime .set { display: none; }
+  #effects { padding: 5dp 12dp; } #effects .effect { line-height: 21dp; } #effects .label { width: 90dp; }
+  #more button { padding: 0 12dp; font-size: 14dp; margin-bottom: 8dp; }
+  #info { margin-top: 2dp; font-size: 13dp; } #info .words { line-height: 17dp; }
+  #final { padding: 10dp 12dp 2dp 12dp; } #final button { width: 136dp; margin-right: 10dp; } #final .words { font-size: 12dp; line-height: 15dp; }
+  .c-why, .c-regime, .row .c-stat .bar, #keys .rare, #top .hint { display: none; }
+  #talks { margin-left: 14dp; } #top h1 { flex: 1 1 0; }
+  .c-stat { width: 76dp; } .row .c-stat .value { text-align: left; padding-left: 6dp; } .c-stat.none { padding-left: 6dp; }
+  .heads .head { letter-spacing: 0; }
+  .c-weeks { width: 54dp; } .c-food { width: 88dp; padding-right: 0; }
+  .c-check { width: 34dp; padding-left: 8dp; }
+  #search { flex: 1 1 0; }
+  #foot .link { margin-left: 12dp; } #foot, #hungry { font-size: 14dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="list" class="panel grow">
+    <div id="top" class="line fixed"><h1>Dungeon</h1><span class="hint"><span class="key">F3</span>from anywhere<span data-if="died > 0"> · {{died}} died here</span></span>
+      <span class="chip info" id="talks" tip-title="Talks" tip="Each talk with a girl uses one. You can buy more in your office."><img class="icon" src="../../Themes/Default/KitIcons/talk@2x.png"/>{{talks}}</span>
+      <button id="back" class="secondary slim" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button></div>
+    <div class="line fixed" style="margin-top: 14dp;">
+      <div class="tabs"><div class="tab" id="tab-all" data-class-on="tab == 0" data-event-click="tab(0)">Everyone<span class="count">{{num_girls + num_customers}}</span></div><div class="tab" id="tab-girls" data-class-on="tab == 1" data-event-click="tab(1)">Girls<span class="count">{{num_girls}}</span></div><div class="tab" id="tab-customers" data-class-on="tab == 2" data-event-click="tab(2)">Customers<span class="count">{{num_customers}}</span></div></div>
+      <input id="search" type="text" maxlength="40" placeholder="Search" data-value="search" data-event-change="filter()"/>
+    </div>
+    <div id="hungry" class="box bad line fixed" data-if="hungry != ''"><img class="icon bad" src="../../Themes/Default/KitIcons/warning@2x.png"/><span class="words"><strong>{{hungry_who}}</strong>{{hungry}}</span><button id="feed-all" class="secondary slim" data-event-click="feed_all()"><img class="icon" src="../../Themes/Default/KitIcons/food@2x.png"/>Give {{hungry_whom}} food</button></div>
+    <div class="heads fixed" style="margin-top: 8dp;"><div class="c-check"/><div class="cell head sorts c-name" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')">Prisoner<img class="icon" data-if="sort == 'name' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-stat" data-class-sorted="sort == 'health'" data-event-click="sort_by('health')">Health<img class="icon" data-if="sort == 'health' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'health' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-stat" data-class-sorted="sort == 'happiness'" data-event-click="sort_by('happiness')">Happiness<img class="icon" data-if="sort == 'happiness' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'happiness' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-stat" data-class-sorted="sort == 'obedience'" data-event-click="sort_by('obedience')">Obedience<img class="icon" data-if="sort == 'obedience' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'obedience' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-weeks" data-class-sorted="sort == 'weeks'" data-event-click="sort_by('weeks')">Weeks<img class="icon" data-if="sort == 'weeks' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'weeks' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head c-food">Food</div><div class="cell head c-regime">Regime</div><div class="cell head c-why">Why in here</div></div>
+    <div class="rows" id="rows">
+      <div class="item" data-for="row : girls"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)" data-event-dblclick="details(row.id)">
+        <div class="c-check"><div class="check" data-class-on="row.chosen" data-event-click="toggle(row.id)"/></div>
+        <div data-attr-class="'face c' + row.face">{{row.letters}}</div>
+        <div class="cell c-name"><p class="name">{{row.name}}</p><div class="chips"><span data-for="chip : row.chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div></div>
+        <div class="cell stat c-stat"><span data-attr-class="'value ' + row.health.tone">{{row.health.value}}</span><div class="bar"><div data-attr-class="'fill ' + row.health.tone" data-style-width="row.health.value + '%'"/></div></div><div class="cell stat c-stat"><span data-attr-class="'value ' + row.happiness.tone">{{row.happiness.value}}</span><div class="bar"><div data-attr-class="'fill ' + row.happiness.tone" data-style-width="row.happiness.value + '%'"/></div></div><div class="cell stat c-stat"><span data-attr-class="'value ' + row.obedience.tone">{{row.obedience.value}}</span><div class="bar"><div data-attr-class="'fill ' + row.obedience.tone" data-style-width="row.obedience.value + '%'"/></div></div>
+        <div class="cell c-weeks">{{row.weeks}}</div>
+        <div class="cell c-food"><span data-if="row.fed"><img class="icon good" src="../../Themes/Default/KitIcons/food@2x.png"/>Fed</span><strong class="text-bad" data-if="!row.fed"><img class="icon bad" src="../../Themes/Default/KitIcons/warning@2x.png"/>No food</strong></div>
+        <div class="cell c-regime" data-class-text-warn="row.regime == 'Isolation'" data-class-text-bad="row.regime == 'Starved'">{{row.regime}}</div>
+        <div class="cell c-why muted" data-attr-tip="row.why">{{row.why}}</div>
+      </div></div>
+      <h2 id="customers" data-if="customers.size > 0"><span>Customers</span><span class="rule"/></h2>
+      <div class="item" data-for="row : customers"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)" data-event-dblclick="details(row.id)">
+        <div class="c-check"><div class="check" data-class-on="row.chosen" data-event-click="toggle(row.id)"/></div>
+        <div data-attr-class="'face c' + row.face">{{row.letters}}</div>
+        <div class="cell c-name"><p class="name">{{row.name}}</p><div class="chips"><span data-for="chip : row.chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div></div>
+        <div class="cell stat c-stat"><span data-attr-class="'value ' + row.health.tone">{{row.health.value}}</span><div class="bar"><div data-attr-class="'fill ' + row.health.tone" data-style-width="row.health.value + '%'"/></div></div><div class="cell c-stat none muted">–</div><div class="cell c-stat none muted">–</div>
+        <div class="cell c-weeks">{{row.weeks}}</div>
+        <div class="cell c-food"><span data-if="row.fed"><img class="icon good" src="../../Themes/Default/KitIcons/food@2x.png"/>Fed</span><strong class="text-bad" data-if="!row.fed"><img class="icon bad" src="../../Themes/Default/KitIcons/warning@2x.png"/>No food</strong></div>
+        <div class="cell c-regime muted">–</div>
+        <div class="cell c-why muted" data-attr-tip="row.why">{{row.why}}</div>
+      </div></div>
+      <div id="nobody" class="muted" data-if="girls.size + customers.size == 0">{{nobody}}</div>
+    </div>
+    <div id="foot" class="fixed">
+      <div class="line"><span class="muted" tip-title="Anti-pregnancy potions" tip="Prisoners use them so that sex and torture do not make them pregnant. One is taken whenever a girl needs it.">Anti-pregnancy potions: <strong id="potions">{{potions}}</strong></span>
+        <button id="buy-potions" class="secondary slim" style="margin-left: 14dp;" tip-title="Buy 10 anti-pregnancy potions" data-event-click="buy_potions()"><img class="icon" src="../../Themes/Default/KitIcons/buy@2x.png"/>Buy 10 for {{potions_price}} gold</button>
+        <span id="auto" class="line" data-event-click="auto_buy()" tip-title="Auto buy" tip="Buys a potion whenever a girl needs one: at the normal price up to the number in stock, beyond it at five times the price. The stock itself is not used up."><span class="check" data-class-on="potions_auto"/><span>Auto buy</span></span></div>
+      <div class="line"><span class="muted">{{num_chosen}} selected</span><span id="all-girls" class="link" data-class-disabled="num_girls == 0" data-event-click="all_girls()">Select all girls</span><span id="all-customers" class="link" data-class-disabled="num_customers == 0" data-event-click="all_customers()">Select all customers</span><span class="space"/>
+        <span id="keys" class="hint"><span class="rare"><span class="key">Shift</span>select more</span><span class="key">Enter</span>details<span class="key">T</span>talk<span class="key">R</span>release</span></div>
+    </div>
+  </div>
+
+  <div id="card" class="panel fixed">
+    <div id="empty" class="muted" data-if="kind == 'none'">Choose a prisoner to see what you can do.</div>
+    <div id="who" data-if="kind != 'none'">
+      <div id="frame" data-if="kind == 'girl'"><div id="picture"/></div>
+      <div id="about"><p class="name">{{name}}</p><div><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div>
+        <div id="bars"><div class="stat" data-for="stat : stats"><span class="label">{{stat.label}}</span><span data-attr-class="'value ' + stat.tone">{{stat.value}}</span><div class="bar"><div data-attr-class="'fill ' + stat.tone" data-style-width="stat.value + '%'"/></div></div></div></div>
+    </div>
+    <div data-if="kind != 'none'">
+      <h2 class="soft"><span>Each week in here</span><span class="rule"/></h2>
+      <div id="feeding" class="line"><div class="tabs"><div class="tab" id="feed" data-class-on="fed" data-event-click="feed(1)"><img class="icon" src="../../Themes/Default/KitIcons/food@2x.png"/>Fed</div><div class="tab" id="starve" data-class-on="starved" data-event-click="feed(0)">No food</div></div><span id="regime" class="muted" data-if="regime != ''">Regime: <strong>{{regime}}</strong><span class="set"> · set when you talk to her</span></span></div>
+      <div id="effects" class="box" data-if="effects.size > 0"><div class="effect" data-for="effect : effects"><span class="label">{{effect.label}}</span><strong data-attr-class="'text-' + effect.tone">{{effect.text}}</strong></div></div>
+
+      <h2 class="soft"><span>What next</span><span class="rule"/></h2>
+      <div id="goto">
+        <div id="place" class="pick" data-if="kind != 'customer' && has_girls" data-class-open="places_open" data-event-click="places()"><img class="icon brass" data-attr-src="place_icon"/><span class="name">{{place}}</span><span class="small" data-class-text-good="place_free" data-class-text-bad="!place_free">{{place_rooms}}</span><img class="icon" style="margin: 0 0 0 10dp;" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/>
+          <div class="choices" id="choices" data-if="places_open"><div data-for="one : places_list"><div class="choice" data-attr-id="'place-' + it_index" data-class-on="one.on" data-class-disabled="!one.free" data-event-click="place(it_index)"><img class="icon" data-attr-src="one.icon"/><span class="name">{{one.name}}</span><span class="small" data-class-text-good="one.free">{{one.rooms}}</span></div></div></div></div>
+        <button id="release" class="primary" data-class-disabled="release_not != ''" data-attr-tip="release_tip" tip-title="Release" tip-key="R" data-event-click="release()"><img class="icon" src="../../Themes/Default/KitIcons/unlock@2x.png"/>Release</button>
+      </div>
+      <div id="more">
+        <button id="hand-over" class="secondary" data-if="has_customers" data-class-disabled="hand_over_not != ''" data-attr-tip="hand_over_tip" tip-title="Hand over to the guard" data-event-click="hand_over()"><img class="icon" src="../../Themes/Default/KitIcons/security@2x.png"/>Hand over to the guard</button>
+        <button id="talk" class="secondary" data-if="kind == 'girl'" data-class-disabled="talk_not != ''" data-attr-tip="talk_not" tip-title="Talk to her" tip-key="T" data-event-click="talk()"><img class="icon" src="../../Themes/Default/KitIcons/talk@2x.png"/>Talk to her</button>
+        <button id="details" class="secondary" data-if="has_girls" data-class-disabled="details_not != ''" data-attr-tip="details_not" tip-title="Details" tip-key="Enter" data-event-click="details(-1)"><img class="icon" src="../../Themes/Default/KitIcons/eye@2x.png"/>Details</button>
+        <button id="fight" class="secondary" data-if="kind == 'girl'" data-class-disabled="fight_not != ''" data-attr-tip="fight_tip" tip-title="Fight for her freedom" data-event-click="fight()"><img class="icon" src="../../Themes/Default/KitIcons/b-arena@2x.png"/>Fight for her freedom</button>
+      </div>
+      <div id="info" class="box info" data-if="info != ''"><img class="icon info" src="../../Themes/Default/KitIcons/info@2x.png"/><span class="words">{{info}}</span></div>
+    </div>
+    <div class="grow"/>
+    <div id="final" class="box bad fixed" data-if="kind != 'none'">
+      <h2><img class="icon bad" src="../../Themes/Default/KitIcons/lock@2x.png"/><span>Permanent actions</span><span class="rule"/><span class="note">each asks you to confirm</span></h2>
+      <div class="line"><button id="brand" class="danger slim" data-class-disabled="brand_not != ''" data-event-click="brand()"><img class="icon" src="../../Themes/Default/KitIcons/chain@2x.png"/>{{brand_label}}</button><span class="words small" data-class-muted="brand_not != ''">{{brand_text}}</span></div>
+      <div class="line"><button id="torture" class="danger slim" data-class-disabled="torture_not != ''" data-event-click="torture()"><img class="icon" src="../../Themes/Default/KitIcons/bolt@2x.png"/>Torture</button><span class="words small" data-class-muted="torture_not != ''">{{torture_text}}</span></div>
+      <div class="line" data-if="has_girls"><button id="sell" class="danger slim" data-class-disabled="sell_not != ''" data-event-click="sell()"><img class="icon" src="../../Themes/Default/KitIcons/sell@2x.png"/>Sell</button><span class="words small" data-class-muted="sell_not != ''">{{sell_text}}</span></div>
+    </div>
+  </div>
+</div>
+<div class="away" data-if="places_open" data-event-click="places()"/>
+</body>
+</rml>
