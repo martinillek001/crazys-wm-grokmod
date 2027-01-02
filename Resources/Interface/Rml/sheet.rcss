@@ -17,7 +17,7 @@
 .entry .k-text .label, .entry .k-grade .label { color: #F2ECE4; } .entry .k-grade .words { line-height: 28dp; } .entry .k-grade .value { color: #B9AFC2; font-size: 12dp; font-weight: 400; }
 .meter { position: relative; height: 5dp; margin-bottom: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; overflow: hidden; }
 .meter .fill { height: 5dp; border-radius: 3dp; background-color: #B9AFC2; }
-.meter .fill.text-good { background-color: #4CBF82; } .meter .fill.text-warn { background-color: #EE8A3C; } .meter .fill.text-bad { background-color: #EF6B6F; } .meter .fill.brass { background-color: #D9A441; }
+.meter .fill.text-good { background-color: #4CBF82; } .meter .fill.text-warn { background-color: #EE8A3C; } .meter .fill.text-bad { background-color: #EF6B6F; } .meter .fill.text-none { background-color: #6B6175; } .meter .fill.brass { background-color: #D9A441; }
 .meter .cap { position: absolute; top: 0; width: 2dp; height: 5dp; background-color: #F2ECE4; }
 .part .words-text { font-size: 14dp; line-height: 20dp; white-space: pre-line; } .part .note { margin-top: 4dp; white-space: pre-line; }
 

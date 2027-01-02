@@ -194,13 +194,7 @@ void cScreenGirls::bind(Rml::DataModelConstructor& model)
         tab.RegisterMember("count", &sTab::count);
     }
     model.RegisterArray<std::vector<sTab>>();
-    if(auto link = model.RegisterStruct<sLink>()) {
-        link.RegisterMember("label", &sLink::label);
-        link.RegisterMember("icon", &sLink::icon);
-        link.RegisterMember("key", &sLink::key);
-        link.RegisterMember("tip", &sLink::tip);
-    }
-    model.RegisterArray<std::vector<sLink>>();
+    register_building_links(model);
 
     auto& v = m_View;
     for(auto [name, value] : {std::pair{"building", &v.building}, {"about", &v.about}, {"icon", &v.icon}, {"search", &v.search}, {"sort", &v.sort},
@@ -321,13 +315,7 @@ void cScreenGirls::init(bool back)
     v.stat_heads = {{"stat0", "Health", ""}, {"stat1", "Happiness", ""}, {"stat2", "Tiredness", ""}};
     v.number_heads.clear();
     for(const auto& column : kind.columns) v.number_heads.push_back({"number" + std::to_string(v.number_heads.size()), column.label, column.name});
-    v.links.clear();
-    if(building.type() == BuildingType::ARENA) {
-        v.links = {{"League", icon_file("list"), "League", "L", "Where your fighters stand, whom they fight next, and the tables of all leagues."},
-                   {"Kit", icon_file("items"), "Kit", "", "Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town."}};
-    } else if(building.type() == BuildingType::THEATRE) {
-        v.links = {{"Repertoire", icon_file("list"), "Repertoire", "R", "The plays of your theatre."}};
-    }
+    v.links = building_links(building.type());
 
     read_girls();
     // the one who was shown last, e.g. in her details

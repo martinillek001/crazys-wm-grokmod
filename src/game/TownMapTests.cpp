@@ -291,7 +291,7 @@ namespace {
             window_manager().SetActiveBuilding(brothel);
             window_manager().SetHud(std::make_shared<cHud>());
             for (const char* name : {"Player's Office", "Building Management", "Girl Management", "Building Setup",
-                                     "Item Management", "Slave Market", "Prison", "Player House",
+                                     "Item Management", "Slave Market", "Prison",
                                      "Turn Summary", "Main Menu"}) {
                 auto empty = std::make_shared<cEmptyScreen>(name);
                 empty->SetHasHud(true);
@@ -577,7 +577,7 @@ TEST_CASE("Back from what a building card opens") {
     SUBCASE("Manage on the house") {
         open_card("player_house");
         ui.press(SDLK_1);
-        CHECK(ui.top() == "Player House");
+        CHECK(ui.top() == "Building Management");
         CHECK(back() == "Player's Office");
     }
     SUBCASE("Setup, then Back: the town again") {

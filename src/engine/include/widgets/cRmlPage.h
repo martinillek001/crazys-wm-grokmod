@@ -86,6 +86,11 @@ public:
     /// Scrolls as far as needed to show the element.
     void ScrollTo(const std::string& selector);
 
+    /// Loads a picture that fills an element of the page. Returns the name to use for it in the document, or an empty
+    /// string. It stays until it is removed or the page ends.
+    std::string AddPicture(const std::string& file, const std::string& selector);
+    void RemovePicture(const std::string& name);
+
 private:
     void DrawWidget(const CGraphics& gfx) override;
     void HandleMouseMove(bool over, int x, int y) override;
@@ -104,6 +109,7 @@ private:
     Rml::Context* m_Context = nullptr;
     Rml::ElementDocument* m_Document = nullptr;
     Rml::DataModelHandle m_Model;
+    std::vector<std::string> m_Pictures;
     bool m_Typing = false;
 };
 

@@ -30,11 +30,8 @@ extern std::unique_ptr<IGame> g_Game;
 
 TEST_CASE("hud_section_of") {
     CHECK(hud_section_of("Player's Office") == EHudSection::OFFICE);
-    CHECK(hud_section_of("Brothel Management") == EHudSection::BUILDINGS);
-    CHECK(hud_section_of("Clinic Screen") == EHudSection::BUILDINGS);
+    CHECK(hud_section_of("Building Management") == EHudSection::BUILDINGS);
     CHECK(hud_section_of("Building Setup") == EHudSection::BUILDINGS);
-    CHECK(hud_section_of("School Screen") == EHudSection::BUILDINGS);
-    CHECK(hud_section_of("Workshop Screen") == EHudSection::BUILDINGS);
     CHECK(hud_section_of("Girl Management") == EHudSection::GIRLS);
     CHECK(hud_section_of("Girl Details") == EHudSection::GIRLS);
     CHECK(hud_section_of("Gangs") == EHudSection::GANGS);

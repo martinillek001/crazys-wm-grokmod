@@ -1064,7 +1064,7 @@ void cScreenTown::on_lot_action(const sTownLot& lot, int act)
             m_Map->CloseCard();
             // as the Buildings page of the HUD: over the office, where its "Your Office" (Escape) goes back to
             window_manager().PopToWindow("Player's Office");
-            push_window(building->type() == BuildingType::HOUSE ? "Player House" : "Building Management");
+            push_window("Building Management");
             return;
         case ACT_GIRLS:
             if (!building) return;

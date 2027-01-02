@@ -86,7 +86,9 @@ namespace {
         return std::to_string(count) + (count == 1 ? " week" : " weeks");
     }
 
+    /// How full a bar is. A value that may be below zero counts from zero, on both sides.
     float fraction_of(int value, int min, int max) {
+        if (min < 0 && max > 0) return std::clamp((float)value / (float)(value < 0 ? min : max), 0.f, 1.f);
         if (max <= min) return 0.f;
         return std::clamp((float)(value - min) / (float)(max - min), 0.f, 1.f);
     }
@@ -135,7 +137,7 @@ namespace {
         row.value = std::to_string(value);
         row.change = change_of(girl, stat);
         row.fraction = fraction_of(value, info.Min, info.Max);
-        row.tone = tone;
+        row.tone = value < 0 ? ESheetTone::MUTED : tone;     // a darker bar
         return row;
     }
 

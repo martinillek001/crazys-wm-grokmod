@@ -360,7 +360,7 @@ TEST_CASE("button labels and icons in all screens") {
             }
         }
     }
-    CHECK(kit_buttons > 290);
+    CHECK(kit_buttons > 250);
     for (const auto& image : images) {
         CAPTURE(image);
         bool building = image.find("Brothel") == 0 || image == "Arena" || image == "Bank" || image == "Centre" ||

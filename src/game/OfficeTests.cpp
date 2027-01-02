@@ -29,7 +29,7 @@
 #include "interface/cTheme.h"
 #include "interface/cTooltip.h"
 #include "interface/cWindowManager.h"
-#include "screens/cScreenBrothelManagement.h"
+#include "screens/cScreenBuilding.h"
 #include "screens/cScreenPlayerOffice.h"
 #include "screens/cOfficeView.h"
 #include "screens/cHud.h"
@@ -104,7 +104,7 @@ namespace {
             InitInterface(&gfx, std::move(theme));
             window_manager().SetActiveBuilding(brothel);
             window_manager().SetHud(std::make_shared<cHud>());
-            for (const char* name : {"Girl Details", "Girl Management", "Building Management", "Brothel Management",
+            for (const char* name : {"Girl Details", "Girl Management", "Building Management",
                                      "Gangs", "Dungeon", "Town", "Slave Market", "Turn Summary",
                                      "UserSettings", "Game Menu", "Item Management"}) {
                 auto empty = std::make_shared<cEmptyScreen>(name);
@@ -352,39 +352,19 @@ TEST_CASE("each line of the office opens where it is fixed") {
 TEST_CASE("from the office to a building and back") {
     sOfficeUi ui;
     if (!ui.ok) return;
-    // the real building screens instead of the empty ones
-    ui.brothel->set_background_image("Brothel0.jpg");
-    ui.house->set_background_image("Brothel1.jpg");
-    auto dispatch = std::make_shared<CBuildingScreenDispatch>();
-    dispatch->set_name("Building Management");
-    window_manager().add_window(dispatch);
-    for (auto page : {std::pair<const char*, BuildingType>{"Brothel Management", BuildingType::BROTHEL},
-                      std::pair<const char*, BuildingType>{"Player House", BuildingType::HOUSE}}) {
-        auto screen = std::make_shared<IBuildingScreen>(page.second);
-        screen->set_name(page.first);
-        screen->SetHasHud(true);
-        window_manager().add_window(screen);
-    }
+    // the real screen instead of the empty one
+    auto screen = std::make_shared<cScreenBuilding>();
+    screen->SetHasHud(true);
+    window_manager().add_window(screen);
     auto only_the_office_left = [&]() {
         // nothing under the office: "Your Office" did not open a second one
         window_manager().Pop();
         return window_manager().GetWindow() == nullptr;
     };
 
-    // a row of the table opens the building's own screen, over the office
+    // a row of the table opens the building, over the office
     ui.click(ui.view().BuildingRect(0));
-    CHECK(ui.top() == "Brothel Management");
-    ui.save("building_brothel");
-    {
-        // the longest summary: a townhouse with gowns, its own goods and the food of its girls
-        ui.brothel->set_brothel_class(establishment::EClass::TOWNHOUSE);
-        ui.brothel->m_FoodCost = 120;
-        ui.brothel->m_CraftWorth = 300;
-        ui.brothel->m_CraftKept = 2;
-        ui.brothel->m_FoodEaten = 800;
-        window_manager().GetWindow()->init(true);
-        ui.save("building_brothel_long");
-    }
+    CHECK(ui.top() == "Building Management");
     // Escape is its "Your Office": the office that is already open
     ui.press(SDLK_ESCAPE);
     REQUIRE(ui.top() == "Player's Office");
@@ -392,7 +372,7 @@ TEST_CASE("from the office to a building and back") {
 
     window_manager().push("Player's Office");
     ui.click(ui.view().BuildingRect(1));
-    CHECK(ui.top() == "Player House");
+    CHECK(ui.top() == "Building Management");
     CHECK(window_manager().GetActiveBuilding() == ui.house);
     ui.press(SDLK_ESCAPE);
     REQUIRE(ui.top() == "Player's Office");
@@ -402,7 +382,7 @@ TEST_CASE("from the office to a building and back") {
     window_manager().push("Player's Office");
     window_manager().SetActiveBuilding(ui.brothel);
     ui.press(SDLK_B);
-    CHECK(ui.top() == "Brothel Management");
+    CHECK(ui.top() == "Building Management");
     ui.press(SDLK_ESCAPE);
     REQUIRE(ui.top() == "Player's Office");
     CHECK(only_the_office_left());

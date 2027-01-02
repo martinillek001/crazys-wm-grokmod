@@ -1,4 +1,17 @@
 # After Velvet Crown 1.5 alpha
+## A new page for your buildings
+* **One page for all kinds of buildings.** The list at the left has all of them with their girls, rooms and the profit of last week, and a
+  sign on those that need something. A click, the arrows or A and D choose one.
+* **Last week** in figures: profit, income, costs, goods, guests, and those who were turned away. Below it is what the building does for
+  your other buildings, and why no woman asks for work there.
+* **Who works here** is new: every job with how many girls do it by day and by night, and who they are.
+* **Needs attention** is new: filth, low security, no free rooms, and girls who are hurt, diseased, exhausted or unhappy. A click goes
+  where you can change it.
+* The league and the kit of the arena and the repertoire of the theatre open from here too.
+* **Keys:** Enter opens the girls, L the league, R the repertoire, Escape the office.
+* **Repaired:** the bars of Lactation, Fear of you and five other values of a girl were half full at 0. They are empty at 0 now, and a
+  value below zero has a darker bar.
+
 ## A new prison
 * **You choose where a girl goes** who comes out: any building with a free room, or the dungeon. Full buildings are locked in the list. The
   active building is chosen at first; if it is full, the one with the most free rooms is. She used to go to your house or the dungeon then.

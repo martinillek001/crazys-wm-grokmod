@@ -68,26 +68,6 @@ void cTurnSummaryBase::set_ids() {
     setup_callbacks();
 }
 
-cBuildingBaseBase::cBuildingBaseBase() : cInterfaceWindowXML("building_base.xml") { };
-
-void cBuildingBaseBase::set_ids() {
-    m_Background_id      = get_id("Background");
-    m_BuildingDetails_id = get_id("BuildingDetails");
-    m_BuildingLabel_id   = get_id("BuildingLabel");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_GirlManagement_id  = get_id("Girl Management");
-    m_Menu_id            = get_id("Menu");
-    m_NextBtn_id         = get_id("NextButton");
-    m_NextWeek_id        = get_id("Next Week");
-    m_PrevBtn_id         = get_id("PrevButton");
-    m_Setup_id           = get_id("Setup");
-    m_VisitTown_id       = get_id("Visit Town");
-    m_WalkBtn_id         = get_id("WalkButton");
-    m_YourOffice_id      = get_id("YourOffice");
-
-    setup_callbacks();
-}
-
 cBuildingSetupScreenBase::cBuildingSetupScreenBase() : cGameWindow("building_setup_screen.xml") { };
 
 void cBuildingSetupScreenBase::set_ids() {

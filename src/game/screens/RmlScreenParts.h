@@ -86,6 +86,7 @@ namespace screen_parts {
             case ESheetTone::WARNING: return "text-warn";
             case ESheetTone::DANGER:  return "text-bad";
             case ESheetTone::BRASS:   return "brass";
+            case ESheetTone::MUTED:   return "text-none";
             default:                  return "";
         }
     }
