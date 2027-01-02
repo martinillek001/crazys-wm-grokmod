@@ -459,6 +459,18 @@ std::vector<traits::sTraitInfo> ICharacter::get_trait_info() const {
     return m_Traits->get_trait_info();
 }
 
+std::vector<traits::sTraitInfo> ICharacter::get_shown_traits() const {
+    std::vector<sTraitInfo> shown;
+    // the lasting ones come first
+    for(const auto& info : m_Traits->get_trait_info()) {
+        if(!info.active || !info.trait) continue;
+        // `block` of a lasting trait says that it is not dormant, and of a passing one that it takes the trait away
+        if(info.block == (info.type == sTraitInfo::DYNAMIC)) continue;
+        if(std::none_of(shown.begin(), shown.end(), [&](const auto& other) { return other.trait == info.trait; })) shown.push_back(info);
+    }
+    return shown;
+}
+
 int ICharacter::get_trait_modifier(const char* type) const {
     return m_Traits->get_modifier(type);
 }

@@ -23,7 +23,6 @@
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "interface/cInterfaceWindow.h"
-#include "interface/cInterfaceWindowXML.h"
 #include "interface/cToast.h"
 #include "interface/cNineSlice.h"
 #include "interface/constants.h"
@@ -231,15 +230,6 @@ namespace {
         std::shared_ptr<cModalWindow> window;
     };
 
-    /// A screen that is loaded from an XML file, without any game behind it.
-    class cPlainScreen : public cInterfaceWindowXML {
-    public:
-        explicit cPlainScreen(const char* file) : cInterfaceWindowXML(file) {}
-    private:
-        void set_ids() override {}
-        void process() override {}
-    };
-
     SDL_Color pixel(SDL_Surface* s, int x, int y) {
         uint32_t value = reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(s->pixels) + y * s->pitch)[x];
         return SDL_Color{uint8_t(value >> 16), uint8_t(value >> 8), uint8_t(value), 255};
@@ -388,7 +378,7 @@ TEST_CASE("the icons of toasts exist") {
 TEST_CASE("toasts over a real screen") {
     sUi ui(1920, 1080);
     if (!ui.ok) return;
-    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
+    auto screen = std::make_shared<test_game::cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());

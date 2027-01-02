@@ -21,7 +21,6 @@
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "interface/cInterfaceWindow.h"
-#include "interface/cInterfaceWindowXML.h"
 #include "interface/cNineSlice.h"
 #include "interface/cTooltip.h"
 #include "widgets/cButton.h"
@@ -219,16 +218,6 @@ namespace {
     }
 
     int brightness(SDL_Color c) { return (c.r + c.g + c.b) / 3; }
-
-    /// A screen that is loaded from an XML file, without any game behind it.
-    class cPlainScreen : public cInterfaceWindowXML {
-    public:
-        explicit cPlainScreen(const char* file) : cInterfaceWindowXML(file) {}
-        using cInterfaceWindowXML::get_id;
-    private:
-        void set_ids() override {}
-        void process() override {}
-    };
 }
 
 TEST_CASE("tooltips of widgets") {
@@ -296,6 +285,12 @@ TEST_CASE("tooltips of widgets") {
         CHECK(window_manager().GetVisibleTooltip().shortcut == "N");
         ui.window->SetButtonHotKey(button, SDLK_RETURN);
         CHECK(window_manager().GetVisibleTooltip().shortcut == "Enter");
+    }
+
+    SUBCASE("a key that the screen handles itself is shown too") {
+        ui.window->GetWidget(button)->SetShortcutHint("B");
+        window_manager().UpdateMouseMovement(150, 120);
+        CHECK(window_manager().GetVisibleTooltip().shortcut == "B");
     }
 
     SUBCASE("a button with only a shortcut still gets a tooltip") {
@@ -415,38 +410,13 @@ TEST_CASE("the theme finds the fonts and colours of the new interface") {
     }
 }
 
-TEST_CASE("tooltips in the screen files") {
-    sUi ui;
-    if (!ui.ok) return;
-
-    SUBCASE("are read from the XML") {
-        auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_TOWN);
-        screen->load(&window_manager());
-        auto walk = screen->GetWidget(screen->get_id("WalkButton"));
-        REQUIRE(walk);
-        CHECK(walk->GetTooltipTitle() == "Walk around town");
-        CHECK(walk->GetTooltipBody() == "Once a week. You may meet a girl who wants to work for you.");
-        auto zoom = screen->GetWidget(screen->get_id("ZoomInButton"));
-        REQUIRE(zoom);
-        CHECK(zoom->GetTooltipTitle() == "Zoom in");
-    }
-
-    SUBCASE("a shortcut that the screen handles is read too") {
-        auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_GIRLS);
-        screen->load(&window_manager());
-        auto buy = screen->GetWidget(screen->get_id("BuyButton"));
-        REQUIRE(buy);
-        CHECK(buy->GetShortcutName() == "B");
-    }
-}
-
 TEST_CASE("a tooltip over a real screen") {
     sUi ui(1920, 1080);
     if (!ui.ok) return;
     // a full HD screen uses the kit at its designed size
     CHECK(window_manager().GetTheme().ui_scale() == doctest::Approx(1.0));
 
-    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
+    auto screen = std::make_shared<test_game::cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());

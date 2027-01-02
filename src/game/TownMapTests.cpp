@@ -41,7 +41,6 @@
 #include "Takeover.h"
 #include "RivalGirls.h"
 #include "character/sGirl.h"
-#include "widgets/IListBox.h"
 #include "TownLots.h"
 #include "ArenaBets.h"
 #include "ArenaPatients.h"

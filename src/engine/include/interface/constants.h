@@ -22,15 +22,12 @@
 
 class sColor;
 
-const int LISTBOX_ITEMHEIGHT = 20;        //how tall (in pixels) each list item is
-
-// Color indices for ListBox and MessageBox
+// What a row or a message means; the page or the toast gives it its colour
 const unsigned int COLOR_NEUTRAL      = 0;
 const unsigned int COLOR_WARNING      = 1;
 const unsigned int COLOR_EMPHASIS     = 2;
 const unsigned int COLOR_POSITIVE     = 3;
 const unsigned int COLOR_ATTENTION    = 4;
-// Only for ListBox!
 const unsigned int COLOR_NEUTRAL2     = 5;
 
 #endif //WM_INTERFACE_CONSTANTS_H

@@ -467,7 +467,6 @@ void cScreenTown::init(bool back)
 
 void cScreenTown::refresh()
 {
-    Focused();
     m_View.can_walk = g_Game->CanWalkAround();
     update_viewport();
     m_Map->Refresh();

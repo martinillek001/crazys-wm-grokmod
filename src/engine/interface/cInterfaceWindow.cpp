@@ -19,19 +19,10 @@
 
 #include "interface/cInterfaceWindow.h"
 #include "interface/cWindowManager.h"
-#include "utils/DirPath.h"
 #include "CLog.h"
-#include <tinyxml2.h>
-#include "xml/util.h"
 
-#include "widgets/cListBox.h"
 #include "widgets/cButton.h"
-#include "widgets/cCheckBox.h"
-#include "widgets/cSlider.h"
-#include "widgets/cEditBox.h"
-#include "widgets/cTextItem.h"
 #include "widgets/cImageItem.h"
-#include "widgets/cScrollBar.h"
 #include "widgets/cDialog.h"
 #include "interface/CGraphics.h"
 #include "interface/sColor.h"
@@ -39,8 +30,6 @@
 #include <cassert>
 #include <utility>
 #include "interface/cTheme.h"
-#include "widgets/theme_ids.h"
-using namespace widgets_theme;
 
 
 cInterfaceWindow::~cInterfaceWindow() = default;
@@ -109,13 +98,6 @@ void cInterfaceWindow::Reset()
 
 void cInterfaceWindow::Draw(const CGraphics& gfx)
 {
-    if (m_Background && m_Border)
-    {
-        // Draw the window
-        m_Border.DrawSurface(m_XPos, m_YPos);
-        m_Background.DrawSurface(m_XPos + m_BorderSize, m_YPos + m_BorderSize);
-    }
-
     for (auto& widget : m_Widgets) widget->Draw(gfx);
 }
 
@@ -132,15 +114,6 @@ cInterfaceWindow::AddButton(const std::string& OffImage, const std::string& Disa
     // Store button
     m_Widgets.push_back(std::move(newButton));
     return ID;
-}
-
-cScrollBar* cInterfaceWindow::AddScrollBar(int x, int y, int width, int height, int visibleitems)
-{
-    int ID = m_Widgets.size();
-    auto newScrollBar = std::make_unique<cScrollBar>(this, ID, x + m_XPos, y + m_YPos, width, height, visibleitems);
-    newScrollBar->m_ScrollAmount = window_manager().GetTheme().list_scroll();
-    m_Widgets.push_back(std::move(newScrollBar));
-    return (cScrollBar*)m_Widgets.back().get();
 }
 
 cUIWidget* cInterfaceWindow::GetWidget(int id)
@@ -174,12 +147,6 @@ cButton* cInterfaceWindow::GetButton(int id)
     return dynamic_cast<cButton*>(m_Widgets.at(id).get());
 }
 
-bool cInterfaceWindow::HasFocus(int id)
-{
-    if (id == -1) return false;
-    return m_Widgets.at(id)->HasFocus();
-}
-
 void cInterfaceWindow::HideWidget(int id, bool hide)
 {
     if (id == -1) return;
@@ -206,34 +173,6 @@ cImageItem* cInterfaceWindow::GetImage(int id)
 }
 
 
-void cInterfaceWindow::SetImage(int id, std::string image)
-{
-    if(id < 0) return;
-    cImageItem * item = GetImage(id);
-    item->SetImage(std::move(image));
-}
-
-void cInterfaceWindow::SetImage(int id, const std::string& dir, const std::string& image) {
-    if(id < 0) return;
-    cImageItem * item = GetImage(id);
-    item->SetThemeImage(dir, image);
-}
-
-
-void cInterfaceWindow::AddEditBox(int & ID, int x, int y, int width, int height, int BorderSize, int FontSize)
-{
-    width = (int)((float)width);
-    height = (int)((float)height);
-    x = (int)((float)x);
-    y = (int)((float)y);
-
-    // create button
-    ID = m_Widgets.size();
-    auto newEditBox = std::make_unique<cEditBox>(this, ID, x + m_XPos, y + m_YPos, width, height, BorderSize, FontSize);
-    // Store button
-    m_Widgets.push_back(std::move(newEditBox));
-}
-
 void cInterfaceWindow::DisableWidget(int id, bool disable)
 {
     if (id>-1)
@@ -243,83 +182,6 @@ void cInterfaceWindow::DisableWidget(int id, bool disable)
 void cInterfaceWindow::SetButtonCallback(int id, std::function<void()> cb) {
     if (id > -1)
         GetButton(id)->SetCallback(std::move(cb));
-}
-
-void cInterfaceWindow::SetButtonNavigation(int id, std::string target, bool replace)
-{
-    if(target == "<back>") {
-        SetButtonCallback(id, [this]() { pop_window(); });
-    } else if(replace) {
-        SetButtonCallback(id, [this, t = std::move(target)]() {
-            replace_window(t);
-        });
-    } else {
-        SetButtonCallback(id, [this, t = std::move(target)]() {
-            push_window(t);
-        });
-    }
-}
-
-void cInterfaceWindow::CreateWindow(int x, int y, int width, int height, int BorderSize)
-{
-    m_BorderSize = BorderSize;
-    SetPosition(x, y, width, height);
-    m_Border = GetGraphics().CreateSurface(width, height,
-                                           window_manager().GetTheme().get_color(WindowBorderColor, {0, 0, 0}));
-    m_Background = GetGraphics().CreateSurface(width - (BorderSize * 2), height - (BorderSize * 2),
-                                               window_manager().GetTheme().get_color(WindowBackgroundColor, {140, 191, 228}));
-}
-
-std::string cInterfaceWindow::GetEditBoxText(int ID)
-{
-    return GetEditBox(ID)->GetText();
-}
-
-void cInterfaceWindow::SetEditBoxText(int ID, std::string text)
-{
-    auto* box = GetEditBox(ID);
-    if(box) {
-        box->SetText(std::move(text));
-    }
-}
-
-void cInterfaceWindow::SetEditBoxCallback(int id, std::function<void(const std::string&)> cb) {
-    GetEditBox(id)->SetCallback(std::move(cb));
-}
-
-cEditBox* cInterfaceWindow::GetEditBox(int id)
-{
-    if (id == -1) return nullptr;
-    return dynamic_cast<cEditBox*>(m_Widgets[id].get());
-}
-
-void cInterfaceWindow::Focused()
-{
-    // Moves the focus to the next widget after the focused one that takes it, as Tab used to do. Buttons and check
-    // boxes are skipped: they only get the focus from the keyboard.
-    if(m_Widgets.empty())
-        return;
-    auto try_focus = [this](cUIWidget* widget) { return !widget->IsKeyboardOnlyFocus() && SetFocusTo(widget); };
-
-    bool found  = false;
-    for(auto& widget : m_Widgets) {
-        if(found) {
-            if(try_focus(widget.get())) {
-                return;
-            }
-        }
-        // looking for the originally focused element
-        else if (m_KeyboardFocusWidget == nullptr || widget.get() == m_KeyboardFocusWidget) {
-            found = true;
-        }
-    }
-
-    // Did not find a focusable widget. Try again from the start.
-    for(auto& widget : m_Widgets) {
-        if (try_focus(widget.get())) {
-            return;
-        }
-    }
 }
 
 void cInterfaceWindow::ClearKeyboardOnlyFocus()
@@ -347,243 +209,6 @@ bool cInterfaceWindow::SetFocusTo(cUIWidget* widget)
         return true;
     }
     return true;
-}
-
-void cInterfaceWindow::SetCheckBox(int ID, bool on)
-{
-    if(ID == -1) return;
-    GetCheckBox(ID)->SetState(on);
-}
-
-bool cInterfaceWindow::IsCheckboxOn(int ID)
-{
-    return GetCheckBox(ID)->GetState();
-}
-
-void cInterfaceWindow::AddSlider(int & ID, int x, int y, int width, int min, int max, int increment, int value, bool live_update)
-{
-    width = (int)((float)width);
-    float height = 1.f;
-    x = (int)((float)x);
-    y = (int)((float)y);
-
-    ID = m_Widgets.size();
-    auto newSlider = std::make_unique<cSlider>(this, ID, x + m_XPos, y + m_YPos, width, min, max, increment, value, height);
-    newSlider->LiveUpdate(live_update);
-    m_Widgets.push_back(std::move(newSlider));
-}
-
-int cInterfaceWindow::SliderRange(int ID, int min, int max, int value, int increment)
-{
-    if (ID == -1) return 0;
-    return GetSlider(ID)->SetRange(min, max, value, increment);
-}
-
-int cInterfaceWindow::SliderValue(int ID)
-{
-    if (ID == -1) return 0;
-    return GetSlider(ID)->Value();
-}
-
-int cInterfaceWindow::SliderValue(int ID, int value)
-{
-    if (ID == -1) return 0;
-    return GetSlider(ID)->Value(value);
-}
-
-void cInterfaceWindow::SliderMarker(int ID, int value)
-{
-    if (ID == -1) return;
-    GetSlider(ID)->SetMarker(value);
-}
-
-void cInterfaceWindow::SliderMarkerOff(int ID)
-{
-    if (ID == -1) return;
-    GetSlider(ID)->RemoveMarker();
-}
-
-cSlider* cInterfaceWindow::GetSlider(int id)
-{
-    if (id == -1) return nullptr;
-    return dynamic_cast<cSlider*>(m_Widgets[id].get());
-}
-
-
-void cInterfaceWindow::AddCheckbox(int & ID, int x, int y, int width, int height, std::string text, int size, bool leftorright)
-{
-    width = (int)((float)width);
-    height = (int)((float)height);
-    x = (int)((float)x);
-    y = (int)((float)y);
-
-    // create checkbox item
-    ID = m_Widgets.size();
-    auto newCheckBox = std::make_unique<cCheckBox>(this, ID, x + m_XPos, y + m_YPos, width, height, text, size, leftorright);
-
-    // Store text item
-    m_Widgets.push_back(std::move(newCheckBox));
-}
-
-cCheckBox* cInterfaceWindow::GetCheckBox(int id) {
-    if (id == -1) return nullptr;
-    return dynamic_cast<cCheckBox*>(m_Widgets[id].get());
-}
-
-void cInterfaceWindow::AddTextItem(int & ID, int x, int y, int width, int height, std::string text, int size,
-    bool force_scrollbar, int red, int green, int blue)
-{
-    width = (int)((float)width);
-    height = (int)((float)height);
-    x = (int)((float)x);
-    y = (int)((float)y);
-
-    // create text item
-    ID = m_Widgets.size();
-    auto newTextItem = std::make_unique<cTextItem>(this, ID, x + m_XPos, y + m_YPos, width, height, text, size,
-            force_scrollbar, red, green, blue);
-    // Store text item
-    m_Widgets.push_back(std::move(newTextItem));
-}
-
-void cInterfaceWindow::EditTextItem(std::string text, int ID, bool as_table)
-{
-    if (ID == -1) return;
-
-    cTextItem* item = GetTextItem(ID);
-    item->SetText(std::move(text), as_table);
-}
-
-cTextItem* cInterfaceWindow::GetTextItem(int id)
-{
-    if (id == -1) return nullptr;
-    return dynamic_cast<cTextItem*>(m_Widgets[id].get());
-}
-
-
-cListBox* cInterfaceWindow::AddListBox(int x, int y, int width, int height, int BorderSize, bool enableEvents, bool MultiSelect, bool ShowHeaders, bool HeaderDiv, bool HeaderSort, int fontsize, int rowheight)
-{
-    g_LogFile.debug("interface", "Adding listbox...");
-    // create listbox item
-    int ID = m_Widgets.size();
-    // need to ensure correct ordering of the list box and the scroll bar
-    m_Widgets.push_back(nullptr);
-    g_LogFile.debug("interface", "initializing listbox");
-    auto newListBox = std::make_unique<cListBox>(this, ID, x + m_XPos, y + m_YPos, width, height, BorderSize, MultiSelect,
-            enableEvents, ShowHeaders, HeaderDiv, HeaderSort, fontsize, rowheight);
-    cListBox* lb = newListBox.get();
-    m_Widgets[ID] = std::move(newListBox);
-    return lb;
-}
-
-int cInterfaceWindow::GetListBoxSize(int ID)
-{
-    return GetListBox(ID)->NumItems();
-}
-
-void cInterfaceWindow::SetSelectedItemText(int listBoxID, int itemID, std::string data)
-{
-    GetCListBox(listBoxID)->SetElementText(itemID, data);
-}
-
-void cInterfaceWindow::AddToListBox(int listBoxID, int dataID, std::string text, int color)
-{
-    CellData value = text;
-    AddToListBox(listBoxID, dataID,
-                 std::vector<FormattedCellData>{{std::move(value), std::move(text)}},
-                 color);
-}
-
-void cInterfaceWindow::AddToListBox(int listBoxID, int dataID, CellData value, std::string formatted, int color)
-{
-    AddToListBox(listBoxID, dataID, std::vector<FormattedCellData>{{std::move(value), std::move(formatted)}}, color);
-}
-
-void cInterfaceWindow::SetSelectedItemColumnText(int listBoxID, int itemID, std::string data, const std::string& column)
-{
-    GetCListBox(listBoxID)->SetElementColumnText(itemID, std::move(data), column);
-}
-
-void cInterfaceWindow::SetSelectedItemTextColor(int listBoxID, int itemID, const sColor& color)
-{
-    GetCListBox(listBoxID)->SetElementTextColor(itemID, color);
-}
-
-void cInterfaceWindow::AddToListBox(int listBoxID, int dataID, std::vector<FormattedCellData> data, int color)
-{
-    if(listBoxID < 0) {
-        g_LogFile.error("interface", "Trying to access invalid ListBox");
-        return;
-    }
-    GetCListBox(listBoxID)->AddElement(dataID, std::move(data), color);
-}
-
-void cInterfaceWindow::SortColumns(int listBoxID, const std::vector<std::string>& column_name)
-{
-    GetCListBox(listBoxID)->SetColumnSort(column_name);
-}
-
-void cInterfaceWindow::SortListItems(int listBoxID, std::string column_name, bool Desc)
-{
-    GetCListBox(listBoxID)->SortByColumn(column_name, Desc);
-}
-
-int cInterfaceWindow::GetLastSelectedItemFromList(int listBoxID)
-{
-    return GetCListBox(listBoxID)->GetLastSelected();
-}
-
-int cInterfaceWindow::GetSelectedItemFromList(int listBoxID)
-{
-    return GetListBox(listBoxID)->GetSelectedID();
-}
-
-std::string cInterfaceWindow::GetSelectedTextFromList(int listBoxID)
-{
-    return GetCListBox(listBoxID)->GetSelectedText();
-}
-
-void cInterfaceWindow::SetSelectedItemInList(int listBoxID, int itemID, bool ev, bool DeselectOthers)
-{
-    if (itemID == -1 || listBoxID == -1)    return;
-    GetCListBox(listBoxID)->SetSelectedID(itemID, ev, DeselectOthers);
-}
-
-int cInterfaceWindow::ArrowDownListBox(int ID)
-{
-    if (ID == -1)        return -1;
-    return GetCListBox(ID)->ArrowDownList();
-}
-
-bool cInterfaceWindow::IsMultiSelected(int ID)
-{
-    if (ID == -1)        return false;
-    return GetCListBox(ID)->HasMultiSelected();
-}
-
-int cInterfaceWindow::ArrowUpListBox(int ID)
-{
-    if (ID == -1)        return -1;
-    return GetCListBox(ID)->ArrowUpList();
-}
-
-void cInterfaceWindow::ClearListBox(int ID)
-{
-    GetListBox(ID)->Clear();
-}
-
-IListBox* cInterfaceWindow::GetListBox(int id)
-{
-    if (id == -1) return nullptr;
-    auto* elem = m_Widgets[id].get();
-    return dynamic_cast<IListBox*>(elem);
-}
-
-cListBox* cInterfaceWindow::GetCListBox(int id)
-{
-    if (id == -1) return nullptr;
-    auto* elem = m_Widgets[id].get();
-    return dynamic_cast<cListBox*>(elem);
 }
 
 cWindowManager& cInterfaceWindow::window_manager() const
@@ -668,49 +293,10 @@ void cInterfaceWindow::input_choice(std::string question, std::vector<std::strin
     window_manager().InputChoice(std::move(question), std::move(options), std::move(callback));
 }
 
-void cInterfaceWindow::SetListBoxSelectionCallback(int id, std::function<void(int)> cb)
-{
-    if (id>-1)
-        GetListBox(id)->SetSelectionCallback(std::move(cb));
-}
-
-void cInterfaceWindow::SetListBoxDoubleClickCallback(int id, std::function<void(int)> cb)
-{
-    if (id>-1)
-        GetListBox(id)->SetDoubleClickCallback(std::move(cb));
-}
-
 void cInterfaceWindow::SetButtonHotKey(int id, SDL_Keycode key)
 {
     if(id > -1) {
         GetButton(id)->SetHotKey(key);
-    }
-}
-
-void cInterfaceWindow::SetCheckBoxCallback(int id, std::function<void(bool)> cb)
-{
-    if(id > -1) {
-        GetCheckBox(id)->SetCallback(std::move(cb));
-    }
-}
-
-void cInterfaceWindow::SetSliderCallback(int id, std::function<void(int)> cb)
-{
-    if(id > -1) {
-        GetSlider(id)->SetCallback(std::move(cb));
-    }
-}
-
-void cInterfaceWindow::SetSliderHotKeys(int id, SDL_Keycode increase, SDL_Keycode decrease) {
-    if(id > -1) {
-        GetSlider(id)->SetHotKeys(increase, decrease);
-    }
-}
-
-void cInterfaceWindow::SetListBoxHotKeys(int id, SDL_Keycode up, SDL_Keycode down)
-{
-    if(id > -1) {
-        GetListBox(id)->SetArrowHotKeys(up, down);
     }
 }
 
@@ -815,10 +401,6 @@ bool cInterfaceWindow::is_ctrl_held() const {
 
 std::size_t cInterfaceWindow::NumWidgets() const {
     return m_Widgets.size();
-}
-
-void cInterfaceWindow::ForAllSelectedItems(int id, std::function<void(int)> handler) {
-    GetListBox(id)->HandleSelectedIndices(std::move(handler));
 }
 
 void cModalWindow::process() {

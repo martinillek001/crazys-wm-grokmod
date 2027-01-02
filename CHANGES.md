@@ -1,4 +1,7 @@
 # After Velvet Crown 1.5 alpha
+## Traits
+* **Fixed:** a trait that a girl was born with and also gained later was shown twice, for example "Not Human". Now it is shown once.
+
 ## The girls of a rival in the new look
 * **Three parts:** the girls of the house at the left, the picture and the sheet of the one you chose in the middle, and what you can do about her at the right.
 * **The list** shows her grade, whether she is a slave or free, how happy she is, what she earns and what the house asks for her. Each column sorts it. Small labels mark the girl you court and the pride of the house.

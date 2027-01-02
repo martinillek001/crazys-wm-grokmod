@@ -59,7 +59,6 @@ protected:
 
 private:
     void add_backdrop(const std::string& name);
-    void set_ids() override {}
     std::string m_File;
     cRmlPage* m_Page = nullptr;
 };

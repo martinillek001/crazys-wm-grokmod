@@ -55,7 +55,6 @@
 #include "traits/ids.h"
 #include "utils/DirPath.h"
 #include "xml/util.h"
-#include "widgets/cListBox.h"
 
 extern cRng g_Dice;
 

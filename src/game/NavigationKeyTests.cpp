@@ -13,7 +13,6 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "interface/cInterfaceWindowXML.h"
 #include "widgets/cButton.h"
 
 namespace {
@@ -36,19 +35,9 @@ namespace {
         bool ok = false;
     };
 
-    /// A screen that is loaded from an XML file, without any game behind it.
-    class cPlainScreen : public cInterfaceWindowXML {
-    public:
-        explicit cPlainScreen(const char* file) : cInterfaceWindowXML(file) {}
-        using cInterfaceWindowXML::get_id;
-        cButton* button(const std::string& name) { return GetButton(get_id(name)); }
-    private:
-        void set_ids() override {}
-        void process() override {}
-    };
-
-    std::shared_ptr<cPlainScreen> add_screen(const char* file) {
-        auto screen = std::make_shared<cPlainScreen>(file);
+    std::shared_ptr<test_game::cPlainScreen> add_screen(test_game::EPlainScreen kind, const char* name = "") {
+        auto screen = std::make_shared<test_game::cPlainScreen>(kind);
+        if (*name) screen->set_name(name);
         window_manager().add_window(screen);
         return screen;
     }
@@ -64,7 +53,7 @@ TEST_CASE("Escape goes back one screen") {
     sUi ui;
     if (!ui.ok) return;
     auto office = add_screen(test_game::PLAIN_OFFICE);
-    auto girls = add_screen(test_game::PLAIN_GIRLS);
+    auto girls = add_screen(test_game::PLAIN_TOWN, "Girls");
     auto setup = add_screen(test_game::PLAIN_TOWN);
     window_manager().PopAll();
     window_manager().push(office->name());
@@ -78,33 +67,15 @@ TEST_CASE("Escape goes back one screen") {
     CHECK(window_manager().GetWindow() == office.get());
 }
 
-TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
-    sUi ui;
-    if (!ui.ok) return;
-    for (const char* file : {test_game::PLAIN_TOWN}) {
-        CAPTURE(file);
-        auto screen = add_screen(file);
-        cButton* back = screen->button("BackButton");
-        REQUIRE(back);
-        CHECK(back->GetShortcutName() == "Esc");
-        CHECK(back->GetTooltipTitle() == "Back");
-        CHECK(back->HasTooltip());
-    }
-}
-
 TEST_CASE("HotKey names the key of a button") {
     sUi ui;
     if (!ui.ok) return;
     SUBCASE("it is the shortcut of the button") {
-        for (const char* file : {test_game::PLAIN_TOWN}) {
-            CAPTURE(file);
-            auto screen = add_screen(file);
-            cButton* next = screen->button("Next Week");
-            REQUIRE(next);
-            CHECK(next->GetShortcutName() == "N");
-            // the tooltip text from the XML stays
-            CHECK(next->GetTooltipTitle() == "End the week");
-        }
+        auto screen = add_screen(test_game::PLAIN_TOWN);
+        cButton* next = screen->button("Next Week");
+        REQUIRE(next);
+        CHECK(next->GetShortcutName() == "N");
+        CHECK(next->GetTooltipTitle() == "End the week");
     }
     SUBCASE("pressing the key presses the button") {
         auto screen = add_screen(test_game::PLAIN_TOWN);

@@ -86,8 +86,6 @@ public:
 
     CGraphics& GetGraphics();
     const cTheme& GetTheme() const;
-    /// For changing the layout area while a screen is loaded (see cTheme::set_layout_area).
-    cTheme& EditTheme();
 
     // HUD
     /// Sets the window that is drawn as the HUD bar above every window that has HasHud() set, and loads it.

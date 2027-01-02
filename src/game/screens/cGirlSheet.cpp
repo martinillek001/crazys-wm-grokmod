@@ -255,8 +255,7 @@ namespace {
         sSheetSection traits;
         traits.title = "Traits";
         traits.icon = "star";
-        for (const auto& info : girl.get_trait_info()) {
-            if (!info.active || !info.trait) continue;
+        for (const auto& info : girl.get_shown_traits()) {
             std::string label = info.trait->display_name();
             if (info.remaining_time > 0) label += " (" + std::to_string(info.remaining_time) + ")";
             traits.chips.push_back({label, info.type == sTraitInfo::DYNAMIC ? ESheetTone::INFO : ESheetTone::MUTED,

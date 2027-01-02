@@ -36,22 +36,14 @@ namespace {
 }
 
 sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "Value") {
-    using namespace IntWithBoundsFactoryFunctions;
-    add_setting("list_scroll", "List Scroll", positive(3));
-    add_setting("text_scroll", "Text Scroll", positive(3));
     add_setting("font", "Font", "Inter-Regular.ttf");
     add_setting("ui-font", "UI Font", "Inter-Regular.ttf");
     add_setting("ui-font-medium", "UI Font Medium", "Inter-Medium.ttf");
     add_setting("ui-font-semibold", "UI Font Semibold", "Inter-SemiBold.ttf");
     add_setting("ui-font-bold", "UI Font Bold", "Inter-Bold.ttf");
     add_setting("heading-font", "Heading Font", "Cinzel-Bold.ttf");
-    add_setting("directory", "Directory", "Default");
-    add_setting("width-4-3", "Width of the 4:3 layouts", positive(1024));
-    add_setting("height-4-3", "Height of the 4:3 layouts", positive(768));
     add_setting("images", "Image Directory", "Default");
     add_setting("color-scheme", "Color Scheme", "DefaultColors.xml");
-    add_setting("width", "Width", positive(1920));
-    add_setting("height", "Height", positive(1080));
 
     DirPath source;
     source << "Resources" << "Interface" << std::move(filename) + ".xml";
@@ -67,31 +59,6 @@ sThemeData::sThemeData(std::string filename) : cSimpleKeyValue("Entry", "Key", "
         g_LogFile.error("engine", "Could not load theme file, using defaults.");
         return;
     }
-}
-
-const std::string& cTheme::directory() const {
-    return m_Directory;
-}
-
-std::string cTheme::screen_file(const std::string& file) const {
-    DirPath path;
-    path << "Resources" << "Interface" << m_Directory << file;
-    return path.str();
-}
-
-int cTheme::base_width() const {
-    return m_BaseWidth;
-}
-int cTheme::base_height() const {
-    return m_BaseHeight;
-}
-
-int cTheme::list_scroll() const {
-    return m_ListScroll;
-}
-
-int cTheme::text_scroll() const {
-    return m_TextScroll;
 }
 
 std::string cTheme::normal_font() const {
@@ -130,15 +97,6 @@ int cTheme::ui_px(int layout_px) const {
 
 void cTheme::load(std::string source) {
     auto data = sThemeData(std::move(source));
-    m_ListScroll = data.get_integer("list_scroll");
-    m_TextScroll = data.get_integer("text_scroll");
-    m_Directory = data.get_str("directory");
-    m_BaseWidth = data.get_integer("width");
-    m_BaseHeight = data.get_integer("height");
-    m_Width169 = m_BaseWidth;
-    m_Height169 = m_BaseHeight;
-    m_Width43 = data.get_integer("width-4-3");
-    m_Height43 = data.get_integer("height-4-3");
     m_Font = data.get_str("font");
     // a font from Resources/Fonts, or a path from the game's folder
     if(!m_Font.empty()) {
@@ -184,11 +142,6 @@ void cTheme::load(std::string source) {
 void cTheme::set_screen_size(int width, int height) {
     m_ScreenWidth = width;
     m_ScreenHeight = height;
-    if(width <= 0 || height <= 0) return;
-    // 4:3 is 1.33 and 16:9 is 1.78; 16:10 (1.6) is still wide
-    const bool narrow = width * 100 < height * 155;
-    m_BaseWidth = narrow ? m_Width43 : m_Width169;
-    m_BaseHeight = narrow ? m_Height43 : m_Height169;
 }
 
 sColor cTheme::get_color(const std::string& lookup, const sColor& fallback) const {
@@ -200,34 +153,8 @@ sColor cTheme::get_color(const std::string& lookup, const sColor& fallback) cons
     return found->second;
 }
 
-int cTheme::calc_x(int relative_x) const {
-    return (relative_x * m_ScreenWidth) / m_BaseWidth;
-}
-
-int cTheme::calc_y(int relative_y) const {
-    return (relative_y * layout_height()) / m_BaseHeight;
-}
-
-int cTheme::calc_w(int relative_w) const {
-    return (relative_w * m_ScreenWidth) / m_BaseWidth;
-}
-
-int cTheme::calc_h(int relative_h) const {
-    return (relative_h * layout_height()) / m_BaseHeight;
-}
-
 int cTheme::hud_height() const {
     return ui_px(56);
-}
-
-void cTheme::set_layout_area(int top, int height) {
-    if(height <= 0) {
-        m_LayoutTop = 0;
-        m_LayoutHeight = 0;
-    } else {
-        m_LayoutTop = top;
-        m_LayoutHeight = height;
-    }
 }
 
 const std::string& cTheme::image_dir() const {

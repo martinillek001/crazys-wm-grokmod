@@ -456,8 +456,8 @@ void cScreenGirls::fill_girl(sGirl& girl)
     const auto columns = columns_of(m_Building->type());
     for(std::size_t i = 0; i < columns.size(); ++i) v.facts.push_back({row.numbers[i].text, 0, column_name(columns[i])});
     v.facts.push_back({std::to_string(row.refuse) + " %", 0, "Refuses"});
-    for(const auto& info : girl.get_trait_info()) {
-        if(info.active && info.trait) v.traits.push_back({info.trait->display_name(), info.type == traits::sTraitInfo::DYNAMIC ? "info" : "", info.trait->desc()});
+    for(const auto& info : girl.get_shown_traits()) {
+        v.traits.push_back({info.trait->display_name(), info.type == traits::sTraitInfo::DYNAMIC ? "info" : "", info.trait->desc()});
     }
     v.mood = cGirls::GetGirlMood(girl) + (girl.m_Desc.empty() ? "" : "\n" + girl.m_Desc);
 }

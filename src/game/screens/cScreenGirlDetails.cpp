@@ -267,8 +267,7 @@ void cScreenGirlDetails::fill_living()
 void cScreenGirlDetails::fill_traits()
 {
     m_View.traits.clear();
-    for (const auto& info : m_SelectedGirl->get_trait_info()) {
-        if (!info.active) continue;
+    for (const auto& info : m_SelectedGirl->get_shown_traits()) {
         std::string text = info.trait->display_name();
         if (info.remaining_time > 0) text += " \xC2\xB7 " + count(info.remaining_time, "week", "weeks");
         m_View.traits.push_back({text, info.type == sTraitInfo::DYNAMIC ? "info" : info.type == sTraitInfo::INHERENT ? "" : "worn",

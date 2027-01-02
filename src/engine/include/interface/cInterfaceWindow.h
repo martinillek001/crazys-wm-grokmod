@@ -21,7 +21,6 @@
 
 #include "interface/cInterfaceObject.h"
 #include "interface/constants.h"
-#include "TableCells.h"
 #include <vector>
 #include <functional>
 #include <map>
@@ -30,23 +29,12 @@
 #include "interface/cSurface.h"
 #include <stack>
 
-class IListBox;
 class cImageItem;
 class cButton;
-class cEditBox;
-class cTextItem;
-class cListBox;
-class cCheckBox;
-class cScrollBar;
-class cSlider;
 class cWindowManager;
 class sGirl;
 class cBuilding;
 struct sTooltipContent;
-
-namespace tinyxml2 {
-    class XMLElement;
-}
 
 /// The order in which Tab visits widgets: rows from top to bottom, and left to right within a row. A widget is in the
 /// row of the topmost widget of that row if its top edge is less than half the height of that widget below it.
@@ -62,7 +50,6 @@ public:
     /// sets the name of this window. only valid before it has been registered with the window manager
     void set_name(std::string new_name);
 
-    void CreateWindow(int x, int y, int width, int height, int BorderSize);    // and color options latter
     virtual void UpdateWindow(int x, int y);
     virtual void MouseClick(int x, int y, bool down);
     virtual void MouseWheel(int x, int y, bool down = false);
@@ -106,7 +93,6 @@ public:
     void DisableWidget(int id, bool disable);
     void DisableWidget(int id){ DisableWidget(id, true);}
     void EnableWidget(int id){ DisableWidget(id, false);}
-    bool HasFocus(int id);
     void AddWidget(std::unique_ptr<cUIWidget> widget);
 
     cUIWidget* GetWidget(int id);
@@ -122,80 +108,13 @@ public:
     int AddButton(const std::string& OffImage, const std::string& DisabledImage, const std::string& OnImage,
                   int x, int y, int width, int height);
     void SetButtonCallback(int id, std::function<void()>);
-    void SetButtonNavigation(int id, std::string target, bool replace = true);
     void SetButtonHotKey(int id, SDL_Keycode key);
     cButton* GetButton(int id);
 
     // Images
     int AddImage(const std::string& dir, const std::string& filename, int x, int y, int width, int height, int min_width, int min_height);
-    void SetImage(int id, std::string image);
-    void SetImage(int id, const std::string& dir, const std::string& image);
     cImageItem* GetImage(int id);
 
-    // List Boxes
-    void AddToListBox(int listBoxID, int dataID, std::string data, int color = COLOR_NEUTRAL);
-    void AddToListBox(int listBoxID, int dataID, CellData value, std::string formatted, int color = COLOR_NEUTRAL);
-    void AddToListBox(int listBoxID, int dataID, std::vector<FormattedCellData> data, int color = COLOR_NEUTRAL);
-
-    int GetSelectedItemFromList(int listBoxID);
-    std::string GetSelectedTextFromList(int listBoxID); // MYR: For new message summary display in InterfaceProcesses.cpp
-    int GetLastSelectedItemFromList(int listBoxID);
-
-    void ForAllSelectedItems(int id, std::function<void(int)> handler);
-
-    void SetSelectedItemInList(int listBoxID, int itemID, bool ev = true, bool DeselectOthers = true);
-    void SetSelectedItemText(int listBoxID, int itemID, std::string data);
-    void ClearListBox(int ID);
-    int ArrowDownListBox(int ID);
-    int ArrowUpListBox(int ID);
-    bool IsMultiSelected(int ID);    // returns true if list has more than one item selected
-    IListBox* GetListBox(int listBoxID);
-    cListBox* GetCListBox(int listBoxID);
-    void SetListBoxSelectionCallback(int id, std::function<void(int)>);
-    void SetListBoxDoubleClickCallback(int id, std::function<void(int)>);
-    void SetListBoxHotKeys(int id, SDL_Keycode up, SDL_Keycode down);
-    void SetSelectedItemColumnText(int listBoxID, int itemID, std::string data, const std::string& column);
-    void SortColumns(int listBoxID, const std::vector<std::string>& column_name);
-    void SortListItems(int listBoxID, std::string column_name, bool Desc = false);
-    void SetSelectedItemTextColor(int listBoxID, int itemID, const sColor& color);
-
-    cScrollBar* AddScrollBar(int x, int y, int width, int height, int visibleitems);
-
-    // Edit Boxes
-    void AddEditBox(int & ID, int x, int y, int width, int height, int BorderSize, int FontSize = 16);
-    std::string GetEditBoxText(int ID);
-    void SetEditBoxText(int ID, std::string text);
-    cEditBox* GetEditBox(int id);
-    void SetEditBoxCallback(int id, std::function<void(const std::string&)>);
-
-    // Text Items
-    void EditTextItem(std::string text, int ID, bool as_table=false);
-    void AddTextItem(int & ID, int x, int y, int width, int height, std::string text, int size = 16, bool force_scrollbar = false, int red = -1, int green = -1, int blue = -1);
-
-    cTextItem* GetTextItem(int id);
-
-    void AddSlider(int & ID, int x, int y, int width, int min = 0, int max = 100, int increment = 5, int value = 0, bool live_update = true);
-    int SliderRange(int ID, int min, int max, int value, int increment);  // set min and max values; returns slider value
-    int SliderValue(int ID);  // get slider value
-    int SliderValue(int ID, int value);  // set slider value, get result (might be different than requested due to out-of-bounds or whatever)
-    void SliderMarker(int ID, int value); // set value for a visual "marker" to be shown at, to denote a default or target value or similar
-    void SliderMarkerOff(int ID);         // stop showing the marker
-    void SetSliderCallback(int id, std::function<void(int)>);
-    void SetSliderHotKeys(int id, SDL_Keycode increase, SDL_Keycode decrease);
-    cSlider* GetSlider(int ID);
-
-    // Check Boxes
-    void AddCheckbox(int & ID, int x, int y, int width, int height, std::string text, int size = 16, bool leftorright = false);
-    bool IsCheckboxOn(int ID);
-    void SetCheckBox(int ID, bool on);
-    void SetCheckBoxCallback(int id, std::function<void(bool)>);
-    cCheckBox* GetCheckBox(int id);
-
-    cListBox* AddListBox( int x, int y, int width, int height, int BorderSize, bool enableEvents, bool MultiSelect = false, bool ShowHeaders = false, bool HeaderDiv = true, bool HeaderSort = true, int fontsize = 10, int rowheight = 20);
-    int GetListBoxSize(int ID);
-
-    /// Gives the focus to the next list, text field or slider, as screens expect when they open.
-    void Focused();
     bool SetFocusTo(cUIWidget* widget);
     /// Moves the keyboard focus to the next (or previous) visible, enabled widget that can take it, in reading order.
     void TabFocus(bool backwards = false);
@@ -225,12 +144,6 @@ protected:
     cUIWidget* m_KeyboardFocusWidget = nullptr;
 
     std::map<SDL_Keycode, std::function<void()>> m_KeyCallbacks;
-
-    // the windows properties
-    cSurface m_Background;
-    cSurface m_Border;
-    int m_BorderSize;
-
 
     // For interacting with the window manager
     cWindowManager& window_manager() const;

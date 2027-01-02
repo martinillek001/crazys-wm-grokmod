@@ -122,11 +122,7 @@ namespace {
     /// Up to four traits that everybody in her street knows of.
     std::string known_traits(const sGirl& girl) {
         std::vector<std::string> names;
-        for (const auto& info : girl.get_trait_info()) {
-            if (info.active && std::find(names.begin(), names.end(), info.trait->display_name()) == names.end()) {
-                names.push_back(info.trait->display_name());
-            }
-        }
+        for (const auto& info : girl.get_shown_traits()) names.push_back(info.trait->display_name());
         std::sort(names.begin(), names.end());
         if (names.size() > 4) names.resize(4);
         return list(names);

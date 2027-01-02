@@ -21,16 +21,16 @@
 #define WM_CGAMEWINDOW_H
 
 #include <cstdint>
-#include "interface/cInterfaceWindowXML.h"
+#include "interface/cInterfaceWindow.h"
 #include "images/sImageSpec.h"
 
 class cBuilding;
 class sGirl;
 struct sAntiPregStock;
 
-class cGameWindow : public cInterfaceWindowXML {
+class cGameWindow : public cInterfaceWindow {
 public:
-    using cInterfaceWindowXML::cInterfaceWindowXML;
+    using cInterfaceWindow::cInterfaceWindow;
 
     /// This function should be overwriden by screens that expect scripts to change an image.
     /// This is not a perfect solution, but will do for now.
