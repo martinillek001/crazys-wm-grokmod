@@ -255,9 +255,11 @@ namespace prison {
     int fine(const sGirl& girl);
     /// Whether she is a free woman from the town.
     bool can_be_offered(const sGirl& girl);
-    std::string why_not_offer(const sGirl& girl, const cBuilding& destination);
+    std::string why_not_offer(const sGirl& girl, const cBuilding* destination);
+    /// Wherever a `destination` is asked for, it is the building she goes to; if it is full, she gets a room elsewhere or
+    /// waits in the dungeon. nullptr is the dungeon, which a free woman does not agree to.
     /// Makes the offer. If she agrees, the player pays her fine and she moves in. Returns whether she did.
-    bool make_offer(sGirl& girl, cBuilding& destination);
+    bool make_offer(sGirl& girl, cBuilding* destination);
 
     /// Somebody who owns a slave and lost her: "a merchant", "a noble house", ...
     std::string random_owner();
@@ -348,7 +350,7 @@ namespace prison {
     int rig_price(sGirl& girl);
     std::string why_not_rig(sGirl& girl);
     /// Returns whether she is the player's slave now.
-    bool rig_trial(sGirl& girl, cBuilding& destination);
+    bool rig_trial(sGirl& girl, cBuilding* destination);
 
     // --- a slave ---
     constexpr int BUY_PERCENT = 80;         ///< of the price at the market
@@ -356,7 +358,7 @@ namespace prison {
     bool for_sale(const sGirl& girl);
     int price(sGirl& girl);
     std::string why_not_buy(sGirl& girl);
-    bool buy_slave(sGirl& girl, cBuilding& destination);
+    bool buy_slave(sGirl& girl, cBuilding* destination);
 
     // --- the auction ---
     /// A new lot for the auction, with the rivals who bid. Returns nullptr if no girl could be made.
@@ -364,13 +366,13 @@ namespace prison {
     bool on_auction(const sGirl& girl);
     std::string why_not_bid(const sGirl& girl);
     /// The player makes the next bid. A rival answers at once, or she is his. Returns whether she is.
-    bool bid(sGirl& girl, cBuilding& destination);
+    bool bid(sGirl& girl, cBuilding* destination);
 
     // --- the player's own people ---
     int release_cost(const sGirl& girl);
     /// She goes to `destination`, or to the dungeon if it has no free room. Returns false, and changes nothing, if the
     /// player cannot pay.
-    bool buy_release(sGirl& girl, cBuilding& destination);
+    bool buy_release(sGirl& girl, cBuilding* destination);
     /// The brawlers of the town cost RECRUIT_PER_MAN and join the player's gang with the fewest men, as many as it has room
     /// for. A week brings some with a chance of BRAWLERS_CALM, BRAWLERS_NORMAL or BRAWLERS_CRACKDOWN percent.
     constexpr int BRAWLERS_CALM = 10;

@@ -128,9 +128,9 @@ namespace {
         return count > 0 ? sum / count : STAYS_HAPPINESS;
     }
 
-    /// Takes her out of the prison into the building, or into the dungeon if it is full. Returns where she is,
-    /// "to The Golden Rose".
-    std::string move_in(const sGirl& girl, cBuilding* destination) {
+    /// Takes her out of the prison into the building, or into the dungeon if there is none or it is full. Returns where
+    /// she is, "to The Golden Rose". `chosen`: the player picked the place, so the dungeon needs no excuse.
+    std::string move_in(const sGirl& girl, cBuilding* destination, bool chosen = false) {
         auto freed = g_Game->GetPrison().TakeGirl(&girl);
         g_Game->prison().forget(girl);
         if (!freed) return "";
@@ -146,6 +146,7 @@ namespace {
             return "to " + where + ", because " + destination->name() + " is full";
         }
         g_Game->dungeon().AddGirl(std::move(freed), reason);
+        if (!destination && chosen) return "to your dungeon";
         return destination ? "to your dungeon, because " + destination->name() + " is full"
                            : std::string("to your dungeon, because none of your buildings has a free room");
     }
@@ -734,7 +735,7 @@ sChance offer_chance(const sGirl& girl) {
     return willing(girl, record.Home, more);
 }
 
-std::string why_not_offer(const sGirl& girl, const cBuilding& destination) {
+std::string why_not_offer(const sGirl& girl, const cBuilding* destination) {
     if (!can_be_offered(girl)) return "She is not free to choose.";
     const std::string closed = why_no_access();
     if (!closed.empty()) return closed;
@@ -745,12 +746,13 @@ std::string why_not_offer(const sGirl& girl, const cBuilding& destination) {
             return "She has just refused you. Ask her again in " + std::to_string(wait) + (wait == 1 ? " week." : " weeks.");
         }
     }
-    if (destination.free_rooms() <= 0) return "There is no free room in " + destination.name() + ".";
+    if (!destination) return "She would work for you, but not in your dungeon.";
+    if (destination->free_rooms() <= 0) return "There is no free room in " + destination->name() + ".";
     if (!g_Game->gold().afford(fine(girl))) return "You cannot pay her fine of " + std::to_string(fine(girl)) + " gold.";
     return "";
 }
 
-bool make_offer(sGirl& girl, cBuilding& destination) {
+bool make_offer(sGirl& girl, cBuilding* destination) {
     if (!why_not_offer(girl, destination).empty()) return false;
     const std::string name = girl.FullName();
     if (!g_Dice.percent(offer_chance(girl).Percent)) {
@@ -768,7 +770,7 @@ bool make_offer(sGirl& girl, cBuilding& destination) {
         g_Game->rivals().lost_in_prison(*rival, girl, points, "the girls you lured away", false);
     }
     girl.m_PrisonDebt = percent_of(paid, WORK_OFF_PERCENT);
-    const std::string where = move_in(girl, &destination);
+    const std::string where = move_in(girl, destination, true);
     girl.set_default_house_percent();
     g_Game->push_message(name + " agrees. You pay her fine of " + std::to_string(paid) + " gold and she comes " + where +
                          ". She works off " + std::to_string(girl.m_PrisonDebt) + " gold." +
@@ -1054,7 +1056,7 @@ std::string why_not_rig(sGirl& girl) {
     return "";
 }
 
-bool rig_trial(sGirl& girl, cBuilding& destination) {
+bool rig_trial(sGirl& girl, cBuilding* destination) {
     if (!why_not_rig(girl).empty()) return false;
     const std::string name = girl.FullName();
     const int bribe = rig_bribe(girl), cost = rig_price(girl);
@@ -1086,7 +1088,7 @@ bool rig_trial(sGirl& girl, cBuilding& destination) {
     cGirls::SetSlaveStats(girl);
     girl.m_SlaveOrigin = ESlaveOrigin::PENAL;
     girl.m_FromPrison = true;
-    const std::string where = move_in(girl, &destination);
+    const std::string where = move_in(girl, destination, true);
     g_Game->push_message("The judge sentences " + name + " to slavery. The bribe and her price come to " +
                          std::to_string(bribe + cost) + " gold, and she goes " + where + ", with papers." + angry,
                          COLOR_WARNING);
@@ -1117,14 +1119,14 @@ std::string why_not_buy(sGirl& girl) {
     return "";
 }
 
-bool buy_slave(sGirl& girl, cBuilding& destination) {
+bool buy_slave(sGirl& girl, cBuilding* destination) {
     if (!why_not_buy(girl).empty()) return false;
     const int cost = price(girl);
     const std::string name = girl.FullName();
     if (!g_Game->gold().slave_cost(cost)) return false;
     girl.m_FromPrison = true;
     girl.set_default_house_percent();
-    const std::string where = move_in(girl, &destination);
+    const std::string where = move_in(girl, destination, true);
     g_Game->push_message("You buy " + name + " for " + std::to_string(cost) + " gold, with papers. She goes " + where +
                          ".", COLOR_POSITIVE);
     return true;
@@ -1183,7 +1185,7 @@ std::string why_not_bid(const sGirl& girl) {
     return "";
 }
 
-bool bid(sGirl& girl, cBuilding& destination) {
+bool bid(sGirl& girl, cBuilding* destination) {
     if (!why_not_bid(girl).empty()) return false;
     sAuction& auction = g_Game->prison().auction();
     const int offered = auction.next(), answer = offered + auction.Step;
@@ -1206,7 +1208,7 @@ bool bid(sGirl& girl, cBuilding& destination) {
     const std::string name = girl.FullName();
     girl.m_FromPrison = true;
     girl.set_default_house_percent();
-    const std::string where = move_in(girl, &destination);
+    const std::string where = move_in(girl, destination, true);
     g_Game->push_message("Nobody bids more than your " + std::to_string(offered) + " gold: " + name +
                          " is yours, with papers. She goes " + where + ".", COLOR_POSITIVE);
     return true;
@@ -1220,14 +1222,14 @@ int release_cost(const sGirl& girl) {
     return percent_of(per_week * record.WeeksLeft, fine_percent());
 }
 
-bool buy_release(sGirl& girl, cBuilding& destination) {
+bool buy_release(sGirl& girl, cBuilding* destination) {
     if (!g_Game->prison().record(girl).players()) return false;
     const int cost = release_cost(girl);
     if (!g_Game->gold().afford(cost)) return false;
     // paid once, right away; this used to be charged a second time at the end of the week as girl support
     g_Game->gold().item_cost(cost);
     const std::string name = girl.FullName();
-    const std::string where = move_in(girl, &destination);
+    const std::string where = move_in(girl, destination, true);
     g_Game->push_message("You pay " + std::to_string(cost) + " gold and " + name + " comes back " + where + ".",
                          COLOR_POSITIVE);
     return true;

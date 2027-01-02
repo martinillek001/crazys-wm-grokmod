@@ -73,7 +73,7 @@ TEST_CASE("buying a girl out of the town prison is paid once") {
     g_Game->gold().misc_credit(cost + 1000 - g_Game->gold().ival());
     REQUIRE(g_Game->gold().ival() == cost + 1000);
 
-    REQUIRE(prison::buy_release(*inmate, *game.brothel));
+    REQUIRE(prison::buy_release(*inmate, game.brothel));
     CHECK(g_Game->GetPrison().num() == 0);
     CHECK(game.brothel->num_girls() == 1);
     CHECK(g_Game->gold().ival() == 1000);
@@ -89,7 +89,7 @@ TEST_CASE("a prisoner the player cannot afford stays in prison") {
     prison::lock_up(girl, prison::EOffence::THEFT, "");
     g_Game->gold().misc_credit(-g_Game->gold().ival());
 
-    CHECK_FALSE(prison::buy_release(*inmate, *game.brothel));
+    CHECK_FALSE(prison::buy_release(*inmate, game.brothel));
     CHECK(g_Game->GetPrison().num() == 1);
     CHECK(g_Game->gold().ival() == 0);
 }

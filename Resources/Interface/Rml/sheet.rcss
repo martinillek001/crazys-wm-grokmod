@@ -1,0 +1,39 @@
+/* Who she is: her picture (#frame, #picture) and her sheet in #her, for the slave market and the prison. */
+#her { padding: 20dp; }
+#body { display: flex; }
+#frame { flex: 0 0 auto; width: 560dp; box-sizing: border-box; margin-right: 24dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; }
+#picture { position: absolute; top: 5dp; right: 5dp; bottom: 5dp; left: 5dp; } #frame { position: relative; }
+#sheet { display: flex; flex-direction: column; }
+#sheet .title { font-size: 26dp; line-height: 32dp; font-weight: 600; }
+#story { margin: 4dp 0 12dp 0; line-height: 18dp; max-height: 72dp; overflow-y: auto; }
+#pages { align-self: flex-start; }
+#parts { flex: 1 1 0; overflow-y: auto; margin: 12dp -12dp 0 0; padding-right: 12dp; }
+#parts h2 { margin: 2dp 0 8dp 0; } .part { padding-bottom: 12dp; }
+.entries { display: flex; flex-wrap: wrap; margin-right: -24dp; }
+.entry { flex: 0 0 auto; width: 100%; box-sizing: border-box; padding-right: 24dp; }
+.columns2 .entry { width: 50%; } .columns3 .entry { width: 33.3%; }
+.entry .words { display: flex; align-items: center; line-height: 24dp; font-size: 14dp; }
+.entry .label { flex: 1 1 0; color: #B9AFC2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .entry .value { flex: 0 0 auto; margin-left: 8dp; font-weight: 600; }
+.entry .k-text .label, .entry .k-grade .label { color: #F2ECE4; } .entry .k-grade .words { line-height: 28dp; } .entry .k-grade .value { color: #B9AFC2; font-size: 12dp; font-weight: 400; }
+.meter { position: relative; height: 5dp; margin-bottom: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; overflow: hidden; }
+.meter .fill { height: 5dp; border-radius: 3dp; background-color: #B9AFC2; }
+.meter .fill.text-good { background-color: #4CBF82; } .meter .fill.text-warn { background-color: #EE8A3C; } .meter .fill.text-bad { background-color: #EF6B6F; } .meter .fill.brass { background-color: #D9A441; }
+.meter .cap { position: absolute; top: 0; width: 2dp; height: 5dp; background-color: #F2ECE4; }
+.part .words-text { font-size: 14dp; line-height: 20dp; white-space: pre-line; } .part .note { margin-top: 4dp; white-space: pre-line; }
+
+/* a line with a name and a value, and places to choose from */
+.fact { display: flex; line-height: 28dp; } .fact .label { flex: 0 0 auto; margin-right: 10dp; color: #B9AFC2; } .fact strong { flex: 1 1 0; text-align: right; } .brass { color: #E8C27A; }
+.kind { flex: 0 0 auto; width: 20dp; height: 20dp; margin-right: 10dp; image-color: #D9A441; }
+.pick .small, .choice .small { flex: 0 0 auto; margin-left: 10dp; }
+.choice .kind { width: 18dp; height: 18dp; }
+
+@media (max-height: 1000dp) {
+  #her { padding: 16dp; } #frame { width: 420dp; margin-right: 16dp; }
+  #sheet .title { font-size: 21dp; line-height: 26dp; }
+  .entries { margin-right: -16dp; } .entry { padding-right: 16dp; } .entry .words { font-size: 13dp; line-height: 21dp; }
+}
+/* a 4:3 screen has less room: the picture is above the sheet */
+@media (max-aspect-ratio: 3/2) {
+  #her { padding: 12dp; } #body { flex-direction: column; }
+  #frame { width: auto; height: 300dp; margin: 0 0 10dp 0; }
+}

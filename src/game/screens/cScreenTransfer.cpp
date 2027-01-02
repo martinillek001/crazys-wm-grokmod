@@ -44,7 +44,6 @@ namespace {
     /// On the street on both shifts she needs no room, see cBuilding::girls_in_rooms.
     bool has_room(const sGirl& girl) { return girl.m_DayJob != JOB_WHORESTREETS || girl.m_NightJob != JOB_WHORESTREETS; }
 
-    const char* room_tone(int free) { return free <= 0 ? "text-bad" : free <= 2 ? "text-warn" : "text-good"; }
     std::string free_text(int free) { return free > 0 ? std::to_string(free) + " free" : "full"; }
     std::string rooms_text(const cBuilding& building, int used) { return std::to_string(used) + " / " + count(building.num_rooms(), "room", "rooms"); }
 

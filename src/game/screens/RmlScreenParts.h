@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <string>
 #include <vector>
 #include <RmlUi/Core/DataModelHandle.h>
@@ -97,6 +98,16 @@ namespace screen_parts {
             default:                  return "";
         }
     }
+
+    /// "1 250": easier to read than without the gap.
+    inline std::string gold_text(int gold) {
+        std::string text = std::to_string(std::abs(gold));
+        for(int i = int(text.size()) - 3; i > 0; i -= 3) text.insert(i, " ");
+        return (gold < 0 ? "\xE2\x88\x92" : "") + text;
+    }
+
+    /// The colour of a number of free rooms.
+    inline const char* room_tone(int free) { return free <= 0 ? "text-bad" : free <= 2 ? "text-warn" : "text-good"; }
 
     inline std::string icon_file(const std::string& icon) { return "../../Themes/Default/KitIcons/" + icon + "@2x.png"; }
 }

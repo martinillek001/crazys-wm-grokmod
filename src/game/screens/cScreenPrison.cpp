@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -17,145 +17,39 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "buildings/cBuilding.h"
-#include "buildings/cBuildingManager.h"
-#include "buildings/cDungeon.h"
 #include "cScreenPrison.h"
+#include <algorithm>
+#include <utility>
+#include "Factions.h"
+#include "IGame.h"
 #include "Prison.h"
 #include "cGangs.h"
+#include "cGold.h"
+#include "cHud.h"
 #include "cRival.h"
-#include "Factions.h"
-#include "interface/cWindowManager.h"
-#include "IGame.h"
-#include <sstream>
+#include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
+#include "character/cGirlPool.h"
 #include "character/predicates.h"
 #include "character/sGirl.h"
-#include "character/cGirlPool.h"
-#include "widgets/cButton.h"
-#include "cGirlSheet.h"
+#include "interface/cWindowManager.h"
+
+using namespace screen_parts;
 
 namespace {
-    /// the rows of the list from here on are the men of the player's gangs
-    constexpr int GANG_ROWS = 1000;
-    const char* const DOT = " \xC2\xB7 ";
+    enum ETab { ALL, YOURS, OTHERS };
+    constexpr int MEN = 1000;       // the rows from here on are men
 
-    std::string gold_text(int gold) {
-        return std::to_string(gold) + " gold";
-    }
-}
+    std::string gold(int amount) { return gold_text(amount) + " gold"; }
+    std::string percent(int value) { return std::to_string(value) + "%"; }
 
-cScreenPrison::cScreenPrison() : m_Sheet(std::make_unique<cGirlSheetView>())
-{
-    m_Sheet->SetEmptyText("No prisoner selected");
-}
-
-cScreenPrison::~cScreenPrison() = default;
-
-void cScreenPrison::init(bool back)
-{
-    Focused();
-
-    // the sheet takes the place of the detail text; its tabs take the place of "More Details"
-    HideWidget(m_ShowMoreBtn_id, true);
-    selection = -1;
-    update_details();
-
-    ClearListBox(m_PrisonList_id);
-    auto& girls = g_Game->GetPrison();
-    for(int i = 0; i < (int)girls.num(); ++i)
-    {
-        sGirl& girl = *girls.get_girl(i);
-        const prison::sRecord& record = g_Game->prison().record(girl);
-        std::string owner = "\xE2\x80\x93", terms = "Not for sale";
-        bool possible = false;
-        if (record.players()) {
-            owner = girl.is_slave() ? "You" : "Works for you";
-            terms = gold_text(prison::release_cost(girl));
-            possible = g_Game->gold().afford(prison::release_cost(girl));
-        } else if (prison::can_be_offered(girl)) {
-            if (record.rivals()) owner = record.Owner;
-            terms = std::to_string(prison::offer_chance(girl).Percent) + "%" + DOT + gold_text(prison::fine(girl));
-            possible = prison::why_not_offer(girl, active_building()).empty();
-        } else if (prison::on_auction(girl)) {
-            owner = "At auction";
-            terms = "Bid " + gold_text(g_Game->prison().auction().next());
-            possible = prison::why_not_bid(girl).empty();
-        } else if (prison::for_sale(girl)) {
-            owner = "Nobody";
-            terms = gold_text(prison::price(girl));
-            possible = prison::why_not_buy(girl).empty();
-        } else {
-            owner = record.Owner;
-        }
-        if (prison::is_hired(girl)) owner = "Works for you";
-        AddToListBox(m_PrisonList_id, i, std::vector<FormattedCellData>{
-                mk_text(girl.FullName()), mk_text(prison::data(record.Offence).Name),
-                mk_text(girl.is_slave() ? "Slave" : "Free"), mk_text(owner), mk_num(record.WeeksLeft), mk_text(terms)},
-                possible ? COLOR_NEUTRAL : COLOR_NEUTRAL2);
-    }
-    const auto& gangs = g_Game->prison().gang_men();
-    for (int i = 0; i < (int)gangs.size(); ++i) {
-        const bool theirs = !gangs[i].Rival.empty(), town = gangs[i].Town;
-        AddToListBox(m_PrisonList_id, GANG_ROWS + i, std::vector<FormattedCellData>{
-                mk_text(gangs[i].Gang + " (" + std::to_string(gangs[i].Men) + (gangs[i].Men == 1 ? " man)" : " men)")),
-                mk_text(theirs || town ? "Fighting in town" : "Caught in a raid"), mk_text(town ? "Men" : "Gang"),
-                mk_text(theirs ? gangs[i].Rival : town ? "Nobody" : "You"), mk_num(gangs[i].WeeksLeft),
-                mk_text(theirs ? "Not for sale" : gold_text(town ? prison::recruit_cost(gangs[i]) : prison::bail(gangs[i])))},
-                (town ? prison::why_not_recruit(gangs[i]) : prison::why_not_bail(gangs[i])).empty() ? COLOR_NEUTRAL : COLOR_NEUTRAL2);
-    }
-    if (girls.num() > 0) SetSelectedItemInList(m_PrisonList_id, 0, true);
-    else if (!gangs.empty()) SetSelectedItemInList(m_PrisonList_id, GANG_ROWS, true);
-}
-
-void cScreenPrison::setup_callbacks()
-{
-    SetButtonCallback(m_ShowMoreBtn_id, [this]() { more_button(); });
-    SetButtonCallback(m_ReleaseBtn_id, [this]() {
-        // at an auction she stays selected for the next bid
-        const int row = selection;
-        const sGirl* girl = get_selected_girl();
-        const bool auction = girl && prison::on_auction(*girl);
-        act();
-        init(false);
-        if (auction && g_Game->prison().auction().Girl) SetSelectedItemInList(m_PrisonList_id, row, true);
-    });
-    SetButtonCallback(m_RigBtn_id, [this]() { own_selected() ? break_out() : rig_trial(); });
-    SetButtonCallback(m_AskBtn_id, [this]() { ask(); });
-    SetButtonCallback(m_HireBtn_id, [this]() { hire(); });
-    SetButtonCallback(m_SendBackBtn_id, [this]() { send_back(); });
-
-    SetListBoxSelectionCallback(m_PrisonList_id, [this](int sel) { selection_change(sel); });
-    SetListBoxHotKeys(m_PrisonList_id, SDLK_A,  SDLK_D);
-}
-
-void cScreenPrison::selection_change(int selection)
-{
-    this->selection = selection;
-    update_details();
-}
-
-void cScreenPrison::set_action(const std::string& label, const std::string& icon, const std::string& title,
-                               const std::string& tooltip, const std::string& why_not)
-{
-    set_button(m_ReleaseBtn_id, label, icon, title, tooltip, why_not);
-}
-
-void cScreenPrison::set_button(int button_id, const std::string& label, const std::string& icon, const std::string& title,
-                               const std::string& tooltip, const std::string& why_not)
-{
-    if (cButton* button = GetButton(button_id)) button->SetLabel(label, icon, button->GetStyle());
-    DisableWidget(button_id, !why_not.empty());
-    SetWidgetTooltip(button_id, title, why_not.empty() ? tooltip : tooltip.empty() ? why_not : why_not + "\n" + tooltip);
-}
-
-namespace {
     /// What a rigged trial costs and does, for the tooltip and the question.
     std::string rig_text(sGirl& girl)
     {
         const cRival* rival = prison::rival_of(girl);
         const int chance = prison::rig_chance();
-        return "A bribe of " + gold_text(prison::rig_bribe(girl)) + " and a " + std::to_string(chance) +
-               "% chance, by your standing with the city hall. If it works, you pay " + gold_text(prison::rig_price(girl)) +
+        return "A bribe of " + gold(prison::rig_bribe(girl)) + " and a " + std::to_string(chance) +
+               "% chance, by your standing with the city hall. If it works, you pay " + gold(prison::rig_price(girl)) +
                " more and she is your slave, with papers. If not, she goes free, your suspicion rises by " +
                std::to_string(prison::RIG_SUSPICION) + " and the city hall's standing falls by " +
                std::to_string(-prison::RIG_CITY_HALL) + ". Either way the church's falls by " +
@@ -177,277 +71,483 @@ namespace {
                std::to_string(prison::ALERT_WEEKS) + " weeks.";
     }
 
-    std::string auction_text(const cBuilding& destination)
+    std::string auction_text()
     {
         const auto& auction = g_Game->prison().auction();
-        std::string text = auction.Leader.empty() ? "Nobody has bid yet." : auction.Leader + " has bid " + gold_text(auction.Bid) + ".";
+        std::string text = auction.Leader.empty() ? "Nobody has bid yet." : auction.Leader + " has bid " + gold(auction.Bid) + ".";
         std::string names;
-        for (const auto& bidder : auction.Bidders) names += (names.empty() ? "" : ", ") + bidder.Rival;
+        for(const auto& bidder : auction.Bidders) names += (names.empty() ? "" : ", ") + bidder.Rival;
         text += names.empty() ? " No rival has come." : " In the hall: " + names + ".";
-        return text + " If nobody answers your bid, she goes to " + destination.name() + ", or to your house if it is full. "
-               "Without you the rivals settle it at the end of the week.";
+        return text + " She is yours if nobody answers your bid. Without you the rivals settle it at the end of the week.";
     }
 }
 
-void cScreenPrison::update_other_actions(sGirl* girl)
+cScreenPrison::cScreenPrison() : cRmlScreen("Prison", "prison.rml") {}
+
+void cScreenPrison::bind(Rml::DataModelConstructor& model)
 {
-    const std::string none = "Select a prisoner.";
-    if (own_selected()) {
-        const int chance = prison::break_out_chance();
-        set_button(m_RigBtn_id, girl ? "Break her out" : "Break them out", "unlock", "Break out of the prison",
-                   break_out_text(), girl ? prison::why_not_break_out(*girl) : prison::why_not_break_out(*get_selected_men()));
-        if (chance > 0) {
-            if (cButton* button = GetButton(m_RigBtn_id)) {
-                button->SetLabel(button->GetLabel() + DOT + std::to_string(chance) + "%", "unlock", button->GetStyle());
-            }
-        }
-    } else if (girl && prison::can_be_offered(*girl)) {
-        set_button(m_RigBtn_id, "Rig her trial" + std::string(DOT) + std::to_string(prison::rig_chance()) + "%", "chain",
-                   "Have her sentenced to slavery", rig_text(*girl), prison::why_not_rig(*girl));
-    } else {
-        set_button(m_RigBtn_id, "Rig her trial", "chain", "Have her sentenced to slavery", "",
-                   girl ? prison::why_not_rig(*girl) : none);
+    register_parts(model);
+    register_sheet(model);
+    if(auto row = model.RegisterStruct<sRow>()) {
+        row.RegisterMember("id", &sRow::id);
+        row.RegisterMember("name", &sRow::name);
+        row.RegisterMember("letters", &sRow::letters);
+        row.RegisterMember("offence", &sRow::offence);
+        row.RegisterMember("weeks", &sRow::weeks);
+        row.RegisterMember("price", &sRow::price);
+        row.RegisterMember("chance", &sRow::chance);
+        row.RegisterMember("face", &sRow::face);
+        row.RegisterMember("chips", &sRow::chips);
+        row.RegisterMember("men", &sRow::men);
+        row.RegisterMember("possible", &sRow::possible);
+        row.RegisterMember("chosen", &sRow::chosen);
     }
-    set_button(m_AskBtn_id, "Ask what she knows" + std::string(DOT) + gold_text(prison::ASK_COST), "info",
-               "Ask what she knows", !girl ? "" : prison::rival_of(*girl) ? "She tells you how her house stands: its gold, "
-               "its earnings and its gangs." : "Your men need a week less to scout the target of the heist.",
-               girl ? prison::why_not_ask(*girl) : none);
-    if (girl && prison::is_hired(*girl)) {
-        const cBuilding* place = g_Game->buildings().building_on(g_Game->prison().record(*girl).WorksAt);
-        set_button(m_HireBtn_id, "Back to her cell", "b-farm", "Back to her cell",
-                   "She works in " + (place ? place->name() : std::string("a building you lost")) + " for " +
-                   gold_text(prison::HIRE_COST) + " a week.", "");
-    } else {
-        const std::string why = girl ? prison::why_not_hire(*girl) : none;
-        std::string text;
-        if (girl && why.empty()) {
-            const cBuilding* place = prison::workplace(&active_building());
-            text = "She works in " + place->name() + " while she sits, and makes goods worth about " +
-                   gold_text(prison::work_worth(*girl, *place)) + " a week. Each week she gets away with a chance of " +
-                   std::to_string(prison::escape_chance(*girl)) + "%: then you pay " + gold_text(prison::ESCAPE_FINE) +
-                   " and the guard's standing falls by " + std::to_string(-prison::ESCAPE_GUARD) + ".";
-        }
-        set_button(m_HireBtn_id, "Hire her" + std::string(DOT) + gold_text(prison::HIRE_COST) + " a week", "b-farm",
-                   "Hire her for the farm or the workshop", text, why);
+    model.RegisterArray<std::vector<sRow>>();
+    if(auto tab = model.RegisterStruct<sTab>()) {
+        tab.RegisterMember("label", &sTab::label);
+        tab.RegisterMember("count", &sTab::count);
     }
-    if (girl && prison::can_be_offered(*girl) && !prison::rival_of(*girl)) {
-        set_button(m_SendBackBtn_id, "Church shelter" + std::string(DOT) + gold_text(prison::fine(*girl)), "user-check",
-                   "Get her into the church's shelter", "You pay her fine and the church takes her in. You do not get her, "
-                   "but the church's standing rises by " + std::to_string(prison::SHELTER_CHURCH) +
-                   " and people think better of you.", prison::why_not_church(*girl));
-    } else if (const cRival* rival = girl ? prison::rival_of(*girl) : nullptr) {
-        set_button(m_SendBackBtn_id, "Send her back" + std::string(DOT) + gold_text(prison::send_back_cost()), "transfer",
-                   "Send her back to " + rival->m_Name, "You pay the guard, and the attitude of " + rival->m_Name +
-                   " to you rises by " + std::to_string(prison::SEND_BACK_THANKS) + ".", prison::why_not_send_back(*girl));
-    } else {
-        set_button(m_SendBackBtn_id, "Send her back", "transfer", "Send her back to a rival", "",
-                   girl ? prison::why_not_send_back(*girl) : none);
+    model.RegisterArray<std::vector<sTab>>();
+    if(auto deed = model.RegisterStruct<sDeed>()) {
+        deed.RegisterMember("kind", &sDeed::kind);
+        deed.RegisterMember("label", &sDeed::label);
+        deed.RegisterMember("price", &sDeed::price);
+        deed.RegisterMember("icon", &sDeed::icon);
+        deed.RegisterMember("style", &sDeed::style);
+        deed.RegisterMember("text", &sDeed::text);
+        deed.RegisterMember("tip", &sDeed::tip);
+        deed.RegisterMember("why", &sDeed::why);
     }
+    model.RegisterArray<std::vector<sDeed>>();
+
+    auto& v = m_View;
+    for(auto [name, value] : {std::pair{"about", &v.about}, {"sort", &v.sort}, {"nobody", &v.nobody}, {"name", &v.name}, {"story", &v.story},
+                              {"men_text", &v.men_text}, {"nothing", &v.nothing}, {"target", &v.target}, {"target_icon", &v.target_icon},
+                              {"target_free", &v.target_free}, {"target_tone", &v.target_tone}, {"arrives", &v.arrives}}) {
+        model.Bind(name, value);
+    }
+    for(auto [name, value] : {std::pair{"tab", &v.tab}, {"page", &v.page}}) model.Bind(name, value);
+    for(auto [name, value] : {std::pair{"down", &v.down}, {"has_girl", &v.has_girl}, {"has_men", &v.has_men}, {"moves", &v.moves}, {"open", &v.open}}) {
+        model.Bind(name, value);
+    }
+    model.Bind("tabs", &v.tabs);
+    model.Bind("rows", &v.rows);
+    model.Bind("pages", &v.pages);
+    model.Bind("sections", &v.sections);
+    model.Bind("facts", &v.facts);
+    model.Bind("deeds", &v.deeds);
+    model.Bind("places", &v.places);
 }
 
-void cScreenPrison::break_out()
+void cScreenPrison::setup()
 {
-    const sGirl* girl = get_selected_girl();
-    const auto* men = get_selected_men();
-    if (!(girl ? prison::why_not_break_out(*girl) : men ? prison::why_not_break_out(*men) : "nobody").empty()) return;
-    const std::uint64_t id = girl ? girl->GetID() : 0;
-    const int index = selection - GANG_ROWS;
-    input_choice("Break " + (girl ? girl->FullName() : "the men of " + men->Gang) + " out of prison? " + break_out_text(),
-                 {"Send the gang", "Cancel"}, [this, id, index](int choice) {
-        if (choice != 0) return;
-        if (id == 0) prison::break_out_men(index);
-        else if (sGirl* chosen = g_Game->GetPrison().find_by_id(id)) prison::break_out(*chosen);
-        init(false);
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("back", [this](action) { go_back(); });
+    page().OnAction("tab", [this](action a) { m_View.tab = a.number(); refresh(); });
+    page().OnAction("sort_by", [this](action a) {
+        m_View.down = m_View.sort == a.text() && !m_View.down;
+        m_View.sort = a.text();
+        refresh();
     });
+    page().OnAction("choose", [this](action a) { choose(a.number()); });
+    page().OnAction("page", [this](action a) { show_page(a.number()); });
+    page().OnAction("places", [this](action) { m_View.open = !m_View.open; page().Refresh(); });
+    page().OnAction("place", [this](action a) {
+        // the dungeon is the last one
+        const auto& all = g_Game->buildings().buildings();
+        if(a.number() < 0 || a.number() > int(all.size())) return;
+        m_Target = a.number() < int(all.size()) ? all[a.number()].get() : nullptr;
+        m_Picked = true;
+        m_View.open = false;
+        refresh();
+    });
+    page().OnAction("act", [this](action a) { act(a.text()); });
+
+    on_key(SDLK_ESCAPE, [this]() {
+        if(!m_View.open) { go_back(); return; }
+        m_View.open = false;
+        page().Refresh();
+    });
+    for(auto key : {SDLK_UP, SDLK_A}) on_key(key, [this]() { step(-1); });
+    for(auto key : {SDLK_DOWN, SDLK_D}) on_key(key, [this]() { step(1); });
+    on_key(SDLK_S, [this]() { show_page(window_manager().IsShiftHeld() ? int(SHEET_JOBS) : m_View.page + 1); });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the screen shows
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenPrison::init(bool back)
+{
+    page().Blur();
+    m_View.open = false;
+    if(!back) {
+        m_View.tab = ALL;
+        m_Chosen = 0;
+        m_Men = -1;
+        m_Place = 0;
+        m_Picked = false;
+    }
+    refresh();
+}
+
+void cScreenPrison::refresh()
+{
+    find_target();
+    fill_rows();
+    fill_sheet();
+    fill_deeds();
+    fill_places();
+    page().Refresh();
+    if(m_Girl) {
+        place_picture();
+        UpdateImage(EImageBaseType::PROFILE);
+    } else {
+        HideWidget(m_MainImageId, true);
+    }
+}
+
+void cScreenPrison::find_target()
+{
+    const auto& all = g_Game->buildings().buildings();
+    const auto usable = [&](const cBuilding* building) {
+        return std::any_of(all.begin(), all.end(), [&](const auto& one) { return one.get() == building && one->free_rooms() > 0; });
+    };
+    if(m_Picked && (!m_Target || usable(m_Target))) return;
+    m_Picked = false;
+    m_Target = window_manager().GetActiveBuilding();
+    if(usable(m_Target)) return;
+    m_Target = nullptr;
+    for(const auto& building : all) {
+        if(building->free_rooms() > (m_Target ? m_Target->free_rooms() : 0)) m_Target = building.get();
+    }
+}
+
+void cScreenPrison::fill_rows()
+{
+    auto& v = m_View;
+    auto& girls = g_Game->GetPrison();
+    m_Rows.clear();
+    for(int i = 0; i < int(girls.num()); ++i) {
+        sGirl& girl = *girls.get_girl(i);
+        const prison::sRecord& record = g_Game->prison().record(girl);
+        sRow row;
+        row.id = i;
+        row.name = girl.FullName();
+        row.letters = initials(row.name);
+        row.face = int(girl.GetID() % NUM_FACES);
+        row.offence = prison::data(record.Offence).Name;
+        row.weeks_left = record.WeeksLeft;
+        row.yours = record.players();
+        if(row.yours) {
+            row.chips.push_back({"Yours", "worn", ""});
+            row.cost = prison::release_cost(girl);
+            row.possible = g_Game->gold().afford(row.cost);
+        } else if(prison::can_be_offered(girl)) {
+            row.cost = prison::fine(girl);
+            row.chance = percent(prison::offer_chance(girl).Percent);
+            row.possible = prison::why_not_offer(girl, m_Target).empty();
+        } else if(prison::on_auction(girl)) {
+            row.chips.push_back({"Auction", "warn", ""});
+            row.cost = g_Game->prison().auction().next();
+            row.possible = prison::why_not_bid(girl).empty();
+        } else if(prison::for_sale(girl)) {
+            row.cost = prison::price(girl);
+            row.possible = prison::why_not_buy(girl).empty();
+        }
+        row.chips.push_back(girl.is_slave() ? sChip{"Slave", "slave", ""} : sChip{"Free", "", ""});
+        if(record.rivals()) row.chips.push_back({"Rival", "bad", "She belongs to " + record.Owner + "."});
+        if(prison::is_hired(girl)) row.chips.push_back({"At work", "info", "She works for you."});
+        m_Rows.push_back(std::move(row));
+    }
+    const auto& gangs = g_Game->prison().gang_men();
+    for(int i = 0; i < int(gangs.size()); ++i) {
+        const auto& gang = gangs[i];
+        sRow row;
+        row.id = MEN + i;
+        row.men = true;
+        row.name = gang.Gang;
+        row.offence = count(gang.Men, "man, ", "men, ") + (gang.players() ? "caught in a raid" : "fighting in town");
+        row.weeks_left = gang.WeeksLeft;
+        row.yours = gang.players();
+        if(row.yours) row.chips.push_back({"Yours", "worn", ""});
+        if(!gang.Rival.empty()) row.chips.push_back({"Rival", "bad", "They belong to " + gang.Rival + "."});
+        else row.cost = gang.Town ? prison::recruit_cost(gang) : prison::bail(gang);
+        row.possible = (gang.Town ? prison::why_not_recruit(gang) : prison::why_not_bail(gang)).empty();
+        m_Rows.push_back(std::move(row));
+    }
+    const int yours = int(std::count_if(m_Rows.begin(), m_Rows.end(), [](const sRow& row) { return row.yours; }));
+    for(auto& row : m_Rows) {
+        row.weeks = std::to_string(row.weeks_left);
+        row.price = row.cost > 0 ? gold_text(row.cost) : "\xE2\x80\x93";
+    }
+
+    v.about = m_Rows.empty() ? "The cells are empty" : girls.num() == 0 ? "No girls sit here" : count(int(girls.num()), "girl sits here", "girls sit here");
+    v.tabs = {{"All", int(m_Rows.size())}, {"Yours", yours}, {"Others", int(m_Rows.size()) - yours}};
+    v.nobody = m_Rows.empty() ? "Nobody is in prison now." : v.tab == YOURS ? "None of your people is in prison." : "All who sit here are yours.";
+    v.rows.clear();
+    for(const auto& row : m_Rows) if(v.tab == ALL || row.yours == (v.tab == YOURS)) v.rows.push_back(row);
+    auto sort_by = [&](auto value) {
+        std::stable_sort(v.rows.begin(), v.rows.end(), [&](const sRow& a, const sRow& b) { return v.down ? value(b) < value(a) : value(a) < value(b); });
+    };
+    if(v.sort == "name") sort_by([](const sRow& row) { return lower(row.name); });
+    else if(v.sort == "weeks") sort_by([](const sRow& row) { return row.weeks_left; });
+    else if(v.sort == "price") sort_by([](const sRow& row) { return row.cost; });
+
+    // if the chosen one is not there any more, the next one is chosen
+    const auto is_chosen = [this](const sRow& row) {
+        return row.men ? row.id - MEN == m_Men : m_Chosen != 0 && g_Game->GetPrison().get_girl(row.id)->GetID() == m_Chosen;
+    };
+    auto found = std::find_if(v.rows.begin(), v.rows.end(), is_chosen);
+    if(found == v.rows.end() && !v.rows.empty()) found = v.rows.begin() + std::clamp(m_Place, 0, int(v.rows.size()) - 1);
+    m_Chosen = 0;
+    m_Men = -1;
+    if(found == v.rows.end()) return;
+    found->chosen = true;
+    m_Place = int(found - v.rows.begin());
+    if(found->men) m_Men = found->id - MEN;
+    else m_Chosen = girls.get_girl(found->id)->GetID();
+}
+
+const prison::sGangMen* cScreenPrison::men() const
+{
+    const auto& all = g_Game->prison().gang_men();
+    return m_Men < 0 || m_Men >= int(all.size()) ? nullptr : &all[m_Men];
+}
+
+void cScreenPrison::fill_sheet()
+{
+    auto& v = m_View;
+    sGirl* girl = m_Chosen ? g_Game->GetPrison().find_by_id(m_Chosen) : nullptr;
+    m_Girl = girl ? girl->shared_from_this() : nullptr;
+    v.has_girl = girl != nullptr;
+    v.has_men = men() != nullptr;
+    v.name = v.story = v.men_text = "";
+    v.pages.clear();
+    v.sections.clear();
+    if(const auto* gang = men()) {
+        v.name = gang->Gang;
+        v.men_text = gang->Town ? "Brawlers of the town. Nobody waits for them." : gang->players() ? "Men of your gang." : "A gang of " + gang->Rival + ".";
+    }
+    if(!girl) return;
+
+    v.name = girl->FullName();
+    v.story = girl->m_Desc;
+    const auto sheet = build_girl_sheet(*girl, true);
+    for(const auto& page : sheet.pages) v.pages.push_back({page.name, 0});
+    v.sections = sheet_sections(sheet.pages[v.page]);
+}
+
+void cScreenPrison::fill_deeds()
+{
+    auto& v = m_View;
+    v.facts.clear();
+    v.deeds.clear();
+    v.nothing = "";
+    v.moves = false;
+    const auto weeks = [](int number) { return count(number, "week", "weeks"); };
+    if(m_Girl) {
+        const auto& record = g_Game->prison().record(*m_Girl);
+        v.facts = {{"Sits for", prison::data(record.Offence).Name, ""}, {"Time left", weeks(record.WeeksLeft), ""}};
+        v.facts.push_back({"Belongs to", record.players() ? "you" : !record.Owner.empty() ? record.Owner : m_Girl->is_slave() ? "nobody" : "herself",
+                           record.players() ? "brass" : ""});
+        girl_deeds(*m_Girl);
+    } else if(const auto* gang = men()) {
+        v.facts = {{"Men", std::to_string(gang->Men), ""}, {"Time left", weeks(gang->WeeksLeft), ""},
+                   {"Belong to", gang->players() ? "you" : gang->Town ? "nobody" : gang->Rival, gang->players() ? "brass" : ""}};
+        men_deeds(*gang);
+    }
+    // in one attribute with the style: a class of its own would be lost when the style changes
+    for(auto& deed : v.deeds) if(!deed.why.empty()) deed.style += " disabled";
+    v.facts.push_back({"Your gold", gold_text(g_Game->gold().ival()), ""});
+}
+
+void cScreenPrison::men_deeds(const prison::sGangMen& men)
+{
+    auto& deeds = m_View.deeds;
+    if(men.Town) {
+        const int room = prison::recruits(men);
+        deeds.push_back({"recruit", "Recruit " + count(room > 0 ? room : men.Men, "man", "men"), gold(prison::recruit_cost(men)), "gangs", "primary",
+                         "They join your gang with the fewest men.", "", prison::why_not_recruit(men)});
+    } else if(men.players()) {
+        deeds.push_back({"bail", "Pay their bail", gold(prison::bail(men)), "unlock", "primary", "They go back to their gang at once.", "",
+                         prison::why_not_bail(men)});
+        deeds.push_back({"break_out", "Break them out", prison::break_out_gang() ? percent(prison::break_out_chance()) : "", "gangs", "danger",
+                         "Your best gang tries it at night.", break_out_text(), prison::why_not_break_out(men)});
+    } else {
+        m_View.nothing = prison::why_not_bail(men);
+    }
+}
+
+void cScreenPrison::girl_deeds(sGirl& girl)
+{
+    auto& v = m_View;
+    auto& deeds = v.deeds;
+    const auto& record = g_Game->prison().record(girl);
+    const cRival* rival = prison::rival_of(girl);
+    if(record.players()) {
+        const int cost = prison::release_cost(girl);
+        v.moves = true;
+        deeds.push_back({"release", "Pay her release", gold(cost), "unlock", "primary", "Otherwise she comes back when her time is over.", "",
+                         g_Game->gold().afford(cost) ? "" : "You cannot pay " + gold(cost) + "."});
+        deeds.push_back({"break_out", "Break her out", prison::break_out_gang() ? percent(prison::break_out_chance()) : "", "gangs", "danger",
+                         "Your best gang tries it at night. She goes home then.", break_out_text(), prison::why_not_break_out(girl)});
+        return;
+    }
+    if(prison::can_be_offered(girl)) {
+        const auto chance = prison::offer_chance(girl);
+        const int fine = prison::fine(girl);
+        v.moves = true;
+        v.facts.push_back({"She would agree", percent(chance.Percent), chance.Percent >= 50 ? "text-good" : chance.Percent >= 25 ? "text-warn" : "text-bad"});
+        deeds.push_back({"offer", "Make an offer", gold(fine), "talk", "primary",
+                         "You pay her fine and she works off " + gold((fine * prison::WORK_OFF_PERCENT + 50) / 100) +
+                         " for you. If she refuses, you pay nothing." + (rival ? " If she agrees, " + rival->m_Name + " will want revenge." : ""),
+                         chance.text(), prison::why_not_offer(girl, m_Target)});
+    } else if(prison::on_auction(girl)) {
+        v.moves = true;
+        deeds.push_back({"bid", "Bid", gold(g_Game->prison().auction().next()), "buy", "primary", auction_text(), "", prison::why_not_bid(girl)});
+    } else if(prison::for_sale(girl)) {
+        v.moves = true;
+        deeds.push_back({"buy", "Buy her", gold(prison::price(girl)), "buy", "primary",
+                         "She has papers, but a slave from the prison sells for three quarters of her price.", "", prison::why_not_buy(girl)});
+    } else if(!rival) {
+        v.nothing = prison::why_not_buy(girl);
+    }
+
+    if(rival) {
+        deeds.push_back({"send_back", "Send her back", gold(prison::send_back_cost()), "transfer", girl.is_slave() ? "primary" : "secondary",
+                         "You pay the guard, and " + rival->m_Name + " thinks better of you.",
+                         "Its attitude to you rises by " + std::to_string(prison::SEND_BACK_THANKS) + ".", prison::why_not_send_back(girl)});
+    }
+    if(prison::knows_something(girl)) {
+        deeds.push_back({"ask", "Ask what she knows", gold(prison::ASK_COST), "info", "secondary",
+                         rival ? "She tells you how her house stands: its gold, its earnings and its gangs."
+                               : "Your men need a week less to scout the target of the heist.", "", prison::why_not_ask(girl)});
+    }
+    if(prison::is_hired(girl)) {
+        const cBuilding* place = g_Game->buildings().building_on(record.WorksAt);
+        deeds.push_back({"end_hire", "Back to her cell", "", "lock", "secondary",
+                         "She works in " + (place ? place->name() : std::string("a building you lost")) + " for " + gold(prison::HIRE_COST) + " a week.", "", ""});
+    } else if(record.Owner.empty() && !prison::on_auction(girl)) {
+        sDeed hire{"hire", "Hire her", gold(prison::HIRE_COST) + " a week", "b-farm", "secondary", "She works for you while she sits.", "", prison::why_not_hire(girl)};
+        if(const cBuilding* place = prison::workplace(m_Target); place && hire.why.empty()) {
+            hire.text = "She works in " + place->name() + " while she sits, and makes goods worth about " + gold(prison::work_worth(girl, *place)) + " a week.";
+            hire.tip = "Each week she gets away with a chance of " + percent(prison::escape_chance(girl)) + ": then you pay " + gold(prison::ESCAPE_FINE) +
+                       " and the guard's standing falls by " + std::to_string(-prison::ESCAPE_GUARD) + ".";
+        }
+        deeds.push_back(std::move(hire));
+    }
+    if(prison::can_be_offered(girl)) {
+        if(!rival) {
+            deeds.push_back({"church", "Church shelter", gold(prison::fine(girl)), "b-temple", "secondary",
+                             "You pay her fine and the church takes her in. You do not get her, but people think better of you.",
+                             "The church's standing rises by " + std::to_string(prison::SHELTER_CHURCH) + ".", prison::why_not_church(girl)});
+        }
+        deeds.push_back({"rig", "Rig her trial", percent(prison::rig_chance()), "chain", "danger",
+                         "A bribed judge makes her your slave, for " + gold(prison::rig_bribe(girl) + prison::rig_price(girl)) + " in all.",
+                         rig_text(girl), prison::why_not_rig(girl)});
+    }
+}
+
+void cScreenPrison::fill_places()
+{
+    auto& v = m_View;
+    // a free woman agrees to a building only
+    const bool offer = m_Girl && prison::can_be_offered(*m_Girl);
+    v.places.clear();
+    for(const auto& building : g_Game->buildings().buildings()) {
+        const int free = building->free_rooms();
+        v.places.push_back({building->name(), icon_file(hud_building_icon(building->type())), free > 0 ? std::to_string(free) + " free" : "full",
+                            room_tone(free), building.get() == m_Target, free <= 0});
+    }
+    v.places.push_back({"Dungeon", icon_file("dungeon"), offer ? "she refuses" : "no limit", "muted", m_Target == nullptr, offer});
+    for(const auto& place : v.places) {
+        if(!place.on) continue;
+        v.target = place.name;
+        v.target_icon = place.icon;
+        v.target_free = place.free;
+        v.target_tone = place.tone;
+    }
+    v.arrives = !m_Target && !offer ? "She arrives as a prisoner. You can release her to a building later." : "";
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Who is chosen, and what you do
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenPrison::choose(int id)
+{
+    if(id >= MEN) {
+        m_Men = id - MEN;
+        m_Chosen = 0;
+    } else if(const sGirl* girl = g_Game->GetPrison().get_girl(id)) {
+        m_Men = -1;
+        m_Chosen = girl->GetID();
+    }
+    refresh();
+}
+
+void cScreenPrison::step(int direction)
+{
+    const auto& rows = m_View.rows;
+    if(rows.empty()) return;
+    const int id = rows[std::clamp(m_Place + direction, 0, int(rows.size()) - 1)].id;
+    choose(id);
+    page().ScrollTo("#row-" + std::to_string(id));
+}
+
+void cScreenPrison::show_page(int number)
+{
+    m_View.page = number % 3;
+    refresh();
+    page().ScrollTo("#part-0");
+}
+
+bool cScreenPrison::act(const std::string& kind)
+{
+    const auto& deeds = m_View.deeds;
+    const auto deed = std::find_if(deeds.begin(), deeds.end(), [&](const sDeed& one) { return one.kind == kind; });
+    if(deed == deeds.end() || !deed->why.empty()) return false;
+    // these two ask first
+    if(kind == "rig") { rig_trial(); return true; }
+    if(kind == "break_out") { break_out(); return true; }
+
+    if(kind == "recruit") prison::recruit(m_Men);
+    else if(kind == "bail") prison::buy_bail(m_Men);
+    else if(kind == "release") prison::buy_release(*m_Girl, m_Target);
+    else if(kind == "offer") prison::make_offer(*m_Girl, m_Target);
+    else if(kind == "bid") prison::bid(*m_Girl, m_Target);
+    else if(kind == "buy") prison::buy_slave(*m_Girl, m_Target);
+    else if(kind == "send_back") prison::send_back(*m_Girl);
+    else if(kind == "ask") prison::ask(*m_Girl);
+    else if(kind == "hire") prison::hire(*m_Girl, m_Target);
+    else if(kind == "end_hire") prison::end_hire(*m_Girl);
+    else if(kind == "church") prison::send_to_church(*m_Girl);
+    refresh();
+    return true;
 }
 
 void cScreenPrison::rig_trial()
 {
-    sGirl* girl = get_selected_girl();
-    if (!girl || !prison::why_not_rig(*girl).empty()) return;
-    const std::uint64_t id = girl->GetID();
-    input_choice("Have " + girl->FullName() + " sentenced to slavery? " + rig_text(*girl), {"Bribe the judge", "Cancel"},
-                 [this, id](int choice) {
+    const std::uint64_t id = m_Chosen;
+    input_choice("Have " + m_Girl->FullName() + " sentenced to slavery? " + rig_text(*m_Girl), {"Bribe the judge", "Cancel"}, [this, id](int choice) {
         sGirl* chosen = g_Game->GetPrison().find_by_id(id);
-        if (choice != 0 || !chosen) return;
-        prison::rig_trial(*chosen, active_building());
-        init(false);
+        if(choice != 0 || !chosen) return;
+        prison::rig_trial(*chosen, m_Target);
+        refresh();
     });
 }
 
-void cScreenPrison::send_back()
+void cScreenPrison::break_out()
 {
-    sGirl* girl = get_selected_girl();
-    if (!girl) return;
-    if (prison::rival_of(*girl)) prison::send_back(*girl);
-    else prison::send_to_church(*girl);
-    init(false);
-}
-
-void cScreenPrison::ask()
-{
-    sGirl* girl = get_selected_girl();
-    if (!girl) return;
-    const int row = selection;
-    prison::ask(*girl);
-    init(false);
-    SetSelectedItemInList(m_PrisonList_id, row, true);
-}
-
-void cScreenPrison::hire()
-{
-    sGirl* girl = get_selected_girl();
-    if (!girl) return;
-    const int row = selection;
-    if (prison::is_hired(*girl)) prison::end_hire(*girl);
-    else prison::hire(*girl, &active_building());
-    init(false);
-    SetSelectedItemInList(m_PrisonList_id, row, true);
-}
-
-void cScreenPrison::update_details()
-{
-    m_Sheet->FollowWidget(GetWidget(m_GirlDescription_id));
-    const auto& gangs = g_Game->prison().gang_men();
-    sGirl* girl = get_selected_girl();
-
-    m_Sheet->SetEmptyText("No prisoner selected");
-    if (selection >= GANG_ROWS && selection - GANG_ROWS < (int)gangs.size()) {
-        const auto& men = gangs[selection - GANG_ROWS];
-        m_Sheet->SetEmptyText(men.Town ? "Brawlers of the town" : men.Rival.empty() ? "Men of your gang " + men.Gang : "Men of " + men.Rival);
-        if (men.Town) {
-            const int room = prison::recruits(men), joining = room > 0 ? room : men.Men;
-            set_action("Recruit " + std::to_string(joining) + (joining == 1 ? " man" : " men") + DOT +
-                       gold_text(prison::recruit_cost(men)), "gangs", "Recruit them",
-                       "They join your gang with the fewest men.", prison::why_not_recruit(men));
-        } else if (!men.Rival.empty()) {
-            set_action("Belong to someone", "chain", "Not for sale", "", prison::why_not_bail(men));
-        } else set_action("Pay their bail" + std::string(DOT) + gold_text(prison::bail(men)), "unlock", "Pay their bail",
-                   "They go back to their gang at once.", prison::why_not_bail(men));
-    } else if (!girl) {
-        set_action("Release", "unlock", "", "", "Select a prisoner.");
-    } else if (g_Game->prison().record(*girl).players()) {
-        const int cost = prison::release_cost(*girl);
-        set_action("Pay her release" + std::string(DOT) + gold_text(cost), "unlock", "Pay for her release",
-                   "She goes to " + active_building().name() + ", or to your house if it is full. Otherwise she comes "
-                   "back when her time is over.",
-                   g_Game->gold().afford(cost) ? "" : "You cannot pay " + gold_text(cost) + ".");
-    } else if (prison::can_be_offered(*girl)) {
-        const auto chance = prison::offer_chance(*girl);
-        const int fine = prison::fine(*girl);
-        const cRival* rival = prison::rival_of(*girl);
-        set_action("Make an offer" + std::string(DOT) + std::to_string(chance.Percent) + "%", "talk", "Make her an offer",
-                   "You pay her fine of " + gold_text(fine) + " and she works off " +
-                   gold_text((fine * prison::WORK_OFF_PERCENT + 50) / 100) + " in " + active_building().name() +
-                   ". If she refuses, you pay nothing." +
-                   (rival ? " If she agrees, " + rival->m_Name + " will want revenge." : "") + "\n" + chance.text(),
-                   prison::why_not_offer(*girl, active_building()));
-    } else if (prison::on_auction(*girl)) {
-        set_action("Bid" + std::string(DOT) + gold_text(g_Game->prison().auction().next()), "buy", "Bid for her",
-                   auction_text(active_building()), prison::why_not_bid(*girl));
-    } else if (prison::for_sale(*girl)) {
-        set_action("Buy" + std::string(DOT) + gold_text(prison::price(*girl)), "buy", "Buy her",
-                   "She goes to " + active_building().name() + ", or to your house if it is full. She has papers, but a "
-                   "slave from the prison sells for three quarters of her price.", prison::why_not_buy(*girl));
-    } else {
-        set_action("Belongs to someone", "chain", "Not for sale", "", prison::why_not_buy(*girl));
-    }
-
-    update_other_actions(girl);
-
-    if (!girl) {
-        m_Sheet->SetSheet(sGirlSheet{}, false);
-        m_SheetGirl = nullptr;
-        return;
-    }
-    const bool same_girl = girl == m_SheetGirl;
-    m_SheetGirl = girl;
-    m_Sheet->SetSheet(build_girl_sheet(*girl, true), same_girl);
-}
-
-sGirl* cScreenPrison::get_selected_girl()
-{
-    return selection < 0 || selection >= GANG_ROWS ? nullptr : g_Game->GetPrison().get_girl(selection);
-}
-
-prison::sGangMen* cScreenPrison::get_selected_men()
-{
-    auto& men = g_Game->prison().gang_men();
-    const int index = selection - GANG_ROWS;
-    return index < 0 || index >= (int)men.size() ? nullptr : &men[index];
-}
-
-bool cScreenPrison::own_selected()
-{
-    if (const sGirl* girl = get_selected_girl()) return g_Game->prison().record(*girl).players();
-    const auto* men = get_selected_men();
-    return men && men->players();
-}
-
-void cScreenPrison::more_button()
-{
-    m_Sheet->NextPage();
-}
-
-void cScreenPrison::act()
-{
-    if (selection >= GANG_ROWS) {
-        const int index = selection - GANG_ROWS;
-        const auto& men = g_Game->prison().gang_men();
-        if (index < (int)men.size() && men[index].Town) prison::recruit(index);
-        else prison::buy_bail(index);
-        return;
-    }
-    sGirl* girl = get_selected_girl();
-    if (!girl) return;
-    if (g_Game->prison().record(*girl).players()) prison::buy_release(*girl, active_building());
-    else if (prison::can_be_offered(*girl)) prison::make_offer(*girl, active_building());
-    else if (prison::on_auction(*girl)) prison::bid(*girl, active_building());
-    else prison::buy_slave(*girl, active_building());
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cPrisonScreenBase::create() {
-    return std::make_shared<cScreenPrison>();
-}
-
-void cScreenPrison::Draw(const CGraphics& gfx)
-{
-    cPrisonScreenBase::Draw(gfx);
-    m_Sheet->FollowWidget(GetWidget(m_GirlDescription_id));
-    m_Sheet->Draw();
-}
-
-void cScreenPrison::MouseClick(int x, int y, bool down)
-{
-    if (down ? m_Sheet->MouseDown(x, y) : m_Sheet->MouseUp(x, y)) return;
-    cPrisonScreenBase::MouseClick(x, y, down);
-}
-
-void cScreenPrison::MouseWheel(int x, int y, bool down)
-{
-    if (m_Sheet->Wheel(x, y, down)) return;
-    cPrisonScreenBase::MouseWheel(x, y, down);
-}
-
-void cScreenPrison::UpdateWindow(int x, int y)
-{
-    cPrisonScreenBase::UpdateWindow(x, y);
-    m_Sheet->MouseMove(x, y);
-}
-
-void cScreenPrison::OnKeyPress(sKeyPress keysym)
-{
-    // S: the next page of the sheet; Shift+S: the job ratings
-    if (keysym.sym == SDLK_S) {
-        if (keysym.mod & SDL_KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
-        else m_Sheet->NextPage();
-        MarkKeyHandled();
-        return;
-    }
-    cPrisonScreenBase::OnKeyPress(keysym);
-}
-
-bool cScreenPrison::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
-{
-    return m_Sheet->TooltipAt(x, y, key, content);
+    const std::uint64_t id = m_Chosen;
+    const int index = m_Men;
+    input_choice("Break " + (m_Girl ? m_Girl->FullName() : "the men of " + men()->Gang) + " out of prison? " + break_out_text(),
+                 {"Send the gang", "Cancel"}, [this, id, index](int choice) {
+        if(choice != 0) return;
+        if(id == 0) prison::break_out_men(index);
+        else if(sGirl* chosen = g_Game->GetPrison().find_by_id(id)) prison::break_out(*chosen);
+        refresh();
+    });
 }
