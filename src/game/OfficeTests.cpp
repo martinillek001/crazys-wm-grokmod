@@ -31,7 +31,6 @@
 #include "interface/cWindowManager.h"
 #include "screens/cScreenBuilding.h"
 #include "screens/cScreenPlayerOffice.h"
-#include "screens/cOfficeView.h"
 #include "screens/cHud.h"
 #include "widgets/cButton.h"
 #include "screens/cScreenGameConfig.h"
@@ -147,21 +146,26 @@ namespace {
             g_Game->dungeon().AddGirl(prisoner, DUNGEON_GIRLWHIM);
         }
 
-        cOfficeView& view() { return screen->view(); }
-        const std::vector<sOfficeAlert>& alerts() { return view().Content().alerts; }
+        const std::vector<sOfficeAlert>& alerts() { return screen->content().alerts; }
+        test_game::cPageProbe page() { return test_game::cPageProbe(screen->page()); }
         int alert(const std::string& title) {
             for (std::size_t i = 0; i < alerts().size(); ++i) {
                 if (alerts()[i].title == title) return (int)i;
             }
             return -1;
         }
+        /// Presses a button of that line.
+        void fix(const std::string& title, int button = 0) {
+            const int line = alert(title);
+            CAPTURE(title);
+            REQUIRE(line >= 0);
+            page().click("#fix-" + std::to_string(line) + "-" + std::to_string(button));
+        }
         std::string top() { return window_manager().GetWindow()->name(); }
         void back_to_office() {
             window_manager().PopToWindow("Player's Office");
             window_manager().UpdateCurrent();
         }
-        cUIWidget* widget(int id) { return screen->GetWidget(id); }
-
         void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
         void click(int x, int y) {
             move(x, y);
@@ -169,7 +173,6 @@ namespace {
             window_manager().OnMouseClick(x, y, false);
         }
         void click(const SDL_Rect& r) { REQUIRE(r.w > 0); click(r.x + r.w / 2, r.y + r.h / 2); }
-        void click(cUIWidget* w) { REQUIRE(w); click(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}); }
         void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
             sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
             window_manager().OnKeyEvent(sym, true);
@@ -209,8 +212,6 @@ namespace {
     bool overlaps(const SDL_Rect& a, const SDL_Rect& b) {
         return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     }
-
-    SDL_Rect rect_of(cUIWidget* w) { return SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()}; }
 }
 
 TEST_CASE("the office shows what needs attention first") {
@@ -242,7 +243,7 @@ TEST_CASE("the office shows what needs attention first") {
     CHECK(ui.alert("The Golden Rose has low security") < 0);
 
     // the buildings with their numbers, the money of last week
-    const auto& content = ui.view().Content();
+    const auto& content = ui.screen->content();
     REQUIRE(content.buildings.size() == 2);
     CHECK(content.buildings[0].name == "The Golden Rose");
     CHECK(content.buildings[0].active);
@@ -259,12 +260,12 @@ TEST_CASE("the office shows what needs attention first") {
     // the cards
     REQUIRE(content.cards.size() == 6);
     CHECK(content.cards[0].kicker == "Objective");
-    CHECK(content.cards[1].kicker == "Gangs");
-    CHECK(content.cards[1].title == "1 gang");
-    REQUIRE(content.cards[1].lines.size() == 1);
-    CHECK(content.cards[1].lines[0].label == "The Red Fist");
-    CHECK(content.cards[2].kicker == "Dungeon");
-    CHECK(content.cards[2].title == "1 prisoner");
+    CHECK(content.cards[2].kicker == "Gangs");
+    CHECK(content.cards[2].title == "1 gang");
+    REQUIRE(content.cards[2].lines.size() == 1);
+    CHECK(content.cards[2].lines[0].label == "The Red Fist");
+    CHECK(content.cards[1].kicker == "Dungeon");
+    CHECK(content.cards[1].title == "1 prisoner");
     CHECK(content.cards[3].kicker == "You");
     // stage 3b: the town, with the factions, the suspicion and the raids
     CHECK(content.cards[4].kicker == "Town");
@@ -272,7 +273,7 @@ TEST_CASE("the office shows what needs attention first") {
     REQUIRE(content.cards[4].lines.size() == 6);
     CHECK(content.cards[4].lines[0].label == "Guard");
     CHECK(content.cards[4].lines[0].value == "Neutral 0");
-    CHECK(content.cards[4].lines[0].tooltip.find("The guard is neutral to you") == 0);
+    CHECK(content.cards[4].lines[0].tip.find("The guard is neutral to you") == 0);
     CHECK(content.cards[4].lines[4].label == "Suspicion");
     CHECK(content.cards[4].lines[5].label == "Raids");
     // stage 5d: the rule of the town, a line for each district
@@ -282,7 +283,17 @@ TEST_CASE("the office shows what needs attention first") {
     CHECK(content.cards[5].lines[4].label == "Harbour");
     CHECK(content.cards[5].lines[0].label == "Rose Street");
     CHECK(content.cards[5].lines[0].value == "need " + std::to_string(districts::majority(districts::EDistrict::ROSE_STREET)));
-    CHECK(content.cards[5].lines[0].tooltip.find("Rose Street: you hold 0 of") == 0);
+    CHECK(content.cards[5].lines[0].tip.find("Rose Street: you hold 0 of") == 0);
+    // and all of it is there to see
+    auto page = ui.page();
+    CHECK(page.text("#alert-0 .title") == "Ivy Thorne is badly hurt");
+    CHECK(page.has_class("#alert-0", "danger"));
+    CHECK(page.text("#building-0 .who") == "The Golden Rose");
+    CHECK(page.text("#building-0 .c-rooms") == "3 / 20");
+    for (const char* sign : {"loss", "filth"}) CHECK(page.shown("#building-0 .sign-" + std::string(sign)));
+    for (const char* sign : {"danger", "guard"}) CHECK_FALSE(page.shown("#building-0 .sign-" + std::string(sign)));
+    CHECK(page.text("#card-2 .main") == "1 gang");
+    CHECK(page.text("#card-4 .lines").find("SuspicionUnsuspected") != std::string::npos);
     ui.save("office_1080p");
 }
 
@@ -297,52 +308,55 @@ TEST_CASE("each line of the office opens where it is fixed") {
     REQUIRE(hurt >= 0);
     REQUIRE(ui.alerts()[hurt].actions.size() == 2);
     CHECK(ui.alerts()[hurt].actions[0].label == "Open");
-    ui.click(ui.view().ActionRect(hurt, 0));
+    ui.fix("Ivy Thorne is badly hurt");
     CHECK(ui.top() == "Girl Details");
     CHECK(window_manager().GetActiveGirl() == ui.ivy);
     CHECK(window_manager().GetActiveBuilding() == ui.brothel);
     ui.back_to_office();
 
     // or the girls of her building
-    ui.click(ui.view().ActionRect(ui.alert("Ivy Thorne is badly hurt"), 1));
+    ui.fix("Ivy Thorne is badly hurt", 1);
     CHECK(ui.top() == "Girl Management");
     ui.back_to_office();
 
     // a filthy building: its girls, to give one a cleaning job
     window_manager().SetActiveBuilding(ui.house);
     ui.screen->refresh();
-    int filthy = ui.alert("The Golden Rose is filthy");
-    REQUIRE(filthy >= 0);
-    ui.click(ui.view().ActionRect(filthy, 0));
+    ui.fix("The Golden Rose is filthy");
     CHECK(ui.top() == "Girl Management");
     CHECK(window_manager().GetActiveBuilding() == ui.brothel);
     ui.back_to_office();
 
     // money lost: the building
-    ui.click(ui.view().ActionRect(ui.alert("The Golden Rose lost 800 last week"), 0));
+    ui.fix("The Golden Rose lost 800 last week");
     CHECK(ui.top() == "Building Management");
     ui.back_to_office();
 
     // free rooms: the slave market, over the town
-    ui.click(ui.view().ActionRect(ui.alert("17 free rooms in The Golden Rose"), 0));
+    ui.fix("17 free rooms in The Golden Rose");
     CHECK(ui.top() == "Slave Market");
     window_manager().Pop();
     CHECK(ui.top() == "Town");
     ui.back_to_office();
 
     // a building row opens the building, and makes it the active one
-    ui.click(ui.view().BuildingRect(1));
+    ui.page().click("#building-1");
     CHECK(ui.top() == "Building Management");
     CHECK(window_manager().GetActiveBuilding() == ui.house);
     ui.back_to_office();
 
     // the buttons of the cards
-    ui.click(ui.view().CardActionRect(1, 0));
+    ui.page().click("#open-2");
     CHECK(ui.top() == "Gangs");
     ui.back_to_office();
+    for (auto [button, window] : {std::pair{"#summary", "Turn Summary"}, {"#rules", "UserSettings"}, {"#menu", "Game Menu"}}) {
+        ui.page().click(button);
+        CHECK(ui.top() == window);
+        ui.back_to_office();
+    }
 
     // the key chips do what their F key does
-    ui.click(ui.view().KeyRect(2));
+    ui.page().click("#key-2");
     CHECK(ui.top() == "Dungeon");
     ui.back_to_office();
     CHECK(ui.top() == "Player's Office");
@@ -362,7 +376,7 @@ TEST_CASE("from the office to a building and back") {
     };
 
     // a row of the table opens the building, over the office
-    ui.click(ui.view().BuildingRect(0));
+    ui.page().click("#building-0");
     CHECK(ui.top() == "Building Management");
     // Escape is its "Your Office": the office that is already open
     ui.press(SDLK_ESCAPE);
@@ -370,7 +384,7 @@ TEST_CASE("from the office to a building and back") {
     CHECK(only_the_office_left());
 
     window_manager().push("Player's Office");
-    ui.click(ui.view().BuildingRect(1));
+    ui.page().click("#building-1");
     CHECK(ui.top() == "Building Management");
     CHECK(window_manager().GetActiveBuilding() == ui.house);
     ui.press(SDLK_ESCAPE);
@@ -390,25 +404,27 @@ TEST_CASE("from the office to a building and back") {
 TEST_CASE("the arrow keys pick a line of the office and Enter does its first action") {
     sOfficeUi ui;
     if (!ui.ok) return;
-    cOfficeView& view = ui.view();
     REQUIRE(ui.alerts().size() >= 3);
-    CHECK(view.Current() == 0);
+    CHECK(ui.screen->current() == 0);
 
     ui.press(SDLK_UP);
-    CHECK(view.Current() == 0);
+    CHECK(ui.screen->current() == 0);
     ui.press(SDLK_DOWN);
     ui.press(SDLK_DOWN);
-    CHECK(view.Current() == 2);
+    CHECK(ui.screen->current() == 2);
     const std::string picked = ui.alerts()[2].title;
+    CHECK(ui.page().has_class("#alert-2", "current"));
+    CHECK(ui.page().has_class("#fix-2-0", "primary"));
+    CHECK(ui.page().has_class("#fix-0-0", "secondary"));
 
     // the line stays picked when the office reads the game again
     ui.screen->refresh();
-    CHECK(ui.alerts()[view.Current()].title == picked);
+    CHECK(ui.alerts()[ui.screen->current()].title == picked);
 
     // Enter on the hurt girl opens her
     ui.press(SDLK_UP);
     ui.press(SDLK_UP);
-    CHECK(view.Current() == 0);
+    CHECK(ui.screen->current() == 0);
     ui.press(SDLK_RETURN);
     CHECK(ui.top() == "Girl Details");
     CHECK(window_manager().GetActiveGirl() == ui.ivy);
@@ -424,97 +440,105 @@ TEST_CASE("the arrow keys pick a line of the office and Enter does its first act
     ui.press(SDLK_M);
     CHECK(ui.top() == "Turn Summary");
     ui.back_to_office();
-    ui.press(SDLK_T);
-    CHECK(ui.top() == "Town");
-    ui.back_to_office();
+    for (auto [key, window] : {std::pair{SDLK_T, "Town"}, {SDLK_I, "Item Management"}, {SDLK_S, "UserSettings"}, {SDLK_ESCAPE, "Game Menu"}}) {
+        ui.press(key);
+        CHECK(ui.top() == window);
+        ui.back_to_office();
+    }
 }
 
 TEST_CASE("buying interactions in the office") {
     sOfficeUi ui;
     if (!ui.ok) return;
     if (g_Game->allow_cheats()) return;
-    cUIWidget* one = ui.widget(ui.screen->buy_button());
-    cUIWidget* ten = ui.widget(ui.screen->buy10_button());
-    REQUIRE(one);
-    REQUIRE(ten);
-
-    // both sit at the bottom of the "You" card
-    const auto& cards = ui.view().Cards();
-    int you = -1;
-    for (int c = 0; c < (int)cards.size(); ++c) {
-        if (cards[c]->kicker == "You") you = c;
-    }
-    REQUIRE(you >= 0);
-    CHECK(inside(rect_of(one), ui.view().CardRect(you)));
-    CHECK(inside(rect_of(ten), ui.view().CardRect(you)));
-    CHECK_FALSE(overlaps(rect_of(one), rect_of(ten)));
+    auto page = ui.page();
+    // both are at the bottom of the "You" card
+    REQUIRE(ui.screen->content().cards[3].kicker == "You");
+    for (const char* buy : {"#buy-0", "#buy-1"}) CHECK(inside(page.area(buy), page.area("#card-3")));
+    CHECK_FALSE(overlaps(page.area("#buy-0"), page.area("#buy-1")));
 
     g_Game->gold().misc_credit(20000 - g_Game->gold().ival());
     ui.screen->refresh();
     const int talks = g_Game->GetTalkCount();
-    CHECK_FALSE(one->IsDisabled());
-    ui.click(one);
+    CHECK_FALSE(page.disabled("#buy-0"));
+    page.click("#buy-0");
     CHECK(g_Game->GetTalkCount() == talks + 1);
     CHECK(g_Game->gold().ival() == 19000);
-    CHECK(cards[you]->title == std::to_string(talks + 1) + " interactions left");
+    CHECK(page.text("#card-3 .main") == std::to_string(talks + 1) + " interactions left");
 
-    ui.click(ten);
+    page.click("#buy-1");
     CHECK(g_Game->GetTalkCount() == talks + 11);
     CHECK(g_Game->gold().ival() == 9000);
     // not enough gold for 10 more
-    CHECK(ten->IsDisabled());
-    CHECK_FALSE(one->IsDisabled());
+    CHECK(page.disabled("#buy-1"));
+    CHECK_FALSE(page.disabled("#buy-0"));
+    page.click("#buy-1");
+    CHECK(g_Game->gold().ival() == 9000);
 }
 
 TEST_CASE("the office fits the screen below the HUD") {
-    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}}) {
-        CAPTURE(size.first);
-        sOfficeUi ui(size.first, size.second);
-        if (!ui.ok) return;
-        cOfficeView& view = ui.view();
-        const int bar = window_manager().GetTheme().hud_height();
-        const SDL_Rect screen{0, bar, size.first, size.second - bar};
-        CHECK(view.Area().y == bar);
-        CHECK(inside(view.AttentionRect(), screen));
-        CHECK(inside(view.BuildingsRect(), screen));
-        CHECK_FALSE(overlaps(view.AttentionRect(), view.BuildingsRect()));
-        for (int c = 0; c < (int)view.Cards().size(); ++c) {
-            CAPTURE(c);
-            CHECK(inside(view.CardRect(c), screen));
-            CHECK_FALSE(overlaps(view.CardRect(c), view.AttentionRect()));
-            CHECK_FALSE(overlaps(view.CardRect(c), view.BuildingsRect()));
-        }
-
-        // Week Summary, Game Rules and Menu in the title row, next to each other
-        cUIWidget* summary = ui.widget(ui.screen->summary_button());
-        cUIWidget* rules = ui.widget(ui.screen->rules_button());
-        cUIWidget* menu = ui.widget(ui.screen->menu_button());
-        REQUIRE(summary);
-        CHECK(summary->GetYPos() >= bar);
-        CHECK(summary->GetYPos() < view.AttentionRect().y);
-        CHECK(summary->GetXPos() + summary->GetWidth() <= rules->GetXPos());
-        CHECK(rules->GetXPos() + rules->GetWidth() <= menu->GetXPos());
-        CHECK(menu->GetXPos() + menu->GetWidth() <= size.first);
-        for (int k = 0; k < (int)view.Content().keys.size(); ++k) {
-            SDL_Rect key = view.KeyRect(k);
-            if (key.w > 0) CHECK_FALSE(overlaps(key, rect_of(summary)));
-        }
-
-        if (size.first == 1920) {
-            // stage 3b: five cards still leave room for "Last week" as a panel, a little narrower; stage 5d: six
-            CHECK(view.FinanceAsPanel());
-            CHECK(view.Cards().size() == 6);
-            CHECK(view.FinanceRect().w >= kit_px(520));
-            for (int c = 0; c < (int)view.Cards().size(); ++c) CHECK(view.CardRect(c).w >= kit_px(200));
-            CHECK(inside(view.FinanceRect(), screen));
-            ui.save("office_1080p_layout");
-        } else {
-            ui.save("office_768p");
-            // too narrow for the panel: "Last week" is the first card, in the first week the guide
-            CHECK_FALSE(view.FinanceAsPanel());
-            REQUIRE(view.Cards().size() == 7);
-            CHECK(view.Cards()[0]->kicker == "Getting started");
-            CHECK(view.Content().finance_card.lines.size() == 5);
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}, std::pair<int, int>{1024, 768}}) {
+        for (int week : {0, 1}) {
+            CAPTURE(size.first);
+            CAPTURE(week);
+            g_Dice.seed(7);
+            sOfficeUi ui(size.first, size.second, week == 0);
+            if (!ui.ok) return;
+            if (week == 1) {
+                g_Game->NextWeek();
+                ui.back_to_office();
+                ui.add_problems();
+                // a large empire
+                for (auto [type, name] : {std::pair{BuildingType::ARENA, "The Red Sand"}, {BuildingType::CASINO, "The Lucky Fool"}, {BuildingType::CLINIC, "The Quiet Ward"},
+                                          {BuildingType::FARM, "The Long Field"}, {BuildingType::BROTHEL, "The Moonlit Parlour by the Harbour"}, {BuildingType::SCHOOL, "The Silver Quill"},
+                                          {BuildingType::THEATRE, "The Gilded Curtain"}}) {
+                    auto& building = g_Game->buildings().AddBuilding(BrothelCreationData{20, name, type});
+                    building.set_name(name);
+                    building.m_Finance.brothel_work(3000 + 400 * g_Game->buildings().num_buildings());
+                    building.m_Finance.building_upkeep(2500);
+                }
+                for (const char* name : {"Iron Hounds", "Night Owls", "Grey Cloaks", "The Brotherhood of the Broken Crown"}) {
+                    auto gang = std::make_unique<sGang>(name);
+                    gang->m_Num = 10;
+                    gang->m_MissionID = MISS_EXTORTION;
+                    g_Game->gang_manager().AddGang(std::move(gang));
+                }
+                ui.screen->refresh();
+                CHECK(ui.screen->content().finance.income_by.size() == 6);
+                CHECK(ui.screen->content().finance.income_by.back().label == "Other buildings");
+            }
+            auto page = ui.page();
+            const int bar = window_manager().GetTheme().hud_height();
+            const SDL_Rect screen{0, bar, size.first, size.second - bar};
+            const bool narrow = size.first * 2 < size.second * 3;
+            const char* const parts[] = {"#top", "#attention", "#buildings", "#money", "#cards"};
+            for (const char* part : parts) {
+                CAPTURE(part);
+                CHECK(page.shown(part));
+                CHECK(inside(page.area(part), screen));
+                for (const char* other : parts) if (part != other) CHECK_FALSE(overlaps(page.area(part), page.area(other)));
+            }
+            // on a narrow screen the cards are in one column that scrolls
+            for (int c = 0; c < 6; ++c) {
+                CAPTURE(c);
+                const SDL_Rect card = page.area("#card-" + std::to_string(c));
+                CHECK(card.w > 0);
+                if (!narrow) CHECK(inside(card, page.area("#cards")));
+                if (c > 0) CHECK_FALSE(overlaps(card, page.area("#card-" + std::to_string(c - 1))));
+            }
+            for (const char* button : {"#summary", "#rules", "#menu"}) CHECK(inside(page.area(button), page.area("#top")));
+            CHECK(page.shown("#key-0") != narrow);
+            // the money of last week, and before that the first steps
+            CHECK(page.shown("#guide") == (week == 0));
+            CHECK(page.shown("#last") == (week == 1));
+            CHECK(inside(page.area(week == 0 ? "#guide" : "#last"), page.area("#money")));
+            CHECK(page.area("#rows").h >= 2 * page.area("#building-0").h);
+            if (week == 1) {
+                CHECK(page.text("#total") == "9 buildings");
+                CHECK(page.text("#last").find("The Golden Rose4 200") == std::string::npos);      // it is among the others
+                CHECK(page.text("#last").find("The Golden Rose") != std::string::npos);         // but it cost the most
+            }
+            ui.save("office_" + std::to_string(week) + "_" + std::to_string(size.first));
         }
     }
 }
@@ -522,37 +546,33 @@ TEST_CASE("the office fits the screen below the HUD") {
 TEST_CASE("the first week: a guide instead of last week's money") {
     sOfficeUi ui(1920, 1080, false);
     if (!ui.ok) return;
-    cOfficeView& view = ui.view();
-    auto steps = [&]() -> const std::vector<sOfficeGuideStep>& { return view.Content().guide; };
+    auto page = ui.page();
+    auto steps = [&]() -> const std::vector<sOfficeGuideStep>& { return ui.screen->content().guide; };
     auto refresh = [&]() { ui.screen->init(true); };
     REQUIRE(steps().size() == 5);
     for (const auto& step : steps()) CHECK_FALSE(step.done);
     CHECK(steps()[0].title == "Get your first girls");
+    CHECK(steps()[0].now);
     CHECK(steps()[4].title == "Play the week");
-    // the guide is in the panel of last week, its steps one under the other
-    REQUIRE(view.FinanceAsPanel());
+    // one under the other
     for (int i = 0; i < 5; ++i) {
         CAPTURE(i);
-        CHECK(inside(view.GuideStepRect(i), view.FinanceRect()));
-        CHECK(inside(view.GuideActionRect(i, 0), view.GuideStepRect(i)));
-        if (i > 0) CHECK_FALSE(overlaps(view.GuideStepRect(i), view.GuideStepRect(i - 1)));
+        const std::string n = std::to_string(i);
+        CHECK(inside(page.area("#step-" + n), page.area("#money")));
+        CHECK(inside(page.area("#do-" + n + "-0"), page.area("#step-" + n)));
+        if (i > 0) CHECK_FALSE(overlaps(page.area("#step-" + n), page.area("#step-" + std::to_string(i - 1))));
     }
     ui.save("office_guide_start");
 
     SUBCASE("the buttons go where the step is done") {
-        ui.click(view.GuideActionRect(0, 0));
+        page.click("#do-0-0");
         CHECK(ui.top() == "Slave Market");
         ui.back_to_office();
-        ui.click(view.GuideActionRect(2, 0));
+        page.click("#do-2-0");
         CHECK(ui.top() == "Gangs");
     }
-    SUBCASE("a step's row explains it") {
-        const SDL_Rect r = view.GuideStepRect(2);
-        const void* key = nullptr;
-        sTooltipContent content;
-        REQUIRE(ui.screen->GetCustomTooltip(r.x + kit_px(60), r.y + r.h / 2, key, content));
-        CHECK(content.title == "Hire a gang");
-        CHECK(content.body.find("Gangs guard your buildings") == 0);
+    SUBCASE("a step explains itself") {
+        CHECK(page.tip("#step-2").find("Gangs guard your buildings") == 0);
     }
     SUBCASE("the steps tick themselves") {
         auto girl = make_girl("Lyra", "Vale");
@@ -570,8 +590,10 @@ TEST_CASE("the first week: a guide instead of last week's money") {
         CHECK(steps()[1].done);
         CHECK(steps()[2].done);
         CHECK_FALSE(steps()[3].done);
+        CHECK(steps()[3].now);
         // a done step has no buttons any more
-        CHECK(view.GuideActionRect(0, 0).w == 0);
+        CHECK_FALSE(page.shown("#do-0-0"));
+        CHECK(page.shown("#do-3-0"));
         hired->m_MissionID = MISS_EXTORTION;
         refresh();
         CHECK(steps()[3].done);
@@ -586,20 +608,20 @@ TEST_CASE("an office with nothing to fix") {
     // a new game: only the chances
     for (const auto& alert : ui.alerts()) CHECK(alert.tone == EOfficeTone::INFO);
     CHECK(ui.alert("20 free rooms in The Golden Rose") >= 0);
-    const auto& cards = ui.view().Content().cards;
+    const auto& cards = ui.screen->content().cards;
     REQUIRE(cards.size() == 6);
-    CHECK(cards[1].title == "No gangs");
-    CHECK(cards[2].title == "Empty");
+    CHECK(cards[1].title == "Empty");
+    CHECK(cards[2].title == "No gangs");
 
-    // the tooltips of the drawn parts
+    // the tooltips
     const void* key = nullptr;
     sTooltipContent content;
-    SDL_Rect chip = ui.view().KeyRect(0);
+    SDL_Rect chip = ui.page().area("#key-0");
     REQUIRE(chip.w > 0);
     CHECK(ui.screen->GetCustomTooltip(chip.x + chip.w / 2, chip.y + chip.h / 2, key, content));
     CHECK(content.title == "Girls");
     CHECK(content.shortcut == "F1");
-    SDL_Rect action = ui.view().ActionRect(0, 0);
+    SDL_Rect action = ui.page().area("#fix-0-0");
     REQUIRE(action.w > 0);
     CHECK(ui.screen->GetCustomTooltip(action.x + action.w / 2, action.y + action.h / 2, key, content));
     CHECK(content.shortcut == "Enter");
@@ -893,9 +915,8 @@ TEST_CASE("the guests of the house on the screens: the office lists them, the pl
     }
 
     // each of them talks to the player, and he wants to think about it: they stay in the list
-    auto* picture = ui.widget(ui.screen->get_id("GuestImage"));
-    REQUIRE(picture);
-    CHECK(picture->IsHidden());
+    auto page = ui.page();
+    CHECK_FALSE(page.shown("#picture"));
     const char* names[] = {"shelter", "runaway", "commission", "bridge"};
     for (int i = 0; i < 4; ++i) {
         ui.back_to_office();
@@ -909,13 +930,14 @@ TEST_CASE("the guests of the house on the screens: the office lists them, the pl
             ui.press(SDLK_RETURN);
             window_manager().UpdateCurrent();
         }
-        CHECK(picture->IsHidden() == (i == 3));
+        CHECK(page.shown("#picture") == (i != 3));
+        CHECK(window_manager().GetDialog()->IsLeft() == (i != 3));
         ui.save(std::string("audience_") + names[i] + width);
         ui.press(SDLK_UP);                          // the last option: "Let me think about it"
         ui.press(SDLK_RETURN);
         window_manager().UpdateCurrent();
         CHECK_FALSE(audiences.present());
-        CHECK(picture->IsHidden());
+        CHECK_FALSE(page.shown("#picture"));
         CHECK(audiences.waiting().size() == 4);
     }
 
@@ -927,25 +949,25 @@ TEST_CASE("the guests of the house on the screens: the office lists them, the pl
     window_manager().push("Player's Office");
     window_manager().push(setup->name());
     window_manager().UpdateCurrent();
-    test_game::cPageProbe page(setup->page());
+    test_game::cPageProbe setting(setup->page());
     auto& feasts = *feasts::of(*ui.house);
     CHECK(feasts.guests().Guests == feasts::EGuests::NOBILITY);
-    CHECK(page.has_class("#guests-0", "on"));
+    CHECK(setting.has_class("#guests-0", "on"));
     ui.save("feasts_nobility" + width);
-    page.click("#guests-1");
+    setting.click("#guests-1");
     CHECK(feasts.guests().Guests == feasts::EGuests::CITY_HALL);
-    page.click("#guests-2");
+    setting.click("#guests-2");
     CHECK(feasts.guests().Guests == feasts::EGuests::CHURCH);
     for (bool night : {false, true}) feasts.hostess(150, night);
     feasts.week(*ui.house);
     setup->init(false);
-    page.click("#guests-1");
+    setting.click("#guests-1");
     CHECK(feasts.guests().Guests == feasts::EGuests::CHURCH);
     CHECK(feasts.later().Guests == feasts::EGuests::CITY_HALL);
-    CHECK(page.disabled("#guests-2"));          // the church has the feast before it
-    page.click("#guests-2");
+    CHECK(setting.disabled("#guests-2"));          // the church has the feast before it
+    setting.click("#guests-2");
     CHECK(feasts.later().Guests == feasts::EGuests::CITY_HALL);
-    page.click("#guests-0");
+    setting.click("#guests-0");
     CHECK(feasts.later().Guests == feasts::EGuests::NOBILITY);
     ui.save("feasts_later" + width);
   }

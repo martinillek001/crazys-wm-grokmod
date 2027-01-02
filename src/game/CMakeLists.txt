@@ -18,7 +18,6 @@ set(SCREENS_SRC
         screens/cTownLife.cpp
         screens/cSummaryFeed.cpp
         screens/cKitPainter.cpp
-        screens/cOfficeView.cpp
         screens/cGirlSheet.cpp
         screens/cMissionPicker.cpp
         screens/cItemCard.cpp

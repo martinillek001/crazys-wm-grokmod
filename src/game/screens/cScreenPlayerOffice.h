@@ -19,40 +19,139 @@
 
 #pragma once
 
+#include <functional>
 #include <memory>
+#include <string>
 #include <vector>
-#include "ScreenBase.h"
+#include "RmlScreenParts.h"
+#include "cRmlScreen.h"
 
-class cOfficeView;
 class cBuilding;
 struct sGirl;
-struct sOfficeAlert;
-struct sOfficeCard;
-struct sOfficeContent;
-struct sOfficeGuideStep;
+
+/// How urgent something is. The attention list shows dangers first, then warnings, then the rest.
+enum class EOfficeTone { INFO, WARNING, DANGER };
+
+/// Something the player can do from the office, e.g. open a girl.
+struct sOfficeAction {
+    Rml::String label;
+    Rml::String icon;
+    Rml::String tip;                ///< what it does
+    std::function<void()> run;
+    bool off = false;               ///< cannot be done now
+};
+
+/// A line of "Needs your attention".
+struct sOfficeAlert {
+    EOfficeTone tone = EOfficeTone::INFO;
+    Rml::String look;               ///< the class of the tone
+    Rml::String icon;
+    Rml::String title;              ///< e.g. "Ivy is badly hurt"
+    Rml::String detail;             ///< e.g. "Health 22 · The Golden Rose"
+    std::vector<sOfficeAction> actions;
+};
+
+/// A row of "Your buildings".
+struct sOfficeBuilding {
+    Rml::String name;
+    Rml::String icon;
+    Rml::String type;               ///< e.g. "Brothel"
+    Rml::String rooms;              ///< e.g. "3 / 20"
+    bool active = false;
+    int girls = 0;
+    int filth = 0;
+    int security = 0;
+    long profit = 0;
+    Rml::String profit_text, profit_tone;
+    bool dirty = false;             ///< filthy enough to show it
+    bool unsafe = false;            ///< security low enough to show it
+    bool danger = false;            ///< something dangerous happened there last week
+    bool losing = false;
+};
+
+/// What a building earned or cost, with a bar.
+struct sOfficeMoney {
+    Rml::String label;
+    long value = 0;
+    Rml::String text;
+    int width = 0;                  ///< of the bar, in percent of the largest of all
+};
+
+/// The money of the buildings last week.
+struct sOfficeFinance {
+    long income = 0;
+    long expenses = 0;
+    long profit = 0;
+    long goods = 0;                 ///< the part of the income that is goods for the store, not gold
+    std::vector<sOfficeMoney> income_by;        ///< largest first
+    std::vector<sOfficeMoney> expenses_by;      ///< largest first
+};
+
+/// A line of a card: a label on the left, a value on the right.
+struct sOfficeLine {
+    Rml::String label;
+    Rml::String value;
+    Rml::String tone;               ///< the class of the value
+    Rml::String tip;
+};
+
+/// A card at the right, e.g. the objective or the gangs.
+struct sOfficeCard {
+    Rml::String kicker;             ///< e.g. "Objective"
+    Rml::String icon;
+    Rml::String title;              ///< the main fact, e.g. "3 on missions"
+    Rml::String title_tone;
+    Rml::String subtitle;
+    Rml::String tip;                ///< over the title
+    Rml::String window, window_tip; ///< the screen that its "Open" opens, if there is one
+    std::vector<sOfficeLine> lines;
+    int progress = -1;              ///< in percent, or -1 for no bar
+    Rml::String progress_text;
+    std::vector<sOfficeAction> actions;     ///< buttons at the bottom
+};
+
+/// A step of the guide for a new game, e.g. "Hire a gang". It is done when the game shows that the player did it.
+struct sOfficeGuideStep {
+    Rml::String title;
+    Rml::String text;               ///< why, and where to do it
+    bool done = false;
+    bool now = false;               ///< the first one that is not done
+    std::vector<sOfficeAction> actions;
+};
+
+/// The name of a key in the title row, e.g. "F4 Slave market".
+struct sOfficeKey {
+    Rml::String key;
+    Rml::String label;
+    Rml::String tip;
+    std::function<void()> run;
+};
+
+struct sOfficeContent {
+    Rml::String note;               ///< e.g. "Week 12 · 7 buildings · 39 girls"
+    std::vector<sOfficeKey> keys;
+    std::vector<sOfficeAlert> alerts;
+    std::vector<sOfficeBuilding> buildings;
+    sOfficeFinance finance;
+    /// The first steps of a new game. If there are any, they are shown instead of "Last week", which is still empty.
+    std::vector<sOfficeGuideStep> guide;
+    std::vector<sOfficeCard> cards;
+};
 
 /*!
  * \brief The office: an overview of the empire.
  * \details What needs the player first (hurt girls, filthy buildings, money lost, free rooms, ...), each with buttons
  * that go where it can be fixed; the buildings with their girls, filth, security and profit; the money of last week;
- * and cards for the objective, the gangs, the dungeon and the player. The view (cOfficeView) draws it; this screen
- * reads the game and says what the buttons do. The game is the same as before: only the way it is shown changed.
+ * and cards for the objective, the gangs, the dungeon, the player and the town.
  */
-class cScreenPlayerOffice : public screens::cPlayerOfficeScreenBase
+class cScreenPlayerOffice : public cRmlScreen
 {
 public:
     cScreenPlayerOffice();
-    ~cScreenPlayerOffice() override;
 
     void init(bool back) override;
     void process() override;
-
-    void Draw(const CGraphics& gfx) override;
-    void MouseClick(int x, int y, bool down) override;
-    void MouseWheel(int x, int y, bool down) override;
-    void UpdateWindow(int x, int y) override;
-    void OnKeyPress(sKeyPress keysym) override;
-    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+    /// Shows the woman a guest of the house talks about beside the question in the middle of the screen, see Audience.h.
     void ShowVisitor(const sGirl* girl) override;
     bool ShowsGirl(const sGirl& girl) override { return m_Visitor == &girl; }
     bool IsGirlVisible(const sGirl& girl) override { return ShowsGirl(girl); }
@@ -60,24 +159,23 @@ public:
     /// Reads the game again.
     void refresh();
 
-    // for tests
-    cOfficeView& view() { return *m_View; }
-    int buy_button() const { return m_BuyInteract_id; }
-    int buy10_button() const { return m_BuyInteract10_id; }
-    int summary_button() const { return m_TurnSummary_id; }
-    int rules_button() const { return m_Settings_id; }
-    int menu_button() const { return m_Menu_id; }
+    /// What the office shows now.
+    const sOfficeContent& content() const { return m_Content; }
+    /// The line of the attention list that Enter acts on: picked with the arrow keys, else the first.
+    int current() const { return m_Current; }
 
 private:
-    void setup_callbacks() override;
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
 
     void buy_interactions(int num);
-    void update_area();
-    void place_widgets();
-    bool widget_at(int x, int y) const;
     std::vector<long long> signature() const;
+    void pick(int alert);
+    /// Does what a button does. By value: it may read the game again and replace the buttons.
+    static void run(std::function<void()> action) { if (action) action(); }
 
     sOfficeContent build();
+    void build_buildings(sOfficeContent& content);
     std::vector<sOfficeAlert> build_alerts();
     /// The first steps of a new game, while no week has been played; empty afterwards.
     std::vector<sOfficeGuideStep> build_guide();
@@ -101,9 +199,12 @@ private:
     void open_town(const char* place);
     void walk_around();
 
-    std::unique_ptr<cOfficeView> m_View;
+    sOfficeContent m_Content;
     std::vector<long long> m_Signature;
-    bool m_ClickOnWidget = false;
-private:
+    int m_Current = 0;
     const sGirl* m_Visitor = nullptr;   // whose picture is shown; only for comparing
+    // for the document
+    bool m_HasVisitor = false;
+    int m_GuideDone = 0;
+    Rml::String m_Income, m_Expenses, m_Profit, m_ProfitTone, m_MoneyNote, m_Week, m_Total, m_TotalRooms;
 };

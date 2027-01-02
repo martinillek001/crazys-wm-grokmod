@@ -1,0 +1,154 @@
+<rml>
+<head>
+<title>Office</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+.screen { top: 68dp; flex-direction: column; }
+#top { height: 44dp; margin-bottom: 12dp; } #top h1 { flex: 0 0 auto; margin-right: 14dp; white-space: nowrap; }
+#note { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#keys { display: flex; margin-right: 12dp; } .fkey { display: flex; align-items: center; height: 32dp; padding: 0 8dp; font-size: 13dp; color: #B9AFC2; cursor: pointer; white-space: nowrap; }
+.fkey:hover { color: #F2ECE4; } .fkey .key { margin-right: 6dp; }
+#top button { margin-left: 8dp; }
+#columns { display: flex; min-height: 0; flex: 1 1 0; }
+#columns .panel { padding: 16dp 18dp; }
+.part { display: flex; align-items: center; height: 28dp; margin-bottom: 12dp; } .part .icon { flex: 0 0 auto; image-color: #D9A441; }
+.part .name { flex: 1 1 0; font-family: heading; font-size: 21dp; line-height: 28dp; white-space: nowrap; }
+.part .hint { white-space: nowrap; } .part .hint .key { margin: 0 6dp; }
+
+#attention { flex: 0 0 auto; width: 31.5%; } #middle { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; margin-left: 16dp; }
+#alerts { margin-right: -10dp; padding-right: 10dp; } #alerts scrollbarvertical { margin-left: 0; }
+.alert { display: flex; align-items: center; min-height: 62dp; box-sizing: border-box; margin-bottom: 8dp; padding: 8dp 12dp 8dp 13dp; border: 1dp #3A3145; border-left-width: 3dp; border-radius: 6dp; background-color: #14111A70; cursor: pointer; }
+.alert:hover { background-color: #2A233480; }
+.alert .icon { flex: 0 0 auto; margin-right: 13dp; }
+.alert.danger { border-left-color: #EF6B6F; } .alert.warning { border-left-color: #EE8A3C; } .alert.chance { border-left-color: #6FA8DC; }
+.alert.danger .sign { image-color: #EF6B6F; } .alert.warning .sign { image-color: #EE8A3C; } .alert.chance .sign { image-color: #6FA8DC; }
+.alert.current { background-color: #332A3D; border-top-color: #6B5A7C; border-right-color: #6B5A7C; border-bottom-color: #6B5A7C; }
+.alert .words { flex: 1 1 0; min-width: 0; } .alert .title { font-weight: 600; line-height: 20dp; } .alert .detail { font-size: 13dp; line-height: 17dp; color: #B9AFC2; }
+.doing { flex: 0 0 auto; display: flex; flex-direction: row-reverse; margin-left: 10dp; } .doing button { min-width: 0; padding: 0 11dp; margin-left: 8dp; } .doing button .icon { width: 16dp; height: 16dp; margin-right: 6dp; vertical-align: -3dp; }
+#quiet { padding: 30dp 0; text-align: center; }
+
+#buildings { flex: 1 1 0; min-height: 0; } #money { margin: 16dp 0 0 0; flex: 0 0 auto; }
+#rows .row { height: 46dp; } .c-name { flex: 1 1 0; min-width: 0; display: flex; align-items: center; } .c-name .icon { flex: 0 0 auto; margin-right: 10dp; image-color: #B9AFC2; }
+.c-name .words { flex: 1 1 0; min-width: 0; padding-right: 10dp; line-height: 18dp; } .c-name .who { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .c-name .kind { font-size: 12dp; line-height: 15dp; color: #B9AFC2; }
+.row.active .c-name .icon { image-color: #D9A441; } .row.active .who { color: #D9A441; }
+.c-rooms { flex: 0 0 auto; width: 80dp; } .c-filth, .c-guard { flex: 0 0 auto; width: 104dp; box-sizing: border-box; padding-right: 16dp; } .c-profit { flex: 0 0 auto; width: 86dp; text-align: right; padding-right: 10dp; font-weight: 600; }
+.c-filth .stat .value, .c-guard .stat .value { text-align: left; width: 28dp; } .stat .bar { margin-left: 4dp; }
+.c-signs { flex: 0 0 auto; width: 66dp; white-space: nowrap; } .c-signs .icon { width: 16dp; height: 16dp; margin: 0 0 0 6dp; }
+#rows { margin-right: -8dp; padding-right: 8dp; }
+#sum { display: flex; align-items: center; height: 36dp; margin-top: 4dp; border-top: 1dp #3A3145; font-weight: 600; }
+
+#totals { display: flex; margin-bottom: 14dp; } .total { flex: 1 1 0; } .total .big { font-size: 26dp; line-height: 32dp; font-weight: 600; } .total .label { font-size: 13dp; color: #B9AFC2; }
+#lists { display: flex; height: 190dp; } .list { flex: 1 1 0; min-width: 0; overflow-y: auto; } .list.second { margin-left: 28dp; }
+.list h2 { margin-bottom: 6dp; } .gold { display: flex; align-items: center; height: 26dp; font-size: 14dp; } .gold .label { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gold .bar { flex: 0 0 auto; width: 70dp; height: 6dp; margin: 0 10dp; } .gold .fill { height: 6dp; border-radius: 3dp; background-color: #4CBF82; } .second .gold .fill { background-color: #EF6B6F; } .gold .amount { flex: 0 0 auto; width: 62dp; text-align: right; }
+#money-note { margin-top: 8dp; }
+
+.step { display: flex; align-items: center; min-height: 54dp; box-sizing: border-box; padding: 5dp 12dp 5dp 10dp; border-left: 3dp transparent; border-radius: 4dp; }
+.step.now { border-left-color: #D9A441; background-color: #332A3D; } .step.done { min-height: 34dp; color: #B9AFC2; }
+.step .mark { flex: 0 0 auto; width: 24dp; height: 24dp; line-height: 24dp; margin-right: 14dp; border: 1dp #6B6175; border-radius: 4dp; text-align: center; font-size: 13dp; font-weight: 600; color: #B9AFC2; } .step.now .mark { border-color: #D9A441; color: #D9A441; }
+.step .tick { flex: 0 0 auto; margin: 0 17dp 0 3dp; } .step .words { flex: 1 1 0; min-width: 0; } .step .title { font-weight: 600; line-height: 20dp; } .step .small { color: #B9AFC2; }
+
+#cards { flex: 0 0 auto; width: 28%; margin-left: 4dp; display: flex; flex-wrap: wrap; align-content: flex-start; }
+.place { flex: 0 0 auto; width: 50%; box-sizing: border-box; padding-left: 12dp; }
+/* two in a row: the objective and the dungeon, the gangs and you, the town and its districts */
+.place:nth-child(n+3) { padding-top: 12dp; height: 36%; } .place:nth-child(1), .place:nth-child(2) { height: 21%; } .place:nth-child(3), .place:nth-child(4) { height: 43%; }
+#columns .tile { height: 100%; padding: 14dp 15dp; }
+.tile h2 { height: 20dp; } .tile h2 .icon { width: 16dp; height: 16dp; image-color: #D9A441; } .tile h2 .kick { flex: 1 1 0; white-space: nowrap; } .tile h2 .link { font-size: 13dp; letter-spacing: 0; text-transform: none; }
+.tile .main { margin-top: 6dp; font-size: 20dp; line-height: 26dp; font-weight: 600; } .tile .sub { font-size: 13dp; line-height: 17dp; color: #B9AFC2; }
+.lines { flex: 1 1 0; min-height: 0; margin-top: 8dp; padding-top: 6dp; border-top: 1dp #3A3145; overflow-y: auto; } .lines.none { border-top-color: transparent; }
+.fact { display: flex; font-size: 14dp; line-height: 23dp; white-space: nowrap; } .fact .label, .fact .value { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .fact { color: #B9AFC2; } .fact .label { flex: 0 1 auto; color: #F2ECE4; } .fact .value { flex: 1 1 0; min-width: 26%; padding-left: 8dp; text-align: right; }
+.way { height: 8dp; margin-top: 10dp; border: 1dp #3A3145; border-radius: 4dp; background-color: #0E0B12; } .way .done { height: 8dp; border-radius: 4dp; background-color: #D9A441; }
+.buy { display: flex; margin-top: 8dp; } .buy .one { flex: 1 1 0; } .buy .one:nth-child(2) { margin-left: 8dp; } .buy button { display: block; min-width: 0; padding: 0; } .buy .icon { width: 16dp; height: 16dp; margin-right: 6dp; vertical-align: -3dp; }
+
+#visitor { position: absolute; right: 90dp; top: 170dp; width: 435dp; height: 580dp; padding: 12dp; } #picture { width: 100%; height: 100%; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .screen { right: 16dp; bottom: 16dp; left: 16dp; } #keys .fkey { padding: 0 6dp; }
+  #columns .panel { padding: 13dp 14dp; } .part { margin-bottom: 8dp; } .part .name { font-size: 19dp; } #attention .part .hint { display: none; }
+  #middle { margin-left: 12dp; } #money { margin-top: 12dp; } #cards { width: 29%; margin-left: 2dp; } .place { padding-left: 10dp; } .place:nth-child(n+3) { padding-top: 10dp; }
+  #columns .tile { padding: 11dp 12dp; } .tile .main { margin-top: 3dp; font-size: 17dp; line-height: 23dp; } .lines { margin-top: 5dp; padding-top: 4dp; } .fact { font-size: 13dp; line-height: 20dp; }
+  .c-filth, .c-guard { width: 84dp; } .c-rooms { width: 66dp; } .c-profit { width: 74dp; } .c-signs { width: 58dp; } #rows .row { height: 42dp; }
+  .step { min-height: 46dp; } .step.done { min-height: 30dp; } .step .small { font-size: 12dp; line-height: 15dp; }
+  #lists { height: 166dp; } .gold { height: 23dp; } #totals { margin-bottom: 10dp; } .total .big { font-size: 22dp; line-height: 26dp; }
+  #visitor { right: 60dp; top: 150dp; width: 375dp; height: 500dp; }
+}
+/* a 4:3 screen has less room: the cards are in one column, and the keys are not named */
+@media (max-aspect-ratio: 3/2) {
+  #keys, .c-guard, #buildings .hint { display: none; } #attention { width: 33%; } #cards { display: block; width: 23%; overflow-y: auto; }
+  .place, .place:nth-child(n+1) { width: 100%; height: auto; padding: 0 0 10dp 10dp; } #columns .tile { height: auto; } .lines { flex: 0 0 auto; }
+  .alert { padding: 7dp 9dp; } .alert .icon { margin-right: 9dp; } .doing { flex-direction: column; margin-left: 6dp; } .doing button { margin: 0 0 4dp 0; }
+  .c-filth { width: 44dp; padding-right: 0; } .c-filth .bar { display: none; } .gold .bar { width: 40dp; margin: 0 6dp; } .list.second { margin-left: 16dp; }
+  #visitor { right: 24dp; top: 170dp; width: 315dp; height: 420dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="top" class="line fixed">
+    <h1>Office</h1><p id="note" class="muted">{{note}}</p>
+    <div id="keys"><div data-for="entry, k : keys"><div class="fkey" data-attr-id="'key-' + k" data-attr-tip="entry.tip" data-attr-tip-title="entry.label" data-attr-tip-key="entry.key" data-event-click="key(k)"><span class="key">{{entry.key}}</span><span>{{entry.label}}</span></div></div></div>
+    <button id="summary" class="secondary fixed" tip-title="Weekly report" tip="What happened last week to your girls, buildings, gangs and rivals." tip-key="M" data-event-click="open('Turn Summary')"><img class="icon" src="../../Themes/Default/KitIcons/list@2x.png"/>Week Summary</button>
+    <button id="rules" class="secondary fixed" tip-title="Game rules" tip="Change the rules of this game. The window size is in Settings of the main menu." tip-key="S" data-event-click="open('UserSettings')"><img class="icon" src="../../Themes/Default/KitIcons/settings@2x.png"/>Game Rules</button>
+    <button id="menu" class="secondary fixed" tip-title="Game menu" tip="Save the game or quit to the main menu." tip-key="Esc" data-event-click="open('Game Menu')"><img class="icon" src="../../Themes/Default/KitIcons/menu@2x.png"/>Menu</button>
+  </div>
+
+  <div id="columns">
+    <div id="attention" class="panel">
+      <div class="part fixed"><img class="icon" src="../../Themes/Default/KitIcons/warning@2x.png"/><span class="name">Needs your attention</span><span class="hint" data-if="alerts.size > 0"><span class="key">Enter</span>does the first action</span></div>
+      <p id="quiet" class="muted" data-if="alerts.size == 0">Nothing needs you now.</p>
+      <div id="alerts" class="rows"><div data-for="alert, i : alerts"><div data-attr-id="'alert-' + i" data-attr-class="'alert ' + alert.look + (i == current ? ' current' : '')" data-event-click="pick(i)">
+        <img class="icon sign" data-attr-src="alert.icon"/><div class="words"><p class="title">{{alert.title}}</p><p class="detail">{{alert.detail}}</p></div>
+        <div class="doing"><div data-for="action, j : alert.actions"><button data-attr-id="'fix-' + i + '-' + j" data-attr-class="(i == current &amp;&amp; j == 0 ? 'primary' : 'secondary') + ' slim'" data-attr-tip="action.tip" data-attr-tip-title="action.label" data-attr-tip-key="i == current &amp;&amp; j == 0 ? 'Enter' : ''" data-event-click="fix(i, j)"><img class="icon" data-attr-src="action.icon"/>{{action.label}}</button></div></div>
+      </div></div></div>
+    </div>
+
+    <div id="middle">
+      <div id="buildings" class="panel">
+        <div class="part fixed"><img class="icon" src="../../Themes/Default/KitIcons/buildings@2x.png"/><span class="name">Your buildings</span><span class="hint">Click a row to manage it</span></div>
+        <div class="heads fixed"><div class="head c-name">Building</div><div class="head c-rooms">Girls</div><div class="head c-filth">Filth</div><div class="head c-guard">Security</div><div class="head c-profit">Profit</div><div class="head c-signs"/></div>
+        <div id="rows" class="rows"><div class="item" data-for="row, i : buildings"><div class="row" data-class-active="row.active" data-attr-id="'building-' + i" data-attr-tip-title="row.name" data-attr-tip="row.type + '. Click to manage it.'" data-event-click="manage(i)">
+          <div class="c-name"><img class="icon" data-attr-src="row.icon"/><div class="words"><p class="who">{{row.name}}</p><p class="kind">{{row.type}}</p></div></div>
+          <div class="c-rooms">{{row.rooms}}</div>
+          <div class="c-filth"><div class="stat"><span class="value" data-class-warn="row.dirty">{{row.filth}}</span><div class="bar"><div class="fill" data-class-warn="row.dirty" data-style-width="row.filth + '%'"/></div></div></div>
+          <div class="c-guard"><div class="stat"><span class="value" data-class-warn="row.unsafe">{{row.security}}</span><div class="bar"><div class="fill" data-class-warn="row.unsafe" data-style-width="row.security + '%'"/></div></div></div>
+          <div class="c-profit"><span data-attr-class="row.tone">{{row.profit}}</span></div>
+          <div class="c-signs"><img class="icon bad sign-danger" data-if="row.danger" tip-title="Danger" tip="Something dangerous happened here last week. The week summary tells what." src="../../Themes/Default/KitIcons/warning@2x.png"/><img class="icon bad sign-loss" data-if="row.losing" tip-title="Lost money" tip="It cost more than it earned last week." src="../../Themes/Default/KitIcons/loss@2x.png"/><img class="icon warn sign-filth" data-if="row.dirty" tip-title="Filthy" tip="Give a girl here a cleaning job." src="../../Themes/Default/KitIcons/filth@2x.png"/><img class="icon warn sign-guard" data-if="row.unsafe" tip-title="Low security" tip="Give a girl here a security job." src="../../Themes/Default/KitIcons/shield-low@2x.png"/></div>
+        </div></div></div>
+        <div id="sum" class="fixed"><div class="c-name"><span id="total">{{total}}</span></div><div class="c-rooms">{{total_rooms}}</div><div class="c-filth"/><div class="c-guard"/><div class="c-profit"><span data-attr-class="profit_tone">{{profit}}</span></div><div class="c-signs"/></div>
+      </div>
+
+      <div id="money" class="panel">
+        <div id="guide" data-if="guide.size > 0">
+          <div class="part"><img class="icon" src="../../Themes/Default/KitIcons/flag@2x.png"/><span class="name">Getting started</span><span class="hint">{{guide_done}} of {{guide.size}} done. They tick themselves.</span></div>
+          <div data-for="step, i : guide"><div class="step" data-class-now="step.now" data-class-done="step.done" data-attr-id="'step-' + i" data-attr-tip-title="step.title" data-attr-tip="step.text">
+            <img class="icon good tick" data-if="step.done" src="../../Themes/Default/KitIcons/check@2x.png"/><span class="mark" data-if="!step.done">{{i + 1}}</span>
+            <div class="words"><p class="title">{{step.title}}</p><p class="small" data-if="step.now">{{step.text}}</p></div>
+            <div class="doing"><div data-for="action, j : step.actions"><button data-attr-id="'do-' + i + '-' + j" data-attr-class="(step.now &amp;&amp; j == 0 ? 'primary' : 'secondary') + ' slim'" data-attr-tip="action.tip" data-attr-tip-title="action.label" data-event-click="guide(i, j)"><img class="icon" data-attr-src="action.icon"/>{{action.label}}</button></div></div>
+          </div></div>
+        </div>
+        <div id="last" data-if="guide.size == 0">
+          <div class="part"><img class="icon" src="../../Themes/Default/KitIcons/coins@2x.png"/><span class="name">Last week</span><span class="hint">{{week}}</span></div>
+          <div id="totals"><div class="total"><p class="label">Income</p><p class="big" id="income">{{income}}</p></div><div class="total"><p class="label">Expenses</p><p class="big" id="expenses">{{expenses}}</p></div><div class="total"><p class="label">Profit</p><p class="big" id="profit"><span data-attr-class="profit_tone">{{profit}}</span></p></div></div>
+          <div id="lists">
+            <div class="list"><h2><span>Where it came from</span><span class="rule"/></h2><div data-for="money : income_by"><div class="gold"><span class="label">{{money.label}}</span><div class="bar"><div class="fill" data-style-width="money.width + '%'"/></div><span class="amount">{{money.text}}</span></div></div><p class="muted small" data-if="income_by.size == 0">Nothing was earned.</p></div>
+            <div class="list second"><h2><span>Where it went</span><span class="rule"/></h2><div data-for="money : expenses_by"><div class="gold"><span class="label">{{money.label}}</span><div class="bar"><div class="fill" data-style-width="money.width + '%'"/></div><span class="amount">{{money.text}}</span></div></div><p class="muted small" data-if="expenses_by.size == 0">Nothing was spent.</p></div>
+          </div>
+          <p id="money-note" class="muted small">{{money_note}}</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="cards"><div data-for="card, i : cards" class="place"><div class="panel tile" data-attr-id="'card-' + i">
+      <div class="fixed" data-attr-tip-title="card.kicker" data-attr-tip="card.tip"><h2><img class="icon" data-attr-src="card.icon"/><span class="kick">{{card.kicker}}</span><span class="link" data-if="card.window != ''" data-attr-id="'open-' + i" data-attr-tip-title="card.window" data-attr-tip="card.window_tip" data-event-click="open(card.window)">Open</span></h2>
+        <p class="main"><span data-attr-class="card.title_tone">{{card.title}}</span></p><p class="sub">{{card.subtitle}}</p></div>
+      <div data-if="card.progress >= 0" class="fixed"><div class="way"><div class="done" data-style-width="card.progress + '%'"/></div><p class="sub">{{card.progress_text}}</p></div>
+      <div class="lines" data-class-none="card.lines.size == 0"><div data-for="line : card.lines"><div class="fact" data-attr-tip-title="line.label" data-attr-tip="line.tip"><span class="label">{{line.label}}</span><span data-attr-class="'value ' + line.tone">{{line.value}}</span></div></div></div>
+      <div class="buy fixed" data-if="card.actions.size > 0"><div data-for="action, j : card.actions" class="one"><button class="secondary slim" data-attr-id="'buy-' + j" data-class-disabled="action.off" data-attr-tip-title="action.label" data-attr-tip="action.tip" data-event-click="card(i, j)"><img class="icon" data-attr-src="action.icon"/>{{action.label}}</button></div></div>
+    </div></div></div>
+  </div>
+</div>
+<div id="visitor" class="card" data-if="visitor"><div id="picture"/></div>
+</body>
+</rml>

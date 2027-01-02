@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include <SDL3/SDL.h>
+#include "PlainOffice.h"
 #include "ReadScreen.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
@@ -260,7 +261,7 @@ TEST_CASE("opening a window focuses its list, not a button") {
 TEST_CASE("Tab over a real screen") {
     sUi ui;
     if (!ui.ok) return;
-    auto screen = std::make_shared<cPlainScreen>("player_office_screen.xml");
+    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());

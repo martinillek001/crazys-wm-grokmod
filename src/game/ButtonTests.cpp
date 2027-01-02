@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include <SDL3/SDL.h>
+#include "PlainOffice.h"
 #include "ReadScreen.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
@@ -296,7 +297,7 @@ TEST_CASE("a narrow button drops its icon, then makes its label smaller") {
 TEST_CASE("buttons of the new interface in the XML screens") {
     sUi ui;
     if (!ui.ok) return;
-    auto screen = std::make_shared<cPlainScreen>("player_office_screen.xml");
+    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());
@@ -373,7 +374,7 @@ TEST_CASE("buttons at the default window size") {
     // 1366x768: the screens are scaled to 71 %, the kit to 87.5 % so that text stays readable
     sUi ui(1366, 768);
     if (!ui.ok) return;
-    for (const char* file : {"player_office_screen.xml", "rival_girls_screen.xml", "girl_details_screen.xml"}) {
+    for (const char* file : {"rival_girls_screen.xml", "girl_details_screen.xml"}) {
         auto screen = std::make_shared<cPlainScreen>(file);
         window_manager().add_window(screen);
         window_manager().PopAll();

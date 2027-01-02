@@ -12,6 +12,7 @@
 #include <vector>
 #include <thread>
 #include <SDL3/SDL.h>
+#include "PlainOffice.h"
 #include "ReadScreen.h"
 #include <tinyxml2.h>
 #include "doctest.h"
@@ -328,7 +329,7 @@ TEST_CASE("every screen that a button opens is loaded with the game") {
             }
         }
     }
-    CHECK(buttons > 10);
+    CHECK(buttons > 5);
 }
 
 TEST_CASE("messages from another thread wait for the main thread") {
@@ -384,7 +385,7 @@ TEST_CASE("the icons of toasts exist") {
 TEST_CASE("toasts over a real screen") {
     sUi ui(1920, 1080);
     if (!ui.ok) return;
-    auto screen = std::make_shared<cPlainScreen>("player_office_screen.xml");
+    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());

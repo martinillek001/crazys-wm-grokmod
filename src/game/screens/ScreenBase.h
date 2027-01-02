@@ -169,34 +169,6 @@ namespace screens {
             int m_YearBtn_id         = -1;
     };
 
-    class cPlayerOfficeScreenBase : public cGameWindow 
-    {
-        public:
-            cPlayerOfficeScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BuyInteract10_id   = -1;
-            int m_BuyInteract_id     = -1;
-            int m_Dungeon_id         = -1;
-            int m_GangManagement_id  = -1;
-            int m_GuestImage_id      = -1;
-            int m_InventoryBtn_id    = -1;
-            int m_Menu_id            = -1;
-            int m_NextWeek_id        = -1;
-            int m_Settings_id        = -1;
-            int m_TurnSummary_id     = -1;
-            int m_VisitBuildings_id  = -1;
-            int m_VisitTown_id       = -1;
-    };
-
     class cRepertoireScreenBase : public cGameWindow 
     {
         public:
