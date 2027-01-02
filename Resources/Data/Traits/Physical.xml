@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Body">
 
     <Default>
         <!-- In general, physical traits are strongly inheritable and mostly inherent -->

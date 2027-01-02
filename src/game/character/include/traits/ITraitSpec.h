@@ -42,6 +42,9 @@ namespace traits {
         /// Get the description text of this trait.
         virtual const std::string& desc() const = 0;
 
+        /// Get what kind of trait it is, for the player, e.g. "Species". "Other" if its file does not say.
+        virtual const std::string& category() const = 0;
+
         /// Get the list of other traits (as their names) that should be excluded by this trait.
         virtual const std::vector<std::string>& exclusions() const = 0;
 

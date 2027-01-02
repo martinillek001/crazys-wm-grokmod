@@ -168,28 +168,6 @@ void cInGameMenuBase::set_ids() {
     setup_callbacks();
 }
 
-cInfoTraitsScreenBase::cInfoTraitsScreenBase() : cInterfaceWindowXML("info_traits_screen.xml") { };
-
-void cInfoTraitsScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_DescrTxt_id        = get_id("DescrTxt");
-    m_Description_id     = get_id("Description");
-    m_EffectsList_id     = get_id("EffectsList");
-    m_ExclusionList_id   = get_id("ExclusionList");
-    m_ExclusionsTxt_id   = get_id("ExclusionsTxt");
-    m_HelpLbl_id         = get_id("HelpLbl");
-    m_HelpText_id        = get_id("HelpText");
-    m_PropExplLbl_id     = get_id("PropExplLbl");
-    m_PropExplanation_id = get_id("PropExplanation");
-    m_PropertyList_id    = get_id("PropertyList");
-    m_TraitEffectTxt_id  = get_id("TraitEffectTxt");
-    m_TraitPropTxt_id    = get_id("TraitPropTxt");
-    m_TraitsListTxt_id   = get_id("TraitsListTxt");
-    m_TraitsList_id      = get_id("TraitsList");
-
-    setup_callbacks();
-}
-
 cKitScreenBase::cKitScreenBase() : cInterfaceWindowXML("kit_screen.xml") { };
 
 void cKitScreenBase::set_ids() {

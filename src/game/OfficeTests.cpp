@@ -36,7 +36,6 @@
 #include "widgets/cButton.h"
 #include "screens/cScreenGameConfig.h"
 #include "screens/cScreenGameMenu.h"
-#include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
 #include "PageProbe.h"
 #include "screens/cJobPicker.h"
@@ -608,14 +607,13 @@ TEST_CASE("an office with nothing to fix") {
     ui.save("office_new_game");
 }
 
-TEST_CASE("the screens that the redesign came to last: the menu, game rules, traits") {
+TEST_CASE("the screens that the redesign came to last: the menu, game rules") {
   for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
     sOfficeUi ui(size.first, size.second);
     if (!ui.ok) return;
     std::vector<std::pair<std::string, std::shared_ptr<cInterfaceWindow>>> screens{
         {"game_menu", std::make_shared<cScreenGameMenu>()},
         {"game_rules", std::make_shared<cScreenGameConfig>(true)},
-        {"traits", std::make_shared<cScreenInfoTraits>()},
     };
     for (auto& s : screens) {
         auto name = s.second->name();

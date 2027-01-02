@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Species">
 
     <Default>
         <!-- Species are always inherent - not sure about inheritance and half-breeds... for now make it almost completely

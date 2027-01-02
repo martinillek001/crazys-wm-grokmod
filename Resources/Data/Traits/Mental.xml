@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Mind">
     <Default>
         <Setting Name="inherit:chance:from_acquired" Value="15" />
         <Setting Name="default:chance:inherent" Value="50" />

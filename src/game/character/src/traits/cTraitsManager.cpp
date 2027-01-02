@@ -33,7 +33,9 @@ void cTraitsManager::load_traits(const tinyxml2::XMLElement& root) {
     // Then load all the traits
     for (auto& el : IterateChildElements(root, "Trait"))
     {
-        add_trait(cTraitSpec::from_xml(el, def.get()));
+        auto trait = cTraitSpec::from_xml(el, def.get());
+        trait->set_category(GetDefaultedStringAttribute(root, "Category", "Other"));
+        add_trait(std::move(trait));
     }
 
     // trait groups

@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Tattoos and piercings">
     <!-- Not inherited and not generated as inherent or dormant traits -->
     <Default>
         <Setting Name="random:chance" Value="5" />

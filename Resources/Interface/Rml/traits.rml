@@ -1,0 +1,93 @@
+<rml>
+<head>
+<title>Traits</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#list { width: 420dp; padding: 20dp; }
+#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; } #top h1 { font-size: 26dp; line-height: 30dp; }
+#search { display: block; width: auto; height: 40dp; line-height: 40dp; margin-top: 14dp; font-size: 15dp; }
+#kinds { position: relative; margin-top: 10dp; z-index: 20; } #kinds .small { color: #B9AFC2; margin-left: 8dp; }
+#tabs { margin-top: 10dp; } #tabs .tab { flex: 1 1 0; text-align: center; overflow: hidden; }
+#rows { margin-top: 10dp; }
+.row { height: 40dp; padding: 0 12dp; } .row .name { flex: 1 1 0; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row .name.hers { color: #F0C368; }
+.row .kind { flex: 0 0 auto; font-size: 12dp; color: #B9AFC2; margin-left: 10dp; }
+#none { padding: 30dp 0; text-align: center; }
+.foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+.foot .space { flex: 1; } .foot .key { margin: 0 6dp 0 12dp; } .foot .key.and { margin-right: 0; } .foot .key.with { margin-left: 3dp; }
+
+#trait h1 { font-size: 30dp; line-height: 36dp; } #trait #about { margin: 12dp 0 4dp 0; line-height: 22dp; }
+#tags .chip { margin: 0 0 0 10dp; }
+#effects { display: flex; overflow-y: auto; } .column { flex: 1 1 0; min-width: 0; } .column + .column { margin-left: 40dp; }
+.group { margin-top: 16dp; } .group h2 { margin-bottom: 6dp; }
+.fact { display: flex; line-height: 26dp; } .fact .label { flex: 1 1 0; color: #D8CFDF; } .fact strong { flex: 0 0 auto; text-align: right; }
+#nothing { margin-top: 14dp; }
+#words p { margin-bottom: 12dp; line-height: 22dp; } #words { overflow-y: auto; margin-top: 14dp; max-width: 860dp; }
+
+#more { width: 340dp; padding: 20dp; }
+#more h2 { margin: 18dp 0 8dp 0; } #more h2.top { margin-top: 0; } #more-scroll { flex: 1 1 0; overflow-y: auto; }
+#more .fact { font-size: 14dp; line-height: 24dp; } #more .link { line-height: 26dp; } .other { display: inline-block; margin-right: 16dp; } .owner { display: flex; } .owner .link { flex: 1 1 0; } .owner .small { line-height: 26dp; }
+#more button { display: block; height: 42dp; line-height: 42dp; margin-top: 8dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel + .panel { margin-left: 12dp; }
+  #list { width: 340dp; padding: 16dp; } #trait { padding: 16dp 20dp; } #more { width: 290dp; padding: 16dp; } .row { height: 36dp; } .column + .column { margin-left: 24dp; }
+}
+@media (max-aspect-ratio: 3/2) { #list { width: 280dp; padding: 12dp; } #top .mark { display: none; } #trait { padding: 14dp; } #more { width: 230dp; padding: 12dp; } .row .kind { display: none; } #more .fact { font-size: 13dp; line-height: 20dp; } }
+</style>
+</head>
+<body data-model="page">
+<div class="away" data-if="categories_open" data-event-click="categories()"/>
+<div class="screen">
+  <div id="list" class="panel fixed">
+    <div id="top" class="line fixed"><img class="mark" src="../../Themes/Default/KitIcons/star@2x.png"/><div><h1>Traits</h1><p class="muted small">{{rows.size}} of {{all}}</p></div></div>
+    <input id="search" class="fixed" type="text" maxlength="40" placeholder="Name or effect" data-value="search" data-event-change="filter()"/>
+    <div id="kinds" class="fixed"><div id="kind" class="pick" data-class-open="categories_open" data-event-click="categories()"><span class="name">{{category}}</span><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div>
+      <div class="choices" data-if="categories_open"><div data-for="one : categories"><div class="choice" data-attr-id="'kind-' + it_index" data-class-on="one.on" data-event-click="category(it_index)"><span class="name">{{one.name}}</span><span class="small">{{one.count}}</span></div></div></div></div>
+    <div id="tabs" class="tabs" data-if="girl != ''"><div id="tab-0" class="tab" data-class-on="tab == 0" data-event-click="tab(0)">All<span class="count">{{all}}</span></div><div id="tab-1" class="tab" data-class-on="tab == 1" data-event-click="tab(1)">{{girl}}<span class="count">{{hers}}</span></div></div>
+    <div id="rows" class="rows">
+      <div class="item" data-for="row : rows"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)"><span class="name" data-class-hers="row.hers">{{row.name}}</span><span class="kind">{{row.category}}</span></div></div>
+      <div id="none" class="muted" data-if="rows.size == 0">No trait fits.</div>
+    </div>
+    <div class="foot line fixed"><span class="space"/><span class="hint"><span class="key and">A</span><span class="key with">D</span>trait<span class="key">Esc</span>back</span></div>
+  </div>
+
+  <div id="trait" class="panel grow">
+    <div class="fixed" data-if="any &amp;&amp; !help">
+      <h1 id="name">{{name}}</h1><div class="line"><span id="of-kind" class="muted">{{kind}}</span><div id="tags"><span class="chip warn" data-for="tag : tags">{{tag}}</span></div></div>
+      <p id="about" data-if="text != ''">{{text}}</p><p id="nothing" class="muted" data-if="nothing != ''">{{nothing}}</p></div>
+    <div id="effects" class="grow" data-if="any &amp;&amp; !help">
+      <div class="column"><div data-for="group : left"><div class="group"><h2 data-attr-tip="group.tip" data-attr-tip-title="group.title"><span>{{group.title}}</span><span class="rule"/></h2>
+          <div data-for="effect : group.effects"><div class="fact"><span class="label">{{effect.label}}</span><strong><span data-attr-class="effect.tone">{{effect.value}}</span></strong></div></div></div></div></div>
+      <div class="column"><div data-for="group : right"><div class="group"><h2 data-attr-tip="group.tip" data-attr-tip-title="group.title"><span>{{group.title}}</span><span class="rule"/></h2>
+          <div data-for="effect : group.effects"><div class="fact"><span class="label">{{effect.label}}</span><strong><span data-attr-class="effect.tone">{{effect.value}}</span></strong></div></div></div></div></div>
+    </div>
+    <div class="fixed" data-if="help"><h1>How traits work</h1></div>
+    <div id="words" class="grow" data-if="help">
+      <p>Traits say what the stats and skills of a girl do not. They change dialogs and events, her stats and skills, what she enjoys, which guests like her, how happy they are with her, and how well she does a job.</p>
+      <p><strong>Inherent traits</strong> she was born with. She can pass them on to her children.</p>
+      <p><strong>Acquired traits</strong> she gained during her life. Her children usually do not get them.</p>
+      <p><strong>Passing traits</strong> come from an item she wears or from something that happened to her. They end when she takes it off or when the time is over.</p>
+      <p><strong>Dormant traits</strong> are inherent traits without an effect. You do not see them, but her children may get them.</p>
+      <p><strong>Some traits exclude each other</strong>, such as Optimist and Pessimist. If she gains a trait that excludes an inherent one, the inherent one becomes dormant.</p>
+    </div>
+  </div>
+
+  <div id="more" class="panel fixed">
+    <div id="more-scroll"><div data-if="any">
+      <h2 class="top"><span>Your girls with it</span><span class="rule"/></h2>
+      <p id="nobody" class="muted" data-if="owners.size == 0">None of them.</p>
+      <div data-for="owner : owners"><div class="owner"><span class="link" data-attr-id="'owner-' + it_index" data-event-click="girl(owner.id)">{{owner.name}}</span><span class="small muted">{{owner.place}}</span></div></div>
+      <h2><span>Excludes</span><span class="rule"/></h2>
+      <p class="muted" data-if="excludes.size == 0">No other trait.</p>
+      <div class="other" data-for="other : excludes"><div><span class="link" data-attr-id="'other-' + it_index" data-event-click="choose(other.id)">{{other.name}}</span></div></div>
+      <h2><span>Where it comes from</span><span class="rule"/></h2>
+      <div id="origin"><div data-for="fact : origin"><div class="fact" data-attr-tip="fact.tip" data-attr-tip-title="fact.label"><span class="label">{{fact.label}}</span><strong>{{fact.value}}</strong></div></div></div>
+    </div></div>
+    <button id="help" class="secondary fixed" data-event-click="help()"><img class="icon" src="../../Themes/Default/KitIcons/help@2x.png"/><span data-if="!help">How traits work</span><span data-if="help">Back to the trait</span></button>
+    <button id="back" class="secondary fixed" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button>
+  </div>
+</div>
+</body>
+</rml>

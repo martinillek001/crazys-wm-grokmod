@@ -25,6 +25,7 @@
 #include "screens/cScreenMainMenu.h"
 #include "screens/cScreenLoadGame.hpp"
 #include "screens/cScreenBuilding.h"
+#include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
 #include "screens/cScreenGameConfig.h"
 #include <tinyxml2.h>
@@ -107,7 +108,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cLeagueScreenBase>(false);
     load_window_easy<screens::cKitScreenBase>(false);
     load_window_easy<screens::cStableScreenBase>(false);
-    load_window_easy<screens::cInfoTraitsScreenBase>(false);
+    load_window<cScreenInfoTraits>("Info Traits");
     load_window_easy<screens::cInGameMenuBase>(true);
     load_window<cScreenGameConfig>("GameSetup", false, false);
     load_window<cScreenGameConfig>("UserSettings", false, true);
