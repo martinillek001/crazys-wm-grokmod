@@ -23,6 +23,7 @@
 #include "interface/cWindowManager.h"
 #include "interface/cInterfaceWindowXML.h"
 #include "widgets/cButton.h"
+#include "screens/cScreenTurnSummary.h"
 #include "screens/cScreenGameMenu.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
@@ -327,7 +328,9 @@ TEST_CASE("N ends the week from any game screen") {
     if (!ui.ok) return;
     auto office = add_screen(test_game::PLAIN_OFFICE);
     auto gangs = add_gangs();
-    auto summary = add_screen("TurnSummary.xml");
+    auto summary = std::make_shared<cScreenTurnSummary>();
+    summary->SetHasHud(true);
+    window_manager().add_window(summary);
     window_manager().PopAll();
     window_manager().push(office->name());
     window_manager().push(gangs->name());

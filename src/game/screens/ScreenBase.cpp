@@ -5,19 +5,6 @@
 using namespace screens;
 
 
-cTurnSummaryBase::cTurnSummaryBase() : cGameWindow("TurnSummary.xml") { };
-
-void cTurnSummaryBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_ContinueBtn_id     = get_id("ContinueButton");
-    m_EventImage_id      = get_id("EventImage");
-    m_FightBtn_id        = get_id("FightButton");
-    m_OpenBtn_id         = get_id("OpenButton");
-    m_PlaceBtn_id        = get_id("PlaceButton");
-
-    setup_callbacks();
-}
-
 cKitScreenBase::cKitScreenBase() : cInterfaceWindowXML("kit_screen.xml") { };
 
 void cKitScreenBase::set_ids() {

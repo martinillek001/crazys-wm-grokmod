@@ -1,4 +1,10 @@
 # After Velvet Crown 1.5 alpha
+## The week summary in the new look
+* **The same three parts:** the filters, the events of the week, and the chosen one with its picture and its whole text. The picture and the text keep their places while you go through the reports.
+* **The order of the girls** in a clinic and in a theatre can be changed with the mouse too: click "By news" in the heading of the building. Until now there was only the key O, and nothing on the screen said so.
+* **Arrows** beside the heading of the chosen entry go to the entry before and after it.
+* **Long names of buildings** are cut with dots on the buttons of a small screen.
+
 ## The details of a girl
 * **Three parts:** who she is at the left, her picture in the middle, and her work, her room and what you can do with her at the right. Nothing covers the picture any more, also on small screens.
 * **Her work** is given from the same list as on the page of all girls. It shows how well she does each job, how likely she refuses it and what it does, and typing filters it. Shift gives her the job for the day and the night. Z and C open it for the day and for the night.
