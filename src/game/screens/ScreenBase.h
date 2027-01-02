@@ -76,36 +76,6 @@ namespace screens {
             int m_Title_id           = -1;
     };
 
-    class cTransferGirlsBase : public cGameWindow 
-    {
-        public:
-            cTransferGirlsBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_BrothelLeft_id     = -1;
-            int m_BrothelRight_id    = -1;
-            int m_GirlsLeftHeader_id = -1;
-            int m_GirlsRightHeader_id = -1;
-            int m_LabelLeft_id       = -1;
-            int m_LabelRight_id      = -1;
-            int m_Legend_id          = -1;
-            int m_ListLeft_id        = -1;
-            int m_ListRight_id       = -1;
-            int m_MoveNote_id        = -1;
-            int m_ShiftHint_id       = -1;
-            int m_ShiftLeft_id       = -1;
-            int m_ShiftRight_id      = -1;
-    };
-
     class cTurnSummaryBase : public cGameWindow 
     {
         public:

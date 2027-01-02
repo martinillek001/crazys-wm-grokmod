@@ -1,4 +1,14 @@
 # After Velvet Crown 1.5 alpha
+## A new screen to transfer girls
+* **Each side** has a building and its girls. The list above shows all buildings with their girls and free rooms.
+* **Before you move** anybody you see how many rooms both buildings have afterwards, and how many of the chosen girls fit.
+* **"If she goes"** says in words what the colours of the rows meant: who is in charge, who has patients, whose treatment breaks off,
+  and who is free to move.
+* Tabs show who has a day off, who works, and your slaves. There is a search for each side, and a click on a heading sorts.
+* **Drag** girls to the other side, or use the buttons. Keys: the right and left arrow keys move the chosen girls, up and down choose,
+  A and D change the side.
+* **Repaired:** a doctor whose patients are in the clinic by night only was shown as not needed.
+
 ## A new items screen
 * **One table** shows your items, those of the shop or those of a girl, with what each does, how many there are and the price. Tabs
   switch between them and between the kinds of items. The search also finds effects, such as "charisma" or a trait.

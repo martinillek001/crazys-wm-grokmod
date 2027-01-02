@@ -22,7 +22,6 @@ set(SCREENS_SRC
         screens/cGirlSheet.cpp
         screens/cMissionPicker.cpp
         screens/cItemCard.cpp
-        screens/cRowDrag.cpp
         screens/cMenuPanel.cpp
         screens/cDestinationRow.cpp
         screens/cScreenGirlDetails.cpp

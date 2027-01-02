@@ -55,27 +55,6 @@ void cNewGameBase::set_ids() {
     setup_callbacks();
 }
 
-cTransferGirlsBase::cTransferGirlsBase() : cGameWindow("TransferGirls.xml") { };
-
-void cTransferGirlsBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_BrothelLeft_id     = get_id("BrothelLeft");
-    m_BrothelRight_id    = get_id("BrothelRight");
-    m_GirlsLeftHeader_id = get_id("GirlsLeftHeader");
-    m_GirlsRightHeader_id = get_id("GirlsRightHeader");
-    m_LabelLeft_id       = get_id("LabelLeft");
-    m_LabelRight_id      = get_id("LabelRight");
-    m_Legend_id          = get_id("Legend");
-    m_ListLeft_id        = get_id("ListLeft");
-    m_ListRight_id       = get_id("ListRight");
-    m_MoveNote_id        = get_id("MoveNote");
-    m_ShiftHint_id       = get_id("ShiftHint");
-    m_ShiftLeft_id       = get_id("ShiftLeft");
-    m_ShiftRight_id      = get_id("ShiftRight");
-
-    setup_callbacks();
-}
-
 cTurnSummaryBase::cTurnSummaryBase() : cGameWindow("TurnSummary.xml") { };
 
 void cTurnSummaryBase::set_ids() {
