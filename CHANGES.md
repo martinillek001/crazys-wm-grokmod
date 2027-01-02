@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## A new prison
+* **You choose where a girl goes** who comes out: any building with a free room, or the dungeon. Full buildings are locked in the list. The
+  active building is chosen at first; if it is full, the one with the most free rooms is. She used to go to your house or the dungeon then.
+* **Only what is possible for her** is on offer, each with its price or chance, what it does, and what stands against it now.
+* **The list** shows everyone with the time left and the price, the chance that she agrees, and small labels: yours, slave or free, rival,
+  auction, at work. Tabs show only yours or only the others, and a click on a heading sorts.
+* **In the middle** are her picture, which the prison did not show before, and her three pages.
+* After you have done something for a prisoner she stays chosen, or the next one is if she is gone.
+
 ## A new slave market
 * **The list** shows the price of each girl and the job she would do best in your buildings. You can see only those you can afford, and a
   click on a heading sorts.

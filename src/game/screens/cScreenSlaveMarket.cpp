@@ -19,8 +19,6 @@
 
 #include "cScreenSlaveMarket.h"
 #include <algorithm>
-#include <cmath>
-#include <cstdlib>
 #include <utility>
 #include "IGame.h"
 #include "SlaveMarketPurchase.h"
@@ -40,31 +38,10 @@ using namespace screen_parts;
 
 namespace {
     enum ETab { ALL, AFFORDABLE };
-    constexpr const char* MINUS = "\xE2\x88\x92";
-
-    /// "1 250": easier to read than without the gap.
-    std::string gold_text(int gold) {
-        std::string text = std::to_string(std::abs(gold));
-        for(int i = int(text.size()) - 3; i > 0; i -= 3) text.insert(i, " ");
-        return (gold < 0 ? MINUS : "") + text;
-    }
-
-    const char* kind_name(sSheetRow::EKind kind) {
-        switch(kind) {
-            case sSheetRow::BAR:   return "bar";
-            case sSheetRow::GRADE: return "grade";
-            case sSheetRow::TEXT:  return "text";
-            case sSheetRow::FACT:  break;
-        }
-        return "fact";
-    }
-
     bool exists(const cBuilding* building) {
         const auto& all = g_Game->buildings().buildings();
         return std::any_of(all.begin(), all.end(), [&](const auto& one) { return one.get() == building; });
     }
-
-    const char* room_tone(int free) { return free <= 0 ? "text-bad" : free <= 2 ? "text-warn" : "text-good"; }
 
     /// What happens to them where they go.
     std::string arrival_text(const cBuilding* target, bool one) {
@@ -83,6 +60,7 @@ cScreenSlaveMarket::~cScreenSlaveMarket() = default;
 void cScreenSlaveMarket::bind(Rml::DataModelConstructor& model)
 {
     register_parts(model);
+    register_sheet(model);
     if(auto row = model.RegisterStruct<sRow>()) {
         row.RegisterMember("id", &sRow::id);
         row.RegisterMember("name", &sRow::name);
@@ -102,41 +80,6 @@ void cScreenSlaveMarket::bind(Rml::DataModelConstructor& model)
         tab.RegisterMember("count", &sTab::count);
     }
     model.RegisterArray<std::vector<sTab>>();
-    if(auto place = model.RegisterStruct<sPlace>()) {
-        place.RegisterMember("name", &sPlace::name);
-        place.RegisterMember("icon", &sPlace::icon);
-        place.RegisterMember("free", &sPlace::free);
-        place.RegisterMember("tone", &sPlace::tone);
-        place.RegisterMember("on", &sPlace::on);
-        place.RegisterMember("full", &sPlace::full);
-    }
-    model.RegisterArray<std::vector<sPlace>>();
-    if(auto entry = model.RegisterStruct<sEntry>()) {
-        entry.RegisterMember("kind", &sEntry::kind);
-        entry.RegisterMember("label", &sEntry::label);
-        entry.RegisterMember("value", &sEntry::value);
-        entry.RegisterMember("grade", &sEntry::grade);
-        entry.RegisterMember("tone", &sEntry::tone);
-        entry.RegisterMember("tip", &sEntry::tip);
-        entry.RegisterMember("percent", &sEntry::percent);
-        entry.RegisterMember("cap", &sEntry::cap);
-    }
-    model.RegisterArray<std::vector<sEntry>>();
-    if(auto section = model.RegisterStruct<sSection>()) {
-        section.RegisterMember("title", &sSection::title);
-        section.RegisterMember("text", &sSection::text);
-        section.RegisterMember("note", &sSection::note);
-        section.RegisterMember("columns", &sSection::columns);
-        section.RegisterMember("chips", &sSection::chips);
-        section.RegisterMember("entries", &sSection::entries);
-    }
-    model.RegisterArray<std::vector<sSection>>();
-    if(auto fact = model.RegisterStruct<sFact>()) {
-        fact.RegisterMember("label", &sFact::label);
-        fact.RegisterMember("value", &sFact::value);
-        fact.RegisterMember("tone", &sFact::tone);
-    }
-    model.RegisterArray<std::vector<sFact>>();
 
     auto& v = m_View;
     for(auto [name, value] : {std::pair{"about", &v.about}, {"sort", &v.sort}, {"nobody", &v.nobody}, {"name", &v.name}, {"story", &v.story},
@@ -313,17 +256,7 @@ void cScreenSlaveMarket::fill_sheet()
     v.story = shown->m_Desc;
     const auto sheet = build_girl_sheet(*shown, true);
     for(const auto& page : sheet.pages) v.pages.push_back({page.name, 0});
-    for(const auto& part : sheet.pages[v.page].sections) {
-        sSection section{part.title, part.text, part.note, part.columns};
-        for(const auto& chip : part.chips) section.chips.push_back({chip.label, chip_class(chip.tone), chip.tooltip});
-        for(const auto& row : part.rows) {
-            sEntry entry{kind_name(row.kind), row.label, row.value, row.grade, tone_class(row.tone), row.tooltip};
-            entry.percent = int(std::lround(100 * std::clamp(row.fraction, 0.f, 1.f)));
-            if(row.cap >= 0 && row.cap < 1) entry.cap = int(std::lround(100 * row.cap));
-            section.entries.push_back(std::move(entry));
-        }
-        v.sections.push_back(std::move(section));
-    }
+    v.sections = sheet_sections(sheet.pages[v.page]);
 }
 
 void cScreenSlaveMarket::fill_purchase()

@@ -3,6 +3,7 @@
 <title>Slave market</title>
 <link type="text/rcss" href="kit.rcss"/>
 <link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="sheet.rcss"/>
 <style>
 #list { width: 384dp; padding: 20dp; }
 #top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
@@ -24,38 +25,13 @@
 .foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
 .foot .space { flex: 1; } .foot .key { margin: 0 6dp 0 12dp; } .foot .key.and { margin-right: 0; } .foot .key.with { margin-left: 3dp; }
 
-#her { padding: 20dp; }
-#body { display: flex; }
-#frame { flex: 0 0 auto; width: 560dp; box-sizing: border-box; margin-right: 24dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; }
-#picture { position: absolute; top: 5dp; right: 5dp; bottom: 5dp; left: 5dp; } #frame { position: relative; }
-#sheet { display: flex; flex-direction: column; }
-#sheet .title { font-size: 26dp; line-height: 32dp; font-weight: 600; }
-#story { margin: 4dp 0 12dp 0; line-height: 18dp; max-height: 72dp; overflow-y: auto; }
-#pages { align-self: flex-start; }
-#parts { flex: 1 1 0; overflow-y: auto; margin: 12dp -12dp 0 0; padding-right: 12dp; }
-#parts h2 { margin: 2dp 0 8dp 0; } .part { padding-bottom: 12dp; }
-.entries { display: flex; flex-wrap: wrap; margin-right: -24dp; }
-.entry { flex: 0 0 auto; width: 100%; box-sizing: border-box; padding-right: 24dp; }
-.columns2 .entry { width: 50%; } .columns3 .entry { width: 33.3%; }
-.entry .words { display: flex; align-items: center; line-height: 24dp; font-size: 14dp; }
-.entry .label { flex: 1 1 0; color: #B9AFC2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .entry .value { flex: 0 0 auto; margin-left: 8dp; font-weight: 600; }
-.entry .k-text .label, .entry .k-grade .label { color: #F2ECE4; } .entry .k-grade .words { line-height: 28dp; } .entry .k-grade .value { color: #B9AFC2; font-size: 12dp; font-weight: 400; }
-.meter { position: relative; height: 5dp; margin-bottom: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; overflow: hidden; }
-.meter .fill { height: 5dp; border-radius: 3dp; background-color: #B9AFC2; }
-.meter .fill.text-good { background-color: #4CBF82; } .meter .fill.text-warn { background-color: #EE8A3C; } .meter .fill.text-bad { background-color: #EF6B6F; } .meter .fill.brass { background-color: #D9A441; }
-.meter .cap { position: absolute; top: 0; width: 2dp; height: 5dp; background-color: #F2ECE4; }
-.part .words-text { font-size: 14dp; line-height: 20dp; white-space: pre-line; } .part .note { margin-top: 4dp; white-space: pre-line; }
 #empty { margin-top: 60dp; text-align: center; }
 
 #buying { width: 344dp; padding: 20dp; }
 #buying .title { font-size: 20dp; line-height: 26dp; font-weight: 600; margin-right: 10dp; }
 #back { flex: 0 0 auto; margin-left: auto; }
 #facts { margin-top: 14dp; }
-.fact { display: flex; line-height: 28dp; } .fact .label { flex: 1 1 0; color: #B9AFC2; } .fact strong { flex: 0 0 auto; } .brass { color: #E8C27A; }
 #buying h2 { margin: 18dp 0 8dp 0; }
-.kind { flex: 0 0 auto; width: 20dp; height: 20dp; margin-right: 10dp; image-color: #D9A441; }
-.pick .small, .choice .small { flex: 0 0 auto; margin-left: 10dp; }
-.choice .kind { width: 18dp; height: 18dp; }
 #arrives { margin-top: 10dp; line-height: 18dp; }
 #not { margin-bottom: 10dp; } #not .icon { flex: 0 0 auto; } #not .words { flex: 1 1 0; }
 #buy { display: block; height: 46dp; line-height: 46dp; font-size: 17dp; }
@@ -63,19 +39,16 @@
 /* a low screen, such as 1366 x 768, where everything is a little larger */
 @media (max-height: 1000dp) {
   .panel + .panel { margin-left: 12dp; }
-  #list { width: 300dp; padding: 16dp; } #her { padding: 16dp; } #buying { width: 272dp; padding: 16dp; }
-  #frame { width: 420dp; margin-right: 16dp; } #top h1 { font-size: 22dp; }
+  #list { width: 300dp; padding: 16dp; } #buying { width: 272dp; padding: 16dp; }
+  #top h1 { font-size: 22dp; }
   .row { height: 66dp; } .c-check { width: 32dp; padding-left: 6dp; } .c-price { width: 70dp; padding-right: 12dp; } .row .face { display: none; } .c-girl { padding-left: 0; }
-  #sheet .title { font-size: 21dp; line-height: 26dp; } .tab { padding: 0 10dp; }
-  .entries { margin-right: -16dp; } .entry { padding-right: 16dp; } .entry .words { font-size: 13dp; line-height: 21dp; }
+  .tab { padding: 0 10dp; }
   #buying .title { font-size: 18dp; }
   .rare { display: none; }
 }
 /* a 4:3 screen has less room: the picture is above the sheet */
 @media (max-aspect-ratio: 3/2) {
-  #list { width: 270dp; padding: 12dp; } #her { padding: 12dp; } #buying { width: 250dp; padding: 12dp; }
-  #body { flex-direction: column; }
-  #frame { width: auto; height: 300dp; margin: 0 0 10dp 0; }
+  #list { width: 270dp; padding: 12dp; } #buying { width: 250dp; padding: 12dp; }
   #top .mark { display: none; } .tab { padding: 0 8dp; }
 }
 </style>

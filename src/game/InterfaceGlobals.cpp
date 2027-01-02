@@ -34,6 +34,7 @@
 #include "screens/ScreenBase.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
+#include "screens/cScreenPrison.h"
 #include "screens/cScreenSlaveMarket.h"
 #include "screens/cScreenTransfer.h"
 #include "screens/cScreenGangs.h"
@@ -107,7 +108,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cTownScreenBase>(false);
     load_window<cScreenSlaveMarket>("Slave Market");
     load_window_easy<screens::cBuildingSetupScreenBase>(false);
-    load_window_easy<screens::cPrisonScreenBase>(false);
+    load_window<cScreenPrison>("Prison");
     load_window_easy<screens::cRivalGirlsScreenBase>(false);
     load_window_easy<screens::cPlayerOfficeScreenBase>(false);
     load_window_easy<screens::cRepertoireScreenBase>(false);

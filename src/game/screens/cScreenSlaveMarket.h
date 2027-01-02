@@ -24,11 +24,10 @@
 #include <set>
 #include <string>
 #include <vector>
-#include "RmlScreenParts.h"
+#include "RmlGirlSheet.h"
 #include "cRmlScreen.h"
 
 namespace slave_market { class cPurchase; }
-struct sGirlSheet;
 
 /// The slave market: who is for sale, what a buyer can see of her, and the purchase with the place where she goes.
 class cScreenSlaveMarket : public cRmlScreen
@@ -64,22 +63,6 @@ private:
         double value = 0;           ///< how well she does her best job
     };
     struct sTab { Rml::String label; int count = 0; };
-    struct sPlace {
-        Rml::String name, icon, free, tone;
-        bool on = false, full = false;
-    };
-    /// A line of her sheet, see sSheetRow.
-    struct sEntry {
-        Rml::String kind, label, value, grade, tone, tip;
-        int percent = 0, cap = -1;
-    };
-    struct sSection {
-        Rml::String title, text, note;
-        int columns = 1;
-        std::vector<sChip> chips;
-        std::vector<sEntry> entries;
-    };
-    struct sFact { Rml::String label, value, tone; };
     /// What the document shows; the names are the same there.
     struct sView {
         Rml::String about, sort, nobody;
@@ -91,11 +74,11 @@ private:
         bool has_girl = false;
         Rml::String name, story;
         std::vector<sTab> pages;
-        std::vector<sSection> sections;
+        std::vector<screen_parts::sSection> sections;
 
         Rml::String title, target, target_icon, target_free, target_tone, arrives, buy, buy_not;
-        std::vector<sFact> facts;
-        std::vector<sPlace> places;
+        std::vector<screen_parts::sFact> facts;
+        std::vector<screen_parts::sPlace> places;
         bool open = false;          ///< the list of places
     };
 

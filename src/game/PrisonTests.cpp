@@ -103,9 +103,9 @@ TEST_CASE("prison: a slave who has an owner can neither be bought nor offered an
     CHECK_FALSE(g_Game->prison().record(girl).Owner.empty());
     CHECK_FALSE(for_sale(girl));
     CHECK_FALSE(can_be_offered(girl));
-    CHECK_FALSE(buy_slave(girl, *game.brothel));
-    CHECK_FALSE(make_offer(girl, *game.brothel));
-    CHECK_FALSE(buy_release(girl, *game.brothel));
+    CHECK_FALSE(buy_slave(girl, game.brothel));
+    CHECK_FALSE(make_offer(girl, game.brothel));
+    CHECK_FALSE(buy_release(girl, game.brothel));
     CHECK(why_not_buy(girl).find("belongs to") != std::string::npos);
     CHECK(g_Game->GetPrison().num() == 1);
     CHECK(g_Game->gold().ival() == 1000000);
@@ -182,7 +182,7 @@ TEST_CASE("prison: she agrees, or refuses and wants to hear nothing for two week
         sGirl& girl = plain_prisoner(EOffence::DEBT);
         const int before = offer_chance(girl).Percent;
         const int girls = number_in(*game.brothel);
-        if (make_offer(girl, *game.brothel)) {
+        if (make_offer(girl, game.brothel)) {
             ++agreed;
             CHECK(g_Game->gold().ival() == 10000 - 300);
             CHECK(girl.m_PrisonDebt == 450);
@@ -195,14 +195,14 @@ TEST_CASE("prison: she agrees, or refuses and wants to hear nothing for two week
             ++refused;
             CHECK(g_Game->gold().ival() == 10000);
             CHECK(offer_chance(girl).Percent == before - REFUSAL_PENALTY);
-            CHECK_FALSE(why_not_offer(girl, *game.brothel).empty());
-            CHECK_FALSE(make_offer(girl, *game.brothel));
+            CHECK_FALSE(why_not_offer(girl, game.brothel).empty());
+            CHECK_FALSE(make_offer(girl, game.brothel));
             sRecord& record = g_Game->prison().record(girl);
             CHECK(record.Refusals == 1);
             record.LastRefusal -= 1;    // a week later
-            CHECK_FALSE(why_not_offer(girl, *game.brothel).empty());
+            CHECK_FALSE(why_not_offer(girl, game.brothel).empty());
             record.LastRefusal -= 1;    // and another
-            CHECK(why_not_offer(girl, *game.brothel).empty());
+            CHECK(why_not_offer(girl, game.brothel).empty());
             g_Game->GetPrison().TakeGirl(&girl);
         }
     }
@@ -213,11 +213,11 @@ TEST_CASE("prison: she agrees, or refuses and wants to hear nothing for two week
     // without the gold or a room there is no offer
     sGirl& girl = plain_prisoner(EOffence::DEBT);
     set_gold(299);
-    CHECK(why_not_offer(girl, *game.brothel).find("300 gold") != std::string::npos);
+    CHECK(why_not_offer(girl, game.brothel).find("300 gold") != std::string::npos);
     set_gold(300);
-    CHECK(why_not_offer(girl, *game.brothel).empty());
+    CHECK(why_not_offer(girl, game.brothel).empty());
     game.brothel->m_NumRooms = number_in(*game.brothel);
-    CHECK(why_not_offer(girl, *game.brothel).find("room") != std::string::npos);
+    CHECK(why_not_offer(girl, game.brothel).find("room") != std::string::npos);
 }
 
 TEST_CASE("prison: she works off her fine and stays only if she is happy") {
@@ -252,7 +252,7 @@ TEST_CASE("prison: a slave bought there and sold at once never earns anything") 
         const int worth = g_Game->tariff().slave_sell_price(girl);
         const int cost = price(girl);
         CHECK(cost <= market * BUY_PERCENT / 100);
-        REQUIRE(buy_slave(girl, *game.brothel));
+        REQUIRE(buy_slave(girl, game.brothel));
         CHECK(g_Game->gold().ival() == 1000000 - cost);
         CHECK_FALSE(girl.is_illegal_slave());
         const int resale = g_Game->tariff().slave_sell_price(girl);
@@ -449,10 +449,10 @@ TEST_CASE("prison: the guard's standing changes the fines, not the price of a sl
         CHECK(price(slave) == worth);
         // an enemy does not let the player near the others, only his own
         CHECK(why_not_buy(slave).empty() == (e.standing > -60));
-        CHECK(why_not_offer(free, *game.brothel).empty() == (e.standing > -60));
+        CHECK(why_not_offer(free, game.brothel).empty() == (e.standing > -60));
     }
     set_guard(-80);
-    CHECK(buy_release(*own, *game.brothel));
+    CHECK(buy_release(*own, game.brothel));
     // after a sentence of the court it is three times as much a week, for twelve weeks
     set_guard(0);
     auto sentenced = player_girl(true);
@@ -786,7 +786,7 @@ TEST_CASE("prison: a rival's free girl can be won, and the rival resents it") {
 
     const bool pride = poaching::is_pride(rival, girl);
     CHECK((points("pride") == doctest::Approx(-RIVAL_PRIDE)) == pride);
-    while (!make_offer(girl, *game.brothel)) {
+    while (!make_offer(girl, game.brothel)) {
         CHECK(rival.m_Attitude.points() == 0);
         g_Game->prison().record(girl).Refusals = 0;
     }
@@ -803,7 +803,7 @@ TEST_CASE("prison: a rigged trial needs the guard, and the city hall sets the ch
     set_gold(1000000);
     sGirl& girl = plain_prisoner();
     CHECK_FALSE(why_not_rig(girl).empty());
-    CHECK_FALSE(rig_trial(girl, *game.brothel));
+    CHECK_FALSE(rig_trial(girl, game.brothel));
     CHECK(in_prison(&girl));
     set_guard(factions::FAVOURABLE_FROM);
     CHECK(why_not_rig(girl).empty());
@@ -836,7 +836,7 @@ TEST_CASE("prison: a rigged trial makes her a slave with papers, or sets her fre
         g_Game->player().disposition(-g_Game->player().disposition());
         auto girl = g_Game->GetPrison().get_ref_counted(&plain_prisoner());
         const int bribe = rig_bribe(*girl), price = rig_price(*girl), disposition = g_Game->player().disposition();
-        const bool won = rig_trial(*girl, *game.brothel);
+        const bool won = rig_trial(*girl, game.brothel);
         CHECK_FALSE(in_prison(girl.get()));
         CHECK(g_Game->factions().standing(factions::EFaction::CHURCH) == -8);
         CHECK(g_Game->player().disposition() < disposition);
@@ -875,10 +875,10 @@ TEST_CASE("prison: a rival takes a rigged trial of its girl as an attack, whethe
         sGirl& girl = jailed(rival, false);
         const auto id = girl.GetID();
         rival.m_Relation = ERivalRelation::TRUCE;
-        CHECK_FALSE(rig_trial(girl, *game.brothel));        // the player gave his word
+        CHECK_FALSE(rig_trial(girl, game.brothel));        // the player gave his word
         CHECK(in_prison(&girl));
         rival.m_Relation = ERivalRelation::NEUTRAL;
-        const bool won = rig_trial(girl, *game.brothel);
+        const bool won = rig_trial(girl, game.brothel);
         seen[won] = true;
         CHECK(rival.m_Attitude.points() == RIG_RIVAL);
         CHECK(rival.m_LastHitWeek >= 0);
@@ -1209,11 +1209,11 @@ TEST_CASE("prison: the player and the rivals raise the bid in turn until nobody 
     auto& auction = g_Game->prison().auction();
     const int start = auction.Start, step = auction.Step;
     auction.Bidders = {{rival.m_Name, start + 2 * step}};
-    CHECK_FALSE(bid(*girl, *game.brothel));             // it answers with one step more
+    CHECK_FALSE(bid(*girl, game.brothel));             // it answers with one step more
     CHECK(auction.Bid == start + step);
     CHECK(auction.Leader == rival.m_Name);
     CHECK(g_Game->gold().ival() == 100000);             // a bid that is beaten costs nothing
-    CHECK(bid(*girl, *game.brothel));
+    CHECK(bid(*girl, game.brothel));
     CHECK(g_Game->gold().ival() == 100000 - start - 2 * step);
     CHECK(girl->is_slave());
     CHECK(girl->m_FromPrison);
@@ -1229,10 +1229,10 @@ TEST_CASE("prison: the player and the rivals raise the bid in turn until nobody 
     sGirl* next = open_auction();
     REQUIRE(next);
     set_gold(0);
-    CHECK_FALSE(bid(*next, *game.brothel));
+    CHECK_FALSE(bid(*next, game.brothel));
     set_gold(100000);
     set_guard(-70);
-    CHECK_FALSE(bid(*next, *game.brothel));
+    CHECK_FALSE(bid(*next, game.brothel));
     CHECK(g_Game->gold().ival() == 100000);
 }
 

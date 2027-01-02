@@ -13,8 +13,10 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `gangs.rml` | The gangs |
 | `items.rml` | Your items, the shop and the items of a girl |
 | `market.rml` | The slave market |
+| `prison.rml` | The town prison |
 | `transfer.rml` | Moving girls between two buildings |
 | `girls.rml` | The girls of a building, for all kinds of buildings |
+| `sheet.rcss` | The picture and the sheet of a girl, for the slave market and the prison |
 | `screen.rcss` | What the screens have in common: panels, tables, bars, tabs, small labels, lists to choose from |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |
 
