@@ -867,33 +867,34 @@ TEST_CASE("Business: the screen of the league ends a career and shows the hall o
             node.SetAttribute("Patron", "Sir Gawen Holt");
         });
         ui.open(std::make_shared<cScreenLeague>(), arena);
-        const auto own = ui.screen->get_id("OwnList");
+        auto page = ui.page();
+        const auto own = [](const sGirl& girl) { return "#own-" + std::to_string(the_league().find(girl)->Id); };
 
-        ui.screen->SetSelectedItemInList(own, the_league().find(*mira)->Id);
-        CHECK_FALSE(ui.widget("RetireButton")->IsHidden());
-        CHECK(ui.widget("RetireButton")->IsDisabled());              // too little experience
-        ui.screen->SetSelectedItemInList(own, the_league().find(*runa)->Id);
-        CHECK(ui.text("WomanHeading") == "Runa Hale, the Frost");
-        CHECK(ui.text("WomanTxt").find("Her rival is ") != std::string::npos);
-        CHECK(ui.text("WomanTxt").find("Her patron Sir Gawen Holt pays you ") != std::string::npos);
-        CHECK_FALSE(ui.widget("RetireButton")->IsDisabled());
-        ui.check_texts({"WomanHeading", "RetireButton", "FameButton"});
+        page.click(own(*mira));
+        CHECK(page.disabled("#retire"));              // too little experience
+        page.click(own(*runa));
+        CHECK(page.text("#name") == "Runa Hale, the Frost");
+        CHECK(page.text("#words").find("Her rival is ") != std::string::npos);
+        CHECK(page.text("#words").find("Her patron Sir Gawen Holt pays you ") != std::string::npos);
+        CHECK_FALSE(page.disabled("#retire"));
+        ui.inside({"#retire", "#tab-6"});
         ui.save("fame_details");
 
-        ui.click("RetireButton");
+        page.click("#retire");
         ui.save("fame_ask");
         ui.choose(1);
         CHECK_FALSE(runa->m_Gladiator.Retired);
-        ui.click("RetireButton");
+        page.click("#retire");
         ui.choose(0);
         ui.read_message();
         CHECK(runa->m_Gladiator.Retired);
-        CHECK(ui.screen->GetListBoxSize(own) == 1);
-        CHECK(ui.text("TableHeading") == "The Hall of Fame");
-        CHECK(ui.widget("TableList")->IsHidden());
-        CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("FameList")) == static_cast<int>(the_league().hall_of_fame().size()));
-        CHECK(ui.text("TableTxt").find("1 percent more") != std::string::npos);
-        ui.check_texts({"TableTxt"});
+        CHECK(page.text("#own-title") == "Your fighters (1)");
+        CHECK(page.text("#heading") == "The hall of fame");
+        CHECK_FALSE(page.shown("#table-rows"));
+        const int last = static_cast<int>(the_league().hall_of_fame().size()) - 1;
+        CHECK(page.shown("#result-" + std::to_string(last)));
+        CHECK_FALSE(page.shown("#result-" + std::to_string(last + 1)));
+        CHECK(page.text("#about").find("1 percent more") != std::string::npos);
         ui.save("fame_hall");
     }
 }

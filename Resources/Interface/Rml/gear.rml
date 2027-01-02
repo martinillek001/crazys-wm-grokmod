@@ -1,0 +1,86 @@
+<rml>
+<head>
+  <title>Gear</title>
+  <link type="text/rcss" href="kit.rcss"/>
+  <link type="text/rcss" href="screen.rcss"/>
+  <style>
+  #people { width: 400dp; padding: 20dp; } h1 { font-size: 27dp; line-height: 34dp; } #people h2 { margin: 12dp 0 8dp 0; }
+  #person-rows { margin-right: -10dp; padding-right: 10dp; overflow-y: auto; } #person-rows .row { height: 74dp; padding: 0 12dp; } #person-rows .face { margin-right: 12dp; }
+  .who { flex: 1 1 0; min-width: 0; } .who p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .who .name { font-weight: 600; line-height: 21dp; }
+  .side { flex: 0 0 auto; margin-left: 10dp; text-align: right; } .side .value { font-weight: 600; } #back { display: block; margin-top: 12dp; }
+
+  #her { padding: 20dp 24dp; } .top { height: 34dp; } .top .name { flex: 1 1 0; min-width: 0; font-family: heading; font-size: 25dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .top button { flex: 0 0 auto; margin-left: 8dp; }
+  #strength { margin-top: 2dp; } #notes p { margin-top: 4dp; line-height: 19dp; }
+  #places { display: flex; margin: 12dp -10dp 0 0; } .place-box { flex: 1 1 0; min-width: 0; padding-right: 10dp; } .place { box-sizing: border-box; height: 104dp; padding: 9dp 12dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #14111A80; overflow: hidden; }
+  .place .label { font-size: 12dp; line-height: 16dp; font-weight: 600; color: #B9AFC2; } .place .what { margin-top: 2dp; font-weight: 600; line-height: 19dp; } .place .order { color: #4CBF82; }
+  #habit { margin-top: 12dp; } #habit .label { flex: 1 1 0; } #habit .tabs { width: 400dp; } .slot { flex: 1 1 0; } .slot .tab { padding: 0 2dp; text-align: center; }
+  #wares .heads { margin-top: 10dp; } .head { letter-spacing: 0; } #wares { display: flex; flex-direction: column; } #wares .row { height: 38dp; } #wares .row, #wares .heads { padding-left: 12dp; }
+  .c-name { flex: 1 1 0; min-width: 0; padding-right: 10dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row .c-name { font-weight: 600; } .c-does { flex: 0 0 auto; width: 160dp; } .row .c-does { font-size: 14dp; } .c-gold { flex: 0 0 auto; width: 92dp; } .c-store { flex: 0 0 auto; width: 74dp; } .c-state { flex: 0 0 auto; width: 104dp; }
+  .row.off .c-name, .row.off .c-state { color: #7C7286; } .row.on .c-state { color: #4CBF82; }
+  #piece { margin-top: 10dp; padding-top: 12dp; border-top: 1dp #3A3145; } #ware { font-weight: 600; font-size: 17dp; line-height: 22dp; } #about { line-height: 20dp; } #ware-notes p { line-height: 20dp; }
+  #deeds { display: flex; margin: 10dp -10dp 0 0; } .deed { flex: 1 1 0; padding-right: 10dp; } .deed button { display: block; padding: 0 4dp; }
+
+  #all { width: 410dp; padding: 20dp; } #all h2 { margin: 0 0 8dp 0; } #all h2.next { margin-top: 18dp; } .fact { display: flex; line-height: 24dp; } .fact .label { flex: 0 0 auto; width: 120dp; margin: 0; } .fact .value { font-weight: 600; }
+  #store-note { margin-top: 6dp; } #grade-title { margin-bottom: 6dp; font-weight: 600; } #grade-note { margin-top: 6dp; }
+  #wishes { overflow-y: auto; margin-right: -12dp; padding-right: 12dp; } .option { display: flex; align-items: flex-start; margin-top: 12dp; cursor: pointer; } .option .check { margin: 1dp 12dp 0 0; } .option .words { flex: 1 1 0; } .option .name { font-weight: 600; line-height: 21dp; } .option:hover .name { color: #F0C368; } #more { margin-top: 12dp; line-height: 20dp; }
+
+  @media (max-height: 1000dp) {
+    .panel + .panel { margin-left: 12dp; } #people { width: 310dp; padding: 16dp; } h1 { font-size: 23dp; line-height: 28dp; } #people h2 { margin: 8dp 0 4dp 0; } #person-rows .row { height: 66dp; padding: 0 8dp; } #person-rows .face { margin-right: 9dp; }
+    #her { padding: 14dp 16dp; } .top .name { font-size: 21dp; } .tab { font-size: 14dp; } #places, #habit { margin-top: 8dp; } .place { height: 100dp; padding: 7dp 9dp; } .place .what { font-size: 14dp; line-height: 17dp; } #habit .tabs { width: 340dp; }
+    #wares .heads { margin-top: 4dp; height: 30dp; } #wares .row { height: 33dp; } #wares .row, #wares .heads { padding-left: 8dp; } .c-does { width: 128dp; } .c-gold { width: 76dp; } .c-store { width: 62dp; } .c-state { width: 80dp; } #piece { margin-top: 6dp; padding-top: 8dp; } #about, #ware-notes p { font-size: 14dp; line-height: 18dp; } #deeds { margin-top: 8dp; }
+    #all { width: 320dp; padding: 16dp; } #all h2.next { margin-top: 12dp; } .fact { line-height: 22dp; } .option { margin-top: 9dp; }
+  }
+  /* a 4:3 screen has less room for the table */
+  @media (max-aspect-ratio: 3/2) {
+    .panel + .panel { margin-left: 10dp; } #people { width: 220dp; padding: 12dp; } #person-rows .row { padding: 0 4dp 0 9dp; } #person-rows .face { display: none; }
+    #her { padding: 12dp; } .place-box { padding-right: 6dp; } #places { margin-right: -6dp; } .place { height: 112dp; padding: 6dp 7dp; } .place .what { font-size: 13dp; line-height: 16dp; } .place .small { font-size: 12dp; line-height: 15dp; } #habit .tabs { width: 300dp; } #habit .tab { font-size: 13dp; }
+    .head { font-size: 11dp; } .row .c-name { font-size: 14dp; } .c-does { width: 118dp; } .row .c-does { font-size: 13dp; } .c-gold { width: 66dp; } .c-store { width: 44dp; } .c-state { width: 68dp; } .row .c-state { font-size: 14dp; } .deed { padding-right: 6dp; } #deeds { margin-right: -6dp; } .deed button { font-size: 14dp; }
+    #all { width: 264dp; padding: 12dp; } .fact .label { width: 114dp; } #grades .tab { font-size: 11dp; padding: 0; }
+  }
+  </style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="people" class="panel fixed">
+    <h1 id="title" class="fixed">{{title}}</h1>
+    <h2 class="fixed"><span id="people-title">{{people_title}}</span><span class="rule"/></h2>
+    <p id="nobody" class="small muted fixed" data-if="nobody != ''">{{nobody}}</p>
+    <div id="person-rows" class="grow"><div class="item" data-for="one, i : people"><div class="row" data-attr-id="'person-' + i" data-class-chosen="one.chosen" data-event-click="person(i)">
+      <div data-attr-class="'face c' + one.face">{{one.letters}}</div>
+      <div class="who"><p class="name">{{one.name}}</p><p class="small muted">{{one.kind}}</p><p class="small" data-attr-tip="has_tip">{{one.has}}</p></div>
+      <div class="side"><p class="value" data-attr-tip="value_title">{{one.value}}</p><p class="small text-good" data-if="one.orders > 0">{{one.orders}} ordered</p></div>
+    </div></div></div>
+    <button id="back" class="secondary fixed" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button>
+  </div>
+
+  <div id="her" class="panel grow"><div id="wares" class="grow" data-if="has_girl">
+    <div class="top line fixed"><span id="name" class="name">{{name}}</span><button id="strip" class="secondary slim" data-class-disabled="!can_strip" data-attr-tip-title="strip" data-attr-tip="strip_tip" data-event-click="strip()">{{strip}}</button></div>
+    <p id="strength" class="muted fixed">{{strength}}</p>
+    <div id="places" class="fixed" data-if="places.size > 0"><div class="place-box" data-for="place, p : places"><div class="place" data-attr-id="'place-' + p"><p class="label">{{place.label}}</p><p class="what">{{place.what}}</p><p data-attr-class="'note small ' + (place.tone != '' ? place.tone : 'muted')" data-if="place.order == ''">{{place.note}}</p>
+      <div data-if="place.order != ''"><p class="order small">Ordered: {{place.order}}</p><p class="small"><span class="link" data-attr-id="'cancel-' + p" tip-title="Cancel the order" tip="It is not made. The work in it is lost." data-event-click="cancel(place.id)">Cancel</span></p></div></div></div></div>
+    <div id="notes" class="fixed"><div data-for="note : notes"><p data-attr-class="'small ' + (note.tone != '' ? note.tone : 'muted')">{{note.text}}</p></div></div>
+    <div id="habit" class="line fixed" data-if="habits.size > 0"><span class="label" data-attr-tip-title="habit_title" data-attr-tip="habit_tip">{{habit_title}}</span><div class="tabs"><div class="slot" data-for="option, h : habits"><div class="tab" data-attr-id="'habit-' + h" data-class-on="option.on" data-attr-tip-title="option.label" data-attr-tip="option.tip" data-event-click="habit(h)">{{option.label}}</div></div></div></div>
+    <div class="heads fixed"><div class="head c-name">Piece</div><div class="head c-does">What it does</div><div class="head c-gold" tip-title="Workshop" tip="The gold for the materials, if your workshop makes it.">Workshop</div><div class="head c-gold" tip-title="Town" tip="The price in the town.">Town</div><div class="head c-store" data-if="has_store" tip-title="In the store" tip="Pieces that nobody uses.">Store</div><div class="head c-state">State</div></div>
+    <div id="ware-rows" class="rows"><div class="item" data-for="line : wares"><div class="row" data-attr-id="'ware-' + line.id" data-class-chosen="line.chosen" data-class-on="line.on" data-class-off="line.off" data-event-click="ware(line.id)">
+      <div class="c-name">{{line.name}}</div><div class="c-does">{{line.does}}</div><div class="c-gold">{{line.workshop}}</div><div class="c-gold">{{line.town}}</div><div class="c-store" data-if="has_store">{{line.store}}</div><div class="c-state">{{line.state}}</div>
+    </div></div></div>
+    <div id="piece" class="fixed"><p id="ware">{{ware}}</p><p id="about" class="muted">{{about}}</p><div id="ware-notes"><div data-for="note : ware_notes"><p data-attr-class="note.tone">{{note.text}}</p></div></div>
+      <div id="deeds"><div class="deed" data-for="deed : deeds"><button data-attr-id="deed.id" data-attr-class="(deed.main ? 'primary' : 'secondary') + (deed.why_not != '' ? ' disabled' : '')" data-attr-tip-title="deed.label" data-attr-tip="deed.why_not != '' ? deed.why_not : deed.tip" data-event-click="run(deed.id)">{{deed.label}}</button></div></div></div>
+  </div></div>
+
+  <div id="all" class="panel fixed">
+    <div id="wishes" class="grow">
+      <h2><span>{{store_title}}</span><span class="rule"/></h2>
+      <div id="facts"><div data-for="fact : facts"><div class="fact" data-attr-tip-title="fact.label" data-attr-tip="fact.tip"><span class="label">{{fact.label}}</span><span class="value">{{fact.value}}</span></div></div></div>
+      <p id="store-note" class="small muted">{{store_note}}</p>
+      <h2 class="next"><span>{{wishes_title}}</span><span class="rule"/></h2>
+      <p id="grade-title">{{grade_title}}</p>
+      <div id="grades" class="tabs"><div class="slot" data-for="option, g : grades"><div class="tab" data-attr-id="'grade-' + g" data-class-on="option.on" data-attr-tip-title="option.label" data-attr-tip="option.tip" data-event-click="grade(g)">{{option.label}}</div></div></div>
+      <p id="grade-note" class="small muted">{{grade_note}}</p>
+      <div data-for="choice, w : switches"><div class="option" data-attr-id="'switch-' + w" data-event-click="toggle(w)"><div class="check" data-class-on="choice.on"/><div class="words"><p class="name">{{choice.label}}</p><p class="small muted">{{choice.text}}</p></div></div></div>
+      <p id="more" data-if="more != ''">{{more}}</p>
+    </div>
+  </div>
+</div>
+</body>
+</rml>

@@ -22,6 +22,7 @@
 #include "ReadScreen.h"
 #include "doctest.h"
 #include "HeadlessTestGame.h"
+#include "PageProbe.h"
 #include <cstdlib>
 #include <initializer_list>
 #include <memory>
@@ -36,6 +37,7 @@
 #include "interface/cWindowManager.h"
 #include "screens/cGameWindow.h"
 #include "screens/cGirlSheet.h"
+#include "screens/cRmlScreen.h"
 #include "screens/cHud.h"
 #include "widgets/cTextItem.h"
 
@@ -104,6 +106,19 @@ namespace test_game {
             window_manager().UpdateMouseMovement(x, y);
             window_manager().OnMouseClick(x, y, true);
             window_manager().OnMouseClick(x, y, false);
+        }
+        /// The document of a screen that has one.
+        cPageProbe page() { return cPageProbe(dynamic_cast<cRmlScreen&>(*screen).page()); }
+        /// These parts of the document are shown, inside of the window.
+        void inside(std::initializer_list<const char*> parts) {
+            for (const char* what : parts) {
+                CAPTURE(what);
+                const SDL_Rect at = page().area(what);
+                CHECK(at.w > 0);
+                CHECK(at.h > 0);
+                CHECK(at.x + at.w <= width);
+                CHECK(at.y + at.h <= height);
+            }
         }
         void press(SDL_Keycode key) {
             sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};

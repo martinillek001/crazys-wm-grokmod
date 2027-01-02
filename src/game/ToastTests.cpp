@@ -7,6 +7,8 @@
 
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <regex>
 #include <memory>
 #include <string>
 #include <vector>
@@ -313,7 +315,6 @@ TEST_CASE("every screen that a button opens is loaded with the game") {
     sUi ui;
     if (!ui.ok) return;
     LoadInterface(cfg);
-    int buttons = 0;
     for (const char* folder : {"Screens-16-9", "Screens-4-3"}) {
         for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path("Resources") / "Interface" / folder)) {
             if (entry.path().extension() != ".xml") continue;
@@ -325,11 +326,28 @@ TEST_CASE("every screen that a button opens is loaded with the game") {
                 CAPTURE(entry.path().string());
                 CAPTURE(std::string(target));
                 CHECK(window_manager().HasWindow(target));
-                ++buttons;
             }
         }
     }
-    CHECK(buttons > 0);
+    // most screens are pages now, and open the others in their code
+    int opened = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path("src") / "game" / "screens")) {
+        if (entry.path().extension() != ".cpp") continue;
+        std::ifstream file(entry.path());
+        for (std::string line; std::getline(file, line);) {
+            static const std::regex call(R"(push_window\(([^;]*)\);)"), name("\"([^\"]+)\"");
+            std::smatch found;
+            if (!std::regex_search(line, found, call)) continue;
+            const std::string inside = found[1];
+            for (std::sregex_iterator it(inside.begin(), inside.end(), name), end; it != end; ++it) {
+                CAPTURE(entry.path().string());
+                CAPTURE((*it)[1].str());
+                CHECK(window_manager().HasWindow((*it)[1].str()));
+                ++opened;
+            }
+        }
+    }
+    CHECK(opened > 10);
 }
 
 TEST_CASE("messages from another thread wait for the main thread") {

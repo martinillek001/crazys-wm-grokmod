@@ -42,9 +42,8 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "widgets/cTextItem.h"
-#include "screens/cHud.h"
 #include "screens/cScreenKit.h"
+#include "ScreenTestGame.h"
 
 extern cRng g_Dice;
 extern cNameList g_GirlNameList, g_BoysNameList, g_SurnameList;
@@ -659,141 +658,105 @@ TEST_CASE("Kit: a workshop and a farm keep the fighters of the arena in kit with
 //  The screen
 // ---------------------------------------------------------------------------------------------------------------------
 namespace {
-    struct sKitUi {
-        sKitUi(int width, int height) : width(width), height(height) {
-            g_Dice.seed(63);
-            arena = &new_building(BuildingType::ARENA, "Sands");
-            auto& workshop = new_building(BuildingType::WORKSHOP, "Hammer");
-            for (const JOBS job : {JOB_BLACKSMITH, JOB_TAILOR}) workers.push_back(worker(workshop, job, 60));
-            girls.push_back(fighter(*arena, gladiators::SWORD, 62, "Ilse", 74));
-            girls.push_back(fighter(*arena, gladiators::ICE, 35, "Maren", 66));
-            girls.push_back(fighter(*arena, gladiators::NET, 22, "Odile", 60));
-            girls.push_back(fighter(*arena, gladiators::BERSERKER, 5, "Rosa", 55));
-            g_Game->gold().misc_credit(20000);
-            store().add_rare(1);
-            store().add_stock(DRAUGHT, 3);
-            store().store(WEAPON, false, DECENT);
-            give(*girls[0], SWORDS[1]);
-            give(*girls[1], SWORDS[0]);
-            wear(*girls[1], GUARD);
-            girls[2]->add_item(g_Game->inventory_manager().GetItem("Long Sword"));
-
-            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", width, height, false)) return;
-            auto theme = std::make_unique<cTheme>();
-            theme->load("Default");
-            gfx.SetTheme(*theme);
-            InitInterface(&gfx, std::move(theme));
-            window_manager().SetActiveBuilding(arena);
-            window_manager().SetHud(std::make_shared<cHud>());
-            auto made = std::make_shared<cScreenKit>();
-            made->SetHasHud(true);
-            screen = made.get();
-            window_manager().add_window(made);
-            window_manager().PopAll();
-            window_manager().push(made->name());
-            window_manager().UpdateCurrent();
-            ok = true;
-        }
-        ~sKitUi() {
-            if (ok) ShutdownInterface();
-        }
-
-        cUIWidget* widget(const std::string& name) { return screen->GetWidget(screen->get_id(name)); }
-        std::string text(const std::string& name) { return dynamic_cast<cTextItem*>(widget(name))->GetText(); }
-        void pick(sWare ware) {
-            const auto& all = wares();
-            const auto found = std::find_if(all.begin(), all.end(), [&](const sWare& w) { return w.Slot == ware.Slot && w.What == ware.What; });
-            screen->SetSelectedItemInList(screen->get_id("OfferList"), static_cast<int>(found - all.begin()));
-        }
-        void click(const std::string& name) {
-            auto* w = widget(name);
-            REQUIRE(w);
-            const int x = w->GetXPos() + w->GetWidth() / 2, y = w->GetYPos() + w->GetHeight() / 2;
-            window_manager().UpdateMouseMovement(x, y);
-            window_manager().OnMouseClick(x, y, true);
-            window_manager().OnMouseClick(x, y, false);
-        }
-        void save(const std::string& name) {
-            const char* folder = std::getenv("WM_UI_SHOTS");
-            window_manager().UpdateCurrent();
-            if (!folder) return;
-            SDL_Renderer* renderer = gfx.GetRenderer();
-            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
-            SDL_RenderClear(renderer);
-            window_manager().Draw();
-            SDL_Surface* shot = read_screen(renderer);
-            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + "_" + std::to_string(width) + ".bmp").c_str());
-            SDL_DestroySurface(shot);
-        }
-
-        const sNames names_of_the_game;
-        test_game::sHeadlessGame game;
-        int width;
-        int height;
-        CGraphics gfx;
-        bool ok = false;
-        cBuilding* arena = nullptr;
-        std::vector<std::shared_ptr<sGirl>> girls, workers;
-        cScreenKit* screen = nullptr;
-    };
+    std::string ware_row(sWare ware) {
+        const auto& all = wares();
+        const auto found = std::find_if(all.begin(), all.end(), [&](const sWare& w) { return w.Slot == ware.Slot && w.What == ware.What; });
+        return "#ware-" + std::to_string(found - all.begin());
+    }
 }
 
 TEST_CASE("Kit: the screen orders, buys and gives from the store") {
-    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
-        sKitUi ui(size.first, size.second);
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
+        CAPTURE(size.first);
+        test_game::sScreens ui(size.first, size.second);
         if (!ui.ok) return;
-        for (const char* name : {"StoreTxt", "FighterList", "WomanTxt", "OfferList", "OfferTxt", "OrderButton", "TakeOffButton",
-                                 "DrinksButton", "GradeButton", "AccessoriesToggle", "SalveToggle", "BuysToggle", "BackButton"}) {
-            auto* w = ui.widget(name);
-            REQUIRE_MESSAGE(w, name);
-            CHECK_MESSAGE(w->GetXPos() + w->GetWidth() <= size.first, name);
-            CHECK_MESSAGE(w->GetYPos() + w->GetHeight() <= size.second, name);
-        }
-        const auto offers = ui.screen->get_id("OfferList"), fighters = ui.screen->get_id("FighterList");
-        CHECK(ui.screen->GetListBoxSize(fighters) == 4);
-        CHECK(ui.screen->GetListBoxSize(offers) == static_cast<int>(wares().size()));
-        CHECK(ui.text("WomanHeading") == "Ilse Hale");         // the most experienced
-        CHECK(ui.text("StoreTxt").find("1 rare raw material, 3 draughts, 0 wound salves") != std::string::npos);
+        g_Dice.seed(63);
+        auto& arena = new_building(BuildingType::ARENA, "Sands");
+        auto& workshop = new_building(BuildingType::WORKSHOP, "Hammer");
+        std::vector<std::shared_ptr<sGirl>> girls, workers;
+        for (const JOBS job : {JOB_BLACKSMITH, JOB_TAILOR}) workers.push_back(worker(workshop, job, 60));
+        girls.push_back(fighter(arena, gladiators::SWORD, 62, "Ilse", 74));
+        girls.push_back(fighter(arena, gladiators::ICE, 35, "Maren", 66));
+        girls.push_back(fighter(arena, gladiators::NET, 22, "Odile", 60));
+        girls.push_back(fighter(arena, gladiators::BERSERKER, 5, "Rosa", 55));
+        g_Game->gold().misc_credit(20000);
+        store().add_rare(1);
+        store().add_stock(DRAUGHT, 3);
+        store().store(WEAPON, false, DECENT);
+        give(*girls[0], SWORDS[1]);
+        give(*girls[1], SWORDS[0]);
+        wear(*girls[1], GUARD);
+        girls[2]->add_item(g_Game->inventory_manager().GetItem("Long Sword"));
+        ui.open(std::make_shared<cScreenKit>(), arena);
+        auto page = ui.page();
 
-        ui.pick(SWORDS[2]);
-        CHECK_FALSE(ui.widget("OrderButton")->IsDisabled());
-        CHECK(ui.widget("BuyButton")->IsDisabled());
-        ui.click("OrderButton");
-        CHECK(ui.girls[0]->m_Gladiator.Kit.Orders[WEAPON].What == MASTERLY);
+        ui.inside({"#person-3", "#back", "#place-2", "#habit", "#order", "#buy", "#take", "#strip", "#facts", "#grades", "#switch-0", "#switch-2"});
+        CHECK(page.area("#ware-rows").h > 6 * page.area("#ware-0").h);
+        CHECK_FALSE(page.shown("#person-4"));
+        CHECK(page.text("#name") == "Ilse Hale");         // the most experienced
+        CHECK(page.text("#facts").find("Rare material1Draughts3Wound salves0") != std::string::npos);
+
+        page.click(ware_row(SWORDS[2]));
+        CHECK_FALSE(page.disabled("#order"));
+        CHECK(page.disabled("#buy"));
+        CHECK(page.tip("#buy") == "Nobody in the town sells it.");
+        page.click("#order");
+        CHECK(girls[0]->m_Gladiator.Kit.Orders[WEAPON].What == MASTERLY);
         CHECK(store().rare() == 0);
-        CHECK(ui.widget("OrderButton")->IsDisabled());
+        CHECK(page.disabled("#order"));
+        CHECK(page.text("#place-0").find("Ordered: masterly") != std::string::npos);
+        CHECK(page.text("#person-0").find("1 ordered") != std::string::npos);
         ui.save("kit_order");
-        ui.click("CancelButton");
+        page.click("#cancel-0");
         CHECK(store().rare() == 1);
+        CHECK_FALSE(page.shown("#cancel-0"));
 
-        ui.pick(SUITS[0]);
+        page.click(ware_row(SUITS[0]));
         const int before = gold();
-        ui.click("BuyButton");
+        page.click("#buy");
         CHECK(gold() == before - 400);
-        CHECK(ui.text("WomanTxt").find("Armor: decent light armor (+4)") != std::string::npos);
-        CHECK(ui.widget("BuyButton")->IsDisabled());
+        CHECK(page.text("#place-1").find("ArmorDecent light armor (+4)") == 0);
+        CHECK(page.disabled("#buy"));
+
+        // what has an order can be seen, and who can not pay is told so
+        g_Game->gold().misc_debit(g_Game->gold().ival() - 100);
+        page.click(ware_row(SUITS[1]));
+        CHECK(page.disabled("#buy"));
+        CHECK(page.tip("#buy") == "You do not have so much gold.");
+        g_Game->gold().misc_credit(20000);
 
         // the beginner
-        ui.screen->SetSelectedItemInList(fighters, 3);
-        CHECK(ui.text("WomanHeading") == "Rosa Hale");
-        ui.pick({ACCESSORY, GUARD});
-        CHECK(ui.widget("OrderButton")->IsDisabled());
-        CHECK(ui.text("OfferTxt").find("She needs an experience of 20") != std::string::npos);
+        page.click("#person-3");
+        CHECK(page.text("#name") == "Rosa Hale");
+        page.click(ware_row({ACCESSORY, GUARD}));
+        CHECK(page.disabled("#order"));
+        CHECK(page.text("#ware-notes").find("She needs an experience of 20") != std::string::npos);
         ui.save("kit_beginner");
-        ui.pick(SWORDS[0]);
-        ui.click("TakeButton");
-        CHECK(text(*ui.girls[3], WEAPON) == "decent axe (+4)");
+        page.click(ware_row(SWORDS[0]));
+        page.click("#take");
+        CHECK(text(*girls[3], WEAPON) == "decent axe (+4)");
         CHECK(store().spares(WEAPON, false, DECENT) == 0);
-        ui.click("TakeOffButton");
+        page.click("#strip");
         CHECK(store().spares(WEAPON, false, DECENT) == 1);
 
-        ui.click("AccessoriesToggle");
+        // the keys go through both lists
+        ui.press(SDLK_LEFT);
+        CHECK(page.text("#name") == "Odile Hale");
+        page.click("#habit-2");
+        CHECK(girls[2]->m_Gladiator.Kit.Drinks == ALWAYS);
+        CHECK(page.has_class("#habit-2", "on"));
+        ui.press(SDLK_UP);
+        CHECK(page.has_class("#ware-0", "chosen"));
+        ui.press(SDLK_DOWN);
+        CHECK(page.has_class("#ware-1", "chosen"));
+
+        page.click("#grade-2");
+        CHECK(store().Wishes.Grade == EXCELLENT);
+        page.click("#switch-0");
         CHECK(store().Wishes.Accessories);
-        ui.click("SalveToggle");
+        page.click("#switch-1");
         CHECK(store().Wishes.Salve);
-        CHECK(ui.text("StoreTxt").find("0 wound salves (1 wanted)") != std::string::npos);
+        CHECK(page.text("#facts").find("0 (1 wanted)") != std::string::npos);
         ui.save("kit_wishes");
     }
 }
