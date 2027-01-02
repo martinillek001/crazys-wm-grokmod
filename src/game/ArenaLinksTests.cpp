@@ -19,6 +19,7 @@
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "ScreenTestGame.h"
+#include "PageProbe.h"
 #include "ScriptedUI.h"
 #include <algorithm>
 #include <cmath>
@@ -608,14 +609,14 @@ TEST_CASE("Arena links: the setup of the casino and of the clinic") {
         the_league().seed(17);
         auto& casino = add<sCasino>(BuildingType::CASINO, "Ace");
         auto& clinic = add<sClinic>(BuildingType::CLINIC, "Mercy");
-        const auto book = {"ClassInfo", "EquipmentInfo", "HighMarginToggle", "PlayOnCreditToggle"};
-        const auto ward = {"ClassInfo", "EquipmentInfo", "TownDoctorToggle", "FighterBedsButton"};
 
-        ui.open(std::make_shared<cScreenBuildingSetup>(), casino);
-        CHECK(ui.text("ClassHeading") == "Bets on the arena");
-        CHECK(ui.text("ClassInfo").find("Nobody writes the bets down") != std::string::npos);
-        CHECK(ui.widget("FighterBedsButton")->IsHidden());
-        ui.check_texts(book);
+        auto setup = std::make_shared<cScreenBuildingSetup>();
+        ui.open(setup, casino);
+        test_game::cPageProbe page(setup->page());
+        CHECK(page.text("#card-bets .title") == "Bets on the arena");
+        CHECK(page.text("#card-bets .about").find("Nobody writes the bets down") != std::string::npos);
+        CHECK_FALSE(page.shown("#card-beds"));
+        CHECK(page.shown("#credit"));
         ui.save("casino_empty");
         hire(casino, "Ada", JOB_BOOKMAKER, JOB_BOOKMAKER);
         casino.book().Stakes = 12400;
@@ -623,26 +624,20 @@ TEST_CASE("Arena links: the setup of the casino and of the clinic") {
         casino.book().Fights = 62;
         casino.book().Noble = {"Lady Evelyne Ashcombe-Montclair", true, 12, "Yennefer of Vengerberg", 12800, 14990, 0.2, true};
         ui.screen->init(false);
-        ui.check_texts(book);
         ui.save("casino_book");
-        ui.click("HighMarginToggle");
+        page.click("#margin");
         CHECK(casino.book().High);
-        CHECK(ui.text("ClassInfo").find("15% of it stay") != std::string::npos);
-        ui.check_texts(book);
+        CHECK(page.text("#card-bets .about").find("15% of it stay") != std::string::npos);
 
         window_manager().SetActiveBuilding(&clinic);
         ui.screen->init(false);
-        CHECK(ui.text("EquipmentHeading") == "Fighters of the arena");
-        CHECK(ui.widget("HighMarginToggle")->IsHidden());
-        CHECK(ui.text("EquipmentInfo").find("It needs a doctor and a nurse") != std::string::npos);
-        ui.check_texts(ward);
+        CHECK(page.text("#card-beds .title") == "Fighters of the arena");
+        CHECK_FALSE(page.shown("#margin"));
+        CHECK(page.text("#card-beds .about").find("It needs a doctor and a nurse") != std::string::npos);
         ui.save("clinic_empty");
-        ui.click("FighterBedsButton");
-        ui.save("clinic_beds");
-        ui.choose(patients::EVERYBODY);
+        page.click("#beds-" + std::to_string(patients::EVERYBODY));
         CHECK(clinic.ward().Beds == patients::EVERYBODY);
-        ui.click("FighterBedsButton");
-        ui.choose(patients::BEST);
+        page.click("#beds-" + std::to_string(patients::BEST));
         CHECK(clinic.ward().Beds == patients::BEST);
         clinic.set_town_doctor(true);
         hire(clinic, "Eve", JOB_NURSE, JOB_NURSE);
@@ -650,7 +645,6 @@ TEST_CASE("Arena links: the setup of the casino and of the clinic") {
         clinic.ward().Strangers.assign(12, "Freya of the gold league");
         clinic.ward().Fees = 1950;
         ui.screen->init(false);
-        ui.check_texts(ward);
         ui.save("clinic_ward");
     }
 }

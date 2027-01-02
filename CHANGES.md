@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## New settings for your buildings
+* **The list** of your buildings is at the left, so you can go from one to the next without leaving the settings.
+* **What can be bought** has a line of its own with its price, what it does, and what stands against it now: rooms, a better class, baths and
+  parlours, the equipment of the arena and the wings of your residence. What you have is marked "Yours".
+* **Choices are visible at once**: where new girls go after the onboarding, whom your feast is for, who shows a fight there, whose admirers
+  may come, and who gets a bed in the clinic. Before, a button went to the next one or opened a window.
+* **What the girls offer** is ticked now. It was the other way round before: you ticked what they do not do. Your settings stay as they are.
+  The list says how many guests were turned away because of it, and "Allow all" ticks everything.
+
 ## A new page for your buildings
 * **One page for all kinds of buildings.** The list at the left has all of them with their girls, rooms and the profit of last week, and a
   sign on those that need something. A click, the arrows or A and D choose one.

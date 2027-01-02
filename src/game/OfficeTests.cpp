@@ -38,6 +38,7 @@
 #include "screens/cScreenGameMenu.h"
 #include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
+#include "PageProbe.h"
 #include "screens/cJobPicker.h"
 #include "screens/cScreenGirls.h"
 #include "buildings/src/school/cSchool.h"
@@ -607,7 +608,7 @@ TEST_CASE("an office with nothing to fix") {
     ui.save("office_new_game");
 }
 
-TEST_CASE("the screens that the redesign came to last: game rules, building setup") {
+TEST_CASE("the screens that the redesign came to last: the menu, game rules, traits") {
   for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
     sOfficeUi ui(size.first, size.second);
     if (!ui.ok) return;
@@ -615,7 +616,6 @@ TEST_CASE("the screens that the redesign came to last: game rules, building setu
         {"game_menu", std::make_shared<cScreenGameMenu>()},
         {"game_rules", std::make_shared<cScreenGameConfig>(true)},
         {"traits", std::make_shared<cScreenInfoTraits>()},
-        {"building_setup", std::make_shared<cScreenBuildingSetup>()},
     };
     for (auto& s : screens) {
         auto name = s.second->name();
@@ -673,12 +673,9 @@ TEST_CASE("the building setup of a clinic offers the doctor of the town, and onl
         window_manager().push("Player's Office");
         window_manager().push(setup->name());
         window_manager().UpdateCurrent();
-        auto* doctor = setup->GetWidget(setup->get_id("TownDoctorToggle"));
-        auto* sale = setup->GetWidget(setup->get_id("AutoSellToggle"));
-        REQUIRE(doctor);
-        REQUIRE(sale);
-        CHECK(doctor->IsHidden() == (building != &clinic));
-        CHECK(sale->IsHidden() == (building != &farm));
+        test_game::cPageProbe page(setup->page());
+        CHECK(page.shown("#town-doctor") == (building == &clinic));
+        CHECK(page.shown("#auto-sell") == (building == &farm));
         ui.save(std::string("building_setup_") + (building == &clinic ? "clinic_" : "farm_") + std::to_string(size.first));
     }
   }
@@ -706,12 +703,10 @@ TEST_CASE("the building setup says where the outfits and the beasts come from") 
         window_manager().push(setup->name());
         window_manager().UpdateCurrent();
         struct sToggle { const char* Name; const cBuilding* On; };
-        for (auto toggle : {sToggle{"CostumesToggle", &theatre}, {"ArmorToggle", &arena}, {"BeastsToggle", &arena},
-                            {"GownsToggle", &townhouse}}) {
+        for (auto toggle : {sToggle{"#costumes", &theatre}, {"#armor", &arena}, {"#beasts", &arena},
+                            {"#gowns", &townhouse}}) {
             CAPTURE(toggle.Name);
-            auto* box = setup->GetWidget(setup->get_id(toggle.Name));
-            REQUIRE(box);
-            CHECK(box->IsHidden() == (building != toggle.On));
+            CHECK(test_game::cPageProbe(setup->page()).shown(toggle.Name) == (building == toggle.On));
         }
         ui.save("building_setup_" + building->name() + "_" + std::to_string(size.first));
     }
@@ -741,19 +736,18 @@ TEST_CASE("the household on the screens: the setup of the house, its girls, the 
         window_manager().UpdateCurrent();
     };
     open_setup(ui.brothel);
-    auto* button = setup->GetWidget(setup->get_id("OnboardingTargetButton"));
-    REQUIRE(button);
-    CHECK(button->IsHidden());
+    test_game::cPageProbe page(setup->page());
+    CHECK_FALSE(page.shown("#card-onboarding"));
     open_setup(ui.house);
-    CHECK_FALSE(button->IsHidden());
     CHECK(g_Game->household().after_onboarding() == ui.brothel);
+    CHECK(page.has_class("#target-0", "on"));
     ui.save("household_setup" + width);
-    ui.click(button);
+    page.click("#target-1");
     CHECK(g_Game->household().after_onboarding() == &casino);
-    ui.click(button);
+    page.click("#target-stay");
     CHECK(g_Game->household().after_onboarding() == nullptr);
-    ui.save("household_setup_stay" + width);
-    ui.click(button);
+    CHECK(page.has_class("#target-stay", "on"));
+    page.click("#target-0");
     CHECK(g_Game->household().after_onboarding() == ui.brothel);
 
     // the girls of the house, and the jobs it offers
@@ -828,7 +822,7 @@ TEST_CASE("the residence on the screens: the setup of the house rebuilds it, add
         window_manager().push(setup->name());
         window_manager().UpdateCurrent();
     };
-    auto widget = [&](const char* name) { return setup->GetWidget(setup->get_id(name)); };
+    test_game::cPageProbe page(setup->page());
     auto choose = [&](int option) {
         window_manager().UpdateCurrent();
         for (int i = 0; i <= option; ++i) ui.press(SDLK_DOWN);
@@ -840,69 +834,57 @@ TEST_CASE("the residence on the screens: the setup of the house rebuilds it, add
         ui.press(SDLK_RETURN);
         for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();
     };
-    const auto only_house = {"ResidenceInfo", "ResidenceButton"};
-    const auto wings = {"LetterButton", "GrandFeastToggle", "MassToggle"};
-    const auto elsewhere = {"AdvertisingSlider", "AdvertisingValue", "AdvertisingResult"};
-
+    const auto later = {"#letter", "#grand", "#mass"};
     open_setup(ui.brothel);
-    for (const char* name : only_house) CHECK(widget(name)->IsHidden());
-    for (const char* name : wings) CHECK(widget(name)->IsHidden());
-    for (const char* name : elsewhere) CHECK_FALSE(widget(name)->IsHidden());
+    CHECK_FALSE(page.shown("#card-residence"));
+    CHECK(page.shown("#advert"));
     open_setup(ui.house);
-    for (const char* name : only_house) CHECK_FALSE(widget(name)->IsHidden());
-    for (const char* name : wings) CHECK(widget(name)->IsHidden());
-    for (const char* name : elsewhere) CHECK(widget(name)->IsHidden());
+    CHECK(page.shown("#rebuild"));
+    CHECK_FALSE(page.shown("#card-advert"));
+    for (const char* name : later) CHECK_FALSE(page.shown(name));
     ui.save("residence_before" + width);
 
     // no, and then yes
-    ui.click(widget("ResidenceButton"));
+    page.click("#rebuild");
     ui.save("residence_ask" + width);
     choose(1);
     CHECK_FALSE(residence::is_residence(*ui.house));
-    ui.click(widget("ResidenceButton"));
+    page.click("#rebuild");
     choose(0);
     read_message();
     REQUIRE(residence::is_residence(*ui.house));
     CHECK(ui.top() == setup->name());
 
-    // one wing after the other: the first one that is left
+    // one wing after the other
+    int line = 0;
     for (residence::EWing wing : residence::ALL_WINGS) {
+        const std::string id = "#wing-" + std::to_string(line++);
         CHECK_FALSE(residence::has(wing));
-        ui.click(widget("ResidenceButton"));
-        if (wing == residence::GREAT_HALL) ui.save("residence_wings" + width);
-        choose(0);
+        page.click(id);
         if (wing == residence::GREAT_HALL) ui.save("residence_hall" + width);
         choose(0);
         read_message();
         CHECK(residence::has(wing));
+        CHECK(page.shown(id + "-here"));
+        CHECK_FALSE(page.shown(id));
         CHECK(ui.top() == setup->name());
     }
-    CHECK(widget("ResidenceButton")->IsDisabled());
-    for (const char* name : wings) CHECK_FALSE(widget(name)->IsHidden());
-    // nothing lies on something else
-    std::vector<cUIWidget*> shown;
-    for (int i = 0; i < (int)setup->NumWidgets(); ++i) {
-        cUIWidget* w = setup->GetWidget(i);
-        if (w && !w->IsHidden() && (dynamic_cast<cButton*>(w) || dynamic_cast<cCheckBox*>(w))) shown.push_back(w);
-    }
-    for (std::size_t i = 0; i < shown.size(); ++i) {
-        for (std::size_t j = i + 1; j < shown.size(); ++j) CHECK_FALSE(overlaps(rect_of(shown[i]), rect_of(shown[j])));
-    }
+    for (const char* name : later) CHECK(page.shown(name));
 
-    ui.click(widget("GrandFeastToggle"));
+    page.click("#grand");
     CHECK(feasts::of(*ui.house)->grand());
-    ui.click(widget("MassToggle"));
+    page.click("#mass");
     CHECK_FALSE(residence::of(*ui.house)->masses());
-    ui.click(widget("MassToggle"));
+    page.click("#mass");
     CHECK(residence::of(*ui.house)->masses());
 
     // a letter that cannot be sent now, and one that can
-    ui.click(widget("LetterButton"));
+    page.click("#letter");
     ui.save("residence_letter" + width);
     choose(1);
     read_message();
     CHECK_FALSE(g_Game->audiences().letter());
-    ui.click(widget("LetterButton"));
+    page.click("#letter");
     choose(0);
     CHECK(g_Game->audiences().letter() == audience::EGuest::SHELTER);
     CHECK(g_Game->GetTalkCount() == 4);
@@ -983,25 +965,26 @@ TEST_CASE("the guests of the house on the screens: the office lists them, the pl
     window_manager().push("Player's Office");
     window_manager().push(setup->name());
     window_manager().UpdateCurrent();
-    auto* button = setup->GetWidget(setup->get_id("FeastGuestsButton"));
-    REQUIRE(button);
-    REQUIRE_FALSE(button->IsHidden());
+    test_game::cPageProbe page(setup->page());
     auto& feasts = *feasts::of(*ui.house);
     CHECK(feasts.guests().Guests == feasts::EGuests::NOBILITY);
+    CHECK(page.has_class("#guests-0", "on"));
     ui.save("feasts_nobility" + width);
-    ui.click(button);
+    page.click("#guests-1");
     CHECK(feasts.guests().Guests == feasts::EGuests::CITY_HALL);
-    ui.click(button);
+    page.click("#guests-2");
     CHECK(feasts.guests().Guests == feasts::EGuests::CHURCH);
     for (bool night : {false, true}) feasts.hostess(150, night);
     feasts.week(*ui.house);
     setup->init(false);
-    ui.click(button);
+    page.click("#guests-1");
     CHECK(feasts.guests().Guests == feasts::EGuests::CHURCH);
     CHECK(feasts.later().Guests == feasts::EGuests::CITY_HALL);
-    ui.click(button);                           // the church has the feast before it
+    CHECK(page.disabled("#guests-2"));          // the church has the feast before it
+    page.click("#guests-2");
+    CHECK(feasts.later().Guests == feasts::EGuests::CITY_HALL);
+    page.click("#guests-0");
     CHECK(feasts.later().Guests == feasts::EGuests::NOBILITY);
-    ui.click(button);
     ui.save("feasts_later" + width);
   }
 }

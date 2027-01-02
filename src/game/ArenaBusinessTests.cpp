@@ -19,6 +19,7 @@
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "ScreenTestGame.h"
+#include "PageProbe.h"
 #include <algorithm>
 #include <functional>
 #include <memory>
@@ -804,44 +805,36 @@ TEST_CASE("Business: the setup of the arena buys its equipment and its class") {
         if (!ui.ok) return;
         auto& arena = new_arena(EClass::COURTYARD, 0);
         for (int i = 0; i < 4; ++i) arena.add_girl(fighter(60, "Girl" + std::to_string(i)));
-        ui.open(std::make_shared<cScreenBuildingSetup>(), arena);
-        const auto fits = {"ClassInfo", "EquipmentInfo", "AdvertisingResult", "UpgradeClassButton", "ArenaEquipmentButton"};
-        ui.check_texts(fits);
+        auto setup = std::make_shared<cScreenBuildingSetup>();
+        ui.open(setup, arena);
+        test_game::cPageProbe page(setup->page());
         ui.save("arena_courtyard");
-        CHECK(ui.text("AdvertisingHeading") == "Posters");
-        CHECK(ui.widget("UpgradeClassButton")->IsDisabled());        // no stands and no infirmary
+        CHECK(page.text("#card-advert .title") == "Posters");
+        CHECK(page.disabled("#upgrade"));                             // no stands and no infirmary
 
-        ui.click("ArenaEquipmentButton");
-        ui.save("arena_equipment");
-        ui.choose(5);                                                // not now
-        CHECK(arena.business().Equipment == 0);
-        ui.click("ArenaEquipmentButton");
-        ui.choose(0);
-        ui.read_message();
-        CHECK(arena.business().has(arena::STANDS));
-        ui.click("ArenaEquipmentButton");
-        ui.choose(0);                                                // what is left moves up
-        ui.read_message();
+        // each of the five is a line with its price
+        const auto buy = [&](int what) {
+            page.click("#equipment-" + std::to_string(what));
+            ui.read_message();
+        };
+        buy(0);
+        CHECK(arena.business().Equipment == arena::STANDS);
+        CHECK_FALSE(page.shown("#equipment-0"));
+        CHECK(page.shown("#equipment-0-here"));
+        buy(1);
         CHECK(arena.business().has(arena::INFIRMARY));
-        CHECK_FALSE(ui.widget("UpgradeClassButton")->IsDisabled());
-        ui.click("UpgradeClassButton");
+        CHECK_FALSE(page.disabled("#upgrade"));
+        page.click("#upgrade");
         ui.read_message();
         CHECK(arena.business().Class == EClass::CITY);
-        ui.check_texts(fits);
         ui.save("arena_city");
 
-        for (int i = 0; i < 3; ++i) {
-            ui.click("ArenaEquipmentButton");
-            ui.choose(0);
-            ui.read_message();
-        }
+        for (int i = 2; i < 5; ++i) buy(i);
         CHECK(arena.business().Equipment == (EVERYTHING | arena::STABLES));
-        CHECK(ui.widget("ArenaEquipmentButton")->IsDisabled());
-        ui.click("UpgradeClassButton");
+        page.click("#upgrade");
         ui.read_message();
         CHECK(arena.business().Class == EClass::COLOSSEUM);
-        CHECK(ui.widget("UpgradeClassButton")->IsHidden());
-        ui.check_texts(fits);
+        CHECK_FALSE(page.shown("#upgrade"));
         ui.save("arena_colosseum");
     }
 }

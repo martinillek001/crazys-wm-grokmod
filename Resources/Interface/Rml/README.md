@@ -10,6 +10,8 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `talk.rml` | Messages, the stories of the scripts, and choices. At the right, so that the screen behind stays visible, or at the left if the screen has a picture at the right |
 | `input.rml` | Amounts, names and confirmations, in the middle of the screen |
 | `building.rml` | Your buildings: how each is doing, who works there and what it lacks |
+| `building_setup.rml` | The settings of a building. Each kind has cards of its own, which `cScreenBuildingSetup` puts together |
+| `buildings.rcss` | The list of your buildings at the left of both |
 | `dungeon.rml` | The dungeon |
 | `gangs.rml` | The gangs |
 | `items.rml` | Your items, the shop and the items of a girl |

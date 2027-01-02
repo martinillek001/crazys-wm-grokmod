@@ -3,21 +3,8 @@
 <title>Building</title>
 <link type="text/rcss" href="kit.rcss"/>
 <link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="buildings.rcss"/>
 <style>
-#list { width: 360dp; padding: 20dp; }
-#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
-#top h1 { font-size: 26dp; line-height: 30dp; }
-#rows { margin-top: 14dp; }
-.row { height: 62dp; }
-.row .kind { flex: 0 0 auto; width: 24dp; height: 24dp; margin: 0 14dp 0 14dp; image-color: #D9A441; }
-.row .words { flex: 1 1 0; min-width: 0; }
-.row .name { font-weight: 600; line-height: 21dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .about { font-size: 12dp; line-height: 17dp; color: #B9AFC2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .icon.need { flex: 0 0 auto; width: 16dp; height: 16dp; margin: 0 0 0 6dp; image-color: #EE8A3C; }
-.row .profit { flex: 0 0 auto; padding: 0 14dp 0 8dp; font-weight: 600; }
-.foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
-.foot .space { flex: 1; } .foot .key { margin: 0 6dp 0 12dp; } .foot .key.and { margin-right: 0; } .foot .key.with { margin-left: 3dp; }
-
 #building { padding: 20dp; }
 #picture { flex: 0 0 auto; height: 320dp; margin-bottom: 16dp; border: 1dp #3A3145; border-radius: 6dp; background-color: #0E0B12; }
 #picture img { display: block; width: 100%; height: 100%; border-radius: 6dp; }
@@ -46,16 +33,15 @@
 /* a low screen, such as 1366 x 768, where everything is a little larger */
 @media (max-height: 1000dp) {
   .panel + .panel { margin-left: 12dp; }
-  #list { width: 300dp; padding: 16dp; } #building { padding: 16dp; } #doing { width: 280dp; padding: 16dp; }
-  #top h1 { font-size: 22dp; } #picture { height: 250dp; margin-bottom: 12dp; } #name { margin-bottom: 18dp; } #name h1 { font-size: 26dp; line-height: 30dp; }
-  .row { height: 56dp; } .row .kind { width: 20dp; height: 20dp; margin: 0 10dp; }
+  #building { padding: 16dp; } #doing { width: 280dp; padding: 16dp; }
+  #picture { height: 250dp; margin-bottom: 12dp; } #name { margin-bottom: 18dp; } #name h1 { font-size: 26dp; line-height: 30dp; }
   .fact { line-height: 25dp; } .job { min-height: 36dp; } .c-job { width: 160dp; } .c-shift { width: 46dp; } #left { padding-right: 18dp; }
   #doing h2 { margin: 12dp 0 6dp 0; } #doing button { height: 38dp; line-height: 38dp; }
 }
 /* a 4:3 screen has less room: no names of those who work */
 @media (max-aspect-ratio: 3/2) {
-  #list { width: 250dp; padding: 12dp; } #building { padding: 12dp; } #doing { width: 250dp; padding: 12dp; }
-  #top .mark { display: none; } #picture { height: 200dp; } #left { width: 48%; padding-right: 14dp; }
+  #building { padding: 12dp; } #doing { width: 250dp; padding: 12dp; }
+  #picture { height: 200dp; } #left { width: 48%; padding-right: 14dp; }
   .c-who { display: none; } .c-job { flex: 1 1 0; width: auto; } .fact { font-size: 14dp; } .c-shift { width: 40dp; }
 }
 </style>

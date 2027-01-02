@@ -19,6 +19,7 @@
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "ScreenTestGame.h"
+#include "PageProbe.h"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -721,21 +722,20 @@ TEST_CASE("Arena lessons: the setup of the school") {
         if (!ui.ok) return;
         the_league().seed(17);
         auto& school = add<sSchool>(BuildingType::SCHOOL, "Lore");
-        const auto texts = {"ClassHeading", "ClassInfo", "EquipmentHeading", "EquipmentInfo", "ScholarshipButton"};
-        ui.open(std::make_shared<cScreenBuildingSetup>(), school);
-        CHECK(ui.text("ClassHeading") == "A scholarship for the arena");
-        CHECK(ui.widget("FighterBedsButton")->IsHidden());
-        CHECK(ui.text("ClassInfo").find("You have no arena where she could fight.") != std::string::npos);
-        ui.check_texts(texts);
-        ui.click("ScholarshipButton");
-        ui.read_message();
+        auto setup = std::make_shared<cScreenBuildingSetup>();
+        ui.open(setup, school);
+        test_game::cPageProbe page(setup->page());
+        CHECK(page.text("#card-scholarship .title") == "A scholarship for the arena");
+        CHECK_FALSE(page.shown("#card-beds"));
+        CHECK(page.text("#card-scholarship").find("You have no arena where she could fight.") != std::string::npos);
+        CHECK(page.disabled("#scholar"));
         CHECK_FALSE(school.grant().active());
 
         auto& arena = add<sArena>(BuildingType::ARENA, "Sand");
         g_Game->gold().misc_credit(50000);
         ui.screen->init(false);
         ui.save("school_empty");
-        ui.click("ScholarshipButton");
+        page.click("#scholar");
         ui.save("school_candidates");
         ui.choose(1);
         REQUIRE(school.grant().active());
@@ -745,15 +745,14 @@ TEST_CASE("Arena lessons: the setup of the school") {
         auto girl = fighter(arena, "Mira", SWORD);
         choose_second(*girl, ILLUSION);
         ui.screen->init(false);
-        CHECK(ui.text("ClassInfo").find("11 weeks more for 200 gold each. She learned 0.9 last week.") != std::string::npos);
-        CHECK(ui.text("EquipmentInfo").find("one does now") != std::string::npos);
-        ui.check_texts(texts);
+        CHECK(page.text("#card-scholarship").find("11 weeks more for 200 gold each. She learned 0.9 last week.") != std::string::npos);
+        CHECK(page.text("#card-mages").find("one does now") != std::string::npos);
         ui.save("school_pupil");
-        ui.click("ScholarshipButton");
+        page.click("#scholar");
         ui.save("school_end");
         ui.choose(0);
         CHECK(school.grant().active());
-        ui.click("ScholarshipButton");
+        page.click("#scholar");
         ui.choose(1);
         CHECK_FALSE(school.grant().active());
     }
