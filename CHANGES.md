@@ -1,4 +1,12 @@
 # After Velvet Crown 1.5 alpha
+## The town in the new look
+* **The card of a building** is a panel at the right edge with larger text and buttons. It moves to the left edge when the building would be under it, so the building you chose stays in view.
+* **Nothing is cut off:** the card shows the whole description and all notes. When there is more than fits, it scrolls, and its buttons stay in place.
+* **What the map shows** (profit, filth, security, girls or districts) is chosen at the top in the middle.
+* **The bar at the bottom** has the colours of the buildings and "Building names". With the districts shown, it has the colours of their owners instead.
+* **A woman you meet** has a frame at the right, beside the question.
+* The map itself, its light and weather, and all the keys are as before.
+
 ## A new office
 * **Three parts:** what needs you is at the left, over the whole height. Your buildings and the money of last week are in the middle, and the state of your empire is at the right.
 * **More fits:** the list shows nearly twice as many lines before it scrolls, and the cards at the right are wider, so that names are cut off less.

@@ -1,0 +1,86 @@
+<rml>
+<head>
+<title>Town</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+/* Over the map, below the HUD bar, which is 56dp high. The map takes the mouse wherever there is nothing here. */
+body { background-color: transparent; pointer-events: none; }
+.over { pointer-events: auto; }
+
+#overlays { position: absolute; top: 68dp; left: 50%; width: 760dp; margin-left: -380dp; display: flex; flex-direction: column; align-items: center; }
+#overlays .tabs { background-color: #14111AD0; border-radius: 8dp; } #overlays .tab .icon { width: 16dp; height: 16dp; margin-right: 6dp; vertical-align: -3dp; } #overlays .key { margin: 6dp 6dp 0 8dp; }
+#caption { margin-top: 6dp; height: 30dp; line-height: 30dp; padding: 0 16dp; border-radius: 15dp; font-size: 13dp; background-color: #14111AE0; }
+
+#card { position: absolute; top: 68dp; right: 12dp; width: 400dp; max-height: 936dp; display: flex; flex-direction: column; box-sizing: border-box; padding: 18dp 20dp; decorator: ninepatch(panel, panel-in); }
+#card.left { right: auto; left: 12dp; }
+#head { display: flex; align-items: center; margin-bottom: 12dp; } #medal { flex: 0 0 auto; width: 56dp; height: 56dp; margin-right: 14dp; }
+#head .words { flex: 1 1 0; min-width: 0; } #head h1 { font-size: 23dp; line-height: 27dp; } #head .about { font-size: 13dp; line-height: 17dp; margin-top: 2dp; }
+#close { flex: 0 0 auto; align-self: flex-start; width: 28dp; height: 28dp; margin: -6dp -6dp 0 6dp; cursor: pointer; text-align: center; image-color: #B9AFC2; } #close:hover { image-color: #F2ECE4; } #close .icon { margin: 4dp 0 0 0; }
+#about-it { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+#about-it p { line-height: 20dp; } #about-it h2 { margin: 14dp 0 4dp 0; }
+#facts { margin-top: 10dp; padding-top: 6dp; border-top: 1dp #3A3145; }
+.fact { display: flex; line-height: 24dp; } .fact .label { flex: 0 0 auto; margin-right: 12dp; color: #B9AFC2; } .fact strong { flex: 1 1 0; min-width: 0; text-align: right; }
+.best { display: flex; line-height: 23dp; } .best .name { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .best .small { flex: 0 0 auto; line-height: 23dp; margin-left: 10dp; color: #B9AFC2; }
+.sign { display: flex; align-items: center; margin-top: 8dp; } .sign img { flex: 0 0 auto; width: 26dp; height: 26dp; margin-right: 10dp; } .sign p { flex: 1 1 0; min-width: 0; } .sign .icon { width: 18dp; height: 18dp; margin: 0 12dp 0 3dp; }
+#acts { display: flex; flex-wrap: wrap; margin: 12dp -4dp -4dp -4dp; }
+.act { flex: 1 1 auto; padding: 4dp; } .act:nth-child(1) { flex: 1 1 100%; }
+.act button { display: block; min-width: 0; padding: 0 12dp; white-space: nowrap; } .act .key { margin: 0 0 0 9dp; } button.disabled .key { color: #7C7286; } button.primary .key { color: #F2ECE4; }
+
+#bottom { position: absolute; left: 12dp; right: 12dp; bottom: 16dp; height: 44dp; display: flex; align-items: center; }
+#bottom .side { flex: 1 1 0; } #bottom .right { display: flex; justify-content: flex-end; }
+#legend { flex: 0 0 auto; display: flex; align-items: center; height: 36dp; padding: 0 16dp; border-radius: 18dp; font-size: 13dp; white-space: nowrap; background-color: #14111AE0; }
+.entry { display: flex; align-items: center; margin-right: 16dp; } .swatch { flex: 0 0 auto; width: 22dp; height: 14dp; margin-right: 8dp; border: 1dp #9A8FA5; border-radius: 4dp; background-color: #14111A; }
+.swatch.mine { border-color: #D9A441; } .swatch.free { border-color: #6AA8E0; } .swatch.locked { border-color: #3D3247; background-color: #2A2333; text-align: center; } .swatch.locked img { display: block; width: 11dp; height: 11dp; margin: 2dp auto 0 auto; image-color: #B9AFC2; }
+#owners, #states { display: flex; }
+#names { display: flex; align-items: center; padding-left: 14dp; border-left: 1dp #3A3145; cursor: pointer; } #names .check { margin-right: 8dp; } #help { margin-left: 14dp; padding-left: 14dp; border-left: 1dp #3A3145; }
+.right button { min-width: 0; width: 44dp; padding: 0; margin-left: 8dp; } .right button .icon { margin: 0; } #walk .icon { margin-right: 8dp; }
+
+#girl { position: absolute; right: 40dp; top: 116dp; width: 420dp; height: 570dp; padding: 12dp; } #picture { width: 100%; height: 100%; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  #card { width: 372dp; max-height: 733dp; padding: 14dp 16dp; } #about-it p { line-height: 19dp; } .fact { line-height: 22dp; } #help { display: none; }
+  #girl { width: 370dp; height: 500dp; }
+}
+/* a 4:3 screen has less room: the card is below the choice of what the map shows */
+@media (max-aspect-ratio: 3/2) { #card { top: 118dp; width: 350dp; max-height: 683dp; } .entry { margin-right: 12dp; } #legend { padding: 0 12dp; } #girl { right: 20dp; width: 315dp; height: 420dp; } }
+</style>
+</head>
+<body data-model="page">
+<div id="overlays">
+  <div class="tabs over"><div data-for="one, i : overlays"><div class="tab" data-class-on="i == overlay" data-attr-id="'overlay-' + i" data-attr-tip-title="one.title" data-attr-tip="one.tip" data-event-click="show(i)"><img class="icon" data-if="one.icon != ''" data-attr-src="one.icon"/>{{one.label}}</div></div><span class="key">V</span></div>
+  <p id="caption" class="over" data-if="caption != ''">{{caption}}</p>
+</div>
+
+<div id="bottom">
+  <div class="side"><button id="walk" class="secondary over" data-class-disabled="!can_walk" tip-title="Walk around town" data-attr-tip="can_walk ? 'Once a week. You may meet a girl who wants to work for you.' : 'You already walked around town this week. You can again next week.'" data-event-click="walk()"><img class="icon" src="../../Themes/Default/KitIcons/walk@2x.png"/>Walk around</button></div>
+  <div id="legend" class="over">
+    <div id="states" data-if="owners.size == 0"><div class="entry"><div class="swatch mine"/><span>Yours</span></div><div class="entry"><div class="swatch free"/><span>For sale</span></div><div class="entry"><div class="swatch locked"><img src="../../Themes/Default/KitIcons/lock@2x.png"/></div><span>Too expensive</span></div><div class="entry"><div class="swatch"/><span>Town</span></div></div>
+    <div id="owners" data-if="owners.size > 0"><div data-for="owner : owners"><div class="entry"><div class="swatch" data-style-background-color="owner.color"/><span>{{owner.label}}</span></div></div></div>
+    <div id="names" tip-title="Building names" tip="Writes the names of the buildings on the map. Without them, only the icons show; rest the mouse on a building to see its name." data-event-click="names()"><div class="check" data-class-on="names"/><span>Building names</span></div>
+    <span id="help" class="muted" data-if="owners.size == 0">Drag to move. Wheel to zoom. Click a building.</span>
+  </div>
+  <div class="side right">
+    <button id="active" class="secondary over" tip-title="Show your active building" tip="Moves the map to the building that the other screens show. Tab goes through all your buildings." tip-key="Home" data-event-click="active()"><img class="icon" src="../../Themes/Default/KitIcons/map-pin@2x.png"/></button>
+    <button id="zoom-out" class="secondary over" tip-title="Zoom out" tip="Or turn the mouse wheel over the map." tip-key="-" data-event-click="zoom(-1)"><img class="icon" src="../../Themes/Default/KitIcons/minus@2x.png"/></button>
+    <button id="zoom-in" class="secondary over" tip-title="Zoom in" tip="Or turn the mouse wheel over the map." tip-key="+" data-event-click="zoom(1)"><img class="icon" src="../../Themes/Default/KitIcons/plus@2x.png"/></button>
+  </div>
+</div>
+
+<div id="card" class="over" data-if="open &amp;&amp; !girl" data-class-left="left">
+  <div id="head" class="fixed"><img id="medal" data-attr-src="medal"/><div class="words"><h1>{{title}}</h1><p class="about muted" data-class-brass="mine">{{about}}</p></div><div id="close" tip-title="Close" tip-key="Esc" data-event-click="close()"><img class="icon" src="../../Themes/Default/KitIcons/close@2x.png"/></div></div>
+  <div id="about-it">
+    <p id="description" data-if="description != ''">{{description}}</p>
+    <div id="facts" data-if="facts.size > 0"><div data-for="fact : facts"><div class="fact"><span class="label">{{fact.label}}</span><strong><span data-style-color="fact.color">{{fact.value}}</span></strong></div></div></div>
+    <div id="list" data-if="list.size > 0"><h2><span>{{list_title}}</span><span class="rule"/></h2><div data-for="line : list"><div class="best"><span class="name">{{line.label}}</span><span class="small"><span data-style-color="line.color">{{line.value}}</span></span></div></div></div>
+    <div data-for="note : notes"><h2><span>{{note.title}}</span><span class="rule"/></h2><p>{{note.text}}</p></div>
+    <div data-for="badge : badges"><div class="sign"><img data-attr-src="badge.icon"/><p>{{badge.text}}</p></div></div>
+    <div id="need" class="sign" data-if="need != ''"><img class="icon warn" src="../../Themes/Default/KitIcons/warning@2x.png"/><p class="text-warn">{{need}}</p></div>
+    <div id="requirement" class="sign" data-if="requirement != ''"><img class="icon bad" src="../../Themes/Default/KitIcons/lock@2x.png"/><p class="text-bad">{{requirement}}</p></div>
+  </div>
+  <div id="acts" class="fixed"><div class="act" data-for="action, i : actions"><button data-attr-id="'act-' + i" data-attr-class="(i == 0 ? 'primary' : 'secondary') + (action.off ? ' disabled' : '')" data-event-click="act(i)">{{action.label}}<span class="key">{{action.key}}</span></button></div></div>
+</div>
+<div id="girl" class="card" data-if="girl"><div id="picture"/></div>
+</body>
+</rml>

@@ -211,17 +211,3 @@ void cStableScreenBase::set_ids() {
 
     setup_callbacks();
 }
-
-cTownScreenBase::cTownScreenBase() : cGameWindow("town_screen.xml") { };
-
-void cTownScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_NextWeek_id        = get_id("Next Week");
-    m_ShowActiveBtn_id   = get_id("ShowActiveButton");
-    m_WalkBtn_id         = get_id("WalkButton");
-    m_ZoomInBtn_id       = get_id("ZoomInButton");
-    m_ZoomOutBtn_id      = get_id("ZoomOutButton");
-
-    setup_callbacks();
-}

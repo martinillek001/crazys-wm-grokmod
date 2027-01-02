@@ -22,6 +22,8 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cTooltip.h"
+#include "widgets/cImageItem.h"
+#include <RmlUi/Core/Element.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_timer.h>
 #include "sConfig.h"
@@ -36,6 +38,8 @@
 #include "Moneylender.h"
 #include "buildings/cDungeon.h"
 #include <algorithm>
+#include <cstdio>
+#include <utility>
 #include <sstream>
 #include "cGirls.h"
 #include "character/sGirl.h"
@@ -239,41 +243,193 @@ namespace {
     }
 }
 
-cScreenTown::cScreenTown()
-{
-    m_first_walk = true;
-}
+cScreenTown::cScreenTown() : cRmlScreen("Town", "town.rml") {}
 
 cScreenTown::~cScreenTown() = default;
 
-void cScreenTown::setup_callbacks()
+void cScreenTown::bind(Rml::DataModelConstructor& model)
 {
-    SetButtonCallback(m_NextWeek_id, [this]() {
-        if (!is_ctrl_held()) { AutoSaveGame(); }
-        // need to switch the windows first, so that any new events will show up!
-        push_window("Turn Summary");
-        g_Game->NextWeek();
-    });
-    SetButtonCallback(m_WalkBtn_id, [this]() {
-        do_walk();
-        g_Game->DoWalkAround();
-        refresh();
-    });
-    auto centre_zoom = [this](int steps) {
-        if (!m_Map) return;
-        const SDL_Rect& vp = m_Map->camera().viewport();
-        m_Map->camera().Step(steps, vp.x + vp.w / 2.f, vp.y + vp.h / 2.f, SDL_GetTicks());
-    };
-    SetButtonCallback(m_ZoomInBtn_id, [centre_zoom]() { centre_zoom(1); });
-    SetButtonCallback(m_ZoomOutBtn_id, [centre_zoom]() { centre_zoom(-1); });
-    SetButtonCallback(m_ShowActiveBtn_id, [this]() {
-        if (!m_Map) return;
-        for (int i = 0; i < (int)m_Map->layout().lots.size(); ++i) {
-            if (m_Map->info(i).active) m_Map->CenterOnLot(i);
-        }
-    });
+    if (auto fact = model.RegisterStruct<sFact>()) {
+        fact.RegisterMember("label", &sFact::label);
+        fact.RegisterMember("value", &sFact::value);
+        fact.RegisterMember("color", &sFact::color);
+    }
+    model.RegisterArray<std::vector<sFact>>();
+    if (auto note = model.RegisterStruct<sNote>()) {
+        note.RegisterMember("title", &sNote::title);
+        note.RegisterMember("text", &sNote::text);
+    }
+    model.RegisterArray<std::vector<sNote>>();
+    if (auto badge = model.RegisterStruct<sBadge>()) {
+        badge.RegisterMember("icon", &sBadge::icon);
+        badge.RegisterMember("text", &sBadge::text);
+    }
+    model.RegisterArray<std::vector<sBadge>>();
+    if (auto action = model.RegisterStruct<sAction>()) {
+        action.RegisterMember("label", &sAction::label);
+        action.RegisterMember("key", &sAction::key);
+        action.RegisterMember("off", &sAction::off);
+    }
+    model.RegisterArray<std::vector<sAction>>();
+    if (auto overlay = model.RegisterStruct<sOverlay>()) {
+        overlay.RegisterMember("label", &sOverlay::label);
+        overlay.RegisterMember("icon", &sOverlay::icon);
+        overlay.RegisterMember("title", &sOverlay::title);
+        overlay.RegisterMember("tip", &sOverlay::tip);
+    }
+    model.RegisterArray<std::vector<sOverlay>>();
+    if (auto owner = model.RegisterStruct<sKeyEntry>()) {
+        owner.RegisterMember("label", &sKeyEntry::label);
+        owner.RegisterMember("color", &sKeyEntry::color);
+    }
+    model.RegisterArray<std::vector<sKeyEntry>>();
 
-    m_MainImageId = m_GirlImage_id;
+    auto& v = m_View;
+    for (auto [name, value] : {std::pair{"title", &v.title}, {"about", &v.about}, {"medal", &v.medal}, {"description", &v.description},
+                               {"list_title", &v.list_title}, {"need", &v.need}, {"requirement", &v.requirement}, {"caption", &v.caption}}) {
+        model.Bind(name, value);
+    }
+    for (auto [name, value] : {std::pair{"open", &v.open}, {"left", &v.left}, {"mine", &v.mine}, {"names", &v.names}, {"can_walk", &v.can_walk},
+                               {"girl", &v.girl}}) {
+        model.Bind(name, value);
+    }
+    model.Bind("facts", &v.facts);
+    model.Bind("list", &v.list);
+    model.Bind("notes", &v.notes);
+    model.Bind("badges", &v.badges);
+    model.Bind("actions", &v.actions);
+    model.Bind("overlays", &v.overlays);
+    model.Bind("overlay", &v.overlay);
+    model.Bind("owners", &v.owners);
+}
+
+void cScreenTown::setup()
+{
+    for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
+        const auto& text = town_overlay_text(ETownOverlay(i));
+        m_View.overlays.push_back({text.label, text.icon ? screen_parts::icon_file(text.icon) : "", i == 0 ? "Names only" : text.label,
+                                   std::string(text.tooltip) + "\nV shows the next one, Shift+V only the names."});
+    }
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("close", [this](action) { m_Map->CloseCard(); });
+    page().OnAction("act", [this](action a) { m_Map->RunAction(a.number()); });
+    page().OnAction("show", [this](action a) { m_Map->SetOverlay(ETownOverlay(a.number())); });
+    page().OnAction("names", [this](action) {
+        m_Map->SetShowNames(!m_Map->ShowNames());
+        // the choice is kept with the settings of the interface
+        cfg.set_value("interface.town-names", m_Map->ShowNames());
+        cfg.save();
+    });
+    page().OnAction("walk", [this](action) { walk(); });
+    page().OnAction("zoom", [this](action a) { zoom(a.number()); });
+    page().OnAction("active", [this](action) { show_active(); });
+
+    // Escape closes the card first, see cTownMap::Key
+    on_key(SDLK_ESCAPE, [this]() { go_back(); });
+    on_key(SDLK_N, [this]() { next_week(); });
+}
+
+void cScreenTown::next_week()
+{
+    if (!is_ctrl_held()) { AutoSaveGame(); }
+    // need to switch the windows first, so that any new events will show up!
+    push_window("Turn Summary");
+    g_Game->NextWeek();
+}
+
+void cScreenTown::walk()
+{
+    do_walk();
+    g_Game->DoWalkAround();
+    refresh();
+}
+
+void cScreenTown::zoom(int steps)
+{
+    const SDL_Rect& vp = m_Map->camera().viewport();
+    m_Map->camera().Step(steps, vp.x + vp.w / 2.f, vp.y + vp.h / 2.f, SDL_GetTicks());
+}
+
+void cScreenTown::show_active()
+{
+    for (int i = 0; i < (int)m_Map->layout().lots.size(); ++i) {
+        if (m_Map->info(i).active) m_Map->CenterOnLot(i);
+    }
+}
+
+bool cScreenTown::card_covers(bool left)
+{
+    const sTownLot& lot = m_Map->layout().lots[m_Map->Selected()];
+    SDL_Rect place = m_Map->LotScreenRect(m_Map->Selected());
+    if (lot.kind == ETownLotKind::DISTRICT) {
+        // its name; the district itself may be larger than the screen
+        const SDL_FPoint at = m_Map->camera().ToScreen(lot.x, lot.y);
+        place = SDL_Rect{(int)at.x - 1, (int)at.y, 2, 2};
+    } else {
+        // the picture of a building has free ground around it
+        place.x += place.w / 6;
+        place.w -= place.w / 3;
+    }
+    // the same distance to the edge on both sides
+    const SDL_Rect card = page().area("#card");
+    const int edge = std::min(card.x, GetGraphics().GetWidth() - card.x - card.w);
+    return left ? place.x < edge + card.w : place.x + place.w > GetGraphics().GetWidth() - edge - card.w;
+}
+
+void cScreenTown::show()
+{
+    auto css = [](const sColor& color) {
+        char text[8];
+        std::snprintf(text, sizeof(text), "#%02X%02X%02X", color.r, color.g, color.b);
+        return std::string(text);
+    };
+    auto& v = m_View;
+    v.overlay = (int)m_Map->Overlay();
+    v.caption = town_overlay_text(m_Map->Overlay()).caption;
+    v.names = m_Map->ShowNames();
+    v.owners.clear();
+    if (m_Map->Overlay() == ETownOverlay::DISTRICTS) {
+        for (const auto& entry : m_Map->DistrictKey()) v.owners.push_back({entry.label, css(entry.color)});
+    }
+
+    v.open = m_Map->IsCardOpen();
+    if (v.open) {
+        const sTownLotInfo& info = m_Map->info(m_Map->Selected());
+        v.title = info.title;
+        // e.g. "Brothel · Active building"; a building for sale is called by its type already
+        v.about = info.type == info.title ? std::string() : info.type;
+        if (!info.status.empty()) v.about += (v.about.empty() ? "" : " \u00B7 ") + info.status;
+        v.mine = info.state == ETownLotState::OWNED;
+        const bool for_sale = info.state == ETownLotState::FOR_SALE || info.state == ETownLotState::LOCKED;
+        v.medal = "../../Themes/Default/Kit/medallion_" + info.medallion + (v.mine ? "_owned" : for_sale ? "_free" : "_neutral") + "@2x.png";
+        v.description = info.description;
+        v.facts.clear();
+        for (const auto& fact : info.facts) v.facts.push_back({fact.label, fact.value, css(fact.color)});
+        v.list_title = info.list_title;
+        v.list.clear();
+        for (const auto& line : info.list) v.list.push_back({line.label, line.value, css(line.color)});
+        v.notes.clear();
+        for (const auto& note : info.notes) v.notes.push_back({note.title, note.text});
+        v.badges.clear();
+        for (auto badge : info.badges) {
+            v.badges.push_back({"../../Themes/Default/Kit/" + std::string(town_badge_image(badge)) + "@2x.png", town_badge_text(badge)});
+        }
+        v.need = info.need;
+        v.requirement = info.requirement;
+        v.actions.clear();
+        for (const auto& action : info.actions) v.actions.push_back({action.label, action.key, !action.enabled});
+    }
+    page().Refresh();
+
+    const int shown = std::exchange(m_Shown, m_Map->Selected());
+    if (!v.open) return;
+    // another building: from the top, and at the right again if that is free
+    if (shown != m_Shown) {
+        if (auto* body = page().query("#about-it")) body->SetScrollTop(0);
+        v.left = card_covers(false) && !card_covers(true);
+        page().Refresh();
+    }
 }
 
 cBuilding& init_building(const static_brothel_data* data) {
@@ -289,12 +445,8 @@ void cScreenTown::update_viewport()
         m_Map->SetCallbacks([this](const sTownLot& lot) { return lot_info(lot); },
                             [this](const sTownLot& lot, int act) { on_lot_action(lot, act); });
         m_Map->SetKeyCallback([this]() { return district_key(); });
-        // the choice is kept with the settings of the interface
         m_Map->SetShowNames(cfg.town_names());
-        m_Map->SetNamesCallback([](bool show) {
-            cfg.set_value("interface.town-names", show);
-            cfg.save();
-        });
+        m_Map->SetChangeCallback([this]() { show(); });
     }
     // without a graphics card, the effects would be too slow
     const char* renderer = SDL_GetRendererName(window_manager().GetGraphics().GetRenderer());
@@ -316,17 +468,17 @@ void cScreenTown::init(bool back)
 void cScreenTown::refresh()
 {
     Focused();
-
-    bool can_walk = g_Game->CanWalkAround();
-    DisableWidget(m_WalkBtn_id, !can_walk);
-    if (m_WalkBtn_id >= 0) {
-        SetWidgetTooltip(m_WalkBtn_id, "Walk around town",
-                         can_walk ? "Once a week. You may meet a girl who wants to work for you."
-                                  : "You already walked around town this week. You can again next week.");
-    }
-
+    m_View.can_walk = g_Game->CanWalkAround();
     update_viewport();
     m_Map->Refresh();
+
+    // the size of the picture a script may show: it chooses the picture by it
+    m_View.girl = true;
+    page().Refresh();
+    place_picture();
+    HideWidget(m_MainImageId, true);
+    m_View.girl = false;
+    page().Refresh();
 }
 
 namespace {
@@ -1533,7 +1685,7 @@ void cScreenTown::buy_building(int slot, const std::string& lot)
 void cScreenTown::process()
 {
     // TODO figure out a way to display the event graphics!
-    if (m_MainImageId != -1) HideWidget(m_MainImageId, true);
+    HideWidget(m_MainImageId, true);
 
     // arrows and WASD move the map while they are held
     const std::uint32_t now = SDL_GetTicks();
@@ -1547,55 +1699,50 @@ void cScreenTown::process()
     m_Map->PanHeld(dx, dy, seconds, keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT]);
 }
 
-bool cScreenTown::widget_at(int x, int y) const
-{
-    for (const auto& widget : m_Widgets) {
-        if (widget->IsOver(x, y)) return true;
-    }
-    return false;
-}
-
 void cScreenTown::Draw(const CGraphics& gfx)
 {
-    // the map instead of the window's background, then the buttons over it, then the card over everything
-    if (m_Map) m_Map->Draw(SDL_GetTicks());
+    if (!m_Map) return;
+    m_Map->Draw(SDL_GetTicks());
+    // the map may have moved the building under its card
+    if (m_View.open && card_covers(m_View.left) && !card_covers(!m_View.left)) {
+        m_View.left = !m_View.left;
+        page().Refresh();
+    }
+    // the frame of the picture that a script shows
+    const bool girl = !GetImage(m_MainImageId)->IsHidden();
+    if (girl != m_View.girl) {
+        m_View.girl = girl;
+        page().Refresh();
+    }
     for (auto& widget : m_Widgets) widget->Draw(gfx);
-    if (m_Map) m_Map->DrawCard();
 }
 
 void cScreenTown::MouseClick(int x, int y, bool down)
 {
-    if (!m_Map) {
-        cTownScreenBase::MouseClick(x, y, down);
-        return;
-    }
-    const std::uint32_t now = SDL_GetTicks();
-    if (down) {
-        // the card is above the buttons, and the buttons are above the map
-        m_ClickOnWidget = !m_Map->CardContains(x, y) && widget_at(x, y);
-        if (m_ClickOnWidget || !m_Map->MouseDown(x, y, now)) cTownScreenBase::MouseClick(x, y, down);
-        return;
-    }
-    if (m_ClickOnWidget) {
-        m_ClickOnWidget = false;
-        cTownScreenBase::MouseClick(x, y, down);
-        return;
-    }
-    if (!m_Map->MouseUp(x, y, now)) cTownScreenBase::MouseClick(x, y, down);
+    // what is pressed on the page is released there, and the same for the map
+    if (down) m_ClickOnPage = !m_Map || page().Covers(x, y);
+    if (m_ClickOnPage) cRmlScreen::MouseClick(x, y, down);
+    else if (down) m_Map->MouseDown(x, y, SDL_GetTicks());
+    else m_Map->MouseUp(x, y, SDL_GetTicks());
 }
 
 void cScreenTown::MouseWheel(int x, int y, bool down)
 {
-    if (m_Map && (m_Map->CardContains(x, y) || !widget_at(x, y)) && m_Map->Wheel(x, y, down, SDL_GetTicks())) return;
-    cTownScreenBase::MouseWheel(x, y, down);
+    if (!m_Map || page().Covers(x, y)) cRmlScreen::MouseWheel(x, y, down);
+    else m_Map->Wheel(x, y, down, SDL_GetTicks());
 }
 
 void cScreenTown::UpdateWindow(int x, int y)
 {
-    cTownScreenBase::UpdateWindow(x, y);
     if (!m_Map) return;
-    if (m_Map->IsPressed() || m_Map->CardContains(x, y) || !widget_at(x, y)) m_Map->MouseMove(x, y);
-    else m_Map->ClearHover();
+    if (!m_Map->IsPressed()) {
+        cRmlScreen::UpdateWindow(x, y);
+        if (page().Covers(x, y)) {
+            m_Map->ClearHover();
+            return;
+        }
+    }
+    m_Map->MouseMove(x, y);
 }
 
 void cScreenTown::OnKeyPress(sKeyPress keysym)
@@ -1605,7 +1752,7 @@ void cScreenTown::OnKeyPress(sKeyPress keysym)
         MarkKeyHandled();
         return;
     }
-    cTownScreenBase::OnKeyPress(keysym);
+    cRmlScreen::OnKeyPress(keysym);
 }
 
 bool cScreenTown::OnTabKey(bool backwards)
@@ -1615,7 +1762,7 @@ bool cScreenTown::OnTabKey(bool backwards)
 
 bool cScreenTown::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
 {
-    if (!m_Map || widget_at(x, y)) return false;
+    if (!m_Map || page().Covers(x, y)) return cRmlScreen::GetCustomTooltip(x, y, key, content);
     return m_Map->TooltipAt(x, y, key, content);
 }
 
@@ -1677,18 +1824,11 @@ void cScreenTown::do_walk()
     // The picture of the girl is not shown here: She has not been met yet, the scripts start with the guard at the
     // brothel entrance and only later get to her. (Showing the picture now gave away the girl before the story
     // had even started.) The scripts show her with wm.UpdateImage when she appears.
-    if (m_GirlImage_id != -1)
-    {
-        HideWidget(m_GirlImage_id, true);
-    }
+    HideWidget(m_MainImageId, true);
 
     meeting::run(m_MeetingGirl, "girl:meet:town");
 }
 
 sGirl* cScreenTown::get_image_girl() {
     return m_MeetingGirl.get();
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cTownScreenBase::create() {
-    return std::make_shared<cScreenTown>();
 }

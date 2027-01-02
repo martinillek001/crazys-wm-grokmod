@@ -42,7 +42,7 @@ public:
     bool OnTabKey(bool backwards) override;
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
-    cRmlPage& page() { return *m_Page; }
+    cRmlPage& page() const { return *m_Page; }
 
 protected:
     /// Binds the data and the actions of the document, and the keys of the screen.

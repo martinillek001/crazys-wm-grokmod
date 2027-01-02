@@ -53,10 +53,10 @@ TEST_CASE("the Default theme takes its screens from Screens-16-9, or Screens-4-3
     theme.load("Default");
     CHECK(theme.directory() == "Default");
     CHECK(theme.fallback_directory() == "Screens-16-9");
-    std::string town = theme.screen_file("town_screen.xml");
-    CHECK(town.find("Screens-16-9") != std::string::npos);
-    CHECK(ends_with(town, "town_screen.xml"));
-    CHECK(DirPath(town.c_str()).exists());
+    std::string girl = theme.screen_file("girl_details_screen.xml");
+    CHECK(girl.find("Screens-16-9") != std::string::npos);
+    CHECK(ends_with(girl, "girl_details_screen.xml"));
+    CHECK(DirPath(girl.c_str()).exists());
     CHECK(theme.base_width() == 1920);
     CHECK(theme.base_height() == 1080);
     // its own folder exists, ready for screens that replace the layouts
@@ -75,7 +75,7 @@ TEST_CASE("the Default theme takes its screens from Screens-16-9, or Screens-4-3
         CHECK(theme.fallback_directory() == "Screens-4-3");
         CHECK(theme.base_width() == 1024);
         CHECK(theme.base_height() == 768);
-        std::string file = theme.screen_file("town_screen.xml");
+        std::string file = theme.screen_file("girl_details_screen.xml");
         CHECK(file.find("Screens-4-3") != std::string::npos);
         CHECK(DirPath(file.c_str()).exists());
     }
@@ -126,7 +126,7 @@ TEST_CASE("old screens in the Default theme") {
 
     const char* folder = std::getenv("WM_UI_SHOTS");
     for (const char* file : {"girl_details_screen.xml",
-                             "town_screen.xml", "TurnSummary.xml", "rival_girls_screen.xml"}) {
+                             "TurnSummary.xml", "rival_girls_screen.xml"}) {
         CAPTURE(file);
         auto screen = std::make_shared<cPlainScreen>(file);
         // loads from the fallback folder

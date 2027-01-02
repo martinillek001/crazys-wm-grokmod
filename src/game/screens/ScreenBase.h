@@ -277,27 +277,4 @@ namespace screens {
             int m_WomanTxt_id        = -1;
             int m_YoungToggle_id     = -1;
     };
-
-    class cTownScreenBase : public cGameWindow 
-    {
-        public:
-            cTownScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_GirlImage_id       = -1;
-            int m_NextWeek_id        = -1;
-            int m_ShowActiveBtn_id   = -1;
-            int m_WalkBtn_id         = -1;
-            int m_ZoomInBtn_id       = -1;
-            int m_ZoomOutBtn_id      = -1;
-    };
 }

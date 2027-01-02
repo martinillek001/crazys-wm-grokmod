@@ -35,7 +35,7 @@ public:
     const std::string& directory() const;
     /// Where screens are looked up that the theme's own directory does not have yet. Empty if there is no fallback.
     const std::string& fallback_directory() const;
-    /// The path of a screen file (such as "town_screen.xml"): in the theme's directory if it is there, otherwise in
+    /// The path of a screen file (such as "girl_details_screen.xml"): in the theme's directory if it is there, otherwise in
     /// the fallback directory. A theme can so replace the old screens one at a time.
     std::string screen_file(const std::string& file) const;
     const std::string& image_dir() const;

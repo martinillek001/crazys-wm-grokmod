@@ -418,7 +418,7 @@ TEST_CASE("tooltips in the screen files") {
     if (!ui.ok) return;
 
     SUBCASE("are read from the XML") {
-        auto screen = std::make_shared<cPlainScreen>("town_screen.xml");
+        auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_TOWN);
         screen->load(&window_manager());
         auto walk = screen->GetWidget(screen->get_id("WalkButton"));
         REQUIRE(walk);

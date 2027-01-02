@@ -28,6 +28,7 @@
 #include "interface/cTheme.h"
 #include "interface/cTooltip.h"
 #include "interface/cWindowManager.h"
+#include "PageProbe.h"
 #include "screens/cScreenTown.h"
 #include "screens/cScreenRivalGirls.h"
 #include "screens/cTownMap.h"
@@ -330,6 +331,10 @@ namespace {
         }
 
         cTownMap& map() { return town->town_map(); }
+        test_game::cPageProbe page() { return test_game::cPageProbe(town->page()); }
+        SDL_Rect card() { return page().area("#card"); }
+        /// A button of the card.
+        SDL_Rect act(int i) { return page().area("#act-" + std::to_string(i)); }
         int lot(const char* name) { return map().layout().index_of(name); }
         std::string top() { return window_manager().GetWindow()->name(); }
 
@@ -352,7 +357,7 @@ namespace {
             return SDL_Point{0, 0};
         }
         bool ui_free(int x, int y) {
-            return map().LotAt(x, y) < 0 && !map().CardContains(x, y) && !town->GetCustomTooltip(x, y, dummy_key, dummy);
+            return map().LotAt(x, y) < 0 && !town->page().Covers(x, y) && !town->GetCustomTooltip(x, y, dummy_key, dummy);
         }
         const void* dummy_key = nullptr;
         sTooltipContent dummy;
@@ -484,14 +489,14 @@ TEST_CASE("a click on a building opens its card") {
     ui.click(ui.on("golden_rose"));
     REQUIRE(ui.map().IsCardOpen());
     CHECK(ui.map().Selected() == ui.lot("golden_rose"));
-    SDL_Rect card = ui.map().CardRect();
+    SDL_Rect card = ui.card();
     CHECK(card.w > 0);
     CHECK(card.y >= ui.map().camera().viewport().y);
     CHECK(card.y + card.h <= 1080);
     // it does not cover the building
     SDL_Point building = ui.on("golden_rose");
     CHECK_FALSE((building.x >= card.x && building.x < card.x + card.w && building.y >= card.y && building.y < card.y + card.h));
-    ui.move(ui.map().ActionRect(0).x + 20, ui.map().ActionRect(0).y + 10);
+    ui.move(ui.act(0).x + 20, ui.act(0).y + 10);
     ui.save("town_map_card_owned");
 
     SUBCASE("Escape closes the card, then goes back") {
@@ -508,11 +513,11 @@ TEST_CASE("a click on a building opens its card") {
         CHECK(ui.top() == "Town");
     }
     SUBCASE("the close button closes it") {
-        ui.click(ui.map().CloseRect());
+        ui.click(ui.page().area("#close"));
         CHECK_FALSE(ui.map().IsCardOpen());
     }
     SUBCASE("Manage opens the building") {
-        ui.click(ui.map().ActionRect(0));
+        ui.click(ui.act(0));
         CHECK(ui.top() == "Building Management");
         CHECK(window_manager().GetActiveBuilding() == ui.brothel);
     }
@@ -632,10 +637,10 @@ TEST_CASE("buying and visiting from the town map") {
         ui.click(arena);
         REQUIRE(ui.map().Selected() == ui.lot("arena"));
         CHECK(g_Game->buildings().num_buildings(BuildingType::ARENA) == 0);
-        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.move(ui.act(0).x + 30, ui.act(0).y + 10);
         ui.save("town_map_card_for_sale");
         int gold = g_Game->gold().ival();
-        ui.click(ui.map().ActionRect(0));
+        ui.click(ui.act(0));
         CHECK(g_Game->buildings().num_buildings(BuildingType::ARENA) == 1);
         CHECK(g_Game->gold().ival() == gold - 15000);
         // the card now shows it as the player's
@@ -653,7 +658,7 @@ TEST_CASE("buying and visiting from the town map") {
             ui.map().CenterOnLot(ui.lot(lot));
             ui.click(ui.on(lot));
             REQUIRE(ui.map().Selected() == ui.lot(lot));
-            ui.click(ui.map().ActionRect(0));
+            ui.click(ui.act(0));
         }
         CHECK(g_Game->buildings().num_buildings(BuildingType::SCHOOL) == 1);
         CHECK(g_Game->buildings().num_buildings(BuildingType::WORKSHOP) == 1);
@@ -703,7 +708,7 @@ TEST_CASE("stage 3 of the buildings: a card says what a building gives the other
         auto open = [&](const char* lot) -> const sTownLotInfo& {
             ui.map().CenterOnLot(ui.lot(lot));
             ui.map().Select(ui.lot(lot));
-            const SDL_Rect card = ui.map().CardRect();
+            const SDL_Rect card = ui.card();
             CAPTURE(lot);
             CAPTURE(size.first);
             CHECK(card.w > 0);
@@ -907,12 +912,12 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         }
         CHECK(rival_girls::weekly_income(*best[0], rival.m_Class) >=
               rival_girls::weekly_income(*best[2], rival.m_Class));
-        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.move(ui.act(0).x + 30, ui.act(0).y + 10);
         ui.save("town_map_card_rival");
     }
     SUBCASE("stage 5b: Its girls opens a list of all of them, with the sheet of each, and Back goes back") {
         open("brothel_3");
-        ui.click(ui.map().ActionRect(2));
+        ui.click(ui.act(2));
         REQUIRE(ui.top() == "Rival Girls");
         cScreenRivalGirls& screen = *ui.rival_girls_screen;
         auto* list = screen.GetListBox(screen.list_id());
@@ -1012,7 +1017,7 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         ui.town->init(false);
         open("brothel_3");
         CHECK(info("brothel_3").actions[0].enabled);
-        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.move(ui.act(0).x + 30, ui.act(0).y + 10);
         ui.save("town_map_card_rival_alliance");
         ui.press(SDLK_RETURN);
         CHECK(rival.m_Relation == ERivalRelation::ALLIED);
@@ -1044,12 +1049,12 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         CHECK(info("brothel_3").actions[1].label == "Take as tributary");
         CHECK(info("brothel_3").actions[2].label == "Declare war");
         CHECK(info("brothel_3").actions[3].label == "Its girls");
-        ui.move(ui.map().ActionRect(0).x + 30, ui.map().ActionRect(0).y + 10);
+        ui.move(ui.act(0).x + 30, ui.act(0).y + 10);
         ui.save("town_map_card_rival_for_sale");
         const std::string name = rival.m_BrothelName;
         const int staying = takeover::girls_bought(rival);
         REQUIRE(staying > 0);
-        ui.click(ui.map().ActionRect(0));
+        ui.click(ui.act(0));
         CHECK(g_Game->rivals().rival_on("brothel_3") == nullptr);
         CHECK(g_Game->gold().ival() == 0);
         cBuilding* bought = g_Game->buildings().building_on("brothel_3");
@@ -1180,8 +1185,8 @@ TEST_CASE("the names of the buildings can be hidden") {
         ui.draw();
         CHECK(map.ShowNames());
         // the bar fits between the buttons beside it, with the checkbox in it
-        const SDL_Rect bar = map.LegendRect();
-        const SDL_Rect box = map.NamesRect();
+        const SDL_Rect bar = ui.page().area("#legend");
+        const SDL_Rect box = ui.page().area("#names");
         CHECK(bar.x > 0);
         CHECK(bar.x + bar.w < w);
         REQUIRE(box.w > 0);
@@ -1207,7 +1212,7 @@ TEST_CASE("the names of the buildings can be hidden") {
 
         const void* key = nullptr;
         sTooltipContent content;
-        const SDL_Rect r = map.NamesRect();
+        const SDL_Rect r = ui.page().area("#names");
         REQUIRE(ui.town->GetCustomTooltip(r.x + r.w / 2, r.y + r.h / 2, key, content));
         CHECK(content.title == "Building names");
 
@@ -1247,10 +1252,9 @@ TEST_CASE("overlays show the numbers of your buildings") {
     CHECK_FALSE(map.info(ui.lot("brothel_2")).stats.known);
 
     CHECK(map.Overlay() == ETownOverlay::NAMES);
-    REQUIRE(map.OverlayBarRect().w > 0);
-    // the bar is at the top left of the map, below the HUD
-    CHECK(map.OverlayBarRect().x < 100);
-    CHECK(map.OverlayBarRect().y >= map.camera().viewport().y);
+    REQUIRE(ui.page().area("#overlays .tabs").w > 0);
+    // the bar is at the top of the map, below the HUD
+    CHECK(ui.page().area("#overlays .tabs").y >= map.camera().viewport().y);
 
     SUBCASE("V goes through them, Shift+V back to the names") {
         ui.press(SDLK_V);
@@ -1270,15 +1274,15 @@ TEST_CASE("overlays show the numbers of your buildings") {
     }
     SUBCASE("a click on the bar chooses one and opens no card") {
         map.Select(ui.lot("bank"));
-        ui.click(map.OverlayChoiceRect(ETownOverlay::SECURITY));
+        ui.click(ui.page().area("#overlay-3"));
         CHECK(map.Overlay() == ETownOverlay::SECURITY);
         // the card stays: the bar is not the ground
         CHECK(map.Selected() == ui.lot("bank"));
-        ui.click(map.OverlayChoiceRect(ETownOverlay::NAMES));
+        ui.click(ui.page().area("#overlay-0"));
         CHECK(map.Overlay() == ETownOverlay::NAMES);
     }
     SUBCASE("the bar explains each choice") {
-        SDL_Rect r = map.OverlayChoiceRect(ETownOverlay::FILTH);
+        SDL_Rect r = ui.page().area("#overlay-2");
         const void* key = nullptr;
         sTooltipContent content;
         REQUIRE(ui.town->GetCustomTooltip(r.x + r.w / 2, r.y + r.h / 2, key, content));
@@ -1378,14 +1382,14 @@ TEST_CASE("the moneylender is a card on the map: savings and loans without leavi
     CHECK(fact(*info, "Interest") == "+75 a week");
     CHECK(info->status == "5,000 gold saved");
     CHECK(ui.map().IsCardOpen());
-    // the buttons fit: in rows of two under the first one, the last one across
+    // the buttons fit: as many in a row under the first one as there is room for
     for (int i = 1; i < (int)info->actions.size(); ++i) {
-        SDL_Rect b = ui.map().ActionRect(i);
+        SDL_Rect b = ui.act(i);
         CHECK(b.w > 0);
-        CHECK(b.x + b.w <= ui.map().CardRect().x + ui.map().CardRect().w);
+        CHECK(b.x + b.w <= ui.card().x + ui.card().w);
     }
-    CHECK(ui.map().ActionRect(1).y == ui.map().ActionRect(2).y);
-    CHECK(ui.map().ActionRect(3).y > ui.map().ActionRect(2).y);
+    CHECK(ui.act(1).y == ui.act(2).y);
+    CHECK(ui.act(5).y > ui.act(1).y);
     ui.save("town_bank_card");
 
     // 2: withdraw an amount
@@ -1436,11 +1440,11 @@ TEST_CASE("stage 4 of the buildings: the recruiter is sent from the city gate, a
         CAPTURE(size.first);
         const SDL_Rect vp = ui.map().camera().viewport();
         auto on_screen = [&]() {
-            const SDL_Rect card = ui.map().CardRect();
+            const SDL_Rect card = ui.card();
             CHECK(card.y >= vp.y);
             CHECK(card.y + card.h <= vp.y + vp.h);
             const auto& info = ui.map().info(ui.map().Selected());
-            for (int i = 0; i < (int)info.actions.size(); ++i) CHECK(ui.map().ActionRect(i).w > 0);
+            for (int i = 0; i < (int)info.actions.size(); ++i) CHECK(ui.act(i).w > 0);
         };
         ui.town->open_place("city_gate");
         REQUIRE(ui.map().Selected() == ui.lot("city_gate"));
@@ -1710,7 +1714,7 @@ TEST_CASE("stage 6b: a district is an area: a click in it opens its card, a clic
         for (int x = 20; x < 1900; x += 29) {
             SDL_FPoint p = camera.ToMap((float)x, (float)y);
             if (point_in_polygon(area.polygon, p.x, p.y) && ui.map().LotAt(x, y) == market &&
-                !ui.map().CardContains(x, y)) {
+                !ui.town->page().Covers(x, y)) {
                 ground = SDL_Point{x, y};
                 break;
             }
@@ -1768,7 +1772,7 @@ TEST_CASE("stage 6b: the Districts overlay tints each district by who holds it, 
     ui.map().SetOverlay(ETownOverlay::DISTRICTS);
     ui.map().camera().ZoomAt(0.1f, 960, 560, 0);
     ui.draw();
-    CHECK(ui.map().LegendRect().w > 0);
+    CHECK(ui.page().area("#legend").w > 0);
     ui.save("town_map_overlay_districts");
 }
 
@@ -2093,5 +2097,105 @@ TEST_CASE("living town measurement: a frame with and without it" * doctest::skip
         map.FixWeather(night);
         steady("night", false);
         steady("night, moving", true);
+    }
+}
+
+TEST_CASE("the page over the town map fits, and takes the mouse only where it is") {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
+        CAPTURE(size.first);
+        sTownUi ui(size.first, size.second);
+        if (!ui.ok) return;
+        const std::string suffix = "_" + std::to_string(size.first);
+        const SDL_Rect vp = ui.map().camera().viewport();
+        auto apart = [](const SDL_Rect& a, const SDL_Rect& b) {
+            return a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+        };
+        auto in_view = [&](const SDL_Rect& r) {
+            return r.w > 0 && r.h > 0 && r.x >= vp.x && r.y >= vp.y && r.x + r.w <= vp.x + vp.w && r.y + r.h <= vp.y + vp.h;
+        };
+        const int rose = ui.lot("golden_rose");
+        ui.map().CenterOnLot(rose);
+        for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
+            CAPTURE(i);
+            ui.map().SetOverlay(ETownOverlay(i));
+            for (const char* part : {"#walk", "#legend", "#active", "#zoom-in", "#zoom-out", "#overlays .tabs"}) {
+                CAPTURE(part);
+                CHECK(in_view(ui.page().area(part)));
+            }
+            CHECK(apart(ui.page().area("#walk"), ui.page().area("#legend")));
+            CHECK(apart(ui.page().area("#legend"), ui.page().area("#active")));
+            for (int lot = 0; lot < (int)ui.map().layout().lots.size(); ++lot) {
+                if (ui.map().info(lot).state == ETownLotState::HIDDEN) continue;
+                CAPTURE(ui.map().info(lot).title);
+                ui.map().Select(lot);
+                REQUIRE(ui.map().IsCardOpen());
+                const SDL_Rect card = ui.card();
+                CHECK(in_view(card));
+                for (const char* part : {"#walk", "#legend", "#zoom-in", "#active", "#overlays .tabs"}) CHECK(apart(card, ui.page().area(part)));
+                for (int n = 0; n < (int)ui.map().info(lot).actions.size(); ++n) {
+                    const SDL_Rect button = ui.act(n);
+                    CHECK(button.w > 0);
+                    CHECK(button.x > card.x);
+                    CHECK(button.x + button.w < card.x + card.w);
+                    CHECK(button.y + button.h < card.y + card.h);
+                }
+            }
+            ui.map().CloseCard();
+            ui.save("town_overlay_" + std::to_string(i) + suffix);
+        }
+        ui.map().SetOverlay(ETownOverlay::NAMES);
+
+        // at the right, unless the building is there
+        ui.map().CenterOnLot(rose);
+        ui.map().Select(rose);
+        CHECK(ui.card().x > vp.w / 2);
+        ui.save("town_card" + suffix);
+        // the map is dragged until the building would be under it
+        ui.map().camera().ZoomAt(1.f, size.first / 2, size.second / 2, 0);
+        ui.map().CenterOnLot(rose);
+        const SDL_Point empty = ui.empty_point();
+        ui.town->MouseClick(empty.x, empty.y, true);
+        ui.town->UpdateWindow(empty.x + vp.w * 2 / 5, empty.y);
+        ui.town->MouseClick(empty.x + vp.w * 2 / 5, empty.y, false);
+        ui.draw();
+        ui.save("town_card_left" + suffix);
+        REQUIRE(ui.map().IsCardOpen());
+        CHECK(ui.card().x < vp.w / 2);
+
+        // the wheel over the card does not zoom the map, beside it it does
+        ui.map().CenterOnLot(rose);
+        ui.map().Select(rose);
+        const SDL_Rect card = ui.card();
+        CHECK(ui.town->page().Covers(card.x + card.w / 2, card.y + card.h / 2));
+        const SDL_Rect before = ui.map().LotScreenRect(rose);
+        ui.town->MouseWheel(card.x + card.w / 2, card.y + card.h / 2, true);
+        ui.finish_zoom();
+        CHECK(ui.map().LotScreenRect(rose).w == before.w);
+        CHECK_FALSE(ui.town->page().Covers(empty.x, empty.y));
+        ui.town->MouseWheel(empty.x, empty.y, true);
+        ui.finish_zoom();
+        CHECK(ui.map().LotScreenRect(rose).w != before.w);
+
+        // the picture of a woman a story is about, in place of the card
+        struct sPicture : cScreenTown {
+            static int id(const cScreenTown& town) { return town.*(&sPicture::m_MainImageId); }
+        };
+        CHECK(ui.page().area("#girl").w == 0);
+        const int picture = sPicture::id(*ui.town);
+        ui.town->PrepareImage(picture, "Resources/Themes/Default/Kit/medallion_brothel_owned.png");
+        ui.town->HideWidget(picture, false);
+        window_manager().PushMessage("She looks at you from the other side of the street.", 0);
+        ui.draw();
+        ui.save("town_girl" + suffix);
+        const SDL_Rect frame = ui.page().area("#girl");
+        CHECK(in_view(frame));
+        CHECK(apart(frame, ui.page().area("#overlays .tabs")));
+        CHECK(ui.card().w == 0);
+        // the next frame of the town itself is without her
+        ui.press(SDLK_RETURN);
+        ui.draw();  // the dialog goes
+        ui.draw();
+        CHECK(ui.page().area("#girl").w == 0);
+        CHECK(ui.card().w > 0);
     }
 }

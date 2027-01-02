@@ -21,7 +21,10 @@
 
 #include <cstdint>
 #include <memory>
-#include "ScreenBase.h"
+#include <string>
+#include <vector>
+#include "RmlScreenParts.h"
+#include "cRmlScreen.h"
 #include "cTownMap.h"
 #include "HouseBets.h"
 
@@ -30,11 +33,12 @@ class cBuilding;
 
 /*!
  * \brief The town: an illustrated map with the player's buildings, the ones for sale and the places of the town.
- * \details A click on a building opens a card with its numbers and what can be done there; a double click does the
- * first of these directly. The actions are the ones the old building buttons had: buying a building, opening it, or
+ * \details The map (cTownMap) is drawn by itself, and the document (town.rml) is over it: the card of the building that was
+ * clicked with its numbers and what can be done there, what the map shows, and the buttons. A double click does the
+ * first thing that can be done directly. The actions are the ones the old building buttons had: buying a building, opening it, or
  * opening the bank, the shop and so on. Nothing about them changed.
  */
-class cScreenTown : public screens::cTownScreenBase
+class cScreenTown : public cRmlScreen
 {
 public:
     cScreenTown();
@@ -68,13 +72,50 @@ public:
     cTownMap& town_map() { return *m_Map; }
 
 private:
-    bool m_first_walk;
+    struct sFact { Rml::String label, value, color; };
+    struct sNote { Rml::String title, text; };
+    struct sBadge { Rml::String icon, text; };
+    struct sAction { Rml::String label, key; bool off = false; };
+    struct sOverlay { Rml::String label, icon, title, tip; };
+    struct sKeyEntry { Rml::String label, color; };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        bool open = false;          ///< the card
+        bool left = false;          ///< it is at the left, because the building is where it would be at the right
+        bool mine = false;
+        Rml::String title, about, medal, description, list_title, need, requirement;
+        std::vector<sFact> facts, list;
+        std::vector<sNote> notes;
+        std::vector<sBadge> badges;
+        std::vector<sAction> actions;
+
+        std::vector<sOverlay> overlays;
+        int overlay = 0;
+        Rml::String caption;
+        std::vector<sKeyEntry> owners;      ///< the colours of the districts while they are shown
+        bool names = true;
+        bool can_walk = true;
+        bool girl = false;          ///< a script shows a woman
+    };
+
     std::shared_ptr<sGirl> m_MeetingGirl;
     std::unique_ptr<cTownMap> m_Map;
     std::uint32_t m_LastFrame = 0;
-    bool m_ClickOnWidget = false;
+    bool m_first_walk = true;
+    bool m_ClickOnPage = false;
+    int m_Shown = -1;               ///< the lot whose card was shown last
+    sView m_View;
 
-    void setup_callbacks() override;
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
+    void next_week();
+    void walk();
+    void zoom(int steps);
+    void show_active();
+    /// Shows what the map has chosen.
+    void show();
+    /// Whether the card would cover the building, at the right or at the left.
+    bool card_covers(bool left);
     void buy_building(int slot, const std::string& lot);
     /// Stage 2c: papers for the slaves without them, at the slave market.
     void buy_papers();
@@ -93,7 +134,6 @@ private:
     void on_lot_action(const sTownLot& lot, int action);
     /// The card of a building, a rival's brothel or a place of the town (lot_info adds its district).
     sTownLotInfo building_info(const sTownLot& lot) const;
-    bool widget_at(int x, int y) const;
     void update_viewport();
     // fresh numbers on the map and the walk button, without closing the card
     void refresh();

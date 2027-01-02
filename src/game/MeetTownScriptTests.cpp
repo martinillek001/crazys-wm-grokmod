@@ -47,6 +47,6 @@ TEST_CASE("the town screen does not show the girl's picture before the story sta
     REQUIRE(walk != std::string::npos);
     auto body = source.substr(walk, source.find("\nbool cScreenTown::buy_building", walk) - walk);
     // (the event is started with TriggerEvent; before that, the image widget must be hidden, never shown)
-    CHECK(body.find("HideWidget(m_GirlImage_id, false)") == std::string::npos);
-    CHECK(body.find("PrepareImage(m_GirlImage_id") == std::string::npos);
+    CHECK(body.find("HideWidget(m_MainImageId, false)") == std::string::npos);
+    CHECK(body.find("PrepareImage(m_MainImageId") == std::string::npos);
 }
