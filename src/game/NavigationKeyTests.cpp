@@ -105,9 +105,6 @@ TEST_CASE("HotKey names the key of a button") {
             CHECK(next->GetTooltipTitle() == "End the week");
         }
     }
-    SUBCASE("Escape where a screen has no back button") {
-        CHECK(add_screen("in_game_menu.xml")->button("ContinueBtn")->GetShortcutName() == "Esc");
-    }
     SUBCASE("pressing the key presses the button") {
         auto screen = add_screen("town_screen.xml");
         window_manager().PopAll();

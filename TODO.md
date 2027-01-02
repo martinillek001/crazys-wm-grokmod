@@ -160,6 +160,9 @@ Screens and pictures:
   - [x] gallery
   - [x] settings
   - [x] new game and loading
+  - [x] the main menu and the menu during a game
+  - [ ] the office, the town, the details of a girl, the summary of the week
+  - [ ] the theatre programme, the league with the kit and the stable, the girls of the rivals
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have
   no Cancel, and neither may some of the scripts behind them. Cancel before anything has happened must not cost the

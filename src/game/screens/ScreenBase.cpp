@@ -18,16 +18,6 @@ void cTurnSummaryBase::set_ids() {
     setup_callbacks();
 }
 
-cClinictryScreenBase::cClinictryScreenBase() : cInterfaceWindowXML("clinictry_screen.xml") { };
-
-void cClinictryScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_Clinic2_id         = get_id("Clinic2");
-    m_WalkBtn_id         = get_id("WalkButton");
-
-    setup_callbacks();
-}
-
 cGirlDetailsScreenBase::cGirlDetailsScreenBase() : cGameWindow("girl_details_screen.xml") { };
 
 void cGirlDetailsScreenBase::set_ids() {
@@ -63,17 +53,6 @@ void cGirlDetailsScreenBase::set_ids() {
     m_TraitList_id       = get_id("TraitList");
     m_TreatmentBtn_id    = get_id("TreatmentButton");
     m_UseAntiPregToggle_id = get_id("UseAntiPregToggle");
-
-    setup_callbacks();
-}
-
-cInGameMenuBase::cInGameMenuBase() : cInterfaceWindowXML("in_game_menu.xml") { };
-
-void cInGameMenuBase::set_ids() {
-    m_ContinueBtn_id     = get_id("ContinueBtn");
-    m_QuitBtn_id         = get_id("QuitBtn");
-    m_SaveAsBtn_id       = get_id("SaveAsBtn");
-    m_SaveBtn_id         = get_id("SaveBtn");
 
     setup_callbacks();
 }
@@ -147,25 +126,6 @@ void cLeagueScreenBase::set_ids() {
     m_WomanHeading_id    = get_id("WomanHeading");
     m_WomanTxt_id        = get_id("WomanTxt");
     m_YearBtn_id         = get_id("YearButton");
-
-    setup_callbacks();
-}
-
-cMainMenuBase::cMainMenuBase() : cInterfaceWindowXML("main_menu.xml") { };
-
-void cMainMenuBase::set_ids() {
-    m_Background_id      = get_id("Background");
-    m_ContinueInfo_id    = get_id("ContinueInfo");
-    m_Continue_id        = get_id("Continue");
-    m_LoadGame_id        = get_id("Load Game");
-    m_NewGame_id         = get_id("New Game");
-    m_Panel_id           = get_id("Panel");
-    m_QuitGame_id        = get_id("Quit Game");
-    m_ReadMe_id          = get_id("ReadMe");
-    m_Settings_id        = get_id("Settings");
-    m_Version_id         = get_id("Version");
-    m_VisitUs_id         = get_id("VisitUs");
-    m_WhoreMaster_id     = get_id("WhoreMaster");
 
     setup_callbacks();
 }

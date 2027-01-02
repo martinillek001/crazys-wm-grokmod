@@ -18,13 +18,14 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `market.rml` | The slave market |
 | `prison.rml` | The town prison |
 | `gallery.rml` | The pictures of a girl. The thumbnails are loaded a few per frame, and only those near what can be seen |
+| `main_menu.rml`, `game_menu.rml` | The main menu, and the menu during a game |
 | `new_game.rml`, `load_game.rml`, `preparing_game.rml` | The screens before a game |
 | `settings.rml` | The settings in the main menu and the rules of a game. `cSettingsPage` shows any list of settings; `cScreenSettings` and `cScreenGameConfig` say which |
 | `traits.rml` | All traits. The kind of a trait is the `Category` of its file in `Resources/Data/Traits` |
 | `transfer.rml` | Moving girls between two buildings |
 | `girls.rml` | The girls of a building, for all kinds of buildings |
 | `sheet.rcss` | The picture and the sheet of a girl, for the slave market and the prison |
-| `menu.rcss` | What the screens before a game have in common: one panel in the middle. A screen with `has_backdrop` has the picture of the menus behind it |
+| `menu.rcss` | What the screens before a game have in common: one panel in the middle. `backdrop` of a screen names the picture behind it |
 | `screen.rcss` | What the screens have in common: panels, tables, bars, tabs, small labels, lists to choose from |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |
 

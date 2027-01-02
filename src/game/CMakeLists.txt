@@ -22,7 +22,6 @@ set(SCREENS_SRC
         screens/cGirlSheet.cpp
         screens/cMissionPicker.cpp
         screens/cItemCard.cpp
-        screens/cMenuPanel.cpp
         screens/cScreenGirlDetails.cpp
         screens/cScreenItemManagement.cpp
         screens/cScreenLoadGame.cpp
@@ -249,6 +248,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         BuildingScreenTests.cpp
         BuildingSetupTests.cpp
         SettingsScreenTests.cpp
+        GameMenuTests.cpp
         TraitsScreenTests.cpp
         SlaveMarketScreenTests.cpp
         DungeonScreenTests.cpp

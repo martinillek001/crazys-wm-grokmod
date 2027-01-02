@@ -22,6 +22,7 @@
 #include "interface/cWindowManager.h"
 #include "interface/cInterfaceWindowXML.h"
 #include "widgets/cButton.h"
+#include "screens/cScreenGameMenu.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
 #include "screens/cScreenGangs.h"
@@ -364,18 +365,19 @@ TEST_CASE("dialogs above a screen also cover its HUD") {
     sHudUi ui;
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
-    auto menu = add_screen("in_game_menu.xml", false);
+    auto menu = std::make_shared<cScreenGameMenu>();
+    window_manager().add_window(menu);
     window_manager().PopAll();
     window_manager().push(office->name());
     CHECK(window_manager().IsHudActive());
     window_manager().push(menu->name());
-    // the game menu is not transparent, so it covers the office and its bar
-    CHECK_FALSE(window_manager().IsHudShown());
+    // the office and its bar are seen behind the game menu, but cannot be used
+    CHECK(window_manager().IsHudShown());
     CHECK_FALSE(window_manager().IsHudActive());
     // a click where the bar was does not reach the HUD
     int x = ui.hud->GetWidget(ui.hud->nav_button(EHudSection::GANGS))->GetXPos() + 5;
     click(x, 20);
-    CHECK(name_of_top() == "Game Menu");
+    CHECK(window_manager().GetWindow() == menu.get());
 }
 
 TEST_CASE("the bell keeps the messages of the game") {

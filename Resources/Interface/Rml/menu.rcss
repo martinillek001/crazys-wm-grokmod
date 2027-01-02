@@ -1,9 +1,15 @@
-/* The screens before a game: one panel in the middle. The picture behind it is a widget of the screen (has_backdrop). */
+/* The menus and the screens before a game: one panel in the middle. The picture behind it is a widget of the screen (backdrop). */
 body { background-color: transparent; }
 #middle { position: absolute; top: 48dp; right: 0; bottom: 48dp; left: 0; display: flex; align-items: center; justify-content: center; }
 #middle .panel { padding: 26dp 32dp; max-height: 100%; }
 #foot { margin-top: 22dp; } #foot button { flex: 0 0 auto; margin-left: 10dp; } #foot button:first-child { margin-left: 0; }
 #foot .note { flex: 1 1 0; min-width: 0; margin: 0 14dp; }
+/* a line of a menu */
+.entry { display: flex; align-items: center; height: 56dp; padding: 0 14dp; cursor: pointer; tab-index: auto; }
+.entry .icon { flex: 0 0 auto; width: 24dp; height: 24dp; margin-right: 16dp; image-color: #B9AFC2; } .entry .words { flex: 1 1 0; min-width: 0; } .entry .name { font-size: 17dp; line-height: 23dp; font-weight: 600; } .entry .key { flex: 0 0 auto; }
+.entry:hover, .entry:focus-visible { decorator: ninepatch(row-hover, row-hover-in); } .entry:hover .icon, .entry:focus-visible .icon { image-color: #D9A441; }
+.entry.disabled, .entry.disabled:hover { cursor: arrow; opacity: 0.45; decorator: none; }
 @media (max-height: 1000dp) {
+  .entry { height: 50dp; }
   #middle { top: 20dp; bottom: 20dp; } #middle .panel { padding: 20dp 24dp; } #foot { margin-top: 16dp; }
 }

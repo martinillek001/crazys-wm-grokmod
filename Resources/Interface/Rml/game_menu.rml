@@ -1,0 +1,27 @@
+<rml>
+<head>
+<title>Game menu</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="menu.rcss"/>
+<style>
+body { background-color: #0A080EC0; }
+#card { width: 550dp; } #saved { margin-left: 12dp; } #about { margin-bottom: 18dp; }
+#continue { height: 48dp; line-height: 48dp; font-size: 17dp; }
+#card h2 { margin: 20dp 0 6dp 0; }
+</style>
+</head>
+<body data-model="page">
+<div id="middle"><div id="card" class="panel">
+  <h1>Paused</h1><p id="about" class="muted">{{about}}</p>
+  <button id="continue" class="primary" data-event-click="continue()" tip="Back to the game." tip-key="Esc">Continue</button>
+  <h2><span>Save</span><div class="rule"></div><span id="saved">{{saved}}</span></h2>
+  <div id="save" class="entry" data-event-click="save()"><img class="icon" src="../../Themes/Default/KitIcons/save@2x.png"/><div class="words"><p class="name">Save game</p><p class="about muted small">{{file}}</p></div><span class="key">S</span></div>
+  <div id="save-as" class="entry" data-event-click="save_as()"><img class="icon" src="../../Themes/Default/KitIcons/save@2x.png"/><div class="words"><p class="name">Save as...</p><p class="muted small">Under another name. From then on the game saves there.</p></div><span class="key">A</span></div>
+  <h2><span>More</span><div class="rule"></div></h2>
+  <div id="settings" class="entry" data-event-click="settings()"><img class="icon" src="../../Themes/Default/KitIcons/settings@2x.png"/><div class="words"><p class="name">Settings</p><p class="muted small">Screen, pictures and folders</p></div><span class="key">T</span></div>
+  <div id="main-menu" class="entry" data-event-click="main_menu()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/><div class="words"><p class="name">Main menu</p><p class="muted small">New game, or load another one</p></div><span class="key">M</span></div>
+  <div id="quit" class="entry" data-event-click="quit()"><img class="icon" src="../../Themes/Default/KitIcons/exit@2x.png"/><div class="words"><p class="name">Quit</p><p class="muted small">Back to your desktop</p></div><span class="key">Q</span></div>
+</div></div>
+</body>
+</rml>

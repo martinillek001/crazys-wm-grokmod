@@ -35,7 +35,6 @@
 #include "screens/cHud.h"
 #include "widgets/cButton.h"
 #include "screens/cScreenGameConfig.h"
-#include "screens/cScreenGameMenu.h"
 #include "screens/cScreenBuildingSetup.h"
 #include "PageProbe.h"
 #include "screens/cJobPicker.h"
@@ -605,33 +604,6 @@ TEST_CASE("an office with nothing to fix") {
     CHECK(ui.screen->GetCustomTooltip(action.x + action.w / 2, action.y + action.h / 2, key, content));
     CHECK(content.shortcut == "Enter");
     ui.save("office_new_game");
-}
-
-TEST_CASE("the screens that the redesign came to last: the menu") {
-  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
-    sOfficeUi ui(size.first, size.second);
-    if (!ui.ok) return;
-    std::vector<std::pair<std::string, std::shared_ptr<cInterfaceWindow>>> screens{
-        {"game_menu", std::make_shared<cScreenGameMenu>()},
-    };
-    for (auto& s : screens) {
-        auto name = s.second->name();
-        window_manager().add_window(s.second);
-        name = s.second->name();
-        window_manager().PopAll();
-        window_manager().push("Player's Office");
-        window_manager().push(name);
-        window_manager().UpdateCurrent();
-        // the window fits on the screen
-        auto* xml = dynamic_cast<cInterfaceWindowXML*>(s.second.get());
-        REQUIRE(xml);
-        CHECK(xml->GetXPos() >= 0);
-        CHECK(xml->GetYPos() >= 0);
-        CHECK(xml->GetXPos() + xml->GetWidth() <= size.first);
-        CHECK(xml->GetYPos() + xml->GetHeight() <= size.second);
-        ui.save("other_" + s.first + "_" + std::to_string(size.first));
-    }
-  }
 }
 
 TEST_CASE("game rules: nothing of the film studio is left, and every group has a name") {
