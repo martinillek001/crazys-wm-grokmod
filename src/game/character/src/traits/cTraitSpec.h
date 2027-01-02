@@ -20,7 +20,7 @@ namespace traits {
 
         unsigned target;
         std::string modifier;
-        int value;
+        double value;       // whole, except for modifiers such as "pref-accommodation"
 
         static TraitEffect from_xml(const tinyxml2::XMLElement& el);
     };
@@ -46,6 +46,9 @@ namespace traits {
 
         const std::string& desc() const override { return m_Desc; }
 
+        const std::string& category() const override { return m_Category; }
+        void set_category(std::string category) { m_Category = std::move(category); }
+
         IKeyValueStore& get_properties() const override;
 
         const std::vector<TraitEffect>& effects() const { return m_Effects; }
@@ -58,10 +61,11 @@ namespace traits {
 
         void add_exclude(std::string c);
 
-        void add_modifier(std::string mod, int value);
+        void add_modifier(std::string mod, double value);
 
     private:
         std::string m_Name;                // the name and unique ID of the trait
+        std::string m_Category = "Other";
         std::string m_Desc;                // a description of the trait
 
         std::vector<TraitEffect> m_Effects;

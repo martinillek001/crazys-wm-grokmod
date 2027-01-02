@@ -17,7 +17,7 @@ namespace traits {
 
     struct sLoadData {
         std::vector<std::string> exclusions;
-        std::vector<std::pair<std::string, int>> modifiers;
+        std::vector<std::pair<std::string, double>> modifiers;
     };
 
     class cTraitsManager : public ITraitsManager {

@@ -1,5 +1,5 @@
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Figure">
     <Default>
         <!-- In general, figure traits are strongly inheritable. -->
         <Setting Name="inherit:chance:from_active" Value="70" />

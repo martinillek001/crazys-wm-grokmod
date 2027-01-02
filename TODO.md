@@ -156,7 +156,8 @@ Screens and pictures:
   - [x] the prison
   - [x] the pages of the buildings
   - [x] the settings of the buildings
-  - [ ] traits, gallery, settings, new game and loading
+  - [x] traits
+  - [ ] gallery, settings, new game and loading
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have
   no Cancel, and neither may some of the scripts behind them. Cancel before anything has happened must not cost the

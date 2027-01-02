@@ -243,37 +243,6 @@ namespace screens {
             int m_SaveBtn_id         = -1;
     };
 
-    class cInfoTraitsScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cInfoTraitsScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_DescrTxt_id        = -1;
-            int m_Description_id     = -1;
-            int m_EffectsList_id     = -1;
-            int m_ExclusionList_id   = -1;
-            int m_ExclusionsTxt_id   = -1;
-            int m_HelpLbl_id         = -1;
-            int m_HelpText_id        = -1;
-            int m_PropExplLbl_id     = -1;
-            int m_PropExplanation_id = -1;
-            int m_PropertyList_id    = -1;
-            int m_TraitEffectTxt_id  = -1;
-            int m_TraitPropTxt_id    = -1;
-            int m_TraitsListTxt_id   = -1;
-            int m_TraitsList_id      = -1;
-    };
-
     class cKitScreenBase : public cInterfaceWindowXML 
     {
         public:

@@ -110,7 +110,7 @@ void cTraitSpec::add_exclude(std::string c) {
     m_Exclusions.push_back(std::move(c));
 }
 
-void cTraitSpec::add_modifier(std::string mod, int value) {
+void cTraitSpec::add_modifier(std::string mod, double value) {
     m_Effects.push_back(TraitEffect{TraitEffect::MODIFIER, 0, std::move(mod), value});
 }
 

@@ -307,7 +307,7 @@
     <Modifier Name="work.cleaning">
         <Trait Name="Maid" Value="10"/>
         <Trait Name="Powerful Magic" Value="10"/>
-        <Trait Name="ClubWaitress" Value="5"/>
+        <Trait Name="Waitress" Value="5"/>
         <Trait Name="Strong" Value="5"/>
         <Trait Name="Strong Magic" Value="5"/>
         <Trait Name="Agile" Value="5"/>
@@ -350,7 +350,7 @@
         <Trait Name="Powerful Magic" Value="10" />
         <Trait Name="Strong Magic" Value="5" />
         <Trait Name="Handyman" Value="5" />
-        <Trait Name="ClubWaitress" Value="5" />
+        <Trait Name="Waitress" Value="5" />
         <Trait Name="Agile" Value="5" />
         <Trait Name="Fleet of Foot" Value="2" />
         <Trait Name="Strong" Value="5" />
@@ -394,7 +394,7 @@
         <Trait Name="Powerful Magic" Value="10" />
         <Trait Name="Strong Magic" Value="5" />
         <Trait Name="Handyman" Value="10" />
-        <Trait Name="ClubWaitress" Value="5" />
+        <Trait Name="Waitress" Value="5" />
         <Trait Name="Agile" Value="10" />
         <Trait Name="Fleet of Foot" Value="5" />
         <Trait Name="Strong" Value="10" />
@@ -826,7 +826,7 @@
     <Modifier Name="work.sleazywaitress">
         <Trait Name="Great Arse" Value="5"/>
         <Trait Name="Fleet of Foot" Value="10"/> <!-- quick between the tables -->
-        <Trait Name="ClubWaitress" Value="25"/>
+        <Trait Name="Waitress" Value="25"/>
         <Trait Name="Natural Pheromones" Value="15"/>
         <Trait Name="Agile" Value="10"/> <!-- quick between the tables -->
         <Trait Name="Flexible" Value="5"/>
@@ -872,7 +872,7 @@
         <Trait Name="Assassin" Value="15"/>    <!-- skills -->
         <Trait Name="Doctor" Value="15"/>  <!-- they call me doctor pain... -->
         <Trait Name="Iron Will" Value="15"/>   <!-- I *WILL* break you -->
-        <Trait Name="Alchoholic" Value="10"/>  <!-- she's a mean drunk -->
+        <Trait Name="Alcoholic" Value="10"/>  <!-- she's a mean drunk -->
         <Trait Name="Twisted" Value="10"/> <!-- twisted biatch -->
         <Trait Name="Broken Will" Value="5"/>  <!-- just following orders -->
         <Trait Name="Mind Fucked" Value="5"/>  <!-- let's play together -->

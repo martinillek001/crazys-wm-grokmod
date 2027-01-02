@@ -1,5 +1,5 @@
 /*
- * Copyright 2022-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -18,175 +18,329 @@
  */
 
 #include "cScreenInfoTraits.h"
+#include <algorithm>
+#include <map>
+#include <set>
+#include <utility>
 #include "IGame.h"
-#include "traits/ITraitsManager.h"
+#include "RmlScreenParts.h"
+#include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
+#include "character/cGirlPool.h"
+#include "character/sGirl.h"
+#include "interface/cWindowManager.h"
 #include "traits/ITraitSpec.h"
 #include "traits/ITraitsCollection.h"
-#include <algorithm>
+#include "traits/ITraitsManager.h"
 #include "utils/string.hpp"
-#include "interface/cWindowManager.h"
-#include "character/sGirl.h"
+
+using namespace screen_parts;
 
 namespace {
-    const std::string help_text =
-            "Traits convey characteristics of a girl not captured by her Stats and Skills.\n\n"
-            "A trait can be attached to a girl in three different ways: \n"
-            " 1) As an inherent trait. This is a trait she has been born with, and which she will"
-            " pass on to her children.\n"
-            " 2) As an acquired trait. These are traits that she gained during her life, which will"
-            " generally not passed to her children.\n"
-            " 3) As a dynamic trait. Such traits stem from temporary status effects or equipped items,"
-            " and generally go away again if the item is unequipped or the status stops.\n"
-            "In addition, inherent traits can be in a dormant state, which means that the trait has no "
-            "effect, but can be passed on to children (i.e. like a recessive gene). Dormant traits are "
-            "generally invisible to the player.\n"
-            "Not all traits can be active at the same time, e.g. Optimist and Pessimist exclude one another."
-            "If a new trait is acquired that excludes an existing inherent trait, than that inherent trait "
-            "will become dormant.\n\n"
-            "Apart from influencing dialog and events, traits can have alter a girls Stats and Skills, her "
-            "Enjoyment of different activities and how attractive she is to customers with different Fetishes, as well "
-            "as how much happiness they gain from sex with her. Further, traits can also give a bonus or malus to "
-            "a girls performance in a particular job.\n"
-            ;
-}
+    constexpr const char* ALL_KINDS = "All kinds";
 
-cScreenInfoTraits::cScreenInfoTraits() = default;
-
-void cScreenInfoTraits::setup_callbacks() {
-    SetListBoxSelectionCallback(m_TraitsList_id, [&](int id){
-        load_effects(id);
-    });
-
-    SetListBoxSelectionCallback(m_PropertyList_id, [&](int id) {
-        show_property_explanation(id);
-    });
-}
-
-void cScreenInfoTraits::init(bool back) {
-    cInterfaceWindow::init(back);
-    show_property_explanation(-1);
-
-    EditTextItem(help_text, m_HelpText_id);
-
-    int counter = 0;
-    m_SortedTraits = g_Game->traits().get_all_traits();
-    std::sort(m_SortedTraits.begin(), m_SortedTraits.end());
-
-    auto active_girl = window_manager().GetActiveGirl();
-
-    for(auto& trait: m_SortedTraits) {
-        int color = COLOR_NEUTRAL;
-        if(active_girl && active_girl->has_active_trait(trait.c_str())) {
-            color = COLOR_NEUTRAL2;
+    /// "CuteGirl" -> "Cute girl", "BDSM" stays
+    std::string words_of(const std::string& name) {
+        std::string text;
+        for(std::size_t i = 0; i < name.size(); ++i) {
+            const auto upper = [&](std::size_t at) { return at < name.size() && std::isupper(static_cast<unsigned char>(name[at])); };
+            if(i > 0 && upper(i) && !upper(i - 1) && name[i - 1] != ' ') {
+                text += ' ';
+                text += upper(i + 1) ? name[i] : char(std::tolower(static_cast<unsigned char>(name[i])));
+            } else text += name[i];
         }
-        AddToListBox(m_TraitsList_id, counter, g_Game->traits().lookup(trait.c_str())->display_name(), color);
-        ++counter;
+        if(!text.empty()) text[0] = char(std::toupper(static_cast<unsigned char>(text[0])));
+        return text;
+    }
+
+    std::string stat_label(STATS stat) {
+        switch(stat) {
+            case STAT_PCFEAR: return "Fear of you";
+            case STAT_PCLOVE: return "Love for you";
+            default:          return words_of(get_stat_name(stat));
+        }
+    }
+
+    /// The job of a modifier such as "halldealer".
+    std::string job_label(const std::string& key) {
+        static const std::map<std::string, std::string> NAMES = {
+                {"beastcare", "Beast carer"}, {"communityservice", "Community service"}, {"customerservice", "Customer service"}, {"explorecatacombs", "Explore the catacombs"},
+                {"fightarena", "Fights in the arena"}, {"halldealer", "Game dealer"}, {"hallentertainer", "Entertainer"}, {"hallxxx", "XXX entertainer"}, {"housecook", "Cook"},
+                {"peepshow", "Peep show"}, {"pornstar", "Porn star"}, {"sleazywaitress", "Waitress"}, {"stagehand.clean-amount", "Stagehand, cleaning"},
+                {"stagehand.performance", "Stagehand"}};
+        const auto found = NAMES.find(key);
+        return found == NAMES.end() ? words_of(key) : found->second;
+    }
+
+    std::string signed_number(int value) { return (value > 0 ? "+" : "\xE2\x88\x92") + std::to_string(std::abs(value)); }
+}
+
+cScreenInfoTraits::cScreenInfoTraits() : cRmlScreen("Info Traits", "traits.rml") {}
+
+void cScreenInfoTraits::bind(Rml::DataModelConstructor& model)
+{
+    model.RegisterArray<std::vector<Rml::String>>();
+    if(auto row = model.RegisterStruct<sRow>()) {
+        row.RegisterMember("id", &sRow::id);
+        row.RegisterMember("name", &sRow::name);
+        row.RegisterMember("category", &sRow::category);
+        row.RegisterMember("hers", &sRow::hers);
+        row.RegisterMember("chosen", &sRow::chosen);
+    }
+    model.RegisterArray<std::vector<sRow>>();
+    if(auto effect = model.RegisterStruct<sEffect>()) {
+        effect.RegisterMember("label", &sEffect::label);
+        effect.RegisterMember("value", &sEffect::value);
+        effect.RegisterMember("tone", &sEffect::tone);
+    }
+    model.RegisterArray<std::vector<sEffect>>();
+    if(auto group = model.RegisterStruct<sGroup>()) {
+        group.RegisterMember("title", &sGroup::title);
+        group.RegisterMember("tip", &sGroup::tip);
+        group.RegisterMember("effects", &sGroup::effects);
+    }
+    model.RegisterArray<std::vector<sGroup>>();
+    if(auto fact = model.RegisterStruct<sFact>()) {
+        fact.RegisterMember("label", &sFact::label);
+        fact.RegisterMember("value", &sFact::value);
+        fact.RegisterMember("tip", &sFact::tip);
+    }
+    model.RegisterArray<std::vector<sFact>>();
+    if(auto link = model.RegisterStruct<sLink>()) {
+        link.RegisterMember("id", &sLink::id);
+        link.RegisterMember("name", &sLink::name);
+        link.RegisterMember("place", &sLink::place);
+    }
+    model.RegisterArray<std::vector<sLink>>();
+    if(auto choice = model.RegisterStruct<sChoice>()) {
+        choice.RegisterMember("name", &sChoice::name);
+        choice.RegisterMember("count", &sChoice::count);
+        choice.RegisterMember("on", &sChoice::on);
+    }
+    model.RegisterArray<std::vector<sChoice>>();
+
+    auto& v = m_View;
+    for(auto [name, value] : {std::pair{"search", &v.search}, {"category", &v.category}, {"girl", &v.girl}, {"name", &v.name}, {"kind", &v.kind}, {"text", &v.text},
+                              {"nothing", &v.nothing}}) {
+        model.Bind(name, value);
+    }
+    for(auto [name, value] : {std::pair{"tab", &v.tab}, {"all", &v.all}, {"hers", &v.hers}}) model.Bind(name, value);
+    for(auto [name, value] : {std::pair{"help", &v.help}, {"any", &v.any}, {"categories_open", &v.categories_open}}) model.Bind(name, value);
+    for(auto [name, value] : {std::pair{"left", &v.left}, {"right", &v.right}}) model.Bind(name, value);
+    for(auto [name, value] : {std::pair{"excludes", &v.excludes}, {"owners", &v.owners}}) model.Bind(name, value);
+    model.Bind("categories", &v.categories);
+    model.Bind("rows", &v.rows);
+    model.Bind("tags", &v.tags);
+    model.Bind("origin", &v.origin);
+}
+
+void cScreenInfoTraits::setup()
+{
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("filter", [this](action) { refresh(); });
+    page().OnAction("tab", [this](action a) { m_View.tab = a.number(); refresh(); });
+    page().OnAction("categories", [this](action) { m_View.categories_open = !m_View.categories_open; page().Refresh(); });
+    page().OnAction("category", [this](action a) {
+        m_View.categories_open = false;
+        if(a.number() >= 0 && a.number() < int(m_View.categories.size())) m_View.category = m_View.categories[a.number()].name;
+        refresh();
+    });
+    page().OnAction("choose", [this](action a) { choose(a.number()); });
+    page().OnAction("girl", [this](action a) { open_girl(a.number()); });
+    page().OnAction("help", [this](action) { m_View.help = !m_View.help; page().Refresh(); });
+    page().OnAction("back", [this](action) { go_back(); });
+
+    on_key(SDLK_ESCAPE, [this]() {
+        if(m_View.categories_open || m_View.help) {
+            m_View.categories_open = m_View.help = false;
+            page().Refresh();
+        } else go_back();
+    });
+    for(auto key : {SDLK_UP, SDLK_A}) on_key(key, [this]() { step(-1); });
+    for(auto key : {SDLK_DOWN, SDLK_D}) on_key(key, [this]() { step(1); });
+}
+
+void cScreenInfoTraits::init(bool back)
+{
+    page().Blur();
+    if(m_Traits.empty()) read_traits();
+    auto& v = m_View;
+    const auto girl = window_manager().GetActiveGirl();
+    v.girl = girl ? girl->FirstName() : "";
+    if(!back) {
+        v.search.clear();
+        v.category = ALL_KINDS;
+        v.help = v.categories_open = false;
+        v.tab = girl && !girl->get_trait_info().empty();
+    } else if(!girl) v.tab = 0;
+    refresh();
+    page().ScrollTo("#row-" + std::to_string(m_Chosen));
+}
+
+/// The traits do not change while the game runs.
+void cScreenInfoTraits::read_traits()
+{
+    auto& manager = g_Game->traits();
+    auto names = manager.get_all_traits();
+    std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return lower(a) < lower(b); });
+    for(const auto& name : names) {
+        sTrait trait;
+        trait.spec = manager.lookup(name.c_str());
+        if(!trait.spec) continue;
+        // what a girl has who has only this one
+        auto collection = manager.create_collection();
+        collection->add_permanent_trait(trait.spec);
+        collection->update();
+
+        sGroup stats{"Stats", "Added to her stats while she has the trait.", {}}, skills{"Skills", "Added to her skills while she has the trait.", {}};
+        sGroup caps{"Limits of her skills", "How far she can learn a skill.", {}}, enjoys{"What she enjoys", "How much she likes to do this.", {}};
+        sGroup guests{"Guests who like it", "How attractive she is to guests with this taste.", {}}, sex{"Happiness of her guests", "How happy sex with her makes guests with this taste.", {}};
+        sGroup jobs{"Jobs", "How well she does the job.", {}};
+        const auto add = [](sGroup& group, const std::string& label, int value, bool bad = false) {
+            if(value != 0) group.effects.push_back({label, signed_number(value), (value > 0) != bad ? "text-good" : "text-bad"});
+        };
+        for(auto stat : StatsRange) add(stats, stat_label(stat), collection->stat_effects()[stat], stat == STAT_TIREDNESS || stat == STAT_PCFEAR);
+        for(auto skill : SkillsRange) {
+            add(skills, words_of(get_skill_name(skill)), collection->skill_effects()[skill]);
+            add(caps, words_of(get_skill_name(skill)), collection->skill_cap_effects()[skill]);
+        }
+        for(auto activity : ActivityRange) add(enjoys, words_of(get_activity_name(activity)), collection->enjoy_effects()[int(activity)]);
+        std::vector<std::pair<std::string, double>> modifiers(collection->get_all_modifiers().begin(), collection->get_all_modifiers().end());
+        std::sort(modifiers.begin(), modifiers.end());
+        for(const auto& [key, exact] : modifiers) {
+            const int value = (int)exact;
+            if(starts_with(key, "fetish:")) add(guests, words_of(key.substr(7)), value);
+            else if(key == "sex:*") add(sex, "Any guest", value);
+            else if(starts_with(key, "sex:")) add(sex, words_of(key.substr(4)), value);
+            else if(starts_with(key, "work.")) add(jobs, job_label(key.substr(5)), value);
+            else if(starts_with(key, "tag:")) trait.tags.push_back(words_of(key.substr(4)));
+            else if(exact != 0) trait.hidden = true;
+        }
+        std::string words = name + " " + trait.spec->category();
+        for(auto* group : {&stats, &skills, &caps, &enjoys, &guests, &sex, &jobs}) {
+            for(const auto& effect : group->effects) words += "\n" + effect.label;
+            if(!group->effects.empty()) trait.groups.push_back(std::move(*group));
+        }
+        trait.words = lower(words);
+        m_Traits.push_back(std::move(trait));
     }
 }
 
-void cScreenInfoTraits::load_effects(int trait_id) {
-    std::string trait_name = m_SortedTraits.at(trait_id);
-    auto trait_data = g_Game->traits().lookup(trait_name.c_str());
-    if(!trait_data) {
-        g_Game->error("Could not find trait " + trait_name + " something went very wrong!");
+void cScreenInfoTraits::refresh()
+{
+    auto& v = m_View;
+    const auto girl = window_manager().GetActiveGirl();
+    const std::string wanted = lower(v.search);
+    std::map<std::string, int> kinds;
+    v.rows.clear();
+    v.hers = 0;
+    v.all = int(m_Traits.size());
+    for(int i = 0; i < int(m_Traits.size()); ++i) {
+        const auto& trait = m_Traits[i];
+        const bool hers = girl && girl->has_active_trait(trait.spec->name().c_str());
+        v.hers += hers;
+        ++kinds[trait.spec->category()];
+        if(v.tab == 1 && !hers) continue;
+        if(v.category != ALL_KINDS && trait.spec->category() != v.category) continue;
+        if(trait.words.find(wanted) == std::string::npos) continue;
+        v.rows.push_back({i, trait.spec->display_name(), trait.spec->category(), hers, false});
+    }
+    v.categories = {{ALL_KINDS, v.all, v.category == ALL_KINDS}};
+    for(const auto& [kind, count] : kinds) v.categories.push_back({kind, count, v.category == kind});
+    if(std::none_of(v.rows.begin(), v.rows.end(), [&](const sRow& row) { return row.id == m_Chosen; })) m_Chosen = v.rows.empty() ? -1 : v.rows.front().id;
+    for(auto& row : v.rows) row.chosen = row.id == m_Chosen;
+    show_trait();
+    page().Refresh();
+}
+
+void cScreenInfoTraits::show_trait()
+{
+    auto& v = m_View;
+    v.any = m_Chosen >= 0;
+    v.left.clear();
+    v.right.clear();
+    v.excludes.clear();
+    v.owners.clear();
+    v.origin.clear();
+    v.tags.clear();
+    v.nothing.clear();
+    if(!v.any) return;
+    const auto& trait = m_Traits[m_Chosen];
+    v.name = trait.spec->display_name();
+    v.kind = trait.spec->category();
+    v.text = trait.spec->desc();
+    v.tags = trait.tags;
+    // the shorter column takes the next group
+    std::size_t left = 0, right = 0;
+    for(const auto& group : trait.groups) {
+        auto& length = left <= right ? left : right;
+        (left <= right ? v.left : v.right).push_back(group);
+        length += group.effects.size() + 2;
+    }
+    if(trait.hidden) v.nothing = trait.groups.empty() ? "It has effects that are not shown in numbers." : "It has more effects that are not shown in numbers.";
+    else if(trait.groups.empty()) v.nothing = "It has no fixed numbers, but it can change what the girl says and what happens to her.";
+
+    std::set<int> others;       // a trait may be named twice
+    for(const auto& name : trait.spec->exclusions()) {
+        const auto found = std::find_if(m_Traits.begin(), m_Traits.end(), [&](const sTrait& other) { return iequals(other.spec->name(), name); });
+        if(found != m_Traits.end()) others.insert(int(found - m_Traits.begin()));
+    }
+    for(int id : others) v.excludes.push_back({id, m_Traits[id].spec->display_name(), ""});
+
+    int id = 0;
+    for(const auto& building : g_Game->buildings().buildings()) {
+        building->girls().visit([&](const sGirl& girl) {
+            if(!girl.is_dead() && girl.has_active_trait(trait.spec->name().c_str())) v.owners.push_back({id, girl.FullName(), building->name()});
+            ++id;
+        });
+    }
+
+    auto& properties = trait.spec->get_properties();
+    auto keys = properties.keys();
+    std::sort(keys.begin(), keys.end());
+    for(const auto& key : keys) {
+        v.origin.push_back({properties.get_display_name(key.c_str()), std::to_string(int(properties.get_percent(key.c_str()).as_percentage())) + "%", properties.get_description(key.c_str())});
+    }
+}
+
+void cScreenInfoTraits::choose(int id)
+{
+    if(id < 0 || id >= int(m_Traits.size())) return;
+    auto& v = m_View;
+    m_Chosen = id;
+    v.help = false;
+    if(std::none_of(v.rows.begin(), v.rows.end(), [&](const sRow& row) { return row.id == id; })) {
+        // one that this one excludes: the list has to show it
+        v.tab = 0;
+        v.category = ALL_KINDS;
+        v.search.clear();
+    }
+    refresh();
+    page().ScrollTo("#row-" + std::to_string(id));
+}
+
+void cScreenInfoTraits::step(int direction)
+{
+    const auto& rows = m_View.rows;
+    const auto now = std::find_if(rows.begin(), rows.end(), [&](const sRow& row) { return row.id == m_Chosen; });
+    if(now == rows.end()) return;
+    choose(rows[std::clamp(int(now - rows.begin()) + direction, 0, int(rows.size()) - 1)].id);
+}
+
+void cScreenInfoTraits::open_girl(int id)
+{
+    for(const auto& building : g_Game->buildings().buildings()) {
+        if(id >= building->num_girls()) {
+            id -= building->num_girls();
+            continue;
+        }
+        auto* girl = building->get_girl(id);
+        if(!girl) return;
+        set_active_building(building.get());
+        reset_cycle_list();
+        add_to_cycle_list(girl->shared_from_this());
+        push_window("Girl Details");
         return;
     }
-
-    EditTextItem(trait_data->desc(), m_Description_id);
-
-    auto collection = g_Game->traits().create_collection();
-    collection->add_permanent_trait(trait_data);
-    collection->update();
-
-    ClearListBox(m_EffectsList_id);
-
-    for(auto stat: StatsRange) {
-        int value = collection->stat_effects()[stat];
-        if(value != 0) {
-            std::vector<FormattedCellData> data = {mk_text("Stat"), mk_text(get_stat_name(stat)), mk_num(value)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        }
-    }
-
-    for(auto skill: SkillsRange) {
-        int value = collection->skill_effects()[skill];
-        if(value != 0) {
-            std::vector<FormattedCellData> data = {mk_text("Skill"), mk_text(get_skill_name(skill)), mk_num(value)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        }
-        value = collection->skill_cap_effects()[skill];
-        if(value != 0) {
-            std::vector<FormattedCellData> data = {mk_text("Skill Cap"), mk_text(get_skill_name(skill)), mk_num(value)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        }
-    }
-
-    for(auto activity: ActivityRange) {
-        int value = collection->enjoy_effects()[(int)activity];
-        if(value != 0) {
-            std::vector<FormattedCellData> data = {mk_text("Enjoyment"), mk_text(get_activity_name(activity)), mk_num(value)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        }
-    }
-
-    std::vector<std::pair<std::string, int>> modifiers(collection->get_all_modifiers().begin(), collection->get_all_modifiers().end());
-    std::sort(begin(modifiers), end(modifiers));
-    for(const auto& mod: modifiers) {
-        if(starts_with(mod.first, "fetish:")) {
-            Fetishs fetish = get_fetish_id(mod.first.substr(7));
-            std::vector<FormattedCellData> data = {mk_text("Fetish"), mk_text(get_fetish_name(fetish)), mk_num(mod.second)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        } else if(starts_with(mod.first, "sex:")) {
-            std::vector<FormattedCellData> data = {mk_text("Sex"), mk_text(mod.first.substr(4)), mk_num(mod.second)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        } else if(starts_with(mod.first, "work.")) {
-            std::vector<FormattedCellData> data = {mk_text("Job"), mk_text(mod.first.substr(5)), mk_num(mod.second)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        }  else if(starts_with(mod.first, "tag:")) {
-            std::vector<FormattedCellData> data = {mk_text("Tag"), mk_text(mod.first.substr(4)), mk_num(mod.second)};
-            AddToListBox(m_EffectsList_id, -1, std::move(data));
-        } else {
-            // do not present these for now
-            /*std::vector<FormattedCellData> data = {mk_text("?"), mk_text(mod.first), mk_num(mod.second)};
-            AddToListBox(effects_list_id, -1, std::move(data));
-            */
-        }
-    }
-
-    ClearListBox(m_ExclusionList_id);
-
-    /// TODO figure out why we have duplicates here!
-    std::unordered_set<std::string> exclusions(trait_data->exclusions().begin(), trait_data->exclusions().end());
-    for(auto& exclusion: exclusions) {
-        AddToListBox(m_ExclusionList_id, 0, exclusion);
-    }
-
-    auto& props = trait_data->get_properties();
-    ClearListBox(m_PropertyList_id);
-
-    m_SortedProperties = props.keys();
-    std::sort(begin(m_SortedProperties), end(m_SortedProperties));
-
-    for(int i = 0; i < m_SortedProperties.size(); ++i) {
-        auto key = m_SortedProperties[i].c_str();
-        std::vector<FormattedCellData> data = {mk_text(props.get_display_name(key)),
-                                               mk_percent(trait_data->get_properties().get_percent(key).as_percentage())};
-        AddToListBox(m_PropertyList_id, i, std::move(data));
-    }
 }
-
-void cScreenInfoTraits::show_property_explanation(int property_id) {
-    if(property_id < 0) {
-        EditTextItem("Select a property to get a short explanation of its meaning.", m_PropExplanation_id);
-        return;
-    }
-
-    auto prop = m_SortedProperties.at(property_id).c_str();
-    auto& props = g_Game->traits().lookup(traits::AIDS)->get_properties();
-    EditTextItem(props.get_description(prop), m_PropExplanation_id);
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cInfoTraitsScreenBase::create() {
-    return std::make_shared<cScreenInfoTraits>();
-}
-

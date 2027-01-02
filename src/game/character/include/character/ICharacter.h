@@ -111,6 +111,8 @@ public:
     //                                        Traits
     // -----------------------------------------------------------------------------------------------------------------
     int get_trait_modifier(const char* type) const;
+    /// `get_trait_modifier` with the part after the decimal point
+    double get_exact_trait_modifier(const char* type) const;
     /// only the positive part of `get_trait_modifier`
     int get_trait_modifier_bonus(const char* type) const;
 

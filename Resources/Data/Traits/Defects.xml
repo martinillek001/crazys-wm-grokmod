@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Defects">
     <Default>
         <!--
              Defects have a low chance of appearing randomly, but are inheritable. If they are spawned, they are

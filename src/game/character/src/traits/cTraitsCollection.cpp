@@ -455,6 +455,10 @@ void cTraitsCollection::check_dirty() const {
 }
 
 int cTraitsCollection::get_modifier(const char* name) const {
+    return (int)get_exact_modifier(name);
+}
+
+double cTraitsCollection::get_exact_modifier(const char* name) const {
     auto lookup = m_Modifiers.find(name);
     if(lookup != m_Modifiers.end()) {
         return lookup->second;
@@ -465,9 +469,9 @@ int cTraitsCollection::get_modifier(const char* name) const {
 
 int cTraitsCollection::get_modifier_bonus(const char* name) const {
     auto lookup = m_ModifierBonuses.find(name);
-    return lookup != m_ModifierBonuses.end() ? lookup->second : 0;
+    return lookup != m_ModifierBonuses.end() ? (int)lookup->second : 0;
 }
 
-const id_lookup_t<int>& cTraitsCollection::get_all_modifiers() const {
+const id_lookup_t<double>& cTraitsCollection::get_all_modifiers() const {
     return m_Modifiers;
 }

@@ -463,6 +463,10 @@ int ICharacter::get_trait_modifier(const char* type) const {
     return m_Traits->get_modifier(type);
 }
 
+double ICharacter::get_exact_trait_modifier(const char* type) const {
+    return m_Traits->get_exact_modifier(type);
+}
+
 int ICharacter::get_trait_modifier_bonus(const char* type) const {
     return m_Traits->get_modifier_bonus(type);
 }

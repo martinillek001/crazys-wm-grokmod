@@ -1,4 +1,14 @@
 # After Velvet Crown 1.5 alpha
+## A new page for the traits
+* **The search** finds a trait by its name or by what it changes, such as "charisma". You can also choose a kind, such as species or addictions.
+* **What a trait does** is grouped: stats, skills and their limits, what she enjoys, which guests like it, how happy they are, and jobs.
+* **Your girls with it** is new. A click opens the girl.
+* **Excludes** lists the traits that cannot go with it, and a click opens them.
+* If you come from a girl, the page begins with her traits.
+* The explanation of how traits work opens with a button.
+* **Fixed:** some effects of Waitress, Alcoholic and Fast Orgasms never counted, because the data had their names wrong. A waitress is now better at cleaning, stagehand work and waiting tables in a sleazy bar.
+* **Fixed:** halves now count in how good a room a girl expects. An elegant girl wants half a level more, as the data always said.
+
 ## New settings for your buildings
 * **The list** of your buildings is at the left, so you can go from one to the next without leaving the settings.
 * **What can be bought** has a line of its own with its price, what it does, and what stands against it now: rooms, a better class, baths and

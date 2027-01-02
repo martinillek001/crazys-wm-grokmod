@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Diseases">
     <Default>
         <Setting Name="default:chance:inherent" Value="0" />
         <Setting Name="inherit:chance:from_acquired" Value="50" />

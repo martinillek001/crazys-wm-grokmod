@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Other">
     <Default>
         <Setting Name="inherit:chance:from_active" Value="0" />
         <Setting Name="inherit:chance:from_dormant" Value="0" />

@@ -190,12 +190,15 @@ namespace traits {
 
         virtual const std::array<int, NUM_ACTIVITIES>& enjoy_effects() const = 0;
 
+        /// The sum of the effects on this modifier, without the part after the decimal point.
         virtual int get_modifier(const char* name) const = 0;
+        /// The same with that part, for modifiers such as "pref-accommodation".
+        virtual double get_exact_modifier(const char* name) const = 0;
         /// The sum of only the positive effects on this modifier; `get_modifier - get_modifier_bonus` are the penalties.
         virtual int get_modifier_bonus(const char* name) const = 0;
 
         /// Gets all modifiers.
-        virtual const id_lookup_t<int>& get_all_modifiers() const = 0;
+        virtual const id_lookup_t<double>& get_all_modifiers() const = 0;
 
     protected:
         virtual bool _add_inherent_trait(sTraitID trait, bool active) = 0;

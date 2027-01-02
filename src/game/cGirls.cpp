@@ -3645,7 +3645,7 @@ int cGirls::PreferredAccom(const sGirl& girl)
     preferredaccom += girl.level() * (girl.is_slave() ? 0.1 : 0.3);
     if (girl.is_pregnant()) preferredaccom += 1.5;
 
-    preferredaccom += girl.get_trait_modifier(traits::modifiers::PREF_ACCOMMODATION);
+    preferredaccom += girl.get_exact_trait_modifier(traits::modifiers::PREF_ACCOMMODATION);
 
     // TODO I think iteration would be more efficient here!
     if (!girl.inventory().all_items().empty())    // only bother checking items if the girl has at least 1

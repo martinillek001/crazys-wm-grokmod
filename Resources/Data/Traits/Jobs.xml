@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE Traits SYSTEM "traits.dtd">
-<Traits>
+<Traits Category="Jobs">
     <Default>
         <Setting Name="inherit:chance:from_active" Value="70" />
         <Setting Name="default:chance:inherent" Value="10" />
