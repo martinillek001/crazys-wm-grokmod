@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -18,16 +18,14 @@
  */
 
 #include "cScreenNewGame.h"
-#include "character/cPlayer.h"
+#include <algorithm>
+#include <utility>
 #include "IGame.h"
+#include "InterfaceProcesses.h"
 #include "cGirls.h"
 #include "cNameList.h"
-#include "InterfaceProcesses.h"
-#include "cShop.h"
-#include "cMenuPanel.h"
 #include "cRival.h"
-#include "widgets/cButton.h"
-#include <sstream>
+#include "character/cPlayer.h"
 
 extern std::string monthnames[13];
 extern std::string g_ReturnText;
@@ -35,174 +33,127 @@ extern int g_ReturnInt;
 extern cNameList g_BoysNameList;
 extern cNameList g_SurnameList;
 
-cScreenNewGame::cScreenNewGame() = default;
+namespace {
+    constexpr int MONTHS = 12, DAYS = 30;       // each month has 30 days
 
-void cScreenNewGame::setup_callbacks()
-{
-    SetButtonNavigation(m_Cancel_id, "Main Menu");
-    SetButtonNavigation(m_Config_id, "GameSetup", false);
-    SetButtonCallback(m_Ok_id, [this]() { start_game(); });
-    SetSliderCallback(m_PlayerBirthDay_id, [this](int) { update_birthday(); });
-    SetSliderCallback(m_PlayerBirthMonth_id, [this](int) { update_birthday(); });
-    SetSliderHotKeys(m_PlayerBirthMonth_id, SDLK_PAGEUP, SDLK_PAGEDOWN);
-    SetSliderHotKeys(m_PlayerBirthDay_id, SDLK_HOME, SDLK_END);
-    for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i) {
-        SetButtonCallback(rival_button(i), [this, i]() { next_rival_character(i); });
+    std::string trimmed(const std::string& text)
+    {
+        const auto first = text.find_first_not_of(" \t");
+        return first == std::string::npos ? "" : text.substr(first, text.find_last_not_of(" \t") - first + 1);
     }
 }
 
-int cScreenNewGame::rival_button(int index) const
-{
-    const int ids[] = {m_Rival1_id, m_Rival2_id, m_Rival3_id, m_Rival4_id};
-    static_assert(sizeof(ids) / sizeof(ids[0]) == diplomacy::STARTING_RIVALS, "one button for each starting rival");
-    return ids[index];
-}
+cScreenNewGame::cScreenNewGame() : cRmlScreen("New Game", "new_game.rml") {}
 
-void cScreenNewGame::next_rival_character(int index)
+void cScreenNewGame::bind(Rml::DataModelConstructor& model)
 {
-    auto& rivals = g_Game->rivals();
-    const auto* current = rivals.starting_character(index);
-    // chance -> predatory -> vengeful -> cautious -> chance
-    const int next = current ? static_cast<int>(*current) + 1 : 0;
-    rivals.starting_character(index, next < diplomacy::CHARACTERS ? &diplomacy::ALL_CHARACTERS[next] : nullptr);
-    update_rivals();
-}
-
-void cScreenNewGame::update_rivals()
-{
-    const auto& rivals = g_Game->rivals();
-    for (int i = 0; i < diplomacy::STARTING_RIVALS; ++i) {
-        cButton* button = GetButton(rival_button(i));
-        if (!button) continue;
-        // stage 6b: the house with its district, so that the two dives can be told apart
-        const std::string house = cRivalManager::starting_house(i);
-        const auto* character = rivals.starting_character(i);
-        button->SetLabel(house + ": " + (character ? diplomacy::name(*character) : "Random"), button->GetIcon(),
-                         button->GetStyle());
-        button->SetTooltip("A rival with a " + house,
-                           std::string(character ? diplomacy::description(*character)
-                                                 : "Chance picks its character: predatory, vengeful or cautious.") +
-                           "\nClick to change it.");
+    if(auto rival = model.RegisterStruct<sRival>()) {
+        rival.RegisterMember("name", &sRival::name);
+        rival.RegisterMember("about", &sRival::about);
+        rival.RegisterMember("character", &sRival::character);
     }
-    EditTextItem(std::string("Difficulty: ") + diplomacy::difficulty_name(rivals.starting_difficulty()),
-                 m_RivalsDifficulty_id);
+    model.RegisterArray<std::vector<sRival>>();
+    model.RegisterArray<std::vector<Rml::String>>();
+    auto& v = m_View;
+    for(auto [name, value] : {std::pair{"first", &v.first}, {"last", &v.last}, {"brothel", &v.brothel}, {"birthday", &v.birthday}, {"sign", &v.sign},
+                              {"difficulty", &v.difficulty}, {"note", &v.note}}) model.Bind(name, value);
+    for(auto [name, value] : {std::pair{"no_first", &v.no_first}, {"no_last", &v.no_last}, {"no_brothel", &v.no_brothel}}) model.Bind(name, value);
+    model.Bind("month", &v.month);
+    model.Bind("day", &v.day);
+    model.Bind("months", &v.months);
+    model.Bind("rivals", &v.rivals);
+}
+
+void cScreenNewGame::setup()
+{
+    using action = const cRmlPage::sAction&;
+    auto& v = m_View;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("names", [this](action) { refresh(); });
+    page().OnAction("another", [this](action) { random_name(); refresh(); });
+    page().OnAction("month", [this](action a) { set_birthday(a.number(), m_View.day); });
+    page().OnAction("day", [this](action a) { set_birthday(m_View.month, a.number()); });
+    page().OnAction("rival", [this](action a) { set_rival(a.number(), a.number(1)); });
+    page().OnAction("rules", [this](action) { push_window("GameSetup"); });
+    page().OnAction("cancel", [this](action) { go_back(); });
+    page().OnAction("start", [this](action) { start_game(); });
+
+    on_key(SDLK_ESCAPE, [this]() { go_back(); });
+    for(auto key : {SDLK_RETURN, SDLK_KP_ENTER}) on_key(key, [this]() { start_game(); });
+    on_key(SDLK_PAGEUP, [this, &v]() { set_birthday(v.month - 1, v.day); });
+    on_key(SDLK_PAGEDOWN, [this, &v]() { set_birthday(v.month + 1, v.day); });
+    on_key(SDLK_HOME, [this, &v]() { set_birthday(v.month, v.day - 1); });
+    on_key(SDLK_END, [this, &v]() { set_birthday(v.month, v.day + 1); });
 }
 
 void cScreenNewGame::init(bool back)
 {
-    Focused();
-    // randomize the player
     LoadNames();
     if(!back) {
+        page().Blur();
         g_Game = IGame::CreateGame();
-        g_Game->player().SetBirthDay(g_Dice.in_range(1, 30));
-        g_Game->player().SetBirthMonth(g_Dice.in_range(1, 12));
-        g_Game->player().SetName(g_BoysNameList.random(), " ", g_SurnameList.random());
-        update_ui();
+        auto& v = m_View;
+        v.months.clear();
+        for(int month = 1; month <= MONTHS; ++month) v.months.push_back(monthnames[month].substr(0, 3));
+        v.brothel.clear();
+        random_name();
+        v.month = g_Dice.in_range(1, MONTHS);
+        v.day = g_Dice.in_range(1, DAYS);
     }
+    // after the game rules too: the star sign depends on the horoscope chosen there
+    refresh();
 }
 
-void cScreenNewGame::update_birthday()
+void cScreenNewGame::random_name()
 {
-    std::stringstream ss;
-    g_Game->player().SetBirthDay(SliderValue(m_PlayerBirthDay_id));
-    SliderValue(m_PlayerBirthDay_id, g_Game->player().BirthDay());
-    g_Game->player().SetBirthMonth(SliderValue(m_PlayerBirthMonth_id));
-    SliderValue(m_PlayerBirthMonth_id, g_Game->player().BirthMonth());
-    ss << g_Game->player().BirthDay();
-    EditTextItem(ss.str(), m_PlayerBirthDayNum_id);
-    ss.str("");
-    ss << monthnames[g_Game->player().BirthMonth()];
-    EditTextItem(ss.str(), m_PlayerBirthMonthNum_id);
-    EditTextItem(cGirls::GetHoroscopeName(g_Game->player().BirthMonth(), g_Game->player().BirthDay()), m_PlayerHoroscope_id);
+    m_View.first = g_BoysNameList.random();
+    m_View.last = g_SurnameList.random();
+}
+
+void cScreenNewGame::set_birthday(int month, int day)
+{
+    m_View.month = std::clamp(month, 1, MONTHS);
+    m_View.day = std::clamp(day, 1, DAYS);
+    refresh();
+}
+
+void cScreenNewGame::set_rival(int index, int character)
+{
+    if(index < 0 || index >= diplomacy::STARTING_RIVALS || character >= diplomacy::CHARACTERS) return;
+    g_Game->rivals().starting_character(index, character < 0 ? nullptr : &diplomacy::ALL_CHARACTERS[character]);
+    refresh();
 }
 
 void cScreenNewGame::start_game()
 {
-    std::string b = GetEditBoxText(m_BrothelName_id);
-    std::string p = GetEditBoxText(m_PlayerName_id);
-    std::string s = GetEditBoxText(m_PlayerSurname_id);
-    if (b.empty() || p.empty() || s.empty())
-    {
-        push_notice("Enter all three names\nYour first name, your surname and the name of your brothel.", COLOR_WARNING);
-        return;
-    }
-    else    // ready to start the game now
-    {
-        g_ReturnInt = 1;
-        g_ReturnText = b;
-        g_Game->player().SetName(p, "", s);
-
-        replace_window("Preparing Game");
-        return;
-    }
+    refresh();
+    if(!m_View.note.empty()) return;
+    auto& player = g_Game->player();
+    player.SetName(trimmed(m_View.first), "", trimmed(m_View.last));
+    player.SetBirthMonth(m_View.month);
+    player.SetBirthDay(m_View.day);
+    g_ReturnInt = 1;
+    g_ReturnText = trimmed(m_View.brothel);
+    replace_window("Preparing Game");
 }
 
-// for some reason, when mingw compiles the following
-// function with optimization it causes segfaults.
-// therefore we tune down the optimization in that case
-#ifdef __MINGW32__
-#pragma GCC push_options
-#pragma GCC optimize("Og")
-#endif
-void cScreenNewGame::OnKeyPress(sKeyPress keysym)
+void cScreenNewGame::refresh()
 {
-    if(HasFocus(m_PlayerBirthDay_id)) {
-        SDL_Keycode numbers[] = {SDLK_0, SDLK_1, SDLK_2, SDLK_3, SDLK_4, SDLK_5, SDLK_6, SDLK_7, SDLK_8, SDLK_9};
-        for (int num = 0; num <= 9; ++num) {
-            if (keysym.sym == numbers[num]) {
-                int cur = g_Game->player().BirthDay();
-                int fin = 0;
-                if (cur == 0) fin = num;
-                else if (cur > 9) fin = ((cur % 10) * 10) + num;
-                else if (cur < 10) fin = (cur * 10) + num;
-                if (fin > 30) fin      = 30;
-
-                g_Game->player().SetBirthDay(fin);
-                update_ui();
-                return;     // don't let the key handling propagate here -- so any text field will not add the number
-            }
-        }
+    auto& v = m_View;
+    v.no_first = trimmed(v.first).empty();
+    v.no_last = trimmed(v.last).empty();
+    v.no_brothel = trimmed(v.brothel).empty();
+    v.note = v.no_first || v.no_last ? "You need a first and a last name." : v.no_brothel ? "Your brothel needs a name." : "";
+    v.birthday = monthnames[v.month] + " " + std::to_string(v.day);
+    v.sign = cGirls::GetHoroscopeName(v.month, v.day);
+    const auto& rivals = g_Game->rivals();
+    v.difficulty = std::string("Difficulty: ") + diplomacy::difficulty_name(rivals.starting_difficulty());
+    v.rivals.clear();
+    for(int i = 0; i < diplomacy::STARTING_RIVALS; ++i) {
+        const auto* character = rivals.starting_character(i);
+        int number = -1;
+        for(int c = 0; c < diplomacy::CHARACTERS; ++c) if(character && *character == diplomacy::ALL_CHARACTERS[c]) number = c;
+        v.rivals.push_back({cRivalManager::starting_house(i), character ? diplomacy::description(*character) : "Chance picks its character.", number});
     }
-
-
-    SDL_Keycode months[] = {SDLK_F1, SDLK_F2, SDLK_F3, SDLK_F4, SDLK_F5, SDLK_F6, SDLK_F7, SDLK_F8, SDLK_F9, SDLK_F10, SDLK_F11, SDLK_F12};
-    for(int num = 0; num < 12; ++num) {
-        if (keysym.sym == months[num]) {
-            g_Game->player().SetBirthMonth(num + 1);
-            update_ui();
-        }
-    }
-
-    cInterfaceWindow::OnKeyPress(keysym);
+    page().Refresh();
 }
-#ifdef __MINGW32__
-#pragma GCC pop_options
-#endif
-
-void cScreenNewGame::update_ui()
-{
-    SetEditBoxText(m_PlayerName_id, g_Game->player().FirstName());
-    SetEditBoxText(m_PlayerSurname_id, g_Game->player().Surname());
-
-    SliderValue(m_PlayerBirthDay_id, g_Game->player().BirthDay());
-    EditTextItem(std::to_string(g_Game->player().BirthDay()), m_PlayerBirthDayNum_id);
-    SliderValue(m_PlayerBirthMonth_id, g_Game->player().BirthMonth());
-    EditTextItem(monthnames[g_Game->player().BirthMonth()], m_PlayerBirthMonthNum_id);
-    EditTextItem(cGirls::GetHoroscopeName(g_Game->player().BirthMonth(), g_Game->player().BirthDay()), m_PlayerHoroscope_id);
-    update_rivals();
-}
-
-void cScreenNewGame::Draw(const CGraphics& gfx)
-{
-    // the picture, a dark panel over it, and the form on the panel
-    const int picture = get_id_optional("Background");
-    const int panel = get_id_optional("Panel");
-    draw_over_menu_panel(gfx, m_Widgets, picture >= 0 ? GetWidget(picture) : nullptr,
-                         panel >= 0 ? GetWidget(panel) : nullptr);
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cNewGameBase::create() {
-    return std::make_shared<cScreenNewGame>();
-}
-

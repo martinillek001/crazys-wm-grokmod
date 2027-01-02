@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -19,31 +19,36 @@
 
 #pragma once
 
-#include "ScreenBase.h"
-#include "utils/DirPath.h"
+#include <string>
+#include <vector>
+#include "cRmlScreen.h"
 
-class cScreenNewGame : public screens::cNewGameBase
+/// The names and the birthday of the player, and the characters of the first rivals.
+class cScreenNewGame : public cRmlScreen
 {
 public:
     cScreenNewGame();
-
     void init(bool back) override;
-    void Draw(const CGraphics& gfx) override;
-
-    void update_ui();
-
-    void start_game();
-
-    void update_birthday();
-
-    /// Stage 3c: the character of a starting rival goes round: chance, predatory, vengeful, cautious.
-    void next_rival_character(int index);
-    void update_rivals();
 
 private:
-    int currentbox = 0;
-    int rival_button(int index) const;
+    struct sRival { Rml::String name, about; int character = -1; };     // -1: left to chance
+    /// What the document shows; the names are the same there.
+    struct sView {
+        Rml::String first, last, brothel, birthday, sign, difficulty, note;
+        bool no_first = false, no_last = false, no_brothel = false;
+        int month = 1, day = 1;
+        std::vector<Rml::String> months;
+        std::vector<sRival> rivals;
+    };
 
-    void setup_callbacks() override;
-    void OnKeyPress(sKeyPress keysym) override;
+    void setup() override;
+    bool has_backdrop() const override { return true; }
+    void bind(Rml::DataModelConstructor& model);
+    void random_name();
+    void set_birthday(int month, int day);
+    void set_rival(int index, int character);
+    void start_game();
+    void refresh();
+
+    sView m_View;
 };

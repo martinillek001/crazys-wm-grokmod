@@ -5,56 +5,6 @@
 using namespace screens;
 
 
-cLoadMenuBase::cLoadMenuBase() : cInterfaceWindowXML("LoadMenu.xml") { };
-
-void cLoadMenuBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_Background_id      = get_id("Background");
-    m_DeleteGame_id      = get_id("DeleteGame");
-    m_FileName_id        = get_id("FileName");
-    m_LoadGame_id        = get_id("LoadGame");
-    m_LoadHint_id        = get_id("LoadHint");
-    m_Panel_id           = get_id("Panel");
-    m_Title_id           = get_id("Title");
-
-    setup_callbacks();
-}
-
-cNewGameBase::cNewGameBase() : cInterfaceWindowXML("NewGame.xml") { };
-
-void cNewGameBase::set_ids() {
-    m_Background_id      = get_id("Background");
-    m_BrothelName_id     = get_id("BrothelName");
-    m_Cancel_id          = get_id("Cancel");
-    m_Config_id          = get_id("Config");
-    m_Label1_id          = get_id("Label1");
-    m_Label2_id          = get_id("Label2");
-    m_Label3_id          = get_id("Label3");
-    m_Label4_id          = get_id("Label4");
-    m_Label5_id          = get_id("Label5");
-    m_NewGameHint_id     = get_id("NewGameHint");
-    m_Ok_id              = get_id("Ok");
-    m_Panel_id           = get_id("Panel");
-    m_PlayerBirthDayNum_id = get_id("PlayerBirthDayNum");
-    m_PlayerBirthDay_id  = get_id("PlayerBirthDay");
-    m_PlayerBirthMonthNum_id = get_id("PlayerBirthMonthNum");
-    m_PlayerBirthMonth_id = get_id("PlayerBirthMonth");
-    m_PlayerHoroscope_id = get_id("PlayerHoroscope");
-    m_PlayerName_id      = get_id("PlayerName");
-    m_PlayerSurname_id   = get_id("PlayerSurname");
-    m_Rival1_id          = get_id("Rival1");
-    m_Rival2_id          = get_id("Rival2");
-    m_Rival3_id          = get_id("Rival3");
-    m_Rival4_id          = get_id("Rival4");
-    m_RivalsDifficulty_id = get_id("RivalsDifficulty");
-    m_RivalsHint_id      = get_id("RivalsHint");
-    m_RivalsLabel_id     = get_id("RivalsLabel");
-    m_SignLabel_id       = get_id("SignLabel");
-    m_Title_id           = get_id("Title");
-
-    setup_callbacks();
-}
-
 cTurnSummaryBase::cTurnSummaryBase() : cGameWindow("TurnSummary.xml") { };
 
 void cTurnSummaryBase::set_ids() {
@@ -235,18 +185,6 @@ void cPlayerOfficeScreenBase::set_ids() {
     m_TurnSummary_id     = get_id("Turn Summary");
     m_VisitBuildings_id  = get_id("Visit Buildings");
     m_VisitTown_id       = get_id("Visit Town");
-
-    setup_callbacks();
-}
-
-cPreparingGameScreenBase::cPreparingGameScreenBase() : cGameWindow("preparing_game_screen.xml") { };
-
-void cPreparingGameScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_Background_id      = get_id("Background");
-    m_Text1_id           = get_id("Text1");
-    m_Text2_id           = get_id("Text2");
-    m_Text3_id           = get_id("Text3");
 
     setup_callbacks();
 }

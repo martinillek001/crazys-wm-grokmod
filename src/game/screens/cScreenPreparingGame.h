@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -19,34 +19,43 @@
 
 #pragma once
 
-#include "ScreenBase.h"
-#include <mutex>
 #include <future>
-#include <sstream>
+#include <mutex>
+#include <string>
+#include <vector>
+#include "cRmlScreen.h"
 
-class cScreenPreparingGame : public screens::cPreparingGameScreenBase
+/// Starts a new game (g_ReturnInt is 1, g_ReturnText the name of the first brothel) or loads one (g_ReturnInt is 0,
+/// g_ReturnText the file). That runs in a thread of its own; the page shows what it does.
+class cScreenPreparingGame : public cRmlScreen
 {
 public:
     cScreenPreparingGame();
-
     void init(bool back) override;
     void process() override;
-    void resetScreen();
-    void loadFailed();
 
 private:
-    void setup_callbacks() override;
+    struct sStep { Rml::String text; bool now = false; };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        Rml::String kind, name, failure, reason;
+        bool failed = false;
+        std::vector<sStep> steps;
+    };
+
+    void setup() override;
+    bool has_backdrop() const override { return true; }
+    void report(std::string message);       // also from the other thread
+    bool new_game(const std::string& name);
+    bool load_game(const std::string& file);
+    void show_messages();
+    void fail();
+    void leave();
 
     std::mutex m_Mutex;
     std::vector<std::string> m_NewMessages;
-    std::string m_LastError;
+    std::string m_LastMessage;
     std::future<bool> m_AsyncLoad;
-
-    std::stringstream m_MessagesText;
-
-    bool NewGame(std::string name);
-    bool LoadGame(const std::string& file_path);
-
-    bool m_Loading = true;
     bool m_IsNewGame = false;
+    sView m_View;
 };

@@ -1,0 +1,67 @@
+<rml>
+<head>
+<title>New game</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="menu.rcss"/>
+<style>
+#form { width: 1180dp; } #form > p { margin-top: 4dp; }
+#sides { display: flex; margin-top: 22dp; overflow-y: auto; }
+#you { flex: 0 0 auto; width: 480dp; } #rivals { flex: 1 1 0; min-width: 0; margin-left: 40dp; }
+h2 { margin-bottom: 14dp; } h2 .level { margin-left: 12dp; }
+.label { height: 24dp; line-height: 24dp; color: #D8CFDF; }
+.names { display: flex; margin-bottom: 14dp; } .names .one { flex: 1 1 0; min-width: 0; } .names .one + .one { margin-left: 14dp; } .names button { flex: 0 0 auto; margin: 26dp 0 0 10dp; min-width: 0; padding: 0 14dp; }
+.names input { width: 100%; height: 42dp; line-height: 42dp; } .empty input { decorator: ninepatch(key, key-in); border: 1dp #EF6B6F; border-radius: 6dp; }
+#months { display: flex; flex-wrap: wrap; margin-bottom: 12dp; }
+.month { width: 71dp; box-sizing: border-box; height: 34dp; line-height: 32dp; margin: 0 8dp 8dp 0; text-align: center; font-weight: 600; border: 1dp #3A3145; border-radius: 7dp; background-color: #14111A80; cursor: pointer; tab-index: auto; }
+.month:hover, .month:focus-visible { border-color: #F0C368; } .month.on { border-color: #D9A441; color: #D9A441; background-color: #3A2E1A; }
+#day { flex: 1 1 0; min-width: 0; height: 20dp; line-height: 20dp; padding: 0; cursor: pointer; decorator: none; tab-index: auto; }
+#day slidertrack { height: 6dp; margin-top: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; }
+#day sliderbar { width: 16dp; height: 16dp; margin-top: 2dp; border-radius: 8dp; background-color: #F2ECE4; } #day sliderbar:hover, #day sliderbar:active, #day:focus-visible sliderbar { background-color: #D9A441; }
+#day sliderarrowdec, #day sliderarrowinc { width: 0; height: 0; }
+#birthday { flex: 0 0 auto; width: 120dp; font-weight: 600; } #sign { margin-top: 8dp; }
+.rival { padding: 12dp 0; border-bottom: 1dp #2C2536; } .rival .name { flex: 1 1 0; min-width: 0; font-weight: 600; } .rival .about { margin-top: 6dp; min-height: 34dp; }
+#rivals > .about { margin-top: 12dp; }
+@media (max-height: 1000dp) {
+  #form { width: 1080dp; } #you { width: 430dp; } #rivals { margin-left: 28dp; } .month { width: 63dp; } #sides { margin-top: 14dp; } .names { margin-bottom: 10dp; } .rival { padding: 9dp 0; }
+}
+</style>
+</head>
+<body data-model="page">
+<div id="middle"><div id="form" class="panel">
+  <h1>New game</h1><p class="muted">Who you are, and who stands against you.</p>
+  <div id="sides">
+    <div id="you">
+      <h2><span>You</span><div class="rule"></div></h2>
+      <div class="names">
+        <div class="one" data-class-empty="no_first"><p class="label">First name</p><input id="first" type="text" maxlength="30" data-value="first" data-event-change="names()"/></div>
+        <div class="one" data-class-empty="no_last"><p class="label">Last name</p><input id="last" type="text" maxlength="30" data-value="last" data-event-change="names()"/></div>
+        <button id="another" class="secondary" data-event-click="another()" tip-title="Another name" tip="Picks a name for you by chance.">Random</button>
+      </div>
+      <div class="names"><div class="one" data-class-empty="no_brothel"><p class="label">Your first brothel</p><input id="brothel" type="text" maxlength="40" data-value="brothel" data-event-change="names()" tip-title="Your first brothel" tip="Your saved games have its name too."/></div></div>
+      <p class="label">Birthday</p>
+      <div id="months"><div data-for="name : months"><div class="month" data-attr-id="'month-' + (it_index + 1)" data-class-on="it_index + 1 == month" data-event-click="month(it_index + 1)">{{name}}</div></div></div>
+      <div class="line" tip-title="Day" tip="Page Up and Page Down change the month, Home and End the day."><span id="birthday">{{birthday}}</span><input id="day" type="range" min="1" max="30" step="1" data-attr-value="day" data-event-change="day(ev.value)"/></div>
+      <p id="sign"><span class="muted">Star sign: </span><strong class="brass">{{sign}}</strong></p>
+    </div>
+    <div id="rivals">
+      <h2><span>Your rivals</span><div class="rule"></div><span id="difficulty" class="level brass">{{difficulty}}</span></h2>
+      <div data-for="rival : rivals"><div class="rival" data-attr-id="'rival-' + it_index">
+        <div class="line"><span class="name">{{rival.name}}</span><div class="tabs">
+          <div class="tab random" data-class-on="rival.character == -1" data-event-click="rival(it_index, -1)">Random</div>
+          <div class="tab predatory" data-class-on="rival.character == 0" data-event-click="rival(it_index, 0)">Predatory</div>
+          <div class="tab vengeful" data-class-on="rival.character == 1" data-event-click="rival(it_index, 1)">Vengeful</div>
+          <div class="tab cautious" data-class-on="rival.character == 2" data-event-click="rival(it_index, 2)">Cautious</div></div></div>
+        <p class="about muted small">{{rival.about}}</p></div></div>
+      <p class="about muted small">All of them pay back attacks on their home district.</p>
+    </div>
+  </div>
+  <div id="foot" class="line fixed">
+    <button id="cancel" class="secondary" data-event-click="cancel()" tip="Back to the menu." tip-key="Esc">Cancel</button>
+    <button id="rules" class="secondary" data-event-click="rules()" tip-title="Game rules" tip="Prices, taxes, chances and more. Some can only be changed before the game.">Game rules</button>
+    <span class="note text-bad">{{note}}</span>
+    <button id="start" class="primary" data-class-disabled="note != ''" data-event-click="start()" tip-key="Enter">Start the game</button>
+  </div>
+</div></div>
+</body>
+</rml>

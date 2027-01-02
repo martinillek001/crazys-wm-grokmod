@@ -23,7 +23,9 @@
 #include "screens/cScreenItemManagement.h"
 #include "screens/cScreenGirlDetails.h"
 #include "screens/cScreenMainMenu.h"
-#include "screens/cScreenLoadGame.hpp"
+#include "screens/cScreenLoadGame.h"
+#include "screens/cScreenNewGame.h"
+#include "screens/cScreenPreparingGame.h"
 #include "screens/cScreenBuilding.h"
 #include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
@@ -84,9 +86,9 @@ void LoadInterface(const cConfig& cfg)
     auto start_time = std::chrono::steady_clock::now();
 
     // `J` Bookmark - Loading the screens
-    load_window_easy<screens::cPreparingGameScreenBase>(true);
+    load_window<cScreenPreparingGame>("Preparing Game", true);
     load_window<cScreenMainMenu>("Main Menu", true, cfg.saves());
-    load_window_easy<screens::cNewGameBase>(true);
+    load_window<cScreenNewGame>("New Game", true);
     load_window<cScreenLoadGame>("Load Game", true, cfg.saves());
     load_window<cScreenSettings>("Settings", true);
 

@@ -88,14 +88,15 @@ private:
     };
     /// What the document shows; the names are the same there.
     struct sView {
-        bool bare = false;              ///< without the HUD bar, but with a picture behind
-        Rml::String backdrop, title, search, group, about, note, load;
+        bool bare = false;              ///< without the HUD bar
+        Rml::String title, search, group, about, note, load;
         std::vector<sNavRow> nav;
         std::vector<sRow> rows;
         int unsaved = 0;
     };
 
     void setup() override;
+    bool has_backdrop() const override { return !HasHud(); }
     void bind(Rml::DataModelConstructor& model);
     std::size_t find(const std::string& key) const;
     bool valid(int id, EKind kind) const;

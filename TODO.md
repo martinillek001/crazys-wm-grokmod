@@ -159,7 +159,7 @@ Screens and pictures:
   - [x] traits
   - [x] gallery
   - [x] settings
-  - [ ] new game and loading
+  - [x] new game and loading
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have
   no Cancel, and neither may some of the scripts behind them. Cancel before anything has happened must not cost the

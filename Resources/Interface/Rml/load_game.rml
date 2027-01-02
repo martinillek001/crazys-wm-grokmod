@@ -1,0 +1,31 @@
+<rml>
+<head>
+<title>Load game</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="menu.rcss"/>
+<style>
+#saves { width: 1180dp; height: 860dp; } #saves > p { margin-top: 4dp; }
+#heads { margin-top: 18dp; padding-left: 14dp; } .row { height: 46dp; padding-left: 14dp; } #none { padding: 24dp 14dp; }
+.c-name { flex: 1 1 0; min-width: 0; font-weight: 600; } .row .c-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-week { width: 90dp; } .c-gold { width: 130dp; } .c-buildings { width: 130dp; } .c-girls { width: 100dp; } .c-saved { width: 190dp; }
+@media (max-height: 1000dp) { #saves { width: 1080dp; } .row { height: 42dp; } }
+</style>
+</head>
+<body data-model="page">
+<div id="middle"><div id="saves" class="panel">
+  <h1>Load game</h1><p class="muted">{{about}}</p>
+  <div id="heads" class="heads fixed"><div data-for="head : heads" data-attr-class="'cell fixed c-' + head.id"><div class="head sorts" data-attr-id="'head-' + head.id" data-class-sorted="head.sorted" data-event-click="sort(it_index)">{{head.name}}<img class="icon" data-if="head.sorted" data-attr-src="head.icon"/></div></div></div>
+  <div id="rows" class="rows">
+    <div class="item" data-for="row : rows"><div class="row" data-class-chosen="it_index == chosen" data-attr-id="'save-' + it_index" data-event-click="choose(it_index)" data-event-dblclick="load()">
+      <div class="cell c-name">{{row.name}}</div><div class="cell c-week">{{row.week}}</div><div class="cell c-gold">{{row.gold}}</div><div class="cell c-buildings">{{row.buildings}}</div><div class="cell c-girls">{{row.girls}}</div><div class="cell c-saved">{{row.saved}}</div></div></div>
+  </div>
+  <div id="foot" class="line fixed">
+    <button id="back" class="secondary" data-event-click="back()" tip="Back to the menu." tip-key="Esc">Back</button>
+    <span class="note"></span>
+    <button id="delete" class="danger" data-class-disabled="rows.size == 0" data-event-click="delete()" tip-title="Delete" tip="Deletes the marked save. You confirm first." tip-key="Del">Delete</button>
+    <button id="load" class="primary" data-class-disabled="rows.size == 0" data-event-click="load()" tip="Loads the marked save. A double click does the same." tip-key="Enter">Load</button>
+  </div>
+</div></div>
+</body>
+</rml>

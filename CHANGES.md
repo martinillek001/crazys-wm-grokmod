@@ -1,4 +1,12 @@
 # After Velvet Crown 1.5 alpha
+## New game and loading
+* **New game:** the characters of your rivals are all visible at once, each with what it means. Before, a click went to the next one.
+* **Birthday:** a click picks the month. Your star sign follows the horoscope of the game rules at once.
+* **Random** picks another name for you, and the page says what is still missing before you can start.
+* **Load game** has the new table. A click on a heading sorts it, and the question before deleting names the week of the save.
+* **While a game starts,** you see its name and each step. If a save cannot be loaded, the page says why and leads back to the menu.
+* **Fixed:** a save without any building is now refused. Before, the game tried to open an office that is not there.
+
 ## New settings and game rules
 * **One look** for the settings in the main menu and for the game rules: the groups are at the left, and a search looks through all of them.
 * **Plain names and explanations** for all rules. "Base Free Accom" is now "Rooms for free girls", and says what the level is called.

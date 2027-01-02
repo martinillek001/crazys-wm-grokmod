@@ -8,74 +8,6 @@
 
 namespace screens {
 
-    class cLoadMenuBase : public cInterfaceWindowXML 
-    {
-        public:
-            cLoadMenuBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_Background_id      = -1;
-            int m_DeleteGame_id      = -1;
-            int m_FileName_id        = -1;
-            int m_LoadGame_id        = -1;
-            int m_LoadHint_id        = -1;
-            int m_Panel_id           = -1;
-            int m_Title_id           = -1;
-    };
-
-    class cNewGameBase : public cInterfaceWindowXML 
-    {
-        public:
-            cNewGameBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_Background_id      = -1;
-            int m_BrothelName_id     = -1;
-            int m_Cancel_id          = -1;
-            int m_Config_id          = -1;
-            int m_Label1_id          = -1;
-            int m_Label2_id          = -1;
-            int m_Label3_id          = -1;
-            int m_Label4_id          = -1;
-            int m_Label5_id          = -1;
-            int m_NewGameHint_id     = -1;
-            int m_Ok_id              = -1;
-            int m_Panel_id           = -1;
-            int m_PlayerBirthDayNum_id = -1;
-            int m_PlayerBirthDay_id  = -1;
-            int m_PlayerBirthMonthNum_id = -1;
-            int m_PlayerBirthMonth_id = -1;
-            int m_PlayerHoroscope_id = -1;
-            int m_PlayerName_id      = -1;
-            int m_PlayerSurname_id   = -1;
-            int m_Rival1_id          = -1;
-            int m_Rival2_id          = -1;
-            int m_Rival3_id          = -1;
-            int m_Rival4_id          = -1;
-            int m_RivalsDifficulty_id = -1;
-            int m_RivalsHint_id      = -1;
-            int m_RivalsLabel_id     = -1;
-            int m_SignLabel_id       = -1;
-            int m_Title_id           = -1;
-    };
-
     class cTurnSummaryBase : public cGameWindow 
     {
         public:
@@ -330,27 +262,6 @@ namespace screens {
             int m_TurnSummary_id     = -1;
             int m_VisitBuildings_id  = -1;
             int m_VisitTown_id       = -1;
-    };
-
-    class cPreparingGameScreenBase : public cGameWindow 
-    {
-        public:
-            cPreparingGameScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_Background_id      = -1;
-            int m_Text1_id           = -1;
-            int m_Text2_id           = -1;
-            int m_Text3_id           = -1;
     };
 
     class cRepertoireScreenBase : public cGameWindow 

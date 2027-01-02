@@ -18,6 +18,8 @@
  */
 
 #include "cRmlScreen.h"
+#include <algorithm>
+#include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cTooltip.h"
 #include "interface/cWindowManager.h"
@@ -27,6 +29,7 @@ cRmlScreen::cRmlScreen(const char* name, std::string file) : cGameWindow(name), 
 
 void cRmlScreen::load(cWindowManager* root) {
     cInterfaceWindow::load(root);
+    if(has_backdrop()) add_backdrop();
     auto page = std::make_unique<cRmlPage>(*root, this, int(NumWidgets()), m_File);
     m_Page = page.get();
     if(HasHud()) {
@@ -46,6 +49,18 @@ void cRmlScreen::place_picture() {
     auto picture = GetImage(m_MainImageId);
     if(place.w <= 0) picture->hide();
     else picture->Place(place.x, place.y, place.w, place.h);
+}
+
+/// A widget and not a picture of the document: SDL's software renderer leaves out pictures as large as the screen there.
+void cRmlScreen::add_backdrop() {
+    const int w = GetGraphics().GetWidth(), h = GetGraphics().GetHeight();
+    // windows closer to 4:3 than to 16:9 have a picture of their own
+    const bool narrow = w * 2 < h * 3;
+    const int ratio_w = narrow ? 4 : 16, ratio_h = narrow ? 3 : 9;
+    // as large as needed to leave no edge free, in the middle
+    const int width = std::max(w, (h * ratio_w + ratio_h - 1) / ratio_h);
+    const int height = std::max(h, (width * ratio_h + ratio_w - 1) / ratio_w);
+    AddImage("Backdrops", narrow ? "menu_soft_4_3.jpg" : "menu_soft.jpg", (w - width) / 2, (h - height) / 2, width, height, width, height);
 }
 
 void cRmlScreen::OnKeyPress(sKeyPress key) {
