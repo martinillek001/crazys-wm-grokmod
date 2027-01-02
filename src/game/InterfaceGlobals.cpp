@@ -30,6 +30,7 @@
 #include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
 #include "screens/cScreenGameConfig.h"
+#include "screens/cScreenGameMenu.h"
 #include "screens/cScreenSettings.h"
 #include <tinyxml2.h>
 #include "CLog.h"
@@ -113,7 +114,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cKitScreenBase>(false);
     load_window_easy<screens::cStableScreenBase>(false);
     load_window<cScreenInfoTraits>("Info Traits");
-    load_window_easy<screens::cInGameMenuBase>(true);
+    load_window<cScreenGameMenu>("Game Menu", true);
     load_window<cScreenGameConfig>("GameSetup", false, false);
     load_window<cScreenGameConfig>("UserSettings", false, true);
 

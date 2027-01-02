@@ -1,0 +1,38 @@
+<rml>
+<head>
+<title>Main menu</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="menu.rcss"/>
+<style>
+#menu { position: absolute; left: 110dp; top: 0; bottom: 0; width: 600dp; display: flex; flex-direction: column; justify-content: center; }
+#menu .panel { padding: 34dp 38dp 26dp 38dp; max-height: 100%; }
+#title { display: inline-block; font-family: heading; font-size: 66dp; line-height: 76dp; color: #D9A441; white-space: nowrap; }
+#version { margin: 2dp 0 26dp 3dp; }
+#last { padding: 18dp 20dp; border-color: #7A5F2C; background-color: #2A2230; } #last .name { font-size: 21dp; line-height: 28dp; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#last .facts { margin-top: 2dp; line-height: 21dp; } #last button { display: block; margin-top: 14dp; height: 48dp; line-height: 48dp; font-size: 17dp; }
+#entries { margin-top: 16dp; }
+#tip { margin-top: 18dp; }
+@media (max-height: 1000dp) {
+  #menu { left: 60dp; width: 540dp; } #menu .panel { padding: 24dp 28dp 18dp 28dp; } #title { font-size: 60dp; line-height: 66dp; } #version { margin-bottom: 18dp; } #last { padding: 14dp 16dp; } #tip { margin-top: 12dp; }
+}
+@media (max-aspect-ratio: 3/2) { #menu { left: 32dp; } }
+</style>
+</head>
+<body data-model="page">
+<div id="menu"><div class="panel">
+  <div id="title">Velvet Crown</div><p id="version" class="muted small">{{version}}</p>
+  <div id="last" class="box">
+    <p class="name">{{name}}</p><p class="facts muted">{{facts}}</p><p class="saved muted small" data-if="saved != ''">{{saved}}</p>
+    <button id="continue" class="primary" data-if="can_continue" data-event-click="continue()" tip="Loads this game." tip-key="C">Continue</button>
+  </div>
+  <div id="entries">
+    <div id="new" class="entry" data-event-click="new()" tip-title="New game" tip-key="N"><img class="icon" src="../../Themes/Default/KitIcons/plus@2x.png"/><div class="words"><p class="name">New game</p><p class="muted small">Name your brothel and start in week 1</p></div><span class="key">N</span></div>
+    <div id="load" class="entry" data-class-disabled="!can_continue" data-event-click="load()"><img class="icon" src="../../Themes/Default/KitIcons/load@2x.png"/><div class="words"><p class="name">Load game</p><p class="about muted small">{{saves}}</p></div><span class="key">L</span></div>
+    <div id="settings" class="entry" data-event-click="settings()"><img class="icon" src="../../Themes/Default/KitIcons/settings@2x.png"/><div class="words"><p class="name">Settings</p><p class="muted small">Screen, pictures and folders</p></div><span class="key">S</span></div>
+    <div id="quit" class="entry" data-event-click="quit()"><img class="icon" src="../../Themes/Default/KitIcons/exit@2x.png"/><div class="words"><p class="name">Quit</p><p class="muted small">Back to your desktop</p></div><span class="key">Q</span></div>
+  </div>
+  <p id="tip" class="muted small">Tip: rest the mouse on anything to see what it does. Visit us at PinkPetal.org</p>
+</div></div>
+</body>
+</rml>

@@ -96,7 +96,7 @@ private:
     };
 
     void setup() override;
-    bool has_backdrop() const override { return !HasHud(); }
+    std::string backdrop() const override { return HasHud() ? "" : "menu_soft"; }
     void bind(Rml::DataModelConstructor& model);
     std::size_t find(const std::string& key) const;
     bool valid(int id, EKind kind) const;

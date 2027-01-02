@@ -52,7 +52,7 @@ private:
     };
 
     void setup() override;
-    bool has_backdrop() const override { return true; }
+    std::string backdrop() const override { return "menu_soft"; }
     void read_saves();
     void refresh();
     void sort();

@@ -44,7 +44,7 @@ private:
     };
 
     void setup() override;
-    bool has_backdrop() const override { return true; }
+    std::string backdrop() const override { return "menu_soft"; }
     void report(std::string message);       // also from the other thread
     bool new_game(const std::string& name);
     bool load_game(const std::string& file);

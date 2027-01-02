@@ -42,7 +42,7 @@ private:
     };
 
     void setup() override;
-    bool has_backdrop() const override { return true; }
+    std::string backdrop() const override { return "menu_soft"; }
     void bind(Rml::DataModelConstructor& model);
     void random_name();
     void set_birthday(int month, int day);

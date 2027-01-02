@@ -309,8 +309,7 @@ TEST_CASE("buttons of the new interface in the XML screens") {
     CHECK(next_week->GetStyle() == EButtonStyle::PRIMARY);
     ui.save("buttons_office");
 
-    for (const char* file : {"main_menu.xml",
-                             "girl_details_screen.xml", "rival_girls_screen.xml"}) {
+    for (const char* file : {"girl_details_screen.xml", "rival_girls_screen.xml"}) {
         auto other = std::make_shared<cPlainScreen>(file);
         window_manager().add_window(other);
         window_manager().PopAll();

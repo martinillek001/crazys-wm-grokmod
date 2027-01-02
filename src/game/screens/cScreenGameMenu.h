@@ -1,5 +1,5 @@
 /*
- * Copyright 2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -16,18 +16,28 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+
 #pragma once
 
 #include <string>
-#include "ScreenBase.h"
+#include "cRmlScreen.h"
 
-class cScreenGameMenu : public screens::cInGameMenuBase
+/// The menu during a game, above the screen it was opened from.
+class cScreenGameMenu : public cRmlScreen
 {
 public:
     cScreenGameMenu();
-
     void init(bool back) override;
+    bool IsTransparent() const override { return true; }
+
 private:
-    void setup_callbacks() override;
+    void setup() override;
+    void save();
+    void ask_name();
     void save_as(const std::string& name);
+    /// Asks before the game is left.
+    void leave(const std::string& question, std::function<void()> action);
+
+    /// What the document shows.
+    struct sView { Rml::String about, saved, file; } m_View;
 };

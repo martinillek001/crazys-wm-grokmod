@@ -1,4 +1,10 @@
 # After Velvet Crown 1.5 alpha
+## New menus
+* **Main menu:** your last game is on a card with its week, gold, buildings and girls. Enter continues it. Each entry says what it does and shows its key.
+* **Menu during a game:** the game stays visible behind it. It says when the game was saved last and under which name.
+* **New there:** the settings, and quitting to the desktop. Both ways out ask first and say when you saved.
+* **Save as** asks with the safe answer first before it replaces another saved game.
+
 ## New game and loading
 * **New game:** the characters of your rivals are all visible at once, each with what it means. Before, a click went to the next one.
 * **Birthday:** a click picks the month. Your star sign follows the horoscope of the game rules at once.

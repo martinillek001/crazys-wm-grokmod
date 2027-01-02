@@ -30,25 +30,6 @@ namespace screens {
             int m_PlaceBtn_id        = -1;
     };
 
-    class cClinictryScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cClinictryScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_Clinic2_id         = -1;
-            int m_WalkBtn_id         = -1;
-    };
-
     class cGirlDetailsScreenBase : public cGameWindow 
     {
         public:
@@ -95,26 +76,6 @@ namespace screens {
             int m_TraitList_id       = -1;
             int m_TreatmentBtn_id    = -1;
             int m_UseAntiPregToggle_id = -1;
-    };
-
-    class cInGameMenuBase : public cInterfaceWindowXML 
-    {
-        public:
-            cInGameMenuBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_ContinueBtn_id     = -1;
-            int m_QuitBtn_id         = -1;
-            int m_SaveAsBtn_id       = -1;
-            int m_SaveBtn_id         = -1;
     };
 
     class cKitScreenBase : public cInterfaceWindowXML 
@@ -206,34 +167,6 @@ namespace screens {
             int m_WomanHeading_id    = -1;
             int m_WomanTxt_id        = -1;
             int m_YearBtn_id         = -1;
-    };
-
-    class cMainMenuBase : public cInterfaceWindowXML 
-    {
-        public:
-            cMainMenuBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_Background_id      = -1;
-            int m_ContinueInfo_id    = -1;
-            int m_Continue_id        = -1;
-            int m_LoadGame_id        = -1;
-            int m_NewGame_id         = -1;
-            int m_Panel_id           = -1;
-            int m_QuitGame_id        = -1;
-            int m_ReadMe_id          = -1;
-            int m_Settings_id        = -1;
-            int m_Version_id         = -1;
-            int m_VisitUs_id         = -1;
-            int m_WhoreMaster_id     = -1;
     };
 
     class cPlayerOfficeScreenBase : public cGameWindow 

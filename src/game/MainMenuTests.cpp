@@ -97,7 +97,6 @@ namespace {
                 window_manager().add_window(std::make_shared<cEmptyScreen>(name));
             }
             auto main = std::make_shared<cScreenMainMenu>(saves.dir + "/");
-            main->set_name("Main Menu");
             menu = main.get();
             window_manager().add_window(main);
             auto load = std::make_shared<cScreenLoadGame>(saves.dir + "/");
@@ -165,13 +164,44 @@ TEST_CASE("main menu: Continue shows the game it continues") {
     if (!ui.ok) return;
     auto card = ui.menu->continue_card();
     CHECK(card.title == "The Golden Rose");
-    CHECK(card.facts == "Week 34 \xC2\xB7 12,500 gold \xC2\xB7 3 buildings \xC2\xB7 18 girls");
+    CHECK(card.facts == "Week 34 \xC2\xB7 12 500 gold \xC2\xB7 3 buildings \xC2\xB7 18 girls");
     CHECK(card.saved == "Autosaved 2 minutes ago");
     CHECK(ui.menu->continue_file() == "autosave.gam");
-    CHECK_FALSE(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
-    CHECK_FALSE(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
-    CHECK(ui.menu->GetWidget(ui.menu->load_button())->GetTooltipBody() == "Load one of your 3 saved games.");
+    CHECK(ui.probe(*ui.menu).shown("#continue"));
+    CHECK_FALSE(ui.probe(*ui.menu).disabled("#load"));
+    CHECK(ui.probe(*ui.menu).text("#load .about") == "3 saved games");
     ui.save("main_menu");
+}
+
+TEST_CASE("main menu: every entry works with the mouse and its key, and fits the window") {
+    for (auto [w, h] : {std::pair{1920, 1080}, {1366, 768}, {1024, 768}}) {
+        CAPTURE(w);
+        sMenuUi ui(true, w, h);
+        if (!ui.ok) return;
+        auto page = ui.probe(*ui.menu);
+        const SDL_Rect panel = page.area("#menu .panel");
+        CHECK(panel.y >= 0);
+        CHECK(panel.y + panel.h <= h);
+        for (const char* part : {"#title", "#last", "#continue", "#quit", "#tip"}) {
+            CAPTURE(part);
+            const SDL_Rect at = page.area(part);
+            REQUIRE(at.w > 0);
+            CHECK(at.x + at.w <= panel.x + panel.w);
+            CHECK(at.y + at.h <= panel.y + panel.h);
+        }
+        struct sEntry { const char* id; SDL_Keycode key; const char* window; };
+        for (auto [id, key, window] : {sEntry{"#new", SDLK_N, "New Game"}, {"#load", SDLK_L, "Load Game"}, {"#settings", SDLK_S, "Settings"}, {"#continue", SDLK_RETURN, "Preparing Game"}}) {
+            CAPTURE(id);
+            page.click(id);
+            CHECK(ui.top() == window);
+            window_manager().PopToWindow("Main Menu");
+            window_manager().UpdateCurrent();
+            ui.press(key);
+            CHECK(ui.top() == window);
+            window_manager().PopToWindow("Main Menu");
+            window_manager().UpdateCurrent();
+        }
+    }
 }
 
 TEST_CASE("main menu: Continue loads the newest save, also one of the player") {
@@ -181,7 +211,7 @@ TEST_CASE("main menu: Continue loads the newest save, also one of the player") {
     CHECK(card.title == "The Golden Rose");
     CHECK(card.saved.rfind("Saved by you ", 0) == 0);
     CHECK(ui.menu->continue_file() == "The Golden Rose.gam");
-    CHECK_FALSE(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
+    CHECK(ui.probe(*ui.menu).shown("#continue"));
     g_ReturnText.clear();
     ui.press(SDLK_C);
     CHECK(ui.top() == "Preparing Game");
@@ -196,8 +226,10 @@ TEST_CASE("main menu: without any save, Continue is off and the card says how to
     ui.menu->init(true);
     auto card = ui.menu->continue_card();
     CHECK(card.title == "No game to continue yet");
-    CHECK(ui.menu->GetWidget(ui.menu->continue_button())->IsDisabled());
-    CHECK(ui.menu->GetWidget(ui.menu->load_button())->IsDisabled());
+    CHECK_FALSE(ui.probe(*ui.menu).shown("#continue"));
+    CHECK(ui.probe(*ui.menu).disabled("#load"));
+    ui.press(SDLK_L);
+    CHECK(ui.top() == "Main Menu");
 }
 
 TEST_CASE("main menu: an older save that the menu finds is listed without a word, only loading it tells what changed") {
@@ -208,7 +240,7 @@ TEST_CASE("main menu: an older save that the menu finds is listed without a word
     ui.menu->init(true);
     window_manager().UpdateCurrent();
     CHECK(ui.top() == "Main Menu");
-    CHECK(ui.menu->GetWidget(ui.menu->load_button())->GetTooltipBody() == "Load one of your 3 saved games.");
+    CHECK(ui.probe(*ui.menu).text("#load .about") == "3 saved games");
 
     auto game = IGame::CreateGame();
     REQUIRE(SavesList::LoadGame(file, [](std::string) {}, *game));
