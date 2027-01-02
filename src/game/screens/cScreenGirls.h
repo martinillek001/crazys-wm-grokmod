@@ -26,6 +26,7 @@
 #include "Constants.h"
 #include "RmlScreenParts.h"
 #include "cRmlScreen.h"
+#include "cScreenBuilding.h"
 
 class cBuilding;
 class cJobPicker;
@@ -83,8 +84,6 @@ private:
     };
     struct sHead { Rml::String id, label, tip; };
     struct sTab { Rml::String label; int count = 0; };
-    /// Another screen of this kind of building, e.g. the league.
-    struct sLink { Rml::String label, icon, window, key, tip; };
     /// What the document shows; the names are the same there.
     struct sView {
         Rml::String building, about, icon, search, sort, nobody, free_rooms;
@@ -92,7 +91,7 @@ private:
         int tab = 0, num_chosen = 0;
         std::vector<sTab> tabs;
         std::vector<sHead> job_heads, stat_heads, number_heads;
-        std::vector<sLink> links;
+        std::vector<sBuildingLink> links;
         std::vector<sRow> rows;
 
         Rml::String kind = "none", name, warning, note, mood;

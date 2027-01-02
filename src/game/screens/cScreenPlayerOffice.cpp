@@ -310,7 +310,7 @@ sOfficeContent cScreenPlayerOffice::build()
         content.keys.push_back(sOfficeKey{k, label, tooltip, std::move(run)});
     };
     key("F1", "Girls", "The girls of the active building, and their jobs.", [this]() {
-        push_window("Brothel Management");
+        push_window("Building Management");
         push_window("Girl Management");
     });
     key("F2", "Gangs", "Hire gangs and send them on missions.", [this]() { push_window("Gangs"); });

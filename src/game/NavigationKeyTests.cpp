@@ -95,8 +95,8 @@ TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
 TEST_CASE("HotKey names the key of a button") {
     sUi ui;
     if (!ui.ok) return;
-    SUBCASE("Next Week is N on the building screens and in the town") {
-        for (const char* file : {"building_base.xml", "town_screen.xml"}) {
+    SUBCASE("Next Week is N in the town") {
+        for (const char* file : {"town_screen.xml"}) {
             CAPTURE(file);
             auto screen = add_screen(file);
             cButton* next = screen->button("Next Week");
@@ -107,12 +107,11 @@ TEST_CASE("HotKey names the key of a button") {
         }
     }
     SUBCASE("Escape where a screen has no back button") {
-        CHECK(add_screen("building_base.xml")->button("YourOffice")->GetShortcutName() == "Esc");
         CHECK(add_screen("in_game_menu.xml")->button("ContinueBtn")->GetShortcutName() == "Esc");
         CHECK(add_screen("NewGame.xml")->button("Cancel")->GetShortcutName() == "Esc");
     }
     SUBCASE("pressing the key presses the button") {
-        auto screen = add_screen("building_base.xml");
+        auto screen = add_screen("town_screen.xml");
         window_manager().PopAll();
         window_manager().push(screen->name());
         int presses = 0;

@@ -24,7 +24,7 @@
 #include "screens/cScreenGirlDetails.h"
 #include "screens/cScreenMainMenu.h"
 #include "screens/cScreenLoadGame.hpp"
-#include "screens/cScreenBrothelManagement.h"
+#include "screens/cScreenBuilding.h"
 #include "screens/cScreenGameConfig.h"
 #include <tinyxml2.h>
 #include "CLog.h"
@@ -94,16 +94,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cGalleryScreenBase>(false);
 
     load_window<cScreenGirls>("Girl Management");
-    load_window<CBuildingScreenDispatch>("Building Management");
-    load_window<IBuildingScreen>("Brothel Management", false, BuildingType::BROTHEL);
-    load_window<IBuildingScreen>("Clinic Screen", false, BuildingType::CLINIC);
-    load_window<IBuildingScreen>("Casino Screen", false, BuildingType::CASINO);
-    load_window<IBuildingScreen>("Arena Screen", false, BuildingType::ARENA);
-    load_window<IBuildingScreen>("Player House", false, BuildingType::HOUSE);
-    load_window<IBuildingScreen>("Farm Screen", false, BuildingType::FARM);
-    load_window<IBuildingScreen>("Theatre Screen", false, BuildingType::THEATRE);
-    load_window<IBuildingScreen>("School Screen", false, BuildingType::SCHOOL);
-    load_window<IBuildingScreen>("Workshop Screen", false, BuildingType::WORKSHOP);
+    load_window<cScreenBuilding>("Building Management");
     load_window<cScreenDungeon>("Dungeon");
     load_window_easy<screens::cTownScreenBase>(false);
     load_window<cScreenSlaveMarket>("Slave Market");
@@ -145,7 +136,7 @@ T* load_window(const char* name, bool nonav, Args&&... args)
 void register_global_nav_keys(cInterfaceWindow& window) {
     window.AddKeyCallback(SDLK_F1, []() {
         window_manager().PopToWindow("Player's Office");
-        window_manager().push("Brothel Management");
+        window_manager().push("Building Management");
         window_manager().push("Girl Management");
     });
 

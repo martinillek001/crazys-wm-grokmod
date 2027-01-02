@@ -117,9 +117,7 @@ EHudSection hud_section_of(const std::string& name) {
     if (name == "Player's Office" || name == "UserSettings") return EHudSection::OFFICE;
     if (starts_with("Girl Management") || name == "Girl Details" || name == "Transfer Screen" || name == "Gallery")
         return EHudSection::GIRLS;
-    if (name == "Building Management" || name == "Brothel Management" || name == "Clinic Screen" ||
-        name == "Casino Screen" || name == "Arena Screen" || name == "Player House" || name == "Farm Screen" ||
-        name == "Theatre Screen" || name == "School Screen" || name == "Workshop Screen" || name == "Building Setup" || name == "Repertoire")
+    if (name == "Building Management" || name == "Building Setup" || name == "Repertoire")
         return EHudSection::BUILDINGS;
     if (name == "Gangs") return EHudSection::GANGS;
     if (name == "Dungeon") return EHudSection::DUNGEON;

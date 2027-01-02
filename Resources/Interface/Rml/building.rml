@@ -1,0 +1,115 @@
+<rml>
+<head>
+<title>Building</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#list { width: 360dp; padding: 20dp; }
+#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
+#top h1 { font-size: 26dp; line-height: 30dp; }
+#rows { margin-top: 14dp; }
+.row { height: 62dp; }
+.row .kind { flex: 0 0 auto; width: 24dp; height: 24dp; margin: 0 14dp 0 14dp; image-color: #D9A441; }
+.row .words { flex: 1 1 0; min-width: 0; }
+.row .name { font-weight: 600; line-height: 21dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .about { font-size: 12dp; line-height: 17dp; color: #B9AFC2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .icon.need { flex: 0 0 auto; width: 16dp; height: 16dp; margin: 0 0 0 6dp; image-color: #EE8A3C; }
+.row .profit { flex: 0 0 auto; padding: 0 14dp 0 8dp; font-weight: 600; }
+.foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+.foot .space { flex: 1; } .foot .key { margin: 0 6dp 0 12dp; } .foot .key.and { margin-right: 0; } .foot .key.with { margin-left: 3dp; }
+
+#building { padding: 20dp; }
+#picture { flex: 0 0 auto; height: 320dp; margin-bottom: 16dp; border: 1dp #3A3145; border-radius: 6dp; background-color: #0E0B12; }
+#picture img { display: block; width: 100%; height: 100%; border-radius: 6dp; }
+#name { margin-bottom: 24dp; } #name h1 { font-size: 30dp; line-height: 36dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#closed { margin-bottom: 14dp; }
+#columns { display: flex; }
+#left { flex: 0 0 auto; width: 42%; box-sizing: border-box; padding-right: 24dp; display: flex; flex-direction: column; } #right { display: flex; flex-direction: column; }
+#money, #work { flex: 1 1 0; overflow-y: auto; }
+#building h2 { margin: 0 0 8dp 0; } #left h2.more { margin-top: 18dp; }
+.fact { display: flex; line-height: 28dp; } .fact .label { flex: 0 0 auto; margin-right: 10dp; color: #B9AFC2; } .fact strong { flex: 1 1 0; text-align: right; }
+.fact.first strong { font-size: 24dp; line-height: 32dp; } .fact.first { line-height: 32dp; }
+#left p.words { line-height: 21dp; }
+#jobs .head { letter-spacing: 0; }
+.job { display: flex; align-items: center; min-height: 40dp; border-bottom: 1dp #2A2333; }
+.c-job { flex: 0 0 auto; width: 190dp; padding-right: 10dp; box-sizing: border-box; font-weight: 600; } .heads .c-job { font-weight: 600; }
+.c-shift { flex: 0 0 auto; width: 54dp; text-align: center; } .c-who { flex: 1 1 0; min-width: 0; line-height: 18dp; padding: 4dp 0 4dp 10dp; } .job .c-who { font-size: 13dp; color: #B9AFC2; }
+#nobody { padding: 30dp 0; text-align: center; }
+
+#doing { width: 344dp; padding: 20dp; }
+#doing h2 { margin: 18dp 0 8dp 0; } #doing h2.top { margin-top: 0; }
+#doing button { display: block; height: 42dp; line-height: 42dp; margin-bottom: 8dp; } #doing button.primary { height: 46dp; line-height: 46dp; font-size: 17dp; }
+#needs { flex: 1 1 0; overflow-y: auto; margin-right: -12dp; padding-right: 12dp; }
+.need { margin-bottom: 8dp; padding: 8dp 12dp; cursor: pointer; } .need:hover { border-color: #D9A441; }
+.need .title { font-weight: 600; line-height: 20dp; } .need .small { color: #D8CFDF; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel + .panel { margin-left: 12dp; }
+  #list { width: 300dp; padding: 16dp; } #building { padding: 16dp; } #doing { width: 280dp; padding: 16dp; }
+  #top h1 { font-size: 22dp; } #picture { height: 250dp; margin-bottom: 12dp; } #name { margin-bottom: 18dp; } #name h1 { font-size: 26dp; line-height: 30dp; }
+  .row { height: 56dp; } .row .kind { width: 20dp; height: 20dp; margin: 0 10dp; }
+  .fact { line-height: 25dp; } .job { min-height: 36dp; } .c-job { width: 160dp; } .c-shift { width: 46dp; } #left { padding-right: 18dp; }
+  #doing h2 { margin: 12dp 0 6dp 0; } #doing button { height: 38dp; line-height: 38dp; }
+}
+/* a 4:3 screen has less room: no names of those who work */
+@media (max-aspect-ratio: 3/2) {
+  #list { width: 250dp; padding: 12dp; } #building { padding: 12dp; } #doing { width: 250dp; padding: 12dp; }
+  #top .mark { display: none; } #picture { height: 200dp; } #left { width: 48%; padding-right: 14dp; }
+  .c-who { display: none; } .c-job { flex: 1 1 0; width: auto; } .fact { font-size: 14dp; } .c-shift { width: 40dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="list" class="panel fixed">
+    <div id="top" class="line fixed"><img class="mark" src="../../Themes/Default/KitIcons/buildings@2x.png"/><div><h1>Buildings</h1><p class="muted small">{{about}}</p></div></div>
+    <div class="rows" id="rows">
+      <div class="item" data-for="row : rows"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)" data-event-dblclick="manage(row.id)">
+        <img class="kind" data-attr-src="row.icon"/><div class="words"><p class="name">{{row.name}}</p><p class="about">{{row.about}}</p></div>
+        <img class="icon need" data-if="row.warning" tip="It needs your attention." src="../../Themes/Default/KitIcons/warning@2x.png"/><div class="profit"><span data-attr-class="row.tone">{{row.profit}}</span></div>
+      </div></div>
+    </div>
+    <div class="foot line fixed"><span class="space"/><span class="hint"><span class="key and">A</span><span class="key with">D</span>building<span class="key">Esc</span>office</span></div>
+  </div>
+
+  <div id="building" class="panel grow">
+    <div id="closed" class="box bad line fixed" data-if="closed != ''"><img class="icon bad" src="../../Themes/Default/KitIcons/warning@2x.png"/><span>{{closed}}</span></div>
+    <div id="columns" class="grow">
+      <div id="left">
+        <div id="picture"><img data-if="picture != ''" data-attr-src="picture"/></div>
+        <div id="money">
+        <h2><span>Last week</span><span class="rule"/></h2>
+        <div id="week"><div data-for="fact : week"><div class="fact" data-class-first="it_index == 0" data-attr-tip="fact.tip" data-attr-tip-title="fact.label"><span class="label">{{fact.label}}</span><strong><span data-attr-class="fact.tone">{{fact.value}}</span></strong></div></div></div>
+        <div data-if="given != ''"><h2 class="more"><span>{{given_title}}</span><span class="rule"/></h2><p id="given" class="words">{{given}}</p></div>
+        <div data-if="applicants != ''"><h2 class="more"><span>New girls</span><span class="rule"/></h2><p id="applicants" class="words">{{applicants}}</p></div>
+        </div>
+      </div>
+      <div id="right" class="grow">
+        <div id="name" class="fixed"><h1>{{name}}</h1><p class="muted">{{kind}}</p></div>
+        <div id="work">
+        <h2><span>Who works here</span><span class="rule"/></h2>
+        <div id="jobs" data-if="jobs.size > 0"><div class="heads"><div class="head c-job">Job</div><div class="head c-shift" data-if="shifts">Day</div><div class="head c-shift" data-if="shifts">Night</div><div class="head c-shift" data-if="!shifts">Girls</div><div class="head c-who">Who</div></div>
+          <div data-for="job : jobs"><div class="job" data-attr-tip="job.tip" data-attr-tip-title="job.name"><div class="c-job">{{job.name}}</div><div class="c-shift">{{job.day}}</div><div class="c-shift" data-if="shifts">{{job.night}}</div><div class="c-who">{{job.who}}</div></div></div></div>
+        <div id="nobody" class="muted" data-if="jobs.size == 0">Nobody works here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="doing" class="panel fixed">
+    <button id="girls" class="primary fixed" tip-title="Girls" tip="Jobs and details of the girls in this building." tip-key="Enter" data-event-click="open('Girl Management')"><img class="icon" src="../../Themes/Default/KitIcons/girls@2x.png"/>Girls</button>
+    <button id="setup" class="secondary fixed" tip-title="Building setup" tip="Rooms, anti-pregnancy potions and the services this building offers." data-event-click="open('Building Setup')"><img class="icon" src="../../Themes/Default/KitIcons/manage@2x.png"/>Building setup</button>
+    <div class="fixed"><div data-for="link : links"><button data-attr-id="'link-' + it_index" class="secondary" data-attr-tip="link.tip" data-attr-tip-title="link.label" data-attr-tip-key="link.key" data-event-click="link(it_index)"><img class="icon" data-attr-src="link.icon"/>{{link.label}}</button></div></div>
+    <button id="meet" class="secondary fixed" data-if="meet != ''" data-class-disabled="meet_not != ''" data-attr-tip="meet_not != '' ? meet_not : meet_tip" data-attr-tip-title="meet" data-event-click="meet()"><img class="icon" src="../../Themes/Default/KitIcons/walk@2x.png"/>{{meet}}</button>
+    <h2 class="fixed"><span>State</span><span class="rule"/></h2>
+    <div id="state" class="fixed"><div data-for="fact : state"><div class="fact" data-attr-tip="fact.tip" data-attr-tip-title="fact.label"><span class="label">{{fact.label}}</span><strong><span data-attr-class="fact.tone">{{fact.value}}</span></strong></div></div></div>
+    <h2 class="fixed"><span>You</span><span class="rule"/></h2>
+    <div id="you" class="fixed"><div data-for="fact : you"><div class="fact"><span class="label">{{fact.label}}</span><strong>{{fact.value}}</strong></div></div></div>
+    <h2 class="fixed"><span>Needs attention</span><span class="rule"/></h2>
+    <p id="fine" class="muted fixed" data-if="needs.size == 0">Nothing. All is well here.</p>
+    <div id="needs"><div data-for="need : needs"><div class="need box" data-attr-id="'need-' + it_index" data-event-click="open(need.window)"><p class="title"><span data-attr-class="need.tone">{{need.title}}</span></p><p class="small">{{need.text}}</p></div></div></div>
+  </div>
+</div>
+</body>
+</rml>

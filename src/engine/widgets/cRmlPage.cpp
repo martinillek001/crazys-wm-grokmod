@@ -24,6 +24,7 @@
 #include "interface/cWindowManager.h"
 #include "interface/CGraphics.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <RmlUi/Core.h>
@@ -54,6 +55,7 @@ cRmlPage::cRmlPage(cWindowManager& manager, cInterfaceWindow* parent, int id, st
 
 cRmlPage::~cRmlPage() {
     if(m_Context) m_Rml->RemoveContext(m_Context);
+    for(const auto& name : m_Pictures) m_Rml->RemovePicture(name);
 }
 
 void cRmlPage::Open() {
@@ -182,6 +184,22 @@ void cRmlPage::ScrollTo(const std::string& selector) {
         m_Context->Update();
         element->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest));
     }
+}
+
+std::string cRmlPage::AddPicture(const std::string& file, const std::string& selector) {
+    Open();
+    const SDL_Rect at = area(selector);
+    if(at.w <= 0 || at.h <= 0) return {};
+    auto name = m_Rml->AddPicture(file, at.w, at.h);
+    if(!name.empty()) m_Pictures.push_back(name);
+    return name;
+}
+
+void cRmlPage::RemovePicture(const std::string& name) {
+    const auto found = std::find(m_Pictures.begin(), m_Pictures.end(), name);
+    if(found == m_Pictures.end()) return;
+    m_Rml->RemovePicture(name);
+    m_Pictures.erase(found);
 }
 
 void cRmlPage::DrawWidget(const CGraphics& gfx) {

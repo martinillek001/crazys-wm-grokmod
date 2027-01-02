@@ -98,35 +98,6 @@ namespace screens {
             int m_PlaceBtn_id        = -1;
     };
 
-    class cBuildingBaseBase : public cInterfaceWindowXML 
-    {
-        public:
-            cBuildingBaseBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_Background_id      = -1;
-            int m_BuildingDetails_id = -1;
-            int m_BuildingLabel_id   = -1;
-            int m_GirlImage_id       = -1;
-            int m_GirlManagement_id  = -1;
-            int m_Menu_id            = -1;
-            int m_NextBtn_id         = -1;
-            int m_NextWeek_id        = -1;
-            int m_PrevBtn_id         = -1;
-            int m_Setup_id           = -1;
-            int m_VisitTown_id       = -1;
-            int m_WalkBtn_id         = -1;
-            int m_YourOffice_id      = -1;
-    };
-
     class cBuildingSetupScreenBase : public cGameWindow 
     {
         public:

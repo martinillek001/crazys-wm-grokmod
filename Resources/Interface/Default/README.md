@@ -116,8 +116,8 @@ step. From the second week on, "Last week" is back; nothing about the guide is s
 
 The visible widgets in `player_office_screen.xml` are Week Summary, Game Rules and Menu, which the screen puts in the
 title row, and Buy 1 / Buy 10, which it puts at the bottom of the "You" card. The other buttons are hidden and keep
-their keys (N, G, I, D, B, T, M, S, Escape); the key chips in the title row are the game's F keys. A building screen's
-"Your Office" (Escape) goes back to the office that is already open instead of opening another one.
+their keys (N, G, I, D, B, T, M, S, Escape); the key chips in the title row are the game's F keys. Escape on the page of the
+buildings goes back to the office that is already open instead of opening another one.
 
 ## Lists and tables
 
