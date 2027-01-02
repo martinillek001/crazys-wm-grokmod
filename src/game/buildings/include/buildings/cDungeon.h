@@ -84,6 +84,15 @@ struct sDungeonGirl
     FormattedCellData GetDetail(const std::string& detailName) const;
 };
 
+/// What one week in the dungeon changes for a girl, as she is kept now.
+struct sDungeonWeek {
+    int Health = 0;
+    int Happiness = 0;
+    int Tiredness = 0;
+    int Obedience = 0;          ///< at most
+    int ObedienceMin = 0;       ///< less than `Obedience` if it is a matter of luck
+};
+sDungeonWeek dungeon_week(const sDungeonGirl& prisoner);
 
 // The dungeon
 class cDungeon

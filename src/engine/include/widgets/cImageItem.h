@@ -42,6 +42,13 @@ public:
     bool SetAnimation(std::string filename);
 
 
+    /// Moves the picture to another place. The next image fills it.
+    void Place(int x, int y, int width, int height) {
+        SetPosition(x, y, width, height);
+        m_MinWidth = width;
+        m_MinHeight = height;
+    }
+
     void DrawWidget(const CGraphics& gfx) override;
     void Reset() override;
 

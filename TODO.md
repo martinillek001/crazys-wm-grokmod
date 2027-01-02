@@ -145,7 +145,11 @@ Few decisions:
 Screens and pictures:
 * [ ] 3 to 11 windows after a week. Count them again after N10
 * [ ] The window of a patron came before the others (`Patrons.cpp` has not changed since)
-* [ ] Cut off columns in tables, and old screens that look empty next to the new ones
+* [ ] Cut off columns in tables, and old screens that look empty next to the new ones. They move to RmlUi one by one, in the
+  designs of December 2026 (see `Resources/Interface/Rml/README.md`):
+  - [x] the dungeon
+  - [ ] the list of the girls and its job picker, gangs, items, transfer of girls and items, the slave market, the prison,
+    the pages of the buildings and their settings, traits, gallery, settings, new game and loading
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have
   no Cancel, and neither may some of the scripts behind them. Cancel before anything has happened must not cost the

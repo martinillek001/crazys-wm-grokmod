@@ -274,60 +274,6 @@ namespace screens {
             int m_WalkBtn_id         = -1;
     };
 
-    class cDungeonScreenBase : public cGameWindow 
-    {
-        public:
-            cDungeonScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_AllowFoodBtn_id    = -1;
-            int m_AntiPregPotions_id = -1;
-            int m_Arena_id           = -1;
-            int m_AutoBuyPotionToggle_id = -1;
-            int m_BackBtn_id         = -1;
-            int m_BrandSlaveBtn_id   = -1;
-            int m_Brothel0_id        = -1;
-            int m_Brothel1_id        = -1;
-            int m_Brothel2_id        = -1;
-            int m_Brothel3_id        = -1;
-            int m_Brothel4_id        = -1;
-            int m_Brothel5_id        = -1;
-            int m_Brothel6_id        = -1;
-            int m_BuyPotionsBtn_id   = -1;
-            int m_Casino_id          = -1;
-            int m_Clinic_id          = -1;
-            int m_DetailsBtn_id      = -1;
-            int m_DungeonHeader_id   = -1;
-            int m_Farm_id            = -1;
-            int m_FreedomBtn_id      = -1;
-            int m_GirlImage_id       = -1;
-            int m_GirlList_id        = -1;
-            int m_Gold_id            = -1;
-            int m_HandOverBtn_id     = -1;
-            int m_House_id           = -1;
-            int m_InteractBtn_id     = -1;
-            int m_InteractCount_id   = -1;
-            int m_ReleaseBtn_id      = -1;
-            int m_ReleaseTo_id       = -1;
-            int m_RoomsFree_id       = -1;
-            int m_School_id          = -1;
-            int m_SelectAllCust_id   = -1;
-            int m_SelectAllGirls_id  = -1;
-            int m_SellBtn_id         = -1;
-            int m_StopFeedingBtn_id  = -1;
-            int m_Studio_id          = -1;
-            int m_TortureBtn_id      = -1;
-            int m_Workshop_id        = -1;
-    };
-
     class cGalleryScreenBase : public cGameWindow 
     {
         public:

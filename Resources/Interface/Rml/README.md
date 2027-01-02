@@ -1,15 +1,31 @@
-# The dialog windows
+# The dialog windows and the new screens
 
 The windows in this folder are laid out and drawn by [RmlUi](https://mikke89.github.io/RmlUiDoc/): `.rml` files say
 what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS). The code behind them is in
-`src/engine/widgets/cDialog.cpp`; the names in `{{...}}` and in the `data-` attributes are bound there.
+`src/engine/widgets/cDialog.cpp`, and behind a screen in its class, such as `src/game/screens/cScreenDungeon.cpp`; the names in
+`{{...}}` and in the `data-` attributes are bound there.
 
 | File | Windows |
 |---|---|
 | `talk.rml` | Messages, the stories of the scripts, and choices. At the right, so that the screen behind stays visible, or at the left if the screen has a picture at the right |
 | `input.rml` | Amounts, names and confirmations, in the middle of the screen |
+| `dungeon.rml` | The dungeon |
+| `screen.rcss` | What the screens have in common: panels, tables, bars, tabs, small labels, lists to choose from |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |
 
 Sizes are in `dp`: one `dp` is one pixel of a 1080 pixels high screen. RmlUi's warnings are in `gamelog.txt`, for example
 about a typo in a style. The renderer of the game has no shaders, so `box-shadow`, `filter` and gradients do not work;
 use a picture instead.
+
+## A new screen
+
+Its class derives from `cRmlScreen`. In `setup()` it binds its data to names (`page().OnBind`), says what the buttons do
+(`page().OnAction`) and which keys it has (`on_key`). `page().Refresh()` shows changed data. An element with the id `picture` is the
+place for the picture of the girl. `tip`, `tip-title` and `tip-key` make a tooltip, and the class `disabled` makes a button that does
+nothing; say in its `tip` why. Tests look at a screen and click on it with `src/game/PageProbe.h`.
+
+Mind these:
+* What is repeated with `data-for` should only hold the element that shows it. With other `data-` attributes on the same element,
+  RmlUi warns when the list gets shorter.
+* Text beside elements in a flex box has to be in an element of its own, otherwise it is not shown.
+* A screen of 1366 x 768 has room for 1561 x 877 dp, and one of 1024 x 768 for 1170 x 877 dp: use `@media`.

@@ -32,7 +32,7 @@ public:
     explicit cInterfaceWindowXML(const char* base_file);
     ~cInterfaceWindowXML() override;
 
-    void load(cWindowManager* root) final;
+    void load(cWindowManager* root) override;
 
     int get_id(std::string a, std::string b = "", std::string c = "");
     int get_id_optional(const std::string& name) const;

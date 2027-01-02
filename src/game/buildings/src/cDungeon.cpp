@@ -318,16 +318,16 @@ FormattedCellData sDungeonGirl::GetDetail(const std::string& detailName) const
     {
         switch (m_Reason)
         {
-           case DUNGEON_GIRLCAPTURED:     return mk_text("Newly Captured.");
+           case DUNGEON_GIRLCAPTURED:     return mk_text("Newly captured.");
            case DUNGEON_GIRLKIDNAPPED:    return mk_text("Taken from her family.");
            case DUNGEON_GIRLWHIM:         return mk_text("Your whim.");
            case DUNGEON_GIRLSTEAL:        return mk_text("Not reporting true earnings.");
            case DUNGEON_GIRLRUNAWAY:      return mk_text("Ran away and re-captured.");
-           case DUNGEON_NEWSLAVE:         return mk_text("This is a new slave.");
-           case DUNGEON_NEWGIRL:          return mk_text("This is a new girl.");
+           case DUNGEON_NEWSLAVE:         return mk_text("New slave.");
+           case DUNGEON_NEWGIRL:          return mk_text("New girl.");
            case DUNGEON_KID:              return mk_text("Child of one of your girls.");
-           case DUNGEON_NEWARENA:         return mk_text("This is a girl won in the arena.");
-           case DUNGEON_RECRUITED:        return mk_text("This girl was recruited for you.");
+           case DUNGEON_NEWARENA:         return mk_text("Won in the arena.");
+           case DUNGEON_RECRUITED:        return mk_text("Recruited for you.");
            case DUNGEON_CUSTNOPAY:        return mk_text("Not paying.");
            case DUNGEON_DEAD:             return mk_text("DEAD");
            default:                       return mk_error("(error)");
@@ -702,70 +702,80 @@ void cDungeon::OnCustomerDead(sDungeonCust* current) {
     fear::in_seat(1);
 }
 
+sDungeonWeek dungeon_week(const sDungeonGirl& prisoner)
+{
+    const sGirl& girl = *prisoner.m_Girl;
+    const int obedience = girl.get_base_stat(STAT_OBEDIENCE);
+    sDungeonWeek week;
+    if (!prisoner.m_Feeding)
+    {
+        week.Health = -5;
+        week.Happiness = girl.is_slave() ? -3 : -5;
+        week.Tiredness = girl.is_slave() ? 1 : 2;
+        week.Obedience = week.ObedienceMin = 2;
+    }
+    else if (prisoner.m_Regime == EDungeonRegime::ISOLATION)
+    {
+        // no contact, basic food: she learns quickly that resisting gets her nowhere, but it wears her down
+        week.Health = -1;
+        week.Happiness = -5;
+        week.Tiredness = -10;
+        week.Obedience = week.ObedienceMin = obedience < 50 ? 4 : obedience < 75 ? 2 : 0;
+    }
+    else
+    {
+        // order: regular food and a firm routine
+        week.Health = 2;
+        week.Happiness = -2;
+        week.Tiredness = -10;
+        week.Obedience = obedience < 50 ? 3 : obedience < 75 ? 1 : 0;
+        week.ObedienceMin = obedience < 50 ? 3 : 0;
+    }
+    return week;
+}
+
 void cDungeon::updateGirlTurnDungeonStats(sDungeonGirl* d_girl)
 {
     /*
     *    WD: Update each turn the stats for girls in dudgeon
     */
-
     sGirl* girl = d_girl->m_Girl.get();
-    std::string msg;
-    std::string girlName = girl->FullName();
 
     // Sanity check. Abort on dead girl
     if (girl->is_dead()) return;
 
-    int base_obedience = girl->get_base_stat(STAT_OBEDIENCE);
+    const sDungeonWeek week = dungeon_week(*d_girl);
+    const char* reason = "dungeon routine";
     if (d_girl->m_Feeding && d_girl->m_Regime == EDungeonRegime::ISOLATION)
     {
-        // no contact, basic food: she learns quickly that resisting gets her nowhere, but it wears her down
-        girl->tiredness(-10);
+        reason = "isolation";
         girl->pcfear(3);
         girl->mana(5);
         girl->spirit(-2);
         girl->pclove(-2);
-        girl->happiness(-5);
-        girl->health(-1);
-        if (base_obedience < 50)        obedience::change(*girl, 4, "isolation");
-        else if (base_obedience < 75)   obedience::change(*girl, 2, "isolation");
     }
     else if (d_girl->m_Feeding)
     {
-        // order: regular food and a firm routine
-        girl->tiredness(-10);
         girl->pcfear(2);
         girl->mana(5);
         girl->spirit(-1);
-        girl->happiness(-2);
-        girl->health(2);
-        if (base_obedience < 50)        obedience::change(*girl, 3, "dungeon routine");
-        else if (base_obedience < 75 && g_Dice.percent(50))  obedience::change(*girl, 1, "dungeon routine");
     }
     else    // feeding off
     {
+        reason = "starved";
         girl->confidence(-2);
-        obedience::change(*girl, 2, "starved");
         girl->spirit(-2);
-        girl->health(-5);
         girl->mana(1);
         girl->bdsm(2);
-        if (girl->is_slave())    // Slave being starved
-        {
-            girl->pclove(-1);
-            girl->pclove(-2);
-            girl->pcfear(4);
-            girl->tiredness(1);
-            girl->happiness(-3);
-        }
-        else    // Free girl being starved
-        {
-            girl->pclove(-4);
-            girl->pclove(-5);
-            girl->pcfear(6);
-            girl->tiredness(2);
-            girl->happiness(-5);
-        }
+        girl->pclove(girl->is_slave() ? -1 : -4);
+        girl->pclove(girl->is_slave() ? -2 : -5);
+        girl->pcfear(girl->is_slave() ? 4 : 6);
     }
+    girl->tiredness(week.Tiredness);
+    girl->happiness(week.Happiness);
+    girl->health(week.Health);
+    if (week.Obedience > 0 && (week.ObedienceMin > 0 || g_Dice.percent(50)))
+        obedience::change(*girl, week.Obedience, reason);
 }
 
 void cDungeon::SetTortureDone()

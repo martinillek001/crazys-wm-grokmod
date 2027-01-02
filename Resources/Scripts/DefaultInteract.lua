@@ -30,8 +30,8 @@ end
 
 function DungeonInteractChoice(girl)
     wm.UpdateImage(wm.IMG.JAIL)
-    local choice = ChoiceBox("What would you like to do with her?", PregnancyRisk(girl, "Torture", true), "Chat", "Scold",
-            "Ask", "Force", "Change how she is kept", "Cancel")
+    local choice = ChoiceBox("What would you like to do with her?", "Torture", "Chat", "Scold", "Ask",
+            "Force", "Change how she is kept", "Cancel")
     if choice == 0 then
         girl:torture()
         wm.UpdateImage(wm.IMG.TORTURE)

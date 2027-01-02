@@ -19,13 +19,19 @@
 #include "widgets/cScrollBar.h"
 
 namespace {
-    class cPlainScreen : public cInterfaceWindowXML {
+    /// A screen with one table: eleven columns, sorting by a click on a header.
+    class cTableScreen : public cInterfaceWindow {
     public:
-        explicit cPlainScreen(const char* file) : cInterfaceWindowXML(file) {}
-        using cInterfaceWindowXML::get_id;
-    private:
-        void set_ids() override {}
+        cTableScreen() : cInterfaceWindow("Table") {}
         void process() override {}
+        void load(cWindowManager* root) override {
+            cInterfaceWindow::load(root);
+            list = AddListBox(32, 69, 1434, 889, 1, true, true, true, true, true, 17, 30);
+            list->DefineColumns({"Name", "Health", "Happiness", "Obedience", "LegalStatus", "is_addict", "has_disease", "Duration", "Regime", "Tortured", "Reason"},
+                                {"Girl Name", "Health", "Happy", "Obey", "Status", "Addict", "Disease", "Weeks In", "Regime", "Tortured", "Reason for Imprisonment"},
+                                {0, 281, 351, 421, 491, 596, 701, 806, 911, 1016, 1121}, std::vector<bool>(11, false));
+        }
+        cListBox* list = nullptr;
     };
 
     struct sListUi {
@@ -37,12 +43,11 @@ namespace {
             theme->load("Default");
             gfx.SetTheme(*theme);
             InitInterface(&gfx, std::move(theme));
-            // the dungeon's table: eleven columns, sorting by a click on a header
-            screen = std::make_shared<cPlainScreen>("dungeon_screen.xml");
+            screen = std::make_shared<cTableScreen>();
             window_manager().add_window(screen);
             window_manager().PopAll();
             window_manager().push(screen->name());
-            list = screen->GetCListBox(screen->get_id("GirlList"));
+            list = screen->list;
             ok = list != nullptr;
         }
         ~sListUi() {
@@ -84,7 +89,7 @@ namespace {
 
         CGraphics gfx;
         bool ok = false;
-        std::shared_ptr<cPlainScreen> screen;
+        std::shared_ptr<cTableScreen> screen;
         cListBox* list = nullptr;
     };
 }

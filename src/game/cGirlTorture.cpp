@@ -267,8 +267,6 @@ void cGirlTorture::DoTorture()
 
 void cGirlTorture::AddTextPlayer()
 {
-    bool was, is;
-
     int mes = g_Dice.in_range(0, 4);
     switch (mes) {
     case 0:
@@ -286,30 +284,6 @@ void cGirlTorture::AddTextPlayer()
     case 4:
     default:
         m_Message += "you rape her many times making sure she is as uncomfotable as possible.\n";
-        /*
-        *        see if she was preggers before the rape
-        *        check to see if the rape made her pregnant
-        *        then check to see if she is afterward
-        */
-        was = m_Girl->is_pregnant();
-        /*
-        *        supposed to be checking to see if
-        *        she's preg by the goons (at group sex rates)
-        *        then again by player. But I don't have a handy
-        *        sCustomer so I'm going group rate
-        *        and assigning any progeny to the player.
-        *        Lazy, I know :)
-        */
-        m_Girl->calc_pregnancy(&g_Game->player(), 1.5, true);
-        is = m_Girl->is_pregnant();
-        /*
-        *        if she was not, but is now, then the player
-        *        just knocked her up. We should mention this.
-        */
-        if (is && !was)
-        {
-            m_Message += " She is now pregnant.";
-        }
         m_Girl->lose_trait(traits::VIRGIN);
         break;
     }

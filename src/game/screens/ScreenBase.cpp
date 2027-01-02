@@ -199,51 +199,6 @@ void cClinictryScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cDungeonScreenBase::cDungeonScreenBase() : cGameWindow("dungeon_screen.xml") { };
-
-void cDungeonScreenBase::set_ids() {
-    m_AllowFoodBtn_id    = get_id("AllowFoodButton");
-    m_AntiPregPotions_id = get_id("AntiPregPotions");
-    m_Arena_id           = get_id("Arena");
-    m_AutoBuyPotionToggle_id = get_id("AutoBuyPotionToggle");
-    m_BackBtn_id         = get_id("BackButton");
-    m_BrandSlaveBtn_id   = get_id("BrandSlaveButton");
-    m_Brothel0_id        = get_id("Brothel0");
-    m_Brothel1_id        = get_id("Brothel1");
-    m_Brothel2_id        = get_id("Brothel2");
-    m_Brothel3_id        = get_id("Brothel3");
-    m_Brothel4_id        = get_id("Brothel4");
-    m_Brothel5_id        = get_id("Brothel5");
-    m_Brothel6_id        = get_id("Brothel6");
-    m_BuyPotionsBtn_id   = get_id("BuyPotionsButton");
-    m_Casino_id          = get_id("Casino");
-    m_Clinic_id          = get_id("Clinic");
-    m_DetailsBtn_id      = get_id("DetailsButton");
-    m_DungeonHeader_id   = get_id("DungeonHeader");
-    m_Farm_id            = get_id("Farm");
-    m_FreedomBtn_id      = get_id("FreedomButton");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_GirlList_id        = get_id("GirlList");
-    m_Gold_id            = get_id("Gold");
-    m_HandOverBtn_id     = get_id("HandOverButton");
-    m_House_id           = get_id("House");
-    m_InteractBtn_id     = get_id("InteractButton");
-    m_InteractCount_id   = get_id("InteractCount");
-    m_ReleaseBtn_id      = get_id("ReleaseButton");
-    m_ReleaseTo_id       = get_id("ReleaseTo");
-    m_RoomsFree_id       = get_id("RoomsFree");
-    m_School_id          = get_id("School");
-    m_SelectAllCust_id   = get_id("SelectAllCust");
-    m_SelectAllGirls_id  = get_id("SelectAllGirls");
-    m_SellBtn_id         = get_id("SellButton");
-    m_StopFeedingBtn_id  = get_id("StopFeedingButton");
-    m_Studio_id          = get_id("Studio");
-    m_TortureBtn_id      = get_id("TortureButton");
-    m_Workshop_id        = get_id("Workshop");
-
-    setup_callbacks();
-}
-
 cGalleryScreenBase::cGalleryScreenBase() : cGameWindow("gallery_screen.xml") { };
 
 void cGalleryScreenBase::set_ids() {

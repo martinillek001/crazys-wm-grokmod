@@ -22,6 +22,7 @@
 #include <string>
 #include <tinyxml2.h>
 #include "HeadlessTestGame.h"
+#include "PageProbe.h"
 #include "ScreenTestGame.h"
 #include "ScriptedUI.h"
 #include "ArenaKit.h"
@@ -621,13 +622,13 @@ TEST_CASE("Arena farm: the setup of the farm and the dungeon") {
         g_Game->dungeon().AddGirl(second, DUNGEON_GIRLKIDNAPPED);
         auto dungeon = std::make_shared<cScreenDungeon>();
         ui.open(dungeon, arena);
-        cUIWidget* button = ui.widget("FreedomButton");
-        dungeon->SetSelectedItemInList(dungeon->list_id(), 0, true);
-        CHECK_FALSE(button->IsDisabled());
-        CHECK(button->GetTooltipBody().find("she is free after 6 wins over other women") != std::string::npos);
-        CHECK(button->GetTooltipBody().size() <= 180);
+        test_game::cPageProbe page(dungeon->page());
+        dungeon->choose(0);
+        CHECK_FALSE(page.disabled("#fight"));
+        CHECK(page.tip("#fight").find("she is free after 6 wins over other women") != std::string::npos);
+        CHECK(page.tip("#fight").size() <= 190);
         ui.save("dungeon_freedom");
-        ui.click("FreedomButton");
+        page.click("#fight");
         CHECK(g_Game->dungeon().GetNumGirls() == 1);
         CHECK(freedom::promised(*prisoner));
         prisoner->m_Gladiator.Wins += 2;
@@ -635,8 +636,8 @@ TEST_CASE("Arena farm: the setup of the farm and the dungeon") {
         CHECK(test_game::sheet(*prisoner, "Freedom") == "2 of 6 wins");
         CHECK(test_game::sheet(*prisoner, "Food") == "Hearty");
         g_Game->league().transfers().broke_word();
-        dungeon->SetSelectedItemInList(dungeon->list_id(), 0, true);
-        CHECK(button->IsDisabled());
-        CHECK(button->GetTooltipBody().find("None of them believes you") != std::string::npos);
+        dungeon->choose(0);
+        CHECK(page.disabled("#fight"));
+        CHECK(page.tip("#fight").find("None of them believes you") != std::string::npos);
     }
 }

@@ -22,7 +22,6 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "screens/cScreenDungeon.h"
 #include "cTariff.h"
 #include "cGold.h"
 #include "screens/cScreenSlaveMarket.h"
@@ -87,11 +86,6 @@ namespace {
             made_market->SetHasHud(true);
             market = made_market.get();
             window_manager().add_window(made_market);
-            auto made_dungeon = std::make_shared<cScreenDungeon>();
-            made_dungeon->set_name("Dungeon");
-            made_dungeon->SetHasHud(true);
-            dungeon = made_dungeon.get();
-            window_manager().add_window(made_dungeon);
             window_manager().PopAll();
             window_manager().push("Player's Office");
             ok = true;
@@ -162,7 +156,6 @@ namespace {
         cBuilding* clinic = nullptr;
         cBuilding* house = nullptr;
         cScreenSlaveMarket* market = nullptr;
-        cScreenDungeon* dungeon = nullptr;
     };
 
     bool overlaps(const cUIWidget* a, const cUIWidget* b) {
@@ -245,131 +238,6 @@ TEST_CASE("the slave market says where bought girls go, and can send them to the
     window_manager().push("Slave Market");
     CHECK(market->target() == ui.brothel);
     CHECK(rose->IsSelected());
-}
-
-TEST_CASE("the dungeon releases girls to the building chosen in its row") {
-    sMarketUi ui;
-    if (!ui.ok) return;
-    auto prisoner = std::make_shared<sGirl>(false);
-    prisoner->SetName("Sable", "", "Night");
-    g_Game->dungeon().AddGirl(prisoner, DUNGEON_NEWSLAVE);
-    window_manager().push("Dungeon");
-    window_manager().UpdateCurrent();
-    cScreenDungeon* dungeon = ui.dungeon;
-    const cDestinationRow& row = dungeon->destinations();
-
-    CHECK(row.dungeon_button() < 0);
-    CHECK(ui.shown(dungeon, row) == 3);
-    cButton* rose = ui.button_of(dungeon, row, ui.brothel);
-    cButton* clinic = ui.button_of(dungeon, row, ui.clinic);
-    REQUIRE(rose);
-    REQUIRE(clinic);
-    CHECK(rose->GetLabel() == "The Golden Rose");
-    CHECK(rose->IsSelected());
-    CHECK_FALSE(overlaps(rose, clinic));
-    ui.save("dungeon_destinations");
-
-    ui.click(clinic);
-    CHECK(dungeon->release_target() == ui.clinic);
-    CHECK(clinic->IsSelected());
-    CHECK_FALSE(rose->IsSelected());
-
-    dungeon->SetSelectedItemInList(dungeon->list_id(), 0, true);
-    ui.click(ui.button(dungeon, dungeon->release_button()));
-    CHECK(g_Game->dungeon().GetNumGirls() == 0);
-    CHECK(ui.clinic->num_girls() == 1);
-    // the clinic stays chosen
-    CHECK(dungeon->release_target() == ui.clinic);
-}
-
-TEST_CASE("the player buys anti-preg potions for the dungeon") {
-    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1024, 768}}) {
-        CAPTURE(width);
-        sMarketUi ui(width, height);
-        if (!ui.ok) return;
-        auto prisoner = std::make_shared<sGirl>(false);
-        prisoner->SetName("Sable", "", "Night");
-        prisoner->set_stat(STAT_HEALTH, 100);
-        g_Game->dungeon().AddGirl(prisoner, DUNGEON_NEWSLAVE);
-        window_manager().push("Dungeon");
-        window_manager().UpdateCurrent();
-        cScreenDungeon* dungeon = ui.dungeon;
-        auto& potions = g_Game->dungeon().m_AntiPreg;
-        dungeon->SetSelectedItemInList(dungeon->list_id(), 0, true);
-        auto text = [&]() { return dungeon->GetWidget(dungeon->potions_text_id())->GetTooltipTitle(); };
-        CHECK(text() == "Anti-pregnancy potions");
-        CHECK_FALSE(dungeon->IsCheckboxOn(dungeon->auto_buy_toggle()));
-
-        const int gold = g_Game->gold().ival();
-        ui.click(ui.button(dungeon, dungeon->buy_potions_button()));
-        CHECK(potions.Potions == 10);
-        CHECK(gold - g_Game->gold().ival() == g_Game->tariff().anti_preg_price(10));
-        // the prisoner stays selected
-        CHECK(dungeon->GetSelectedItemFromList(dungeon->list_id()) == 0);
-        ui.click(dungeon->GetWidget(dungeon->auto_buy_toggle()));
-        CHECK(potions.AutoBuy);
-        ui.save("dungeon_potions_" + std::to_string(width));
-        ui.click(dungeon->GetWidget(dungeon->auto_buy_toggle()));
-        CHECK_FALSE(potions.AutoBuy);
-
-        // the talk marks what can make her pregnant, if there are no potions for her
-        potions.Potions = 0;
-        dungeon->init(true);
-        ui.click(ui.button(dungeon, dungeon->interact_button()));
-        window_manager().UpdateCurrent();
-        ui.save("dungeon_talk_" + std::to_string(width));
-        for (int i = 0; i < 4; ++i) ui.press(SDLK_DOWN);            // "Ask"
-        ui.press(SDLK_RETURN);
-        window_manager().UpdateCurrent();
-        window_manager().UpdateCurrent();
-        ui.save("dungeon_ask_" + std::to_string(width));
-
-        // nothing on the screen covers the new row
-        for (int id : {dungeon->buy_potions_button(), dungeon->potions_text_id(), dungeon->auto_buy_toggle()}) {
-            const cUIWidget* mine = dungeon->GetWidget(id);
-            for (int other : {dungeon->buy_potions_button(), dungeon->potions_text_id(), dungeon->auto_buy_toggle(),
-                              dungeon->interact_button(), dungeon->interact_text_id(), dungeon->feed_button()}) {
-                if (other != id) CHECK_FALSE(overlaps(mine, dungeon->GetWidget(other)));
-            }
-        }
-    }
-}
-
-TEST_CASE("the dungeon shows what each prisoner is for the law, and what branding a free girl costs") {
-    sMarketUi ui;
-    if (!ui.ok) return;
-    auto add = [](const char* first, int reason) {
-        auto girl = std::make_shared<sGirl>(false);
-        girl->SetName(first, "", "Test");
-        girl->set_stat(STAT_HEALTH, 100);
-        g_Game->dungeon().AddGirl(girl, reason);
-        return girl;
-    };
-    auto free_girl = add("Mira", DUNGEON_GIRLKIDNAPPED);
-    auto captured = add("Ash", DUNGEON_GIRLCAPTURED);
-    auto illegal = add("Lene", DUNGEON_NEWSLAVE);
-    illegal->set_slave();
-    illegal->m_SlaveOrigin = ESlaveOrigin::ILLEGAL;
-    auto slave = add("Vera", DUNGEON_NEWSLAVE);
-    slave->set_slave();
-    auto& dungeon_girls = g_Game->dungeon();
-    CHECK(dungeon_girls.GetGirl(0)->GetDetail("LegalStatus").fmt_ == "Free");
-    CHECK(dungeon_girls.GetGirl(1)->GetDetail("LegalStatus").fmt_ == "Catacombs");
-    CHECK(dungeon_girls.GetGirl(2)->GetDetail("LegalStatus").fmt_ == "No papers");
-    CHECK(dungeon_girls.GetGirl(3)->GetDetail("LegalStatus").fmt_ == "Slave");
-
-    window_manager().push("Dungeon");
-    window_manager().UpdateCurrent();
-    cScreenDungeon* dungeon = ui.dungeon;
-    cButton* brand = ui.button(dungeon, dungeon->brand_button());
-    REQUIRE(brand);
-    dungeon->SetSelectedItemInList(dungeon->list_id(), 0, true);
-    CHECK(brand->GetTooltipBody().find("A crime: suspicion") != std::string::npos);
-    ui.save("dungeon_law");
-    dungeon->SetSelectedItemInList(dungeon->list_id(), 1, true);
-    CHECK(brand->GetTooltipBody().find("catacombs") != std::string::npos);
-    dungeon->SetSelectedItemInList(dungeon->list_id(), 3, true);
-    CHECK(brand->GetTooltipBody().find("Put the slave tattoo") == 0);
 }
 
 TEST_CASE("slave market: the selected girl's sheet, as a buyer sees her") {

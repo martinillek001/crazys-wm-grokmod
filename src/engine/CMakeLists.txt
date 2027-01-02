@@ -42,6 +42,7 @@ set(WIDGETS_SRC
         widgets/cScrollBar.cpp
         widgets/cImageItem.cpp
         widgets/cDialog.cpp
+        widgets/cRmlPage.cpp
         )
 
 SET(XML_SRC xml/getattr.cpp xml/util.cpp)
