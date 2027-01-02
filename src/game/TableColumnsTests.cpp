@@ -1,5 +1,5 @@
 /*
- * Tests that every column of the tables of girls has something to show: the screens' XML names the columns, and the
+ * Tests that every column of the tables of girls has something to show: the screens name the columns, and the
  * girl (or the dungeon's record of her) has to know each name. A name it does not know shows an empty column, as the
  * dungeon's Obey column did after the obedience rework.
  */
@@ -7,7 +7,6 @@
 #include <string>
 #include <variant>
 #include <vector>
-#include <tinyxml2.h>
 #include "doctest.h"
 #include "IGame.h"
 #include "buildings/cBuildingManager.h"
@@ -22,25 +21,6 @@ namespace {
         void message(const std::string&, int) override {}
         void error(const std::string&) override {}
     };
-
-    /// The names of the columns of a list in a screen file of a theme.
-    std::vector<std::string> columns(const std::string& theme, const std::string& file, const std::string& list) {
-        std::vector<std::string> names;
-        tinyxml2::XMLDocument doc;
-        const std::string path = "./Resources/Interface/" + theme + "/" + file;
-        if (doc.LoadFile(path.c_str()) != tinyxml2::XML_SUCCESS) return names;
-        const tinyxml2::XMLElement* screen = doc.RootElement();
-        for (auto* box = screen ? screen->FirstChildElement("ListBox") : nullptr; box;
-             box = box->NextSiblingElement("ListBox")) {
-            const char* name = box->Attribute("Name");
-            if (!name || list != name) continue;
-            for (auto* column = box->FirstChildElement("Column"); column;
-                 column = column->NextSiblingElement("Column")) {
-                if (const char* id = column->Attribute("Name")) names.emplace_back(id);
-            }
-        }
-        return names;
-    }
 
     bool is_error(const FormattedCellData& cell) { return std::holds_alternative<Error>(cell.val_); }
 }
@@ -57,19 +37,13 @@ TEST_CASE("every column of the girl tables has a value") {
     girl->set_stat(STAT_OBEDIENCE, 37);
     brothel.add_girl(girl);
 
-    struct sTable { const char* file; const char* list; };
-    const sTable tables[] = {
-        {"TransferGirls.xml", "ListLeft"}, {"TransferGirls.xml", "ListRight"}};
-    for (const char* theme : {"Screens-16-9", "Screens-4-3"}) {
-        int checked = 0;
-        for (const auto& table : tables) {
-            for (const auto& column : columns(theme, table.file, table.list)) {
-                INFO(theme << "/" << table.file << ": " << column);
-                CHECK_FALSE(is_error(girl->GetDetail(column)));
-                ++checked;
-            }
-        }
-        CHECK(checked > 4);
+    // what the tables of girls show: the list of girls, and the transfer
+    for (const char* column : {"Name", "DayJob", "NightJob", "Health", "Happiness", "Tiredness", "RefuseChance", "is_slave", "is_pregnant",
+                               "Age", "Looks", "SexAverage", "SO", "STAT_Charisma", "STAT_Constitution", "STAT_Intelligence", "STAT_Refinement",
+                               "STAT_Beauty", "STAT_Fame", "STAT_Level", "STAT_PCLove", "SKILL_Service", "SKILL_Magic", "SKILL_Combat",
+                               "SKILL_Medicine", "SKILL_Farming", "SKILL_Crafting", "SKILL_AnimalHandling", "SKILL_Performance"}) {
+        INFO(column);
+        CHECK_FALSE(is_error(girl->GetDetail(column)));
     }
 
     // the dungeon's table, with what the dungeon knows about her

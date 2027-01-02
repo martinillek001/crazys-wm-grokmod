@@ -37,6 +37,7 @@ button.slim { height: 32dp; line-height: 32dp; padding: 0 14dp; font-size: 14dp;
 button.disabled, button.disabled:hover, button.disabled:active { cursor: arrow; color: #7C7286; decorator: ninepatch(secondary-off, secondary-off-in); }
 button.disabled .icon { image-color: #7C7286; }
 button.primary .icon { image-color: #14111A; }
+button.primary.disabled .icon { image-color: #7C7286; }
 .link { color: #D9A441; font-weight: 600; cursor: pointer; }
 .link:hover { color: #F0C368; }
 .link.disabled { color: #7C7286; cursor: arrow; }

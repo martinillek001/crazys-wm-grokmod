@@ -151,7 +151,8 @@ Screens and pictures:
   - [x] the list of the girls. Its job picker is still drawn by `cJobPicker`, in the same look
   - [x] the gangs
   - [x] items
-  - [ ] transfer of girls and items, the slave market, the prison,
+  - [x] transfer of girls
+  - [ ] the slave market, the prison,
     the pages of the buildings and their settings, traits, gallery, settings, new game and loading
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have

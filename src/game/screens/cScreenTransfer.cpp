@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -18,416 +18,484 @@
  */
 
 #include "cScreenTransfer.h"
-
 #include <algorithm>
-#include <set>
-
+#include <utility>
+#include "IGame.h"
+#include "cGirls.h"
+#include "cHud.h"
+#include "buildings/cBuilding.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/queries.h"
-
-#include "widgets/IListBox.h"
-
+#include "character/predicates.h"
+#include "character/sGirl.h"
 #include "interface/cWindowManager.h"
-#include "interface/CGraphics.h"
-#include "utils/FileList.h"
+#include "jobs/cJobManager.h"
 
-#include "IGame.h"
-#include "cKitPainter.h"
-#include "cRowDrag.h"
-
-cScreenTransfer::cScreenTransfer() : m_Drag(std::make_unique<cRowDrag>()) {}
-
-cScreenTransfer::~cScreenTransfer() = default;
-
-void cScreenTransfer::setup_callbacks() {
-    SetButtonCallback(m_ShiftRight_id, [this]() { move_girls(Side::Left); });
-    SetButtonCallback(m_ShiftLeft_id, [this]() { move_girls(Side::Right); });
-
-    SetListBoxSelectionCallback(m_BrothelLeft_id, [this](int selected) { select_brothel(Side::Left, selected); });
-    SetListBoxSelectionCallback(m_BrothelRight_id, [this](int selected) { select_brothel(Side::Right, selected); });
-    SetListBoxSelectionCallback(m_ListLeft_id, [this](int) { update_headings(); });
-    SetListBoxSelectionCallback(m_ListRight_id, [this](int) { update_headings(); });
-    auto go_to_building = [&](int index){
-        auto* tgt = getBuilding(index);
-        if (!tgt) return;
-        set_active_building(tgt);
-        push_window("Girl Management");
-    };
-    SetListBoxDoubleClickCallback(m_BrothelLeft_id, go_to_building);
-    SetListBoxDoubleClickCallback(m_BrothelRight_id, go_to_building);
-    SortColumns(m_BrothelLeft_id, {"Name", "Girls", "Free"});
-    SortColumns(m_BrothelRight_id, {"Name", "Girls", "Free"});
-}
+using namespace screen_parts;
 
 namespace {
-    /// The buildings other than the brothels, by their index in the lists (see getBuilding).
-    const BuildingType OTHER_BUILDINGS[] = {BuildingType::THEATRE, BuildingType::ARENA, BuildingType::CASINO,
-                                            BuildingType::CLINIC, BuildingType::FARM, BuildingType::HOUSE,
-                                            BuildingType::SCHOOL, BuildingType::WORKSHOP};
-    constexpr int NUM_OTHER_BUILDINGS = sizeof(OTHER_BUILDINGS) / sizeof(OTHER_BUILDINGS[0]);
+    enum ETab { ALL, RESTING, WORKING, SLAVES };
+    constexpr const char* TAB_NAMES[] = {"All", "Day off", "Working", "Slaves"};
+    constexpr int NUM_TABS = 4;
+    constexpr int REFUSES_OFTEN = 30;
 
-    /// The order of the buildings in the lists: the brothels (from NUM_OTHER_BUILDINGS up), then the others.
-    std::vector<int> building_indices() {
-        std::vector<int> indices;
-        for (int i = 0; i < g_Game->buildings().num_buildings(BuildingType::BROTHEL); ++i) {
-            indices.push_back(i + NUM_OTHER_BUILDINGS);
-        }
-        for (int i = 0; i < NUM_OTHER_BUILDINGS; ++i) {
-            if (g_Game->has_building(OTHER_BUILDINGS[i])) indices.push_back(i);
-        }
-        return indices;
-    }
+    bool is_on(const sGirl& girl, JOBS job) { return girl.m_DayJob == job || girl.m_NightJob == job; }
 
-    int free_rooms(const cBuilding& building) {
-        return std::max(0, building.free_rooms());
+    /// On the street on both shifts she needs no room, see cBuilding::girls_in_rooms.
+    bool has_room(const sGirl& girl) { return girl.m_DayJob != JOB_WHORESTREETS || girl.m_NightJob != JOB_WHORESTREETS; }
+
+    const char* room_tone(int free) { return free <= 0 ? "text-bad" : free <= 2 ? "text-warn" : "text-good"; }
+    std::string free_text(int free) { return free > 0 ? std::to_string(free) + " free" : "full"; }
+    std::string rooms_text(const cBuilding& building, int used) { return std::to_string(used) + " / " + count(building.num_rooms(), "room", "rooms"); }
+
+    std::vector<cBuilding*> all_buildings() {
+        std::vector<cBuilding*> buildings;
+        for(const auto& building : g_Game->buildings().buildings()) buildings.push_back(building.get());
+        return buildings;
     }
 }
 
-void cScreenTransfer::fill_buildings(int list_id)
+cScreenTransfer::cScreenTransfer() : cRmlScreen("Transfer Screen", "transfer.rml") { m_View.sides.resize(2); }
+cScreenTransfer::~cScreenTransfer() = default;
+
+void cScreenTransfer::bind(Rml::DataModelConstructor& model)
 {
-    ClearListBox(list_id);
-    for (int index : building_indices()) {
-        cBuilding* building = getBuilding(index);
-        if (!building) continue;
-        int free = free_rooms(*building);
-        AddToListBox(list_id, index, std::vector<FormattedCellData>{
-            mk_text(building->name()), mk_num(building->num_girls()), free > 0 ? mk_num(free) : mk_text("full")});
+    register_parts(model);
+    if(auto row = model.RegisterStruct<sRow>()) {
+        row.RegisterMember("id", &sRow::id);
+        row.RegisterMember("name", &sRow::name);
+        row.RegisterMember("letters", &sRow::letters);
+        row.RegisterMember("face", &sRow::face);
+        row.RegisterMember("day", &sRow::day);
+        row.RegisterMember("night", &sRow::night);
+        row.RegisterMember("note", &sRow::note);
+        row.RegisterMember("note_tone", &sRow::note_tone);
+        row.RegisterMember("note_icon", &sRow::note_icon);
+        row.RegisterMember("note_tip", &sRow::note_tip);
+        row.RegisterMember("chips", &sRow::chips);
+        row.RegisterMember("stats", &sRow::stats);
+        row.RegisterMember("chosen", &sRow::chosen);
     }
+    model.RegisterArray<std::vector<sRow>>();
+    if(auto tab = model.RegisterStruct<sTab>()) {
+        tab.RegisterMember("label", &sTab::label);
+        tab.RegisterMember("count", &sTab::count);
+    }
+    model.RegisterArray<std::vector<sTab>>();
+    if(auto place = model.RegisterStruct<sPlace>()) {
+        place.RegisterMember("name", &sPlace::name);
+        place.RegisterMember("icon", &sPlace::icon);
+        place.RegisterMember("girls", &sPlace::girls);
+        place.RegisterMember("free", &sPlace::free);
+        place.RegisterMember("tone", &sPlace::tone);
+        place.RegisterMember("on", &sPlace::on);
+    }
+    model.RegisterArray<std::vector<sPlace>>();
+    if(auto side = model.RegisterStruct<sSide>()) {
+        side.RegisterMember("name", &sSide::name);
+        side.RegisterMember("icon", &sSide::icon);
+        side.RegisterMember("rooms", &sSide::rooms);
+        side.RegisterMember("free", &sSide::free);
+        side.RegisterMember("free_tone", &sSide::free_tone);
+        side.RegisterMember("after", &sSide::after);
+        side.RegisterMember("after_free", &sSide::after_free);
+        side.RegisterMember("after_tone", &sSide::after_tone);
+        side.RegisterMember("search", &sSide::search);
+        side.RegisterMember("sort", &sSide::sort);
+        side.RegisterMember("nobody", &sSide::nobody);
+        side.RegisterMember("move", &sSide::move);
+        side.RegisterMember("move_to", &sSide::move_to);
+        side.RegisterMember("move_not", &sSide::move_not);
+        side.RegisterMember("used", &sSide::used);
+        side.RegisterMember("tab", &sSide::tab);
+        side.RegisterMember("num_chosen", &sSide::num_chosen);
+        side.RegisterMember("open", &sSide::open);
+        side.RegisterMember("down", &sSide::down);
+        side.RegisterMember("tabs", &sSide::tabs);
+        side.RegisterMember("rows", &sSide::rows);
+    }
+    model.RegisterArray<std::vector<sSide>>();
+
+    model.Bind("sides", &m_View.sides);
+    model.Bind("places", &m_View.places);
+    model.Bind("side", &m_View.side);
+    model.Bind("dragging", &m_View.dragging);
+    model.Bind("open", &m_View.open);
 }
 
-int cScreenTransfer::building_index(const cBuilding* building) const
+void cScreenTransfer::setup()
 {
-    if (!building) return -1;
-    for (int index : building_indices()) {
-        if (getBuilding(index) == building) return index;
-    }
-    return -1;
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("back", [this](action) { go_back(); });
+    // the first number of an action is the side
+    page().OnAction("places", [this](action a) { open_places(a.number()); });
+    page().OnAction("place", [this](action a) {
+        const auto buildings = all_buildings();
+        if(a.number(1) >= 0 && a.number(1) < int(buildings.size())) show(a.number(), buildings[a.number(1)]);
+    });
+    page().OnAction("girls", [this](action a) {
+        if(!m_Buildings[a.number()]) return;
+        set_active_building(m_Buildings[a.number()]);
+        push_window("Girl Management");
+    });
+    page().OnAction("tab", [this](action a) { m_View.sides[a.number()].tab = a.number(1); use_side(a.number()); });
+    page().OnAction("filter", [this](action) { refresh(); });
+    page().OnAction("sort_by", [this](action a) {
+        // the first click shows the best, or starts with A
+        auto& side = m_View.sides[a.number()];
+        side.down = side.sort == a.text(1) ? !side.down : a.text(1).rfind("stat", 0) == 0;
+        side.sort = a.text(1);
+        use_side(a.number());
+    });
+    page().OnAction("choose", [this](action a) { click_row(a); });
+    page().OnAction("toggle", [this](action a) { choose(a.number(), a.number(1), true); });
+    page().OnAction("all", [this](action a) {
+        const int side = a.number();
+        const auto& rows = m_View.sides[side].rows;
+        const bool all = std::all_of(rows.begin(), rows.end(), [](const sRow& row) { return row.chosen; });
+        m_Chosen[side].clear();
+        if(!all) for(const auto& row : rows) m_Chosen[side].insert(row.girl);
+        use_side(side);
+    });
+    page().OnAction("move", [this](action a) { move_girls(a.number()); });
+    page().OnAction("drag", [this](action a) {
+        const int side = a.number(), id = a.number(1);
+        if(!m_Buildings[side] || id < 0 || id >= m_Buildings[side]->num_girls()) return;
+        // she, or all that are chosen if she is one of them
+        const auto girl = m_Buildings[side]->get_girl(id)->GetID();
+        if(!m_Chosen[side].count(girl)) m_Chosen[side] = {girl};
+        m_View.dragging = side;
+        use_side(side);
+    });
+    page().OnAction("dragged", [this](action) { m_View.dragging = -1; page().Refresh(); });
+    page().OnAction("drop", [this](action a) { if(m_View.dragging == 1 - a.number()) move_girls(1 - a.number()); });
+
+    on_key(SDLK_ESCAPE, [this]() { if(m_View.open) open_places(-1); else go_back(); });
+    on_key(SDLK_UP, [this]() { step(-1); });
+    on_key(SDLK_DOWN, [this]() { step(1); });
+    on_key(SDLK_A, [this]() { use_side(Left); });
+    on_key(SDLK_D, [this]() { use_side(Right); });
+    on_key(SDLK_RIGHT, [this]() { move_girls(Left); });
+    on_key(SDLK_LEFT, [this]() { move_girls(Right); });
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the screen shows
+// ---------------------------------------------------------------------------------------------------------------------
 
 void cScreenTransfer::init(bool back)
 {
-    Focused();
-    m_Drag->Cancel();
-
-    fill_buildings(m_BrothelLeft_id);
-    fill_buildings(m_BrothelRight_id);
-    ClearListBox(m_ListLeft_id);
-    ClearListBox(m_ListRight_id);
-    m_LeftGirls.clear();
-    m_RightGirls.clear();
-
-    // the building in use on the left, and another one on the right; buildings may have been sold since
-    auto indices = building_indices();
-    auto exists = [&](int index) { return std::find(indices.begin(), indices.end(), index) != indices.end(); };
-    if (!back || !exists(leftBrothel)) {
-        leftBrothel = window_manager().GetActiveBuilding() ? building_index(window_manager().GetActiveBuilding()) : -1;
-        if (leftBrothel < 0 && !indices.empty()) leftBrothel = indices.front();
-    }
-    if (!exists(rightBrothel) || rightBrothel == leftBrothel) {
-        rightBrothel = -1;
-        for (int index : indices) {
-            if (index != leftBrothel) { rightBrothel = index; break; }
+    page().Blur();
+    const auto buildings = all_buildings();
+    auto exists = [&](cBuilding* building) { return building && std::find(buildings.begin(), buildings.end(), building) != buildings.end(); };
+    for(auto& side : m_View.sides) {
+        side.open = false;
+        if(!back) {
+            side.search.clear();
+            side.tab = ALL;
         }
     }
-    int left = leftBrothel;
-    int right = rightBrothel;
-    leftBrothel = rightBrothel = -1;
-    SetSelectedItemInList(m_BrothelLeft_id, left);
-    SetSelectedItemInList(m_BrothelRight_id, right);
-    update_headings();
-}
+    m_View.dragging = -1;
 
-void cScreenTransfer::select_brothel(Side side, int selected)
-{
-    int own_list_id = side == Side::Right ? m_ListRight_id : m_ListLeft_id;
-    auto& girls = side == Side::Right ? m_RightGirls : m_LeftGirls;
-
-    ClearListBox(own_list_id);
-    girls.clear();
-    (side == Side::Right ? rightBrothel : leftBrothel) = selected;
-    cBuilding* temp = selected != -1 ? getBuilding(selected) : nullptr;
-    if (temp)
-    {
-        int selection = 0;
-        int i = 0;
-        temp->girls().visit([&](const sGirl& girl) {
-            if (selected_girl().get() == &girl) selection = i;
-            GetListBox(own_list_id)->AddRow(i, &girl, checkjobcolor(girl));
-            girls.push_back(const_cast<sGirl*>(&girl));
-            i++;
-        });
-        if (!girls.empty()) SetSelectedItemInList(own_list_id, std::min(selection, (int)girls.size() - 1));
+    // the building in use at the left, and another one at the right; buildings may have been sold since
+    const auto before = m_Buildings;
+    if(!back || !exists(m_Buildings[Left])) {
+        m_Buildings[Left] = window_manager().GetActiveBuilding();
+        if(!exists(m_Buildings[Left])) m_Buildings[Left] = buildings.empty() ? nullptr : buildings.front();
     }
-    update_headings();
+    if(!exists(m_Buildings[Right]) || m_Buildings[Right] == m_Buildings[Left]) {
+        m_Buildings[Right] = nullptr;
+        for(auto* building : buildings) if(!m_Buildings[Right] && building != m_Buildings[Left]) m_Buildings[Right] = building;
+    }
+    for(int side : {Left, Right}) {
+        if(back && before[side] == m_Buildings[side]) continue;
+        m_Chosen[side].clear();
+        m_Cursor[side] = -1;
+    }
+    if(!back) {
+        m_Side = Left;
+        // the girl who was chosen before
+        const auto girl = selected_girl();
+        if(girl && girl->m_Building && girl->m_Building == m_Buildings[Left]) m_Chosen[Left] = {girl->GetID()};
+    }
+    refresh();
+    if(!m_Chosen[Left].empty()) page().ScrollTo("#side-0 .row.chosen");
 }
 
-void cScreenTransfer::update_headings()
+void cScreenTransfer::show(int side, cBuilding* building)
 {
-    for (Side side : {Side::Left, Side::Right}) {
-        int header = side == Side::Left ? m_GirlsLeftHeader_id : m_GirlsRightHeader_id;
-        cBuilding* building = getBuilding(side == Side::Left ? leftBrothel : rightBrothel);
-        if (header < 0) continue;
-        if (!building) {
-            EditTextItem("Choose a building", header);
-            continue;
+    if(building != m_Buildings[side]) {
+        if(building == m_Buildings[1 - side]) {
+            std::swap(m_Buildings[Left], m_Buildings[Right]);
+            std::swap(m_Chosen[Left], m_Chosen[Right]);
+            std::swap(m_Cursor[Left], m_Cursor[Right]);
+        } else {
+            m_Buildings[side] = building;
+            m_Chosen[side].clear();
+            m_Cursor[side] = -1;
         }
-        int free = free_rooms(*building);
-        std::string text = building->name() + " \xC2\xB7 " + std::to_string(building->num_girls()) +
-                           (building->num_girls() == 1 ? " girl" : " girls") + " \xC2\xB7 " +
-                           (free > 0 ? std::to_string(free) + (free == 1 ? " free room" : " free rooms") : "full");
-        EditTextItem(text, header);
     }
-
-    // moving needs two different buildings and girls selected on the side they leave
-    const bool two = leftBrothel >= 0 && rightBrothel >= 0 && leftBrothel != rightBrothel &&
-                     getBuilding(leftBrothel) && getBuilding(rightBrothel);
-    DisableWidget(m_ShiftRight_id, !two || GetListBox(m_ListLeft_id)->NumSelectedElements() == 0);
-    DisableWidget(m_ShiftLeft_id, !two || GetListBox(m_ListRight_id)->NumSelectedElements() == 0);
+    for(auto& one : m_View.sides) one.open = false;
+    refresh();
 }
 
-cBuilding * cScreenTransfer::getBuilding(int index) const
+void cScreenTransfer::open_places(int side)
 {
-    cBuilding * temp = nullptr;
-    if (index >= NUM_OTHER_BUILDINGS) {
-        temp = g_Game->buildings().building_with_type(BuildingType::BROTHEL, index - NUM_OTHER_BUILDINGS);
-    } else if (index >= 0) {
-        temp = g_Game->buildings().building_with_type(OTHER_BUILDINGS[index]);
-    }
-    return temp;
+    for(int i : {Left, Right}) m_View.sides[i].open = i == side && !m_View.sides[i].open;
+    refresh();
 }
 
-void cScreenTransfer::move_girls(Side from)
+void cScreenTransfer::use_side(int side)
 {
-    const int from_index = from == Side::Left ? leftBrothel : rightBrothel;
-    const int to_index = from == Side::Left ? rightBrothel : leftBrothel;
-    cBuilding* source = getBuilding(from_index);
-    cBuilding* target = getBuilding(to_index);
-    if (!source || !target || source == target) return;
+    m_Side = side;
+    refresh();
+}
 
-    // the girls by row id: the lists may be sorted, so the order of the rows is not the order in the building
-    const auto& girls = from == Side::Left ? m_LeftGirls : m_RightGirls;
-    std::vector<sGirl*> chosen;
-    ForAllSelectedItems(girl_list_id(from), [&](int id) {
-        if (id >= 0 && id < (int)girls.size()) chosen.push_back(girls[id]);
-    });
-    if (chosen.empty()) return;
+void cScreenTransfer::refresh()
+{
+    auto& v = m_View;
+    v.side = m_Side;
+    v.open = v.sides[Left].open || v.sides[Right].open;
+    v.places.clear();
+    for(auto* building : all_buildings()) {
+        v.places.push_back({building->name(), icon_file(hud_building_icon(building->type())), count(building->num_girls(), "girl", "girls"),
+                            free_text(building->free_rooms()), room_tone(building->free_rooms()),
+                            (v.sides[Left].open && building == m_Buildings[Left]) || (v.sides[Right].open && building == m_Buildings[Right])});
+    }
+    for(int side : {Left, Right}) fill_side(side);
+    for(int side : {Left, Right}) fill_outlook(side);
+    page().Refresh();
+}
 
-    std::set<const sGirl*> moved;
-    for (sGirl* girl : chosen) {
-        if (target->free_rooms() <= 0) break;
-        if (girl->m_Building != source) continue;
-        moved.insert(girl);
+cScreenTransfer::sNote cScreenTransfer::note_of(const sGirl& girl)
+{
+    auto& building = *girl.m_Building;
+    auto job_name = [](JOBS job) { return g_Game->job_manager().get_job_name(job); };
+    auto needed = [](std::string text, std::string tip) { return sNote{std::move(text), "text-warn", icon_file("warning"), std::move(tip)}; };
+    auto can_go = [](std::string text, std::string tip) { return sNote{std::move(text), "", icon_file("info"), std::move(tip)}; };
+
+    for(JOBS job : {JOB_CASINOMANAGER, JOB_CHAIRMAN, JOB_DOCTORE, JOB_FARMMANGER, JOB_HEADGIRL, JOB_MATRON, JOB_DIRECTOR}) {
+        if(is_on(girl, job)) return needed(job_name(job) + " here", "She is in charge here. Nobody is after she goes.");
+    }
+    if(girl.m_DayJob == JOB_RESTING && girl.m_NightJob == JOB_RESTING) return {"Free to move", "text-good", icon_file("check"), "She has no work here."};
+    if(is_on(girl, JOB_COUNSELOR)) {
+        if(Num_Patients(building, false) + Num_Patients(building, true) > 0) return needed("Has patients", "Rehab and therapy need a counselor.");
+        return can_go("Has no patients", "Nobody here needs a counselor now.");
+    }
+    if(is_on(girl, JOB_DOCTOR)) {
+        if(GetNumberPatients(building, false) + GetNumberPatients(building, true) > 0) return needed("Has patients", "The patients of the clinic need a doctor.");
+        return can_go("Has no patients", "Nobody here needs a doctor now.");
+    }
+    if(girl.get_active_treatment() != JOB_UNSET) {
+        const std::string name = job_name(girl.get_active_treatment());
+        if(girl.get_treatment_progress() == 0) return can_go("Treatment not begun", name + " has not begun yet.");
+        return needed("Breaks off treatment", name + " is under way. If she goes, it is interrupted.");
+    }
+    if(is_on(girl, JOB_GETHEALING)) {
+        if(girl.health() > 70 && girl.tiredness() < 30) return can_go("Has recovered", "She does not need healing any more.");
+        return needed("Still healing", "She has not recovered yet.");
+    }
+    return can_go("Stops her work", "She has Free Time at first in the other building. Give her a new job there.");
+}
+
+cScreenTransfer::sRow cScreenTransfer::read_girl(const sGirl& girl, int id) const
+{
+    sRow row;
+    row.id = id;
+    row.girl = girl.GetID();
+    row.name = girl.FullName();
+    row.letters = initials(row.name);
+    row.face = int(girl.GetID() % NUM_FACES);
+    row.slave = girl.is_slave();
+    row.rests = girl.m_DayJob == JOB_RESTING && girl.m_NightJob == JOB_RESTING;
+    row.day = girl.GetDetail("DayJob").fmt_;
+    row.night = girl.GetDetail("NightJob").fmt_;
+    if(girl.is_slave()) row.chips.push_back({"Slave", "slave"});
+    if(girl.is_pregnant()) row.chips.push_back({"Pregnant", "info"});
+    const int refuse = girl.job_refuse_chance();
+    if(refuse >= REFUSES_OFTEN) row.chips.push_back({"Often refuses", "warn"});
+    auto value = [](const char* label, int number, bool high_is_bad = false) {
+        number = std::clamp(number, 0, 100);
+        return sStat{label, number, tone(high_is_bad ? 100 - number : number)};
+    };
+    row.stats = {value("Health", girl.health()), value("Happiness", girl.happiness()), value("Tiredness", girl.tiredness(), true)};
+    const auto note = note_of(girl);
+    row.note = note.text;
+    row.note_tone = note.tone;
+    row.note_icon = note.icon;
+    row.note_tip = note.tip;
+    return row;
+}
+
+void cScreenTransfer::fill_side(int number)
+{
+    auto& side = m_View.sides[number];
+    auto& chosen = m_Chosen[number];
+    const auto* building = m_Buildings[number];
+    side.rows.clear();
+    side.tabs.clear();
+    for(const char* name : TAB_NAMES) side.tabs.push_back({name, 0});
+    side.num_chosen = 0;
+    if(!building) {
+        chosen.clear();
+        side.name = "No other building";
+        side.icon = icon_file("buildings");
+        side.rooms = side.free = side.free_tone = "";
+        side.used = 0;
+        side.nobody = "You need a second building to move girls. You can buy one in the town.";
+        return;
+    }
+    side.name = building->name();
+    side.icon = icon_file(hud_building_icon(building->type()));
+    const int used = building->girls_in_rooms();
+    side.rooms = rooms_text(*building, used);
+    side.free = free_text(building->free_rooms());
+    side.free_tone = room_tone(building->free_rooms());
+    side.used = building->num_rooms() > 0 ? std::min(100, used * 100 / building->num_rooms()) : 0;
+    side.nobody = building->num_girls() == 0 ? "Nobody lives here." : "No girl fits.";
+
+    const std::string search = lower(side.search);
+    std::set<std::uint64_t> still;
+    for(int i = 0; i < m_Buildings[number]->num_girls(); ++i) {
+        sRow row = read_girl(*m_Buildings[number]->get_girl(i), i);
+        if(!search.empty() && lower(row.name + " " + row.day + " " + row.night).find(search) == std::string::npos) continue;
+        const bool fits[NUM_TABS] = {true, row.rests, !row.rests, row.slave};
+        for(int tab = 0; tab < NUM_TABS; ++tab) side.tabs[tab].count += fits[tab];
+        if(!fits[side.tab]) continue;
+        // only who is shown is chosen, so that nobody moves unseen
+        row.chosen = chosen.count(row.girl) > 0;
+        if(row.chosen) still.insert(row.girl);
+        side.rows.push_back(std::move(row));
+    }
+    chosen = std::move(still);
+    side.num_chosen = int(chosen.size());
+
+    auto sort_by = [&](auto value) {
+        std::stable_sort(side.rows.begin(), side.rows.end(), [&](const sRow& a, const sRow& b) { return side.down ? value(b) < value(a) : value(a) < value(b); });
+    };
+    if(side.sort == "name") sort_by([](const sRow& row) { return lower(row.name); });
+    else if(side.sort == "jobs") sort_by([](const sRow& row) { return row.day + row.night; });
+    else if(side.sort == "note") sort_by([](const sRow& row) { return row.note_tone + row.note; });
+    else for(int i = 0; i < 3; ++i) if(side.sort == "stat" + std::to_string(i)) sort_by([i](const sRow& row) { return row.stats[i].value; });
+}
+
+std::vector<sGirl*> cScreenTransfer::chosen_girls(int side) const
+{
+    // as they stand in the table
+    std::vector<sGirl*> girls;
+    for(const auto& row : m_View.sides[side].rows) if(row.chosen) girls.push_back(m_Buildings[side]->get_girl(row.id));
+    return girls;
+}
+
+void cScreenTransfer::fill_outlook(int from)
+{
+    auto& side = m_View.sides[from];
+    auto& other = m_View.sides[1 - from];
+    const auto* home = m_Buildings[from];
+    const auto* target = m_Buildings[1 - from];
+    const auto girls = chosen_girls(from);
+    const int number = int(girls.size());
+    side.move = number > 1 ? "Move " + std::to_string(number) : "Move";
+    side.move_to = target ? target->name() : "";
+    side.move_not = "";
+    // what the girls of this side change, if they are the ones that would go
+    if(from == m_Side) side.after = side.after_free = other.after = other.after_free = "";
+    if(!home || !target) {
+        side.move_not = "You need a second building.";
+        return;
+    }
+    if(number == 0) {
+        side.move_not = "Choose girls of " + home->name() + " first.";
+        return;
+    }
+    const int room = std::max(0, target->free_rooms());
+    if(room == 0) side.move_not = target->name() + " is full.";
+    if(from != m_Side || room == 0) return;
+
+    const int moved = std::min(number, room);
+    const int leave = int(std::count_if(girls.begin(), girls.begin() + moved, [](const sGirl* girl) { return has_room(*girl); }));
+    const std::string after = (moved < number ? "Only " + std::to_string(moved) + " of " + std::to_string(number) + " fit: " : "After the move: ");
+    side.after = after + rooms_text(*home, home->girls_in_rooms() - leave);
+    side.after_free = free_text(home->free_rooms() + leave);
+    side.after_tone = room_tone(home->free_rooms() + leave);
+    other.after = after + rooms_text(*target, target->girls_in_rooms() + moved);
+    other.after_free = free_text(target->free_rooms() - moved);
+    other.after_tone = room_tone(target->free_rooms() - moved);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Who is chosen, and the move
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenTransfer::choose(int side, int id, bool add)
+{
+    if(!m_Buildings[side] || id < 0 || id >= m_Buildings[side]->num_girls()) return;
+    const auto girl = m_Buildings[side]->get_girl(id)->GetID();
+    auto& chosen = m_Chosen[side];
+    if(!add) chosen = {girl};
+    else if(!chosen.erase(girl)) chosen.insert(girl);
+    m_Cursor[side] = id;
+    use_side(side);
+}
+
+void cScreenTransfer::click_row(const cRmlPage::sAction& action)
+{
+    const int side = action.number(), id = action.number(1);
+    const auto& rows = m_View.sides[side].rows;
+    auto find = [&](int which) { return std::find_if(rows.begin(), rows.end(), [&](const sRow& row) { return row.id == which; }); };
+    const auto from = find(m_Cursor[side]), to = find(id);
+    if(action.shift && from != rows.end() && to != rows.end()) {
+        for(auto row = std::min(from, to); row <= std::max(from, to); ++row) m_Chosen[side].insert(row->girl);
+        m_Cursor[side] = id;
+        use_side(side);
+    } else {
+        choose(side, id, action.ctrl);
+    }
+}
+
+void cScreenTransfer::step(int direction)
+{
+    const auto& rows = m_View.sides[m_Side].rows;
+    if(rows.empty()) return;
+    int place = direction > 0 ? -1 : int(rows.size());
+    for(int i = 0; i < int(rows.size()); ++i) if(rows[i].id == m_Cursor[m_Side]) place = i;
+    const auto& row = rows[std::clamp(place + direction, 0, int(rows.size()) - 1)];
+    const int id = row.id;
+    if(!window_manager().IsShiftHeld()) m_Chosen[m_Side].clear();
+    m_Chosen[m_Side].insert(row.girl);
+    m_Cursor[m_Side] = id;
+    refresh();
+    page().ScrollTo("#row-" + std::to_string(m_Side) + "-" + std::to_string(id));
+}
+
+void cScreenTransfer::move_girls(int from)
+{
+    const int to = 1 - from;
+    cBuilding* source = m_Buildings[from];
+    cBuilding* target = m_Buildings[to];
+    if(!source || !target || source == target) return;
+    const auto girls = chosen_girls(from);
+    if(girls.empty()) return;
+
+    std::set<std::uint64_t> moved;
+    for(auto* girl : girls) {
+        if(target->free_rooms() <= 0) break;
+        moved.insert(girl->GetID());
         target->add_girl(source->remove_girl(girl), false);
     }
-    if (moved.size() < chosen.size()) {
+    if(moved.size() < girls.size()) {
         std::string text = target->name() + " is full";
-        if (!moved.empty()) {
-            text += ": " + std::to_string(moved.size()) + " of " + std::to_string(chosen.size()) + " girls moved";
-        }
+        if(!moved.empty()) text += ": " + std::to_string(moved.size()) + " of " + std::to_string(girls.size()) + " girls moved";
         push_notice(text, COLOR_WARNING);
     }
-
-    // show the new numbers, and the girls who moved selected where they are now
-    fill_buildings(m_BrothelLeft_id);
-    fill_buildings(m_BrothelRight_id);
-    int left = leftBrothel;
-    int right = rightBrothel;
-    SetSelectedItemInList(m_BrothelLeft_id, left);
-    SetSelectedItemInList(m_BrothelRight_id, right);
-    const Side to = from == Side::Left ? Side::Right : Side::Left;
-    const auto& now = to == Side::Left ? m_LeftGirls : m_RightGirls;
-    bool first = true;
-    for (int id = 0; id < (int)now.size(); ++id) {
-        if (moved.count(now[id])) {
-            SetSelectedItemInList(girl_list_id(to), id, false, first);
-            first = false;
-        }
+    if(!moved.empty()) {
+        // they are seen and chosen where they are now
+        m_View.sides[to].search.clear();
+        m_View.sides[to].tab = ALL;
+        m_Chosen[to] = std::move(moved);
+        m_Cursor = {-1, -1};
     }
-    update_headings();
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-//  dragging girls, and what the colours mean
-// ---------------------------------------------------------------------------------------------------------------------
-
-SDL_Rect cScreenTransfer::drop_area(Side side)
-{
-    return cRowDrag::Around(GetWidget(building_list_id(side)), GetWidget(girl_list_id(side)));
-}
-
-bool cScreenTransfer::dragging() const
-{
-    return m_Drag->Active();
-}
-
-void cScreenTransfer::MouseClick(int x, int y, bool down)
-{
-    if (down) {
-        m_Drag->Cancel();
-        m_Drag->Press(GetListBox(m_ListLeft_id), Side::Left, x, y);
-        m_Drag->Press(GetListBox(m_ListRight_id), Side::Right, x, y);
-        cGameWindow::MouseClick(x, y, down);
-        return;
-    }
-    auto drop = m_Drag->Release();
-    const Side from = drop.side == Side::Left ? Side::Left : Side::Right;
-    const Side to = from == Side::Left ? Side::Right : Side::Left;
-    if (!drop.active || !cRowDrag::Contains(drop_area(to), x, y)) {
-        cGameWindow::MouseClick(x, y, down);
-        return;
-    }
-    cRowDrag::SelectDragged(*GetListBox(girl_list_id(from)), drop.row);
-    // dropped on a building there: she goes to it
-    IListBox* buildings = GetListBox(building_list_id(to));
-    if (buildings->IsOver(x, y)) {
-        int index = buildings->HoveredRow();
-        int own = from == Side::Left ? leftBrothel : rightBrothel;
-        int shown = to == Side::Left ? leftBrothel : rightBrothel;
-        if (index >= 0 && index != own && index != shown) SetSelectedItemInList(building_list_id(to), index);
-    }
-    move_girls(from);
-}
-
-void cScreenTransfer::UpdateWindow(int x, int y)
-{
-    cGameWindow::UpdateWindow(x, y);
-    m_Drag->Move(x, y);
-}
-
-namespace {
-    /// Splits a text into lines that fit `width`.
-    std::vector<std::string> wrap_words(cKitPainter& kit, const std::string& text, cFont& font, int width) {
-        std::vector<std::string> lines;
-        std::string line;
-        std::size_t pos = 0;
-        while (pos < text.size()) {
-            std::size_t end = text.find(' ', pos);
-            if (end == std::string::npos) end = text.size();
-            std::string word = text.substr(pos, end - pos);
-            std::string candidate = line.empty() ? word : line + " " + word;
-            if (!line.empty() && kit.Width(candidate, font) > width) {
-                lines.push_back(line);
-                line = word;
-            } else {
-                line = candidate;
-            }
-            pos = end + 1;
-        }
-        if (!line.empty()) lines.push_back(line);
-        return lines;
-    }
-}
-
-void cScreenTransfer::draw_legend()
-{
-    cUIWidget* area = GetWidget(m_Legend_id);
-    if (!area) return;
-    if (!area->IsHidden()) area->SetHidden(true);
-    struct sLine { const char* icon; sColor color; const char* text; };
-    const sLine lines[] = {
-        {"warning", kit_color::LOSS, "Needed here: she is in charge, has patients or is in treatment"},
-        {"bell", kit_color::WARN, "Her job has nothing to do here"},
-        {"star", kit_color::INFO, "Can go: others share her job, or her treatment has not begun"},
-        {"check", kit_color::GAIN, "Resting"},
-    };
-    cKitPainter kit;
-    // in the colours of the theme's texts, so that it can be read on the light legacy themes too
-    const cTheme& theme = window_manager().GetTheme();
-    const sColor text_color = theme.get_color("TextColor", kit_color::TEXT_200);
-    const sColor title_color = theme.get_color("TextMutedColor", text_color);
-    cFont& title = kit.Font(EFontWeight::SEMIBOLD, 13);
-    cFont& font = kit.Font(EFontWeight::REGULAR, 14);
-    int x = area->GetXPos();
-    int y = area->GetYPos();
-    const int bottom = y + area->GetHeight();
-    kit.DrawText("ROW COLOURS", title, title_color, x, y);
-    y += kit_px(26);
-    const int icon = kit_px(14);
-    const int text_x = x + icon + kit_px(10);
-    const int width = area->GetWidth() - (text_x - x);
-    const int line_h = kit_px(20);
-    for (const auto& line : lines) {
-        auto wrapped = wrap_words(kit, line.text, font, width);
-        if (y + line_h > bottom) break;
-        kit.Icon(line.icon, x, y + (line_h - icon) / 2, icon, line.color);
-        for (const auto& part : wrapped) {
-            if (y + line_h > bottom) break;
-            kit.DrawText(part, font, text_color, text_x, y);
-            y += line_h;
-        }
-        y += kit_px(8);
-    }
-}
-
-void cScreenTransfer::Draw(const CGraphics& gfx)
-{
-    cGameWindow::Draw(gfx);
-    draw_legend();
-    if (!m_Drag->Active()) return;
-
-    const Side from = m_Drag->Side() == Side::Left ? Side::Left : Side::Right;
-    const Side to = from == Side::Left ? Side::Right : Side::Left;
-    const auto& girls = from == Side::Left ? m_LeftGirls : m_RightGirls;
-    const int count = cRowDrag::Moving(*GetListBox(girl_list_id(from)), m_Drag->Row());
-    std::string what;
-    if (count > 1) what = std::to_string(count) + " girls";
-    else if (m_Drag->Row() >= 0 && m_Drag->Row() < (int)girls.size()) what = girls[m_Drag->Row()]->FullName();
-
-    const SDL_Rect area = drop_area(to);
-    const bool over = cRowDrag::Contains(area, m_Drag->X(), m_Drag->Y());
-    std::string hint = "Drop on the other side to move";
-    if (over) {
-        // the building under the mouse, or the one shown on that side
-        int index = to == Side::Left ? leftBrothel : rightBrothel;
-        IListBox* buildings = GetListBox(building_list_id(to));
-        if (buildings->IsOver(m_Drag->X(), m_Drag->Y()) && buildings->HoveredRow() >= 0) index = buildings->HoveredRow();
-        cBuilding* target = getBuilding(index);
-        cBuilding* source = getBuilding(from == Side::Left ? leftBrothel : rightBrothel);
-        if (!target) {
-            hint = "Choose a building there first";
-        } else if (target == source) {
-            hint = count > 1 ? "They are already there" : "She is already there";
-        } else if (free_rooms(*target) == 0) {
-            hint = target->name() + " is full";
-        } else {
-            hint = "Release to move " + std::string(count > 1 ? "them" : "her") + " to " + target->name();
-        }
-    }
-    m_Drag->Draw(area, over, what, hint);
-}
-
-int cScreenTransfer::checkjobcolor(const sGirl& temp)
-{
-    if (temp.m_DayJob == JOB_CASINOMANAGER || temp.m_NightJob == JOB_CASINOMANAGER || temp.m_DayJob == JOB_CHAIRMAN || temp.m_NightJob == JOB_CHAIRMAN
-        || temp.m_DayJob == JOB_DOCTORE || temp.m_NightJob == JOB_DOCTORE || temp.m_DayJob == JOB_FARMMANGER || temp.m_NightJob == JOB_FARMMANGER
-        || temp.m_DayJob == JOB_HEADGIRL || temp.m_NightJob == JOB_HEADGIRL || temp.m_DayJob == JOB_MATRON || temp.m_NightJob == JOB_MATRON
-        || temp.m_NightJob == JOB_DIRECTOR)
-        return COLOR_WARNING;
-    else if ((temp.m_DayJob == JOB_RESTING && temp.m_NightJob == JOB_RESTING))
-        return COLOR_POSITIVE;
-    else if (temp.m_DayJob == JOB_COUNSELOR || temp.m_NightJob == JOB_COUNSELOR)
-    {
-        if (temp.m_Building->num_girls_on_job(JOB_REHAB, SHIFT_NIGHT) < 1) return COLOR_ATTENTION;
-        else return COLOR_WARNING;
-    }
-    else if (temp.m_DayJob == JOB_DOCTOR || temp.m_NightJob == JOB_DOCTOR)
-    {
-        if (GetNumberPatients(*temp.m_Building, false)  < 1 && GetNumberPatients(*temp.m_Building, false) < 1)        return COLOR_ATTENTION;
-        else return COLOR_WARNING;
-    }
-    else if (temp.get_active_treatment() != JOBS::JOB_UNSET)
-    {
-        if (temp.get_treatment_progress() == 0) return COLOR_EMPHASIS;
-        else return COLOR_WARNING;
-    }
-    else if (temp.m_DayJob == JOB_GETHEALING || temp.m_NightJob == JOB_GETHEALING)
-    {
-        if (temp.health() > 70 && temp.tiredness() < 30) return COLOR_EMPHASIS;
-        else return COLOR_WARNING;
-    }
-    return COLOR_NEUTRAL;
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cTransferGirlsBase::create() {
-    return std::make_shared<cScreenTransfer>();
+    refresh();
+    if(!m_Chosen[to].empty()) page().ScrollTo("#side-" + std::to_string(to) + " .row.chosen");
 }

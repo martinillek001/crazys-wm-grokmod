@@ -12,6 +12,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `dungeon.rml` | The dungeon |
 | `gangs.rml` | The gangs |
 | `items.rml` | Your items, the shop and the items of a girl |
+| `transfer.rml` | Moving girls between two buildings |
 | `girls.rml` | The girls of a building, for all kinds of buildings |
 | `screen.rcss` | What the screens have in common: panels, tables, bars, tabs, small labels, lists to choose from |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |
