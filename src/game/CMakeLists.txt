@@ -65,6 +65,7 @@ set(SRC cEvents.cpp
         Law.cpp
         Factions.cpp
         Patrons.cpp
+        TownFeasts.cpp
         TownEvents.cpp
         Applicants.cpp League.cpp Races.cpp Stable.cpp Transfers.cpp
         Gladiators.cpp ArenaKit.cpp ArenaBusiness.cpp ArenaBets.cpp ArenaPatients.cpp Scholarship.cpp HeroPlay.cpp

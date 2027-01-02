@@ -49,6 +49,7 @@
 #include "cRival.h"
 #include "Fear.h"
 #include "Parade.h"
+#include "TownFeasts.h"
 #include "Church.h"
 #include "Takeover.h"
 #include "RivalGirls.h"
@@ -445,6 +446,9 @@ void cScreenTown::update_viewport()
     const char* renderer = SDL_GetRendererName(window_manager().GetGraphics().GetRenderer());
     m_Map->SetLiving(cfg.living_town() && renderer && std::string(renderer) != SDL_SOFTWARE_RENDERER);
     m_Map->SetDate(g_Game->date().year, g_Game->date().month, g_Game->date().day);
+    std::vector<std::pair<std::string, bool>> feasts;
+    for (const auto& feast : town_feasts::this_week()) feasts.emplace_back(feast.Where, feast.Fireworks);
+    m_Map->SetFeasts(feasts);
     const CGraphics& gfx = window_manager().GetGraphics();
     // the map fills the screen below the HUD
     const int top = HasHud() ? window_manager().GetTheme().hud_height() : 0;

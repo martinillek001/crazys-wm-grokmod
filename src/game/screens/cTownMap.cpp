@@ -24,6 +24,7 @@
 #include <limits>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_surface.h>
 #include <tinyxml2.h>
@@ -589,6 +590,64 @@ void cTownMap::start_life() {
         }
     }
     m_Life->SetChimneys(std::move(chimneys));
+    place_feasts();
+}
+
+void cTownMap::SetFeasts(const std::vector<std::pair<std::string, bool>>& feasts) {
+    m_Feasts = feasts;
+    if (std::any_of(feasts.begin(), feasts.end(), [](const auto& feast) { return feast.second; }) && m_FeastDate != m_Date) {
+        m_FeastDate = m_Date;
+        m_Evening = true;
+    }
+    place_feasts();
+}
+
+/// Where the lanterns hang and the rockets start.
+void cTownMap::place_feasts() {
+    if (!m_Life) return;
+    std::vector<cTownLife::sFeast> placed;
+    for (const auto& [where, fireworks] : m_Feasts) {
+        const int index = m_Layout.index_of(where);
+        if (index < 0) continue;
+        const sTownLot& lot = m_Layout.lots[index];
+        const bool district = lot.kind == ETownLotKind::DISTRICT;
+        cTownLife::sFeast feast;
+        const auto& p = lot.polygon;
+        if (p.size() < 4) continue;
+        // a point of the plot or the district, from 0 to 1 along its two sides, `high` above the ground
+        const auto at = [&p](float u, float v, float high) {
+            const auto between = [&](float SDL_FPoint::* c) {
+                return (p[0].*c * (1 - u) + p[1].*c * u) * (1 - v) + (p[3].*c * (1 - u) + p[2].*c * u) * v;
+            };
+            return SDL_FPoint{between(&SDL_FPoint::x), between(&SDL_FPoint::y) - high};
+        };
+        if (district) {
+            // in rows through the whole district, over the streets and between the roofs
+            const auto side = [&p](int i, int k) { return std::hypot(p[k].x - p[i].x, p[k].y - p[i].y); };
+            const int along = std::max(2, (int)std::lround(side(0, 1) / 330)), across = std::max(2, (int)std::lround(side(1, 2) / 300));
+            for (int row = 0; row < across; ++row) {
+                const float v = ((float)row + 0.5f) / (float)across;
+                for (int i = 0; i < along; ++i) {
+                    if ((i * 2 + row) % 5 == 4) continue;           // some gaps, so that it does not look like a net
+                    feast.strings.push_back({at(((float)i + 0.08f) / (float)along, v, 96), at(((float)i + 0.92f) / (float)along, v, 96)});
+                }
+            }
+        } else {
+            // around the building
+            constexpr float OUT = 0.10f;
+            const SDL_FPoint corners[] = {at(-OUT, -OUT, 80), at(1 + OUT, -OUT, 80), at(1 + OUT, 1 + OUT, 80), at(-OUT, 1 + OUT, 80)};
+            for (int i = 0; i < 4; ++i) feast.strings.push_back({corners[i], corners[(i + 1) % 4]});
+        }
+        if (fireworks) {
+            if (district) {
+                for (float way : {0.2f, 0.5f, 0.8f}) feast.rockets.push_back(at(way, 0.5f, 0));
+            } else {
+                feast.rockets = {{lot.x - 180, lot.y}, {lot.x + 180, lot.y}};
+            }
+        }
+        placed.push_back(std::move(feast));
+    }
+    m_Life->SetFeasts(std::move(placed));
 }
 
 void cTownMap::SetDate(int year, int month, int day) {
@@ -1271,6 +1330,7 @@ void cTownMap::Draw(std::uint32_t now) {
     if (m_Life) {
         // (the day does not begin again with a new week: a player who is quick would never see the night)
         if (m_Morning == 0) m_Morning = std::max(1u, now);
+        if (std::exchange(m_Evening, false)) m_Morning = now - (std::uint32_t)(0.58f * TOWN_DAY);
         sTownWeather weather = town_weather(m_Date[0], m_Date[1], m_Date[2]);
         set_town_light(now - m_Morning, weather);
         m_Life->SetWeather(m_FixedWeather ? *m_FixedWeather : weather);
