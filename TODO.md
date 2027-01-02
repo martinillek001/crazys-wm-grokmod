@@ -251,7 +251,7 @@ Open:
 * [x] Stage 3, the league, the qualification and the big tournament (`League.h`, `LeagueTests.cpp`, `cScreenLeague.cpp`,
   `Resources/Data/ArenaStars.xml`)
 * [x] A girl file for each of the 24 stars (`Resources/Characters/Arena Stars`, `transfers::star_from_file`)
-* [ ] Pictures of the 24 stars, in a folder of her name beside her file, and for the screen of the league
+* [ ] Pictures of the 24 stars, in a folder of her name in `folders.arena` of `config.xml` (Martin makes them). The screen of the league shows them (`transfers::portrait`)
 * [x] The winner of the big tournament walks through a district the player picks: more guests there for four weeks, less fear,
   and gold, the nobility or new men for the gangs (`Parade.h`)
 * [x] `RandomGirlNames.txt` had names of men in it (Henry, Maxim)

@@ -37,6 +37,7 @@
 #include "IGame.h"
 #include "League.h"
 #include "Poaching.h"
+#include "Races.h"
 #include "Transfers.h"
 #include "cGirlTorture.h"
 #include "cGirls.h"
@@ -234,14 +235,66 @@ TEST_CASE("Transfers: each of the 24 stars has a girl file of her own that fits 
     CHECK(transfers::star_from_file("Somebody") == nullptr);
 }
 
+namespace {
+    /// A folder for the stars, which the config names as long as this lives. Each test has its own one, as the game remembers
+    /// what was in a folder.
+    struct sStarsFolder {
+        std::string old = cfg.arena();
+        std::filesystem::path dir;
+        explicit sStarsFolder(const char* name) : dir(name) {
+            std::filesystem::remove_all(dir);
+            std::filesystem::create_directories(dir);
+            cfg.set_value("folders.arena", dir.string());
+        }
+        ~sStarsFolder() {
+            cfg.set_value("folders.arena", old);
+            std::filesystem::remove_all(dir);
+        }
+        /// A plain picture of one colour.
+        void draw(const std::string& woman, const std::string& file) const {
+            std::filesystem::create_directories(dir / woman);
+            SDL_Surface* picture = SDL_CreateSurface(60, 90, SDL_PIXELFORMAT_RGB24);
+            REQUIRE(picture);
+            SDL_FillSurfaceRect(picture, nullptr, SDL_MapSurfaceRGB(picture, 70, 110, 160));
+            CHECK(SDL_SaveBMP(picture, (dir / woman / file).string().c_str()));
+            SDL_DestroySurface(picture);
+        }
+    };
+}
+
+TEST_CASE("Transfers: the portrait of a woman is one of her own pictures") {
+    sStarsFolder folder("arena_portraits_tmp");
+    folder.draw("Xena", "profile1.bmp");
+    folder.draw("Xena", "combat1.bmp");
+    folder.draw("Ivy Valentine", "combat1.bmp");            // no portrait: at her work
+    folder.draw("Epona", "race1.bmp");
+    std::filesystem::create_directories(folder.dir / "Kitana");
+    sTransferGame game;
+    const auto file = [](const league::sWoman& woman) { return std::filesystem::path(transfers::portrait(woman)).filename().string(); };
+    CHECK(file(named("Xena")) == "profile1.bmp");
+    CHECK(file(named("Ivy Valentine")) == "combat1.bmp");
+    CHECK(file(named("Kitana")).empty());                   // an empty folder
+    CHECK(file(named("Triss Merigold")).empty());           // no folder
+    int records = 0;
+    for (const auto& [id, fighter] : the_league().fighters()) {
+        if (fighter.Star || fighter.Girl) continue;
+        ++records;
+        CHECK(file(fighter).empty());
+    }
+    CHECK(records > 0);
+    const auto& racers = g_Game->races().table(races::GOLD);
+    const auto epona = std::find_if(racers.begin(), racers.end(), [](const auto* racer) { return racer->Name == "Epona"; });
+    REQUIRE(epona != racers.end());
+    CHECK(file(**epona) == "race1.bmp");
+
+    // as a girl of the player she keeps them
+    REQUIRE(market().buy(named("Ivy Valentine").Id).Yes);
+    CHECK(file(named("Ivy Valentine")) == "combat1.bmp");
+}
+
 TEST_CASE("Transfers: config.xml can name another folder for the files and the pictures of the stars") {
     namespace fs = std::filesystem;
-    struct sFolder {
-        std::string old = cfg.arena();
-        fs::path dir = "arena_stars_tmp";
-        sFolder() { fs::remove_all(dir); fs::create_directories(dir); cfg.set_value("folders.arena", dir.string()); }
-        ~sFolder() { cfg.set_value("folders.arena", old); fs::remove_all(dir); }
-    } folder;
+    sStarsFolder folder("arena_stars_tmp");
     sTransferGame game;
 
     // nothing is there yet: all is as usual
@@ -958,6 +1011,9 @@ namespace {
 TEST_CASE("Transfers: the screen of the league shows what a woman wants and makes the offer") {
     for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
         CAPTURE(size.first);
+        // all stars but one have a picture
+        sStarsFolder folder("arena_screen_tmp");
+        for (const auto& star : league::stars()) if (star.Fighter.Name != "Kitana") folder.draw(star.Fighter.Name, "profile1.bmp");
         test_game::sScreens ui(size.first, size.second);
         if (!ui.ok) return;
         the_league().seed(17);
@@ -986,6 +1042,8 @@ TEST_CASE("Transfers: the screen of the league shows what a woman wants and make
             CHECK_FALSE(page.shown("#peace"));
             CHECK(page.shown("#offer"));
             ui.inside({"#offer", "#scout", "#words"});
+            CHECK(page.shown("#picture") == (star.Fighter.Name != "Kitana"));
+            CHECK(page.area("#words").h > 200);
             if (star.Fighter.Name == "Mei Terumi") ui.save("transfers_unknown");
             page.click("#scout");
             CHECK(page.text("#words").find("She can not stand ") != std::string::npos);

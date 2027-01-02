@@ -1,4 +1,8 @@
 # After Velvet Crown 1.5 alpha
+## Portraits in the league
+* **The woman you choose** on the page of the league and of the races has her picture beside her name: your own women, the girls of a rival, and the famous fighters and racers whose pictures are in their folder.
+* **Which picture:** a portrait or a profile. If her folder has none, one of her in a fight or in a race. A woman of the town without pictures of her own has no picture there.
+
 ## A folder for the famous fighters and racers
 * **`folders.arena` in `config.xml`** (also in the settings, under Folders) says where the 24 fighters and 12 racers are. Without it, it is `Resources/Characters/Arena Stars` as before.
 * **Pictures:** each woman has a folder with her name there, for example `Xena/profile1.png`, `Xena/combat1.png` or `Epona/race1.png`. It can hold only pictures: a woman whose `.girlsx` file is not there keeps the one of the game.

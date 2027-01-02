@@ -54,6 +54,7 @@
 #include "character/predicates.h"
 #include "character/sGirl.h"
 #include "interface/constants.h"
+#include "images/cImageLookup.h"
 #include "sConfig.h"
 #include "traits/ITraitSpec.h"
 #include "traits/ITraitsCollection.h"
@@ -282,6 +283,22 @@ std::string star_pictures(const std::string& name) {
         if (pictures.is_directory()) return pictures.str();
     }
     return "";
+}
+
+std::string portrait(const league::sWoman& woman) {
+    const sGirl* girl = g_Game->league().girl(woman);
+    const std::string folder = girl ? girl->GetImageFolder().str() : woman.Star ? star_pictures(woman.Name) : "";
+    const std::uint64_t seed = 1000 + (girl ? girl->GetID() : static_cast<std::uint64_t>(woman.Id));
+    std::string usual;
+    // a folder can hold only pictures of her work
+    for (const auto image : {EImageBaseType::PORTRAIT, woman.Races ? EImageBaseType::RACE : EImageBaseType::COMBAT, woman.Races ? EImageBaseType::COMBAT : EImageBaseType::RACE}) {
+        if (folder.empty()) break;
+        const sImageSpec spec = girl ? girl->MakeImageSpec(image) : sImageSpec(image, ESexParticipants::ANY, ETriValue::Maybe, ETriValue::Maybe, ETriValue::Maybe);
+        const auto file = g_Game->image_lookup().find_image(folder, spec, seed);
+        if (!file.empty() && file.rfind(folder, 0) == 0) return file;
+        if (usual.empty()) usual = file;
+    }
+    return girl ? usual : "";
 }
 
 std::shared_ptr<sGirl> star_from_file(const std::string& name) {

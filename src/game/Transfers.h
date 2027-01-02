@@ -143,6 +143,9 @@ namespace transfers {
     /// The pictures of a star: the folder of her name in the folder that config.xml names, or else in the usual one. So the
     /// pictures can be somewhere else than her file. Empty if there are none.
     std::string star_pictures(const std::string& name);
+    /// The file of a picture of her: a portrait, or she at her work if her folder has no portrait. A girl without pictures of her
+    /// own gets one of the usual ones, and a woman who is only a record gets none ("").
+    std::string portrait(const league::sWoman& woman);
     /// The star as her file "<name>.girlsx" describes her; nullptr if there is none.
     std::shared_ptr<sGirl> star_from_file(const std::string& name);
 

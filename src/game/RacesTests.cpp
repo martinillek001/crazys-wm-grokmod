@@ -538,6 +538,7 @@ TEST_CASE("Races: the screen switches between the fights and the races") {
         for (const char* name : {"#kit", "#offer", "#scout"}) CHECK_MESSAGE(!page.shown(name), name);
         ui.inside({"#season", "#back", "#stables", "#effort", "#way", "#contract", "#peace", "#retire", "#words", "#table-rows"});
         CHECK(page.area("#words").h > 150);
+        CHECK(page.shown("#picture"));
         CHECK(page.text("#facts").find("Strength") == 0);
         ui.save("races_own");
 
