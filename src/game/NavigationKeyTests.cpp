@@ -63,16 +63,16 @@ TEST_CASE("Escape goes back one screen") {
     sUi ui;
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
-    auto market = add_screen("slavemarket_screen.xml");
+    auto girls = add_screen("rival_girls_screen.xml");
     auto setup = add_screen("building_setup_screen.xml");
     window_manager().PopAll();
     window_manager().push(office->name());
-    window_manager().push(market->name());
+    window_manager().push(girls->name());
     window_manager().push(setup->name());
     REQUIRE(window_manager().GetWindow() == setup.get());
 
     press(SDLK_ESCAPE);
-    CHECK(window_manager().GetWindow() == market.get());
+    CHECK(window_manager().GetWindow() == girls.get());
     press(SDLK_ESCAPE);
     CHECK(window_manager().GetWindow() == office.get());
 }

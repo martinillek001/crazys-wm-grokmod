@@ -203,7 +203,7 @@ TEST_CASE("Tab moves the focus over the buttons of a window") {
     }
 
     SUBCASE("opening another window hides the ring") {
-        auto screen = std::make_shared<cPlainScreen>("slavemarket_screen.xml");
+        auto screen = std::make_shared<cPlainScreen>("rival_girls_screen.xml");
         window_manager().add_window(screen);
         window_manager().push(screen->name());
         CHECK_FALSE(window_manager().IsFocusRingVisible());

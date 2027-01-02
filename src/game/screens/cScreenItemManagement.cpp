@@ -123,25 +123,6 @@ namespace {
         if(!good.empty() && !bad.empty()) good += ", ";
     }
 
-    const char* tone_class(ESheetTone tone) {
-        switch(tone) {
-            case ESheetTone::GOOD:    return "text-good";
-            case ESheetTone::WARNING: return "text-warn";
-            case ESheetTone::DANGER:  return "text-bad";
-            case ESheetTone::BRASS:   return "brass";
-            default:                  return "";
-        }
-    }
-    const char* chip_class(ESheetTone tone) {
-        switch(tone) {
-            case ESheetTone::WARNING: return "warn";
-            case ESheetTone::DANGER:  return "bad";
-            case ESheetTone::INFO:    return "info";
-            case ESheetTone::BRASS:   return "worn";
-            default:                  return "";
-        }
-    }
-
     int sells_for(const sInventoryItem& item) { return int(g_Game->town_demand().offer(item)); }
 
     /// What she would have to take off to put it on, or nullptr.

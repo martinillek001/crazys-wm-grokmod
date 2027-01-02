@@ -465,6 +465,10 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
         return result;
     }
 
+    // what each of them cost: where they go changes them, and so their price
+    std::vector<int> prices;
+    for (auto& girl : girls) prices.push_back(g_Game->tariff().slave_buy_price(*girl));
+
     std::stringstream ss;
     std::string sendto = destination_text(target);
     ss << "You buy ";
@@ -497,11 +501,12 @@ sPurchaseResult cPurchase::buy(const std::vector<sGirl*>& girls, cBuilding* targ
 
     // send them where they need to go
     const int disposition = g_Game->player().disposition();
-    for (auto& girl : girls)
+    for (std::size_t i = 0; i < numgirls; ++i)
     {
+        sGirl* girl = girls[i];
         result.Girls.push_back(girl->shared_from_this());
         std::stringstream sss;
-        sss << "Purchased from the Slave Market for " << g_Game->tariff().slave_buy_price(*girl) << " gold.";
+        sss << "Purchased from the Slave Market for " << prices[i] << " gold.";
         girl->AddMessage(sss.str(), EImageBaseType::PROFILE, EVENT_GOODNEWS);
         girl->set_default_house_percent();
         girl->m_SlaveOrigin = ESlaveOrigin::MARKET;     // stage 2c: the market sells with papers

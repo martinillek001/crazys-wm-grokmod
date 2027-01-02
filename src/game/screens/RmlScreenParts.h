@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 #include <RmlUi/Core/DataModelHandle.h>
+#include "cGirlSheet.h"
 
 /// What the screens that are RmlUi documents have in common: small labels, values with a bar, and their texts.
 namespace screen_parts {
@@ -75,6 +76,26 @@ namespace screen_parts {
 
     inline std::string count(int number, const std::string& one, const std::string& many) {
         return std::to_string(number) + " " + (number == 1 ? one : many);
+    }
+
+    /// The classes of a value and of a small label of a sheet, see cGirlSheet.h.
+    inline const char* tone_class(ESheetTone tone) {
+        switch(tone) {
+            case ESheetTone::GOOD:    return "text-good";
+            case ESheetTone::WARNING: return "text-warn";
+            case ESheetTone::DANGER:  return "text-bad";
+            case ESheetTone::BRASS:   return "brass";
+            default:                  return "";
+        }
+    }
+    inline const char* chip_class(ESheetTone tone) {
+        switch(tone) {
+            case ESheetTone::WARNING: return "warn";
+            case ESheetTone::DANGER:  return "bad";
+            case ESheetTone::INFO:    return "info";
+            case ESheetTone::BRASS:   return "worn";
+            default:                  return "";
+        }
     }
 
     inline std::string icon_file(const std::string& icon) { return "../../Themes/Default/KitIcons/" + icon + "@2x.png"; }

@@ -1,0 +1,134 @@
+<rml>
+<head>
+<title>Slave market</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#list { width: 384dp; padding: 20dp; }
+#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
+#top h1 { font-size: 26dp; line-height: 30dp; }
+#tabs { margin-top: 14dp; }
+.heads { margin-top: 8dp; } .heads .head { letter-spacing: 0; }
+.row { height: 72dp; }
+.c-check { flex: 0 0 auto; width: 38dp; padding-left: 10dp; box-sizing: border-box; }
+.c-girl { flex: 1 1 0; min-width: 0; padding-left: 10dp; } .heads .c-girl { padding-left: 0; }
+.c-girl .name { font-weight: 600; line-height: 21dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-girl .about { font-size: 12dp; line-height: 17dp; color: #B9AFC2; white-space: nowrap; overflow: hidden; }
+.c-girl .about .chip { height: 16dp; line-height: 16dp; font-size: 11dp; padding: 0 7dp; margin: 0 0 0 6dp; border-radius: 9dp; }
+.c-girl .job { display: flex; align-items: center; margin-top: 2dp; font-size: 12dp; line-height: 18dp; }
+.c-girl .job .rate { width: 16dp; height: 16dp; line-height: 16dp; font-size: 11dp; margin-right: 6dp; }
+.c-girl .job .what { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-price { flex: 0 0 auto; width: 84dp; box-sizing: border-box; padding-right: 14dp; text-align: right; white-space: nowrap; }
+.row .c-price { font-weight: 600; color: #E8C27A; } .row .c-price.dear { color: #8F8599; }
+#nobody { padding: 40dp 0; text-align: center; }
+.foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+.foot .space { flex: 1; } .foot .key { margin: 0 6dp 0 12dp; } .foot .key.and { margin-right: 0; } .foot .key.with { margin-left: 3dp; }
+
+#her { padding: 20dp; }
+#body { display: flex; }
+#frame { flex: 0 0 auto; width: 560dp; box-sizing: border-box; margin-right: 24dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; }
+#picture { position: absolute; top: 5dp; right: 5dp; bottom: 5dp; left: 5dp; } #frame { position: relative; }
+#sheet { display: flex; flex-direction: column; }
+#sheet .title { font-size: 26dp; line-height: 32dp; font-weight: 600; }
+#story { margin: 4dp 0 12dp 0; line-height: 18dp; max-height: 72dp; overflow-y: auto; }
+#pages { align-self: flex-start; }
+#parts { flex: 1 1 0; overflow-y: auto; margin: 12dp -12dp 0 0; padding-right: 12dp; }
+#parts h2 { margin: 2dp 0 8dp 0; } .part { padding-bottom: 12dp; }
+.entries { display: flex; flex-wrap: wrap; margin-right: -24dp; }
+.entry { flex: 0 0 auto; width: 100%; box-sizing: border-box; padding-right: 24dp; }
+.columns2 .entry { width: 50%; } .columns3 .entry { width: 33.3%; }
+.entry .words { display: flex; align-items: center; line-height: 24dp; font-size: 14dp; }
+.entry .label { flex: 1 1 0; color: #B9AFC2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .entry .value { flex: 0 0 auto; margin-left: 8dp; font-weight: 600; }
+.entry .k-text .label, .entry .k-grade .label { color: #F2ECE4; } .entry .k-grade .words { line-height: 28dp; } .entry .k-grade .value { color: #B9AFC2; font-size: 12dp; font-weight: 400; }
+.meter { position: relative; height: 5dp; margin-bottom: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; overflow: hidden; }
+.meter .fill { height: 5dp; border-radius: 3dp; background-color: #B9AFC2; }
+.meter .fill.text-good { background-color: #4CBF82; } .meter .fill.text-warn { background-color: #EE8A3C; } .meter .fill.text-bad { background-color: #EF6B6F; } .meter .fill.brass { background-color: #D9A441; }
+.meter .cap { position: absolute; top: 0; width: 2dp; height: 5dp; background-color: #F2ECE4; }
+.part .words-text { font-size: 14dp; line-height: 20dp; white-space: pre-line; } .part .note { margin-top: 4dp; white-space: pre-line; }
+#empty { margin-top: 60dp; text-align: center; }
+
+#buying { width: 344dp; padding: 20dp; }
+#buying .title { font-size: 20dp; line-height: 26dp; font-weight: 600; margin-right: 10dp; }
+#back { flex: 0 0 auto; margin-left: auto; }
+#facts { margin-top: 14dp; }
+.fact { display: flex; line-height: 28dp; } .fact .label { flex: 1 1 0; color: #B9AFC2; } .fact strong { flex: 0 0 auto; } .brass { color: #E8C27A; }
+#buying h2 { margin: 18dp 0 8dp 0; }
+.kind { flex: 0 0 auto; width: 20dp; height: 20dp; margin-right: 10dp; image-color: #D9A441; }
+.pick .small, .choice .small { flex: 0 0 auto; margin-left: 10dp; }
+.choice .kind { width: 18dp; height: 18dp; }
+#arrives { margin-top: 10dp; line-height: 18dp; }
+#not { margin-bottom: 10dp; } #not .icon { flex: 0 0 auto; } #not .words { flex: 1 1 0; }
+#buy { display: block; height: 46dp; line-height: 46dp; font-size: 17dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel + .panel { margin-left: 12dp; }
+  #list { width: 300dp; padding: 16dp; } #her { padding: 16dp; } #buying { width: 272dp; padding: 16dp; }
+  #frame { width: 420dp; margin-right: 16dp; } #top h1 { font-size: 22dp; }
+  .row { height: 66dp; } .c-check { width: 32dp; padding-left: 6dp; } .c-price { width: 70dp; padding-right: 12dp; } .row .face { display: none; } .c-girl { padding-left: 0; }
+  #sheet .title { font-size: 21dp; line-height: 26dp; } .tab { padding: 0 10dp; }
+  .entries { margin-right: -16dp; } .entry { padding-right: 16dp; } .entry .words { font-size: 13dp; line-height: 21dp; }
+  #buying .title { font-size: 18dp; }
+  .rare { display: none; }
+}
+/* a 4:3 screen has less room: the picture is above the sheet */
+@media (max-aspect-ratio: 3/2) {
+  #list { width: 270dp; padding: 12dp; } #her { padding: 12dp; } #buying { width: 250dp; padding: 12dp; }
+  #body { flex-direction: column; }
+  #frame { width: auto; height: 300dp; margin: 0 0 10dp 0; }
+  #top .mark { display: none; } .tab { padding: 0 8dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="list" class="panel fixed">
+    <div id="top" class="line fixed"><img class="mark" src="../../Themes/Default/KitIcons/b-slave-market@2x.png"/><div><h1>Slave Market</h1><p class="muted small">{{about}}</p></div></div>
+    <div class="line fixed"><div id="tabs" class="tabs"><div data-for="one : tabs"><div class="tab" data-attr-id="'tab-' + it_index" data-class-on="tab == it_index" data-event-click="tab(it_index)">{{one.label}}<span class="count">{{one.count}}</span></div></div></div></div>
+    <div class="heads fixed"><div class="c-check"/><div class="head sorts c-girl" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')"><span>Girl</span><img class="icon" data-if="sort == 'name' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts " data-class-sorted="sort == 'job'" data-event-click="sort_by('job')"><span>Best job</span><img class="icon" data-if="sort == 'job' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'job' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts c-price" data-class-sorted="sort == 'price'" data-event-click="sort_by('price')"><span>Price</span><img class="icon" data-if="sort == 'price' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'price' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div>
+    <div class="rows" id="rows">
+      <div class="item" data-for="row : rows"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)">
+        <div class="c-check"><div class="check" data-class-on="row.chosen" data-event-click="toggle(row.id)"/></div>
+        <div data-attr-class="'face c' + row.face">{{row.letters}}</div>
+        <div class="c-girl"><p class="name">{{row.name}}</p><div class="about"><span>{{row.about}}</span><span data-for="chip : row.chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div>
+          <div class="job" data-if="row.job != ''"><span data-attr-class="'rate r' + row.letter">{{row.letter}}</span><span class="what">{{row.job}}</span></div></div>
+        <div class="c-price" data-class-dear="row.dear">{{row.price}}</div>
+      </div></div>
+      <div id="nobody" class="muted" data-if="rows.size == 0">{{nobody}}</div>
+    </div>
+    <div class="foot line fixed"><span class="muted">{{num_chosen}} selected</span><span class="space"/><span class="hint"><span class="key and">A</span><span class="key with">D</span>girl<span class="rare"><span class="key">Shift</span>more</span><span class="key">S</span>page</span></div>
+  </div>
+
+  <div id="her" class="panel grow">
+    <div id="empty" class="muted" data-if="!has_girl && rows.size > 0">Choose a girl to see who she is.</div>
+    <div id="body" class="grow" data-if="has_girl">
+      <div id="frame"><div id="picture"/></div>
+      <div id="sheet" class="grow">
+        <p class="title fixed">{{name}}</p><p id="story" class="muted small fixed" data-if="story != ''">{{story}}</p>
+        <div id="pages" class="tabs"><div data-for="one : pages"><div class="tab" data-attr-id="'page-' + it_index" data-class-on="page == it_index" data-event-click="page(it_index)">{{one.label}}</div></div></div>
+        <div id="parts"><div data-for="part : sections"><div class="part" data-attr-id="'part-' + it_index">
+          <h2 data-if="part.title != ''"><span>{{part.title}}</span><span class="rule"/></h2>
+          <div><span data-for="chip : part.chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip" data-attr-tip-title="chip.text">{{chip.text}}</span></span></div>
+          <div data-attr-class="'entries columns' + part.columns"><div class="entry" data-for="entry : part.entries"><div data-attr-class="'k-' + entry.kind" data-attr-tip="entry.tip" data-attr-tip-title="entry.label">
+            <div class="words"><span data-if="entry.kind == 'grade'" data-attr-class="'rate r' + entry.grade">{{entry.grade}}</span><span class="label">{{entry.label}}</span><span data-attr-class="'value ' + entry.tone">{{entry.value}}</span></div>
+            <div class="meter" data-if="entry.kind == 'bar'"><div data-attr-class="'fill ' + entry.tone" data-style-width="entry.percent + '%'"/><div class="cap" data-if="entry.cap >= 0" data-style-left="entry.cap + '%'"/></div></div></div></div>
+          <p class="words-text" data-if="part.text != ''">{{part.text}}</p><p class="note muted small" data-if="part.note != ''">{{part.note}}</p></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="buying" class="panel fixed">
+    <div class="line fixed"><p class="title">{{title}}</p><button id="back" class="secondary slim" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button></div>
+    <div id="facts" class="box fixed"><div data-for="fact : facts"><div class="fact"><span class="label">{{fact.label}}</span><strong data-attr-class="fact.tone">{{fact.value}}</strong></div></div></div>
+    <h2 class="fixed"><span>Send to</span><span class="rule"/></h2>
+    <div id="target" class="pick fixed" data-class-open="open" data-event-click="places()"><img class="kind" data-attr-src="target_icon"/><span class="name">{{target}}</span><span data-attr-class="'small ' + target_tone">{{target_free}}</span><img class="icon" style="margin: 0 0 0 10dp;" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/>
+      <div class="choices" data-if="open"><div data-for="one : places"><div class="choice" data-attr-id="'place-' + it_index" data-class-on="one.on" data-class-disabled="one.full" data-event-click="place(it_index)"><img class="kind" data-attr-src="one.icon"/><span class="name">{{one.name}}</span><span data-attr-class="'small ' + one.tone">{{one.free}}</span></div></div></div></div>
+    <p id="arrives" class="muted small fixed">{{arrives}}</p>
+    <div class="grow"/>
+    <div id="not" class="box bad line fixed" data-if="buy_not != ''"><img class="icon bad" src="../../Themes/Default/KitIcons/warning@2x.png"/><span class="words small">{{buy_not}}</span></div>
+    <button id="buy" class="primary fixed" data-class-disabled="buy_not != ''" data-attr-tip="buy_not" tip-title="Buy" tip-key="Space" data-event-click="buy()"><img class="icon" src="../../Themes/Default/KitIcons/buy@2x.png"/>{{buy}}</button>
+  </div>
+</div>
+<div class="away" data-if="open" data-event-click="places()"/>
+</body>
+</rml>

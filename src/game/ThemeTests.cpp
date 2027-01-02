@@ -126,7 +126,7 @@ TEST_CASE("old screens in the Default theme") {
 
     const char* folder = std::getenv("WM_UI_SHOTS");
     for (const char* file : {"player_office_screen.xml", "girl_details_screen.xml",
-                             "main_menu.xml", "town_screen.xml", "TurnSummary.xml", "slavemarket_screen.xml"}) {
+                             "main_menu.xml", "town_screen.xml", "TurnSummary.xml", "rival_girls_screen.xml"}) {
         CAPTURE(file);
         auto screen = std::make_shared<cPlainScreen>(file);
         // loads from the fallback folder

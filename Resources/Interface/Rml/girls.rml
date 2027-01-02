@@ -37,11 +37,6 @@
 .row.chosen .job.active, .job:hover { decorator: ninepatch(key-on, key-on-in); }
 .job:hover .icon, .job.active .icon { image-color: #D9A441; }
 .job.rests .name { color: #B9AFC2; }
-/* how well she does the job: the colours of job_rating_color */
-.rate { flex: 0 0 auto; width: 20dp; height: 20dp; line-height: 20dp; margin-right: 8dp; border: 1dp #5A5162; border-radius: 5dp; text-align: center; font-size: 13dp; font-weight: 600; color: #9A8FA5; background-color: #1A1620; }
-.rate.r { border-color: transparent; background-color: transparent; }
-.rate.rI { color: #D9A441; border-color: #D9A441; } .rate.rS { color: #4CBF82; border-color: #4CBF82; } .rate.rA { color: #8CC56A; border-color: #8CC56A; }
-.rate.rB { color: #3FB8A8; border-color: #3FB8A8; } .rate.rC { color: #A49BB0; border-color: #A49BB0; } .rate.rD { color: #EE8A3C; border-color: #EE8A3C; } .rate.rE { color: #EF6B6F; border-color: #EF6B6F; }
 #nobody { padding: 40dp 0; text-align: center; }
 #rooms { height: 48dp; box-sizing: border-box; margin-top: 10dp; padding: 0 16dp; } #rooms .link { margin-left: 6dp; }
 #foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }

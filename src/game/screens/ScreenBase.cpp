@@ -511,41 +511,6 @@ void cSettingsBase::set_ids() {
     setup_callbacks();
 }
 
-cSlavemarketScreenBase::cSlavemarketScreenBase() : cGameWindow("slavemarket_screen.xml") { };
-
-void cSlavemarketScreenBase::set_ids() {
-    m_Arena_id           = get_id("Arena");
-    m_BackBtn_id         = get_id("BackButton");
-    m_Brothel0_id        = get_id("Brothel0");
-    m_Brothel1_id        = get_id("Brothel1");
-    m_Brothel2_id        = get_id("Brothel2");
-    m_Brothel3_id        = get_id("Brothel3");
-    m_Brothel4_id        = get_id("Brothel4");
-    m_Brothel5_id        = get_id("Brothel5");
-    m_Brothel6_id        = get_id("Brothel6");
-    m_BuySlaveBtn_id     = get_id("BuySlaveButton");
-    m_Casino_id          = get_id("Casino");
-    m_Clinic_id          = get_id("Clinic");
-    m_Dungeon_id         = get_id("Dungeon");
-    m_Farm_id            = get_id("Farm");
-    m_GirlDesc_id        = get_id("GirlDesc");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_Gold_id            = get_id("Gold");
-    m_House_id           = get_id("House");
-    m_ReleaseTo_id       = get_id("ReleaseTo");
-    m_RoomsFree_id       = get_id("RoomsFree");
-    m_School_id          = get_id("School");
-    m_ShowMoreBtn_id     = get_id("ShowMoreButton");
-    m_SlaveDetails_id    = get_id("SlaveDetails");
-    m_SlaveList_id       = get_id("SlaveList");
-    m_SlaveMarket_id     = get_id("SlaveMarket");
-    m_Studio_id          = get_id("Studio");
-    m_TraitListT_id      = get_id("TraitListT");
-    m_Workshop_id        = get_id("Workshop");
-
-    setup_callbacks();
-}
-
 cStableScreenBase::cStableScreenBase() : cInterfaceWindowXML("stable_screen.xml") { };
 
 void cStableScreenBase::set_ids() {

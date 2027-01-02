@@ -694,50 +694,6 @@ namespace screens {
             int m_WindowWidth_id     = -1;
     };
 
-    class cSlavemarketScreenBase : public cGameWindow 
-    {
-        public:
-            cSlavemarketScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_Arena_id           = -1;
-            int m_BackBtn_id         = -1;
-            int m_Brothel0_id        = -1;
-            int m_Brothel1_id        = -1;
-            int m_Brothel2_id        = -1;
-            int m_Brothel3_id        = -1;
-            int m_Brothel4_id        = -1;
-            int m_Brothel5_id        = -1;
-            int m_Brothel6_id        = -1;
-            int m_BuySlaveBtn_id     = -1;
-            int m_Casino_id          = -1;
-            int m_Clinic_id          = -1;
-            int m_Dungeon_id         = -1;
-            int m_Farm_id            = -1;
-            int m_GirlDesc_id        = -1;
-            int m_GirlImage_id       = -1;
-            int m_Gold_id            = -1;
-            int m_House_id           = -1;
-            int m_ReleaseTo_id       = -1;
-            int m_RoomsFree_id       = -1;
-            int m_School_id          = -1;
-            int m_ShowMoreBtn_id     = -1;
-            int m_SlaveDetails_id    = -1;
-            int m_SlaveList_id       = -1;
-            int m_SlaveMarket_id     = -1;
-            int m_Studio_id          = -1;
-            int m_TraitListT_id      = -1;
-            int m_Workshop_id        = -1;
-    };
-
     class cStableScreenBase : public cInterfaceWindowXML 
     {
         public:

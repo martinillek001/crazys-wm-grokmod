@@ -44,7 +44,6 @@
 #about { margin-top: 8dp; }
 #card h2 { margin: 14dp 0 8dp 0; }
 #worn { max-height: 76dp; overflow-y: auto; } #worn .chip { cursor: pointer; } #worn .chip:hover { border-color: #D9A441; }
-.chip.worn { color: #E8C27A; border-color: #7A5F2C; background-color: #3A2E1A; }
 #what { border-top: 1dp #3A3145; margin: 12dp -12dp 10dp 0; padding: 12dp 12dp 0 0; overflow-y: auto; }
 #what .title { font-size: 22dp; line-height: 28dp; font-weight: 600; margin-bottom: 6dp; }
 .facts { display: flex; flex-wrap: wrap; justify-content: space-between; }

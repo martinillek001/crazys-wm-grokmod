@@ -169,6 +169,23 @@ TEST_CASE("buying girls at the slave market") {
         CHECK(girl->health() >= 96);
     }
 
+    SUBCASE("her log says what was paid, also if her worth changes on the way") {
+        // on the way to the farm she always learns something
+        auto& farm = g_Game->buildings().AddBuilding(BrothelCreationData{10, "Green Hill", BuildingType::FARM});
+        sGirl* girl = game.market_girl(0);
+        girl->set_stat(STAT_OBEDIENCE, 100);
+        girl->set_skill(SKILL_FARMING, 0);
+        girl->set_skill(SKILL_ANIMALHANDLING, 0);
+        const int price = g_Game->tariff().slave_buy_price(*girl);
+        game.set_gold(price);
+        REQUIRE(purchase.buy({girl}, &farm).success());
+        bool found = false;
+        for (int i = 0; i < girl->GetEvents().GetNumEvents(); ++i) {
+            found |= girl->GetEvents().GetMessage(i).GetMessage() == "Purchased from the Slave Market for " + std::to_string(price) + " gold.";
+        }
+        CHECK(found);
+    }
+
     SUBCASE("nothing happens without enough gold") {
         std::vector<sGirl*> girls = {game.market_girl(0), game.market_girl(1)};
         int price = total_price(girls);

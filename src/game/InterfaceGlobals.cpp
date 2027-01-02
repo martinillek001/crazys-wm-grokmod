@@ -34,6 +34,7 @@
 #include "screens/ScreenBase.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
+#include "screens/cScreenSlaveMarket.h"
 #include "screens/cScreenTransfer.h"
 #include "screens/cScreenGangs.h"
 #include "screens/cScreenGirls.h"
@@ -104,7 +105,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<IBuildingScreen>("Workshop Screen", false, BuildingType::WORKSHOP);
     load_window<cScreenDungeon>("Dungeon");
     load_window_easy<screens::cTownScreenBase>(false);
-    load_window_easy<screens::cSlavemarketScreenBase>(false);
+    load_window<cScreenSlaveMarket>("Slave Market");
     load_window_easy<screens::cBuildingSetupScreenBase>(false);
     load_window_easy<screens::cPrisonScreenBase>(false);
     load_window_easy<screens::cRivalGirlsScreenBase>(false);
