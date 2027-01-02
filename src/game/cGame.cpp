@@ -395,8 +395,9 @@ void cGame::LoadGirlFiles(const DirPath& location,
     // and recurse into subdirectories
     auto subdirs = FileList::ListSubdirs(location.str());
     for(auto& dir : subdirs) {
-        if (dir == transfers::STARS_FOLDER) continue;   // they are in the league of the arena
-        LoadGirlFiles(DirPath(location) << dir.c_str(), error_handler);
+        const auto folder = DirPath(location) << dir.c_str();
+        if (transfers::is_stars_folder(folder)) continue;   // they are in the leagues of the arena
+        LoadGirlFiles(folder, error_handler);
     }
 }
 

@@ -298,7 +298,8 @@ the gladiators; luck is about 15 %; the big race is in the week of the big tourn
 * [x] Stage 3, the breeding of horses on the farm, kept simple
 * [x] Stage 4, the twelve famous racers, contracts, nicknames, patrons, the hall of fame, and the double laurel (`RaceStars.xml`,
   `RaceStarsTests.cpp`; contracts of both leagues are in `Transfers.h`)
-* [ ] Pictures of the racers and of Drahomira, and `race1.png` for all famous women (Martin makes them)
+* [ ] Pictures of the racers and of Drahomira, and `race1.png` for all famous women (Martin makes them). They go into a folder of her name in
+  `folders.arena` of `config.xml`
 * [x] Stage 5, bets: the book of the casino, the noble and the bet of the houses (`ArenaBets.h`, `HouseBets.h`, `RaceBetsTests.cpp`)
 
 ## The list of items (Martin's decision of 29 December)

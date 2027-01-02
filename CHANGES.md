@@ -1,4 +1,9 @@
 # After Velvet Crown 1.5 alpha
+## A folder for the famous fighters and racers
+* **`folders.arena` in `config.xml`** (also in the settings, under Folders) says where the 24 fighters and 12 racers are. Without it, it is `Resources/Characters/Arena Stars` as before.
+* **Pictures:** each woman has a folder with her name there, for example `Xena/profile1.png`, `Xena/combat1.png` or `Epona/race1.png`. It can hold only pictures: a woman whose `.girlsx` file is not there keeps the one of the game.
+* So your pictures can be outside of the game, and a new version finds them. A woman you already have gets her pictures when you load the game.
+
 ## Guests in your house
 * **A speech bubble in the bar at the top** shows on every screen how many guests wait to talk to you. Rest the mouse on it to see who they are. Click it and choose whom you receive.
 * **Before the week ends,** the game asks when somebody still waits: receive your guests first, end the week anyway, or go back. If nobody waits, it does not ask.

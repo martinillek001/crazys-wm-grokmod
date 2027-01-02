@@ -80,6 +80,7 @@ sConfigData::sConfigData(const char *a_filename) : cSimpleKeyValue("Entry", "Key
     using namespace IntWithBoundsFactoryFunctions;
 
     add_setting("folders.characters", "Character Folder", (DirPath() << "Resources" << "Characters").str());
+    add_setting("folders.arena", "Folder of the fighters and racers", (DirPath() << "Resources" << "Characters" << "Arena Stars").str());
     add_setting("folders.saves", "Save Folder", std::string("Saves"));
     add_setting("folders.items", "Items Folder", (DirPath() << "Resources" << "Items").str());
     add_setting("folders.default_images", "Items Folder", (DirPath() << "Resources" << "DefaultImages").str());
@@ -164,6 +165,7 @@ const std::string& cConfig::file_name() const { return data->FileName; }
 
 void sConfigData::validate() {
     validate_folder("folders.characters", (DirPath() << "Resources" << "Characters").str());
+    validate_folder("folders.arena", (DirPath() << "Resources" << "Characters" << "Arena Stars").str());
     validate_folder("folders.items", (DirPath() << "Resources" << "Items").str());
     validate_folder("folders.default_images", (DirPath() << "Resources" << "DefaultImages").str());
 
@@ -204,6 +206,7 @@ void sConfigData::load(const std::string& source) {
 }
 
 const std::string& cConfig::characters() const { return data->get_str("folders.characters"); }
+const std::string& cConfig::arena() const { return data->get_str("folders.arena"); }
 const std::string& cConfig::saves() const { return data->get_str("folders.saves"); }
 const std::string& cConfig::items() const { return data->get_str("folders.items"); }
 const std::string& cConfig::defaultimageloc() const { return data->get_str("folders.default_images");  }
