@@ -36,6 +36,7 @@
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "widgets/cTextItem.h"
+#include "PageProbe.h"
 #include "screens/cScreenRepertoire.h"
 #include "screens/cHud.h"
 #include "xml/util.h"
@@ -613,13 +614,22 @@ namespace {
             g_Game = std::move(previous);
         }
 
-        cUIWidget* widget(const std::string& name) { return screen->GetWidget(screen->get_id(name)); }
-        void click(cUIWidget* w) {
-            REQUIRE(w);
-            const int x = w->GetXPos() + w->GetWidth() / 2, y = w->GetYPos() + w->GetHeight() / 2;
-            window_manager().UpdateMouseMovement(x, y);
-            window_manager().OnMouseClick(x, y, true);
-            window_manager().OnMouseClick(x, y, false);
+        test_game::cPageProbe page() { return test_game::cPageProbe(screen->page()); }
+        std::string text(const std::string& what) { return page().text(what); }
+        void press(SDL_Keycode key) {
+            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
+            window_manager().OnKeyEvent(sym, true);
+            window_manager().OnKeyEvent(sym, false);
+            window_manager().UpdateCurrent();
+        }
+        /// The row of an actress in the list on the right.
+        std::string actress(const sGirl& girl) {
+            for (int i = 0; i < static_cast<int>(theatre->actresses().size()); ++i) {
+                const std::string row = "#actress-" + std::to_string(i);
+                if (text(row + " .name") == girl.FullName()) return row;
+            }
+            FAIL("she is not in the list");
+            return "";
         }
         void save(const std::string& name) {
             const char* folder = std::getenv("WM_UI_SHOTS");
@@ -646,25 +656,44 @@ namespace {
 }
 
 TEST_CASE("theatre: the repertoire screen casts the plays and chooses the next one") {
-  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+  for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
+    CAPTURE(size.first);
     sRepertoireUi ui(size.first, size.second);
     if (!ui.ok) return;
+    auto page = ui.page();
     const std::string suffix = "_" + std::to_string(size.first);
-    // everything is on the screen, inside the window
-    for (const char* name : {"HallTxt", "ExpandButton", "CurrentTxt", "NextTxt", "PremiereButton", "OffersList",
-                             "OfferTxt", "ChooseButton", "CastList", "AssignButton", "RemoveButton", "AutoCastButton",
-                             "ActressList", "PatronsHeading", "PatronsTxt", "BackButton"}) {
-        auto* w = ui.widget(name);
-        REQUIRE_MESSAGE(w, name);
-        CHECK_MESSAGE(w->GetXPos() + w->GetWidth() <= size.first, name);
-        CHECK_MESSAGE(w->GetYPos() + w->GetHeight() <= size.second, name);
+    const auto inside = [&](std::initializer_list<const char*> parts) {
+        for (const char* what : parts) {
+            CAPTURE(what);
+            const SDL_Rect at = page.area(what);
+            CHECK(at.w > 0);
+            CHECK(at.h > 0);
+            CHECK(at.x + at.w <= size.first);
+            CHECK(at.y + at.h <= size.second);
+        }
+    };
+    // the play in rehearsal is shown first, with a role that nobody plays
+    CHECK(ui.screen->shown() == cScreenRepertoire::NEXT);
+    CHECK(ui.screen->role() == 1);
+    inside({"#house", "#expand", "#nobility", "#no-patrons", "#back", "#show-0", "#show-1", "#show-2", "#premiere-1", "#roles", "#actresses", "#remove", "#fill", "#foot"});
+    // what a card says is inside of it
+    for (int i = 0; i < 3; ++i) {
+        const std::string card = "#show-" + std::to_string(i);
+        const SDL_Rect box = page.area(card), note = page.area(card + " .note");
+        CHECK(note.y + note.h <= box.y + box.h);
+        if (i == 1) CHECK(note.y + note.h <= page.area("#premiere-1").y);
     }
+    CHECK(ui.text("#show-0").find("164 of 180 seats, 1 066 gold") != std::string::npos);
+    CHECK(ui.text("#show-1").find("45 % learned") != std::string::npos);
+    CHECK(ui.text("#show-1 .note") == "Some roles have nobody.");
+    CHECK(ui.text("#cast-note").find(" has nobody.") != std::string::npos);
+    CHECK(ui.text("#no-patrons").find("No patron supports the theatre yet") == 0);
+    CHECK(ui.text("#nobility").find("Neutral 0") == 0);
     ui.save("theatre_repertoire" + suffix);
-    auto* patrons_txt = dynamic_cast<cTextItem*>(ui.widget("PatronsTxt"));
-    REQUIRE(patrons_txt);
-    CHECK(patrons_txt->GetText().find("No patron supports the theatre yet") != std::string::npos);
-    // the way to the nobility stands above the patrons
-    CHECK(patrons_txt->GetText().find("The nobility: Neutral 0") == 0);
+
+    // 45 % rehearsed: it cannot open yet
+    CHECK(page.disabled("#premiere-1"));
+    CHECK(page.tip("#premiere-1") == "It can open from 60 % learned.");
 
     // the patrons: what each likes and how he feels; the types of the actresses beside them
     {
@@ -681,74 +710,115 @@ TEST_CASE("theatre: the repertoire screen casts the plays and chooses the next o
         cast[1]->gain_trait("Cute");
         cast[1]->gain_trait("Tall");
         for (auto* girl : cast) cGirls::CalculateGirlType(*girl);
-        ui.screen->init(false);
-        CHECK(patrons_txt->GetText().find("Baron Evander Sallow (Enchanted Romance, Elegant, not Freaky, grade B): "
-                                          "delighted 64, gave 128 gold") != std::string::npos);
-        CHECK(patrons_txt->GetText().find("Dame Hester Lark") != std::string::npos);
-        ui.save("theatre_repertoire_patrons" + suffix);
+        ui.screen->init(true);
+        const std::string patrons = ui.text("#patrons");
+        CHECK(patrons.find("Baron Evander Sallow") != std::string::npos);
+        CHECK(patrons.find("Enchanted Romance, Elegant, not Freaky, grade B") != std::string::npos);
+        CHECK(patrons.find("delighted 64") != std::string::npos);
+        CHECK(patrons.find("Gave 128 gold") != std::string::npos);
+        CHECK(patrons.find("Dame Hester Lark") != std::string::npos);
+        if (size.first != 1024) CHECK(ui.text(ui.actress(*cast[0]) + " .c-types").find("Elegant") != std::string::npos);
     }
 
+    // a click on an actress gives her the chosen role, and the next role without anybody is chosen
+    sPlay& next = *ui.theatre->next();
+    CHECK_FALSE(next.fully_cast());
+    page.click("#fill");
+    CHECK(next.fully_cast());
+    CHECK(page.disabled("#remove") == false);
+    const auto actresses = ui.theatre->actresses();
+    REQUIRE(actresses.size() == 5);
+    const auto other = std::find_if(actresses.begin(), actresses.end(), [&](const sGirl* girl) { return girl->GetID() != next.Cast[0]; });
+    page.click("#role-0");
+    CHECK(ui.text("#role-name") == "Lead");
+    page.click(ui.actress(**other) + " .name");
+    CHECK(next.Cast[0] == (*other)->GetID());
+    CHECK(ui.text("#role-0 .name") == (*other)->FullName());
+    page.click("#role-0");
+    ui.press(SDLK_DELETE);
+    CHECK(next.Cast[0] == 0);
+    CHECK(page.disabled("#remove"));
+    ui.press(SDLK_F);
+    CHECK(next.fully_cast());
+    for (int i = 0; i < 20; ++i) ui.press(SDLK_DOWN);
+    CHECK(ui.screen->role() == next.Roles);     // the understudy
+    page.click(ui.actress(**other) + " .name");
+    CHECK(next.Understudy == (*other)->GetID());
+    CHECK(next.role_of((*other)->GetID()) == -1);
+    ui.press(SDLK_F);
+    ui.save("theatre_repertoire_cast" + suffix);
+
+    // the order of the actresses
+    page.click("#actresses .c-who");
+    CHECK(ui.text("#actress-0 .name") < ui.text("#actress-4 .name"));
+    page.click("#actresses .c-who");
+    CHECK(ui.text("#actress-0 .name") > ui.text("#actress-4 .name"));
+
+    // the cast of the play now playing
+    page.click("#show-0 .title");
+    CHECK(ui.screen->shown() == cScreenRepertoire::CURRENT);
+    CHECK(ui.text("#roles .top .name") == ui.theatre->current()->Title);
+
     // a sex genre needs the licence of the city hall; a hostile one does not grant it, and the church minds it
+    ui.press(SDLK_3);
+    CHECK(ui.screen->shown() == cScreenRepertoire::OFFERS);
+    inside({"#offers", "#offer", "#rehearse", "#offer-facts"});
     {
         auto& f = g_Game->factions();
         f.change_tenths(factions::EFaction::CITY_HALL, -50 - f.tenths(factions::EFaction::CITY_HALL), "test");
-        const int boudoir = offer_of(*ui.theatre, EGenre::BOUDOIR);
-        ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), boudoir);
-        auto* offer_txt = dynamic_cast<cTextItem*>(ui.widget("OfferTxt"));
-        REQUIRE(offer_txt);
-        CHECK(offer_txt->GetText().find("The church minds it: 2 of its standing a week") != std::string::npos);
-        CHECK(offer_txt->GetText().find("only from a standing of 0, now -5") != std::string::npos);
+        const std::string boudoir = "#offer-" + std::to_string(offer_of(*ui.theatre, EGenre::BOUDOIR));
+        page.click(boudoir);
+        CHECK(ui.text("#notes").find("The church minds it: 2 of its standing each week") != std::string::npos);
+        CHECK(ui.text("#notes").find("only from a standing of 0, now -5") != std::string::npos);
         // the overview (stage 4d): the first week with the best cast, the patrons who mind the genre
-        CHECK(offer_txt->GetText().find("and your crew: about ") != std::string::npos);
-        CHECK(offer_txt->GetText().find("(less 150 for the licence)") != std::string::npos);
-        CHECK(offer_txt->GetText().find("Your patrons: Baron Evander Sallow and Dame Hester Lark cannot sit through "
-                                        "it.") != std::string::npos);
-        CHECK(ui.widget("ChooseButton")->IsDisabled());
+        CHECK(ui.text("#offer-facts").find("First week") != std::string::npos);
+        CHECK(ui.text("#notes").find("for 150 gold a week") != std::string::npos);
+        CHECK(ui.text("#offer-patrons").find("Your patrons: Baron Evander Sallow and Dame Hester Lark cannot sit through it.") == 0);
+        CHECK(page.disabled("#rehearse"));
+        CHECK(page.has_class(boudoir, "off"));
         ui.save("theatre_repertoire_licence" + suffix);
         f.change_tenths(factions::EFaction::CITY_HALL, -f.tenths(factions::EFaction::CITY_HALL), "test");
-        ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), boudoir);
-        CHECK(offer_txt->GetText().find("the city hall grants it (standing 0)") != std::string::npos);
-        CHECK_FALSE(ui.widget("ChooseButton")->IsDisabled());
-        ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), -1);
+        page.click(boudoir);
+        CHECK(ui.text("#notes").find("the city hall grants it (standing 0)") != std::string::npos);
+        CHECK_FALSE(page.disabled("#rehearse"));
     }
-
-    // the burlesque in rehearsal has an empty role: auto cast fills it
-    sPlay& next = *ui.theatre->next();
-    CHECK_FALSE(next.fully_cast());
-    CHECK(ui.widget("PremiereButton")->IsDisabled());       // 45% rehearsed
-    ui.click(ui.widget("AutoCastButton"));
-    CHECK(next.fully_cast());
-
-    // a role and an actress picked: she gets the role
-    ui.screen->SetSelectedItemInList(ui.screen->get_id("CastList"), 0);
-    const auto actresses = ui.theatre->actresses();
-    REQUIRE(actresses.size() == 5);
-    int pick = -1;
-    for (int i = 0; i < static_cast<int>(actresses.size()); ++i) {
-        if (actresses[i]->GetID() != next.Cast[0]) pick = i;
-    }
-    ui.screen->SetSelectedItemInList(ui.screen->get_id("ActressList"), pick);
-    ui.click(ui.widget("AssignButton"));
-    CHECK(next.Cast[0] == actresses[pick]->GetID());
-    ui.save("theatre_repertoire_cast" + suffix);
 
     // an offer chosen becomes the next play, cast at once; a patron of the farce loves it
-    ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), offer_of(*ui.theatre, EGenre::FARCE));
-    {
-        auto* offer_txt = dynamic_cast<cTextItem*>(ui.widget("OfferTxt"));
-        REQUIRE(offer_txt);
-        CHECK(offer_txt->GetText().find("Your patrons: Dame Hester Lark loves it.") != std::string::npos);
-        CHECK(offer_txt->GetText().find("Of those who may still come, ") != std::string::npos);
-    }
+    page.click("#offer-" + std::to_string(offer_of(*ui.theatre, EGenre::FARCE)));
+    CHECK(ui.text("#offer-patrons").find("Your patrons: Dame Hester Lark loves it.") == 0);
+    CHECK(ui.text("#offer-patrons").find("Of those who may still come, ") != std::string::npos);
     ui.save("theatre_repertoire_offer" + suffix);
-    ui.click(ui.widget("ChooseButton"));
+    // what was rehearsed is lost, so it asks first
+    page.click("#rehearse");
+    REQUIRE(window_manager().GetDialog());
+    ui.save("theatre_repertoire_drop" + suffix);
+    ui.press(SDLK_ESCAPE);
+    CHECK(ui.theatre->next()->Genre == EGenre::BURLESQUE);
+    page.click("#rehearse");
+    ui.press(SDLK_LEFT);
+    ui.press(SDLK_RETURN);
     REQUIRE(ui.theatre->next());
     CHECK(ui.theatre->next()->Genre == EGenre::FARCE);
     CHECK(ui.theatre->next()->Cast[0] != 0);
+    CHECK(ui.screen->shown() == cScreenRepertoire::NEXT);
 
-    // the hall grows
-    ui.click(ui.widget("ExpandButton"));
+    // it opens, and the next one has to be chosen
+    ui.theatre->next()->Rehearsed = 70;
+    ui.screen->init(true);
+    page.click("#premiere-1");
+    CHECK(ui.theatre->current()->Genre == EGenre::FARCE);
+    CHECK_FALSE(ui.theatre->next());
+    CHECK(ui.screen->shown() == cScreenRepertoire::CURRENT);
+    ui.press(SDLK_2);
+    CHECK(ui.screen->shown() == cScreenRepertoire::OFFERS);
+
+    // the hall grows, if it can be paid
+    page.click("#expand");
     CHECK(ui.theatre->seats() == START_SEATS + SEATS_STEP);
+    g_Game->gold().reset();
+    g_Game->gold().misc_debit(g_Game->gold().ival());
+    ui.screen->init(true);
+    CHECK(page.disabled("#expand"));
   }
 }
 

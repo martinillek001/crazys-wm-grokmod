@@ -99,47 +99,6 @@ namespace screens {
             int m_YearBtn_id         = -1;
     };
 
-    class cRepertoireScreenBase : public cGameWindow 
-    {
-        public:
-            cRepertoireScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_ActressHeading_id  = -1;
-            int m_ActressList_id     = -1;
-            int m_AssignBtn_id       = -1;
-            int m_AutoCastBtn_id     = -1;
-            int m_BackBtn_id         = -1;
-            int m_CastHeading_id     = -1;
-            int m_CastList_id        = -1;
-            int m_CastTxt_id         = -1;
-            int m_ChooseBtn_id       = -1;
-            int m_CurrentHeading_id  = -1;
-            int m_CurrentTxt_id      = -1;
-            int m_ExpandBtn_id       = -1;
-            int m_HallTxt_id         = -1;
-            int m_NextHeading_id     = -1;
-            int m_NextTxt_id         = -1;
-            int m_OfferTxt_id        = -1;
-            int m_OffersHeading_id   = -1;
-            int m_OffersList_id      = -1;
-            int m_PatronsHeading_id  = -1;
-            int m_PatronsTxt_id      = -1;
-            int m_PremiereBtn_id     = -1;
-            int m_RemoveBtn_id       = -1;
-            int m_ShowCurrentBtn_id  = -1;
-            int m_ShowNextBtn_id     = -1;
-            int m_TheatreName_id     = -1;
-    };
-
     class cRivalGirlsScreenBase : public cGameWindow 
     {
         public:

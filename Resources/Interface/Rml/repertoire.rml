@@ -1,0 +1,123 @@
+<rml>
+<head>
+<title>Repertoire</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#house { width: 350dp; padding: 20dp; } #house h1 { font-size: 27dp; line-height: 34dp; } #house h2 { margin: 20dp 0 8dp 0; }
+.fact { display: flex; line-height: 24dp; } .fact .label { flex: 0 0 auto; width: 92dp; color: #B9AFC2; } .fact .value { flex: 1 1 0; min-width: 0; font-weight: 600; }
+#hall { margin-top: 10dp; } #hall-note { margin-top: 6dp; } #expand { display: block; margin-top: 12dp; padding: 0; }
+#patrons { overflow-y: auto; margin-right: -10dp; padding-right: 10dp; } .patron { margin-bottom: 8dp; padding: 9dp 12dp; border: 1dp #3A3145; border-radius: 6dp; background-color: #14111A70; }
+.patron .who { font-weight: 600; line-height: 20dp; } .patron .line span { flex: 1 1 0; } .patron .line .gift { text-align: right; }
+
+#main { margin-left: 16dp; display: flex; flex-direction: column; }
+#cards { display: flex; } .card-box { flex: 1 1 0; min-width: 0; } .card-box + .card-box { margin-left: 14dp; }
+.play { position: relative; display: flex; flex-direction: column; height: 206dp; box-sizing: border-box; padding: 14dp 18dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #1B1722; cursor: pointer; }
+.play:hover { background-color: #241E2D; } .play.on { border-color: #D9A441; background-color: #2A2333; } .play.none { cursor: arrow; } .play.none:hover { background-color: #1B1722; }
+.play h2 .key { margin-left: 10dp; letter-spacing: 0; } .play.on h2 { color: #D9A441; }
+.play .title { margin-top: 4dp; font-family: heading; font-size: 21dp; line-height: 27dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .play .kind { line-height: 19dp; }
+.play .fact { font-size: 14dp; line-height: 21dp; white-space: nowrap; } .play .fact .label { width: 84dp; } .play .fact .value { font-weight: 400; overflow: hidden; text-overflow: ellipsis; } .play .facts { margin-top: 4dp; }
+.gauge { position: relative; flex: 1 1 0; height: 8dp; border: 1dp #3A3145; border-radius: 4dp; background-color: #0E0B12; } .gauge .fill { height: 8dp; border-radius: 4dp; background-color: #D9A441; } .gauge .from { position: absolute; left: 60%; top: -3dp; width: 2dp; height: 14dp; background-color: #F2ECE4; }
+.play .state { height: 24dp; margin-top: 3dp; } .play .state .small { margin-left: 12dp; white-space: nowrap; } .play .note { margin-top: 3dp; }
+.play .bottom { display: flex; margin-top: auto; } .play .bottom button { flex: 1 1 0; }
+
+#work { display: flex; flex: 1 1 0; min-height: 0; margin-top: 14dp; }
+.top { height: 34dp; } .top .name { flex: 1 1 0; min-width: 0; font-family: heading; font-size: 21dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .top button { flex: 0 0 auto; margin-left: 8dp; }
+.under { margin: 2dp 0 4dp 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#work .row { height: 46dp; padding-left: 12dp; } #work .heads { padding-left: 12dp; } .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; } .row .face { margin-right: 10dp; }
+#roles { width: 42%; flex: 0 0 auto; } .c-role { flex: 0 0 auto; width: 108dp; } .c-who { display: flex; align-items: center; flex: 1 1 0; min-width: 0; padding-right: 10dp; } .c-who .name { flex: 1 1 0; min-width: 0; } .row .c-who.nobody .name { color: #EE8A3C; }
+.c-rate { flex: 0 0 auto; width: 64dp; } .c-learn { flex: 0 0 auto; width: 78dp; } .c-no { flex: 0 0 auto; width: 74dp; } .heads .c-rate, .heads .c-learn, .heads .c-no { letter-spacing: 0; }
+.c-types { flex: 0 0 auto; width: 150dp; font-size: 13dp; line-height: 16dp; color: #B9AFC2; padding-right: 8dp; box-sizing: border-box; } .c-part { flex: 0 0 auto; width: 96dp; } .row .c-part { font-size: 14dp; } .heads .c-types { font-size: 12dp; line-height: 34dp; } .row.here .c-who .name { color: #D9A441; }
+
+#offers { flex: 1 1 0; min-width: 0; margin-left: 0; } #offers .c-title { flex: 1 1 0; min-width: 0; padding-right: 10dp; } .c-title .name { line-height: 20dp; } .c-title .small { color: #B9AFC2; } #offers .row { height: 56dp; } .row.off .name { color: #7C7286; }
+.c-small { flex: 0 0 auto; width: 58dp; } .c-wide { flex: 0 0 auto; width: 90dp; } .c-gold { flex: 0 0 auto; width: 80dp; text-align: right; padding-right: 14dp; box-sizing: border-box; } .row .c-gold { font-weight: 600; } .heads .head { letter-spacing: 0; }
+#offer { width: 560dp; } #offer .title { font-family: heading; font-size: 25dp; line-height: 32dp; } #about { margin-top: 6dp; line-height: 21dp; } #offer h2 { margin: 14dp 0 6dp 0; }
+#words { overflow-y: auto; margin-right: -12dp; padding-right: 12dp; } #offer-facts { display: flex; flex-wrap: wrap; } .half { width: 50%; } #offer-facts .label { width: 102dp; } #notes p { line-height: 21dp; margin-bottom: 4dp; } #offer-patrons { line-height: 21dp; }
+#rehearse { display: block; margin-top: 12dp; }
+#foot { height: 32dp; margin-top: 8dp; } #foot .space { flex: 1; } #foot .key { margin: 0 6dp 0 14dp; } #foot .key.with { margin-left: 3dp; } #foot .key.and { margin-right: 0; }
+#back { display: block; margin-top: 12dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  #house { width: 280dp; padding: 16dp; } #house h1 { font-size: 23dp; line-height: 28dp; } #house h2 { margin: 12dp 0 6dp 0; } #main { margin-left: 12dp; } .panel + .panel { margin-left: 12dp; }
+  .play { height: 190dp; padding: 10dp 14dp; } .card-box + .card-box { margin-left: 10dp; } .play .title { font-size: 19dp; line-height: 24dp; } .play .fact { font-size: 13dp; line-height: 18dp; } .play .fact .label { width: 72dp; } #work { margin-top: 12dp; }
+  #work .panel { padding: 12dp 14dp; } #work .row { height: 42dp; } #offers .row { height: 48dp; } .c-types { width: 110dp; } .c-part { width: 84dp; } .c-rate { width: 54dp; } .c-learn { width: 68dp; } .c-no { width: 62dp; } .c-role { width: 92dp; }
+  #offer { width: 440dp; } .c-small { width: 48dp; } .c-wide { width: 76dp; } #offer .title { font-size: 21dp; line-height: 27dp; } #offer h2 { margin: 10dp 0 4dp 0; }
+}
+/* a 4:3 screen has less room for the tables */
+@media (max-aspect-ratio: 3/2) {
+  #house { width: 216dp; padding: 12dp; } .fact .label { width: 74dp; } #offer-facts .label { width: 92dp; } .play { padding: 9dp 10dp; } .play h2 .key { display: none; } .play .fact .label { width: 62dp; } .play .state .small { margin-left: 8dp; }
+  #roles { width: 46%; } #work .panel { padding: 10dp; } #work .row, #work .heads { padding-left: 8dp; } .c-types, .c-part, #roles .c-learn, #roles .face { display: none; } .c-role { width: 94dp; } .c-rate { width: 46dp; } .c-learn { width: 62dp; } .c-no { width: 54dp; } .heads .head { font-size: 11dp; }
+  #offer { width: 330dp; } #offers .c-work { display: none; } .half { width: 100%; } .c-wide { width: 70dp; } .c-gold { width: 64dp; padding-right: 8dp; } #expand { font-size: 13dp; } #expand .icon { display: none; } .patron .line { display: block; } .patron .line span { display: block; } .patron .line .gift { text-align: left; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="house" class="panel fixed">
+    <h1 id="name">{{name}}</h1>
+    <div id="hall" class="fixed"><div data-for="fact : hall"><div class="fact" data-attr-tip-title="fact.label" data-attr-tip="fact.tip"><span class="label">{{fact.label}}</span><span class="value">{{fact.value}}</span></div></div></div>
+    <p id="hall-note" class="small muted fixed" data-if="hall_note != ''">{{hall_note}}</p>
+    <button id="expand" class="secondary fixed" data-if="expand != ''" data-class-disabled="expand_not != ''" tip-title="A larger hall" data-attr-tip="expand_not != '' ? expand_not : 'The hall grows by ten seats, up to 100.'" data-event-click="expand()"><img class="icon" src="../../Themes/Default/KitIcons/plus@2x.png"/>{{expand}}</button>
+    <h2 class="fixed"><span>The nobility</span><span class="rule"/></h2>
+    <p id="nobility" class="fixed" tip-title="The nobility" tip="A cast of grade C or better and content patrons win it over.">{{nobility}}</p>
+    <h2 class="fixed"><span>Patrons</span><span class="rule"/></h2>
+    <div id="patrons" class="grow"><p id="no-patrons" class="small muted" data-if="no_patrons != ''">{{no_patrons}}</p>
+      <div data-for="patron : patrons"><div class="patron"><p class="who">{{patron.name}}</p><p class="small muted">{{patron.wants}}</p><div class="line small"><span data-attr-class="patron.tone">{{patron.mood}} {{patron.attitude}}</span><span class="gift">{{patron.gift}}</span></div></div></div></div>
+    <button id="back" class="secondary fixed" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button>
+  </div>
+
+  <div id="main" class="grow">
+    <div id="cards" class="fixed"><div class="card-box" data-for="card, c : cards"><div data-attr-id="'show-' + c" data-attr-class="'play' + (card.on ? ' on' : '') + (card.any ? '' : ' none')" data-event-click="show(c)">
+      <h2><span>{{card.head}}</span><span class="rule"/><span class="key">{{c + 1}}</span></h2>
+      <p class="title" data-if="card.any">{{card.title}}</p><p class="kind muted" data-if="card.kind != ''">{{card.kind}}</p>
+      <div class="state line" data-if="card.bar >= 0"><div class="gauge"><div class="fill" data-style-width="card.bar + '%'"/><div class="from" data-if="card.next"/></div><span class="small">{{card.bar_text}}</span></div>
+      <div class="facts"><div data-for="fact : card.facts"><div class="fact"><span class="label">{{fact.label}}</span><span class="value">{{fact.value}}</span></div></div></div>
+      <p data-attr-class="'note small ' + (card.note_tone != '' ? card.note_tone : 'muted')">{{card.note}}</p>
+      <div class="bottom" data-if="card.next &amp;&amp; card.any"><button data-attr-id="'premiere-' + c" class="primary slim" data-class-disabled="premiere_not != ''" tip-title="Open the play" data-attr-tip="premiere_not != '' ? premiere_not : 'It opens this week, and the play now playing closes.'" data-event-click="premiere()">Open now</button></div>
+    </div></div></div>
+
+    <div id="work">
+      <div id="roles" class="panel" data-if="has_play">
+        <div class="top line fixed"><span class="name">{{cast_title}}</span><button id="remove" class="secondary slim" data-class-disabled="!can_remove" tip-title="Free the role" tip="The chosen role has nobody again." tip-key="Del" data-event-click="remove()">Remove</button><button id="fill" class="secondary slim" tip-title="Fill the empty roles" tip="The best free actresses get the empty roles and the understudy." tip-key="F" data-event-click="fill()"><img class="icon" src="../../Themes/Default/KitIcons/girls@2x.png"/>Auto cast</button></div>
+        <p id="cast-note" class="under muted small fixed">{{cast_note}}</p>
+        <div class="heads fixed"><div class="head c-role">Role</div><div class="head c-who">Actress</div><div class="head c-rate" tip-title="Rating" tip="How well she plays this genre.">Rating</div><div class="head c-learn" tip-title="Learning" tip="How fast she learns a role.">Learns</div><div class="head c-no" tip-title="Refuse" tip="How likely she refuses what this genre shows.">Refuse</div></div>
+        <div id="role-rows" class="rows"><div class="item" data-for="row, r : roles"><div class="row" data-attr-id="'role-' + r" data-class-chosen="row.chosen" data-event-click="role(r)">
+          <div class="c-role">{{row.role}}</div><div class="c-who" data-class-nobody="row.empty"><div data-if="!row.empty" data-attr-class="'face c' + row.face">{{row.letters}}</div><span class="name">{{row.name}}</span></div>
+          <div class="c-rate"><div data-if="!row.empty" data-attr-class="'rate r' + row.rating">{{row.rating}}</div></div><div class="c-learn">{{row.learning}}</div><div data-attr-class="'c-no ' + row.refuse_tone">{{row.refuse}}</div>
+        </div></div></div>
+      </div>
+      <div id="actresses" class="panel grow" data-if="has_play">
+        <div class="top line fixed"><span class="name">Actresses</span></div>
+        <p class="under muted small fixed">Click an actress to give her the chosen role: <strong id="role-name">{{role_name}}</strong></p>
+        <div class="heads fixed"><div class="head sorts c-who" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')"><span>Name</span><img class="icon" data-if="sort == 'name' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div>
+          <div class="head sorts c-rate" data-class-sorted="sort == 'rating'" data-event-click="sort_by('rating')" tip-title="Rating" tip="How well she plays this genre.">Rating</div><div class="head sorts c-learn" data-class-sorted="sort == 'learning'" data-event-click="sort_by('learning')" tip-title="Learning" tip="How fast she learns a role.">Learns</div><div class="head sorts c-no" data-class-sorted="sort == 'refuse'" data-event-click="sort_by('refuse')" tip-title="Refuse" tip="How likely she refuses what this genre shows.">Refuse</div>
+          <div class="head c-types" tip-title="Type" tip="Each patron likes one type of actress and cannot stand another.">Type</div><div class="head c-part" tip-title="Now playing" tip="Her role in the play now playing. She can play in both: she rehearses by day and plays at night.">Playing</div><div class="head c-part" tip-title="In rehearsal" tip="Her role in the play in rehearsal.">Rehearsal</div></div>
+        <div id="actress-rows" class="rows"><div class="item" data-for="row, a : actresses"><div class="row" data-attr-id="'actress-' + a" data-class-here="row.here" data-event-click="cast(a)">
+          <div class="c-who"><div data-attr-class="'face c' + row.face">{{row.letters}}</div><span class="name">{{row.name}}</span></div>
+          <div class="c-rate"><div data-attr-class="'rate r' + row.rating">{{row.rating}}</div></div><div class="c-learn">{{row.learning}}</div><div data-attr-class="'c-no ' + row.refuse_tone">{{row.refuse}}</div>
+          <div class="c-types">{{row.types}}</div><div class="c-part">{{row.now}}</div><div class="c-part">{{row.next}}</div>
+        </div></div></div>
+      </div>
+
+      <div id="offers" class="panel" data-if="shown == 2">
+        <div class="heads fixed"><div class="head c-title">Play</div><div class="head c-small">Roles</div><div class="head c-wide">Content</div><div class="head c-wide c-work" tip-title="Difficulty" tip="How much rehearsal it needs; 100 % is usual.">Difficulty</div><div class="head c-wide c-work" tip-title="Effects" tip="How much it needs light; 100 % is usual.">Effects</div><div class="head c-gold" tip-title="Takings" tip="Gold in its first week with your best cast, less the licence.">Takings</div></div>
+        <div id="offer-rows" class="rows"><div class="item" data-for="row, o : offers"><div class="row" data-attr-id="'offer-' + o" data-class-chosen="row.chosen" data-class-off="row.off" data-event-click="offer(o)">
+          <div class="c-title"><p class="name">{{row.title}}</p><p class="small">{{row.kind}}</p></div><div class="c-small">{{row.roles}}</div><div class="c-wide">{{row.content}}</div><div class="c-wide c-work">{{row.work}}</div><div class="c-wide c-work">{{row.effects}}</div><div class="c-gold">{{row.takings}}</div>
+        </div></div></div>
+      </div>
+      <div id="offer" class="panel fixed" data-if="shown == 2 &amp;&amp; has_offer">
+        <p class="title fixed">{{offer_title}}</p><p id="offer-kind" class="muted fixed">{{offer_kind}}</p>
+        <div id="words" class="grow"><p id="about">{{offer_about}}</p>
+          <h2><span>What the town would make of it</span><span class="rule"/></h2>
+          <div id="offer-facts"><div class="half" data-for="fact : offer_facts"><div class="fact" data-attr-tip-title="fact.label" data-attr-tip="fact.tip"><span class="label">{{fact.label}}</span><span data-attr-class="'value ' + fact.tone">{{fact.value}}</span></div></div></div>
+          <h2 data-if="offer_notes.size > 0"><span>What to know</span><span class="rule"/></h2><div id="notes"><div data-for="note : offer_notes"><p data-attr-class="note.tone">{{note.text}}</p></div></div>
+          <h2><span>Patrons</span><span class="rule"/></h2><p id="offer-patrons">{{offer_patrons}}</p></div>
+        <button id="rehearse" class="primary fixed" data-class-disabled="offer_not != ''" tip-title="Rehearse this play" data-attr-tip="offer_not != '' ? offer_not : 'It becomes the next play. A play in rehearsal is dropped.'" tip-key="Enter" data-event-click="rehearse()"><img class="icon" src="../../Themes/Default/KitIcons/check@2x.png"/>Rehearse this play</button>
+      </div>
+    </div>
+    <div id="foot" class="hint line fixed"><span class="key and">↑</span><span class="key with">↓</span><span data-if="has_play">role</span><span data-if="!has_play">play</span><span data-if="has_play"><span class="key">F</span><span>auto cast</span></span><span class="space"/></div>
+  </div>
+</div>
+</body>
+</rml>

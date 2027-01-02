@@ -1,4 +1,11 @@
 # After Velvet Crown 1.5 alpha
+## The programme of the theatre
+* **Three cards** at the top: the play on the stage, the one in rehearsal and the plays on offer. Click one, or press 1, 2 or 3. Below it are its roles and your actresses, or the plays to choose from.
+* **Casting takes one click:** choose a role and click an actress. The next empty role is then chosen by itself. F casts all of them, and Delete takes the chosen one out.
+* **The best play first:** the offer opens with the play that would earn the most of those you can stage.
+* **A play in rehearsal** is not dropped without a question any more when you choose another one.
+* **Why not:** the page says why a play cannot open yet (not learned enough, no lead, no licence), why the hall cannot be made larger, and that the theatre has no director.
+
 ## The week summary in the new look
 * **The same three parts:** the filters, the events of the week, and the chosen one with its picture and its whole text. The picture and the text keep their places while you go through the reports.
 * **The order of the girls** in a clinic and in a theatre can be changed with the mouse too: click "By news" in the heading of the building. Until now there was only the key O, and nothing on the screen said so.
