@@ -80,7 +80,7 @@ TEST_CASE("Escape goes back one screen") {
 TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
     sUi ui;
     if (!ui.ok) return;
-    for (const char* file : {"TurnSummary.xml", "LoadMenu.xml"}) {
+    for (const char* file : {"TurnSummary.xml"}) {
         CAPTURE(file);
         auto screen = add_screen(file);
         cButton* back = screen->button("BackButton");
@@ -107,7 +107,6 @@ TEST_CASE("HotKey names the key of a button") {
     }
     SUBCASE("Escape where a screen has no back button") {
         CHECK(add_screen("in_game_menu.xml")->button("ContinueBtn")->GetShortcutName() == "Esc");
-        CHECK(add_screen("NewGame.xml")->button("Cancel")->GetShortcutName() == "Esc");
     }
     SUBCASE("pressing the key presses the button") {
         auto screen = add_screen("town_screen.xml");

@@ -25,8 +25,6 @@
 #include <stdexcept>
 #include <utility>
 #include "RmlScreenParts.h"
-#include "interface/cTheme.h"
-#include "interface/cWindowManager.h"
 
 using namespace screen_parts;
 
@@ -92,7 +90,7 @@ void cSettingsPage::bind(Rml::DataModelConstructor& model)
     model.RegisterArray<std::vector<sRow>>();
 
     auto& v = m_View;
-    for(auto [name, value] : {std::pair{"backdrop", &v.backdrop}, {"title", &v.title}, {"search", &v.search}, {"group", &v.group}, {"about", &v.about}, {"note", &v.note}, {"load", &v.load}}) {
+    for(auto [name, value] : {std::pair{"title", &v.title}, {"search", &v.search}, {"group", &v.group}, {"about", &v.about}, {"note", &v.note}, {"load", &v.load}}) {
         model.Bind(name, value);
     }
     model.Bind("bare", &v.bare);
@@ -162,10 +160,6 @@ void cSettingsPage::init(bool back)
     m_Groups = groups();
     read_all();
     refresh();
-    if(v.bare && v.backdrop.empty()) {
-        v.backdrop = page().AddPicture(window_manager().GetTheme().get_image("Backdrops", GetWidth() * 2 < GetHeight() * 3 ? "menu_soft_4_3.jpg" : "menu_soft.jpg"), "#backdrop");
-        page().Refresh();
-    }
 }
 
 void cSettingsPage::read_all()

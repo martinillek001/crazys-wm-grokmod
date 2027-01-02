@@ -26,7 +26,7 @@ set(SCREENS_SRC
         screens/cScreenGirlDetails.cpp
         screens/cScreenItemManagement.cpp
         screens/cScreenLoadGame.cpp
-        screens/cScreenLoadGame.hpp
+        screens/cScreenLoadGame.h
         screens/cScreenMainMenu.cpp
         screens/cScreenRepertoire.cpp
         screens/cScreenLeague.cpp

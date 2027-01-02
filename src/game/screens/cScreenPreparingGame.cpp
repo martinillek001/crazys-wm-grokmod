@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -17,26 +17,23 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include <future>
 #include "cScreenPreparingGame.h"
+#include <chrono>
+#include <utility>
+#include "CLog.h"
+#include "IGame.h"
+#include "InterfaceProcesses.h"
+#include "SavesList.h"
+#include "buildings/brothel/cBrothel.h"
 #include "buildings/cBuildingManager.h"
 #include "buildings/house/cHouse.h"
-#include "utils/FileList.h"
-#include "utils/DirPath.h"
-#include "InterfaceProcesses.h"
-#include "sConfig.h"
-#include "interface/cWindowManager.h"
-#include "cGangs.h"
 #include "cGangManager.hpp"
 #include "cRival.h"
-#include "buildings/brothel/cBrothel.h"
-#include "IGame.h"
-#include "character/cCustomers.h"
-#include "cInventory.h"
-#include "CLog.h"
+#include "cScreenLoadGame.h"
+#include "interface/cWindowManager.h"
+#include "sConfig.h"
+#include "utils/DirPath.h"
 #include "utils/string.hpp"
-#include "SavesList.h"
-#include "Establishment.h"
 
 namespace settings {
     extern const char* INITIAL_RANDOM_GANGS;
@@ -47,82 +44,71 @@ extern cConfig cfg;
 extern std::string g_ReturnText;
 extern int g_ReturnInt;
 
-cScreenPreparingGame::cScreenPreparingGame() = default;
+cScreenPreparingGame::cScreenPreparingGame() : cRmlScreen("Preparing Game", "preparing_game.rml") {}
 
-void cScreenPreparingGame::setup_callbacks() {
-    SetButtonCallback(m_BackBtn_id, [this]() {
-        if (!m_Loading)
-        {
-            m_Loading = true;
-            pop_to_window("Main Menu");
+void cScreenPreparingGame::setup()
+{
+    page().OnBind([this](Rml::DataModelConstructor& model) {
+        if(auto step = model.RegisterStruct<sStep>()) {
+            step.RegisterMember("text", &sStep::text);
+            step.RegisterMember("now", &sStep::now);
         }
+        model.RegisterArray<std::vector<sStep>>();
+        auto& v = m_View;
+        for(auto [name, value] : {std::pair{"kind", &v.kind}, {"name", &v.name}, {"failure", &v.failure}, {"reason", &v.reason}}) {
+            model.Bind(name, value);
+        }
+        model.Bind("failed", &v.failed);
+        model.Bind("steps", &v.steps);
     });
+    page().OnAction("back", [this](const cRmlPage::sAction&) { leave(); });
+    for(auto key : {SDLK_ESCAPE, SDLK_RETURN, SDLK_KP_ENTER}) on_key(key, [this]() { leave(); });
 }
 
 void cScreenPreparingGame::init(bool back)
 {
+    if(g_ReturnInt < 0) return page().Refresh();
     LoadNames();
-    EditTextItem("", m_Text2_id);
-    EditTextItem("", m_Text3_id);
-
-    if(!g_Game) {
-        g_Game = IGame::CreateGame();
-    }
-
+    if(!g_Game) g_Game = IGame::CreateGame();
     // make sure we clear any remaining active girl from the previous game
     set_active_girl(nullptr);
+    // the messages of the previous game do not belong to this one
+    window_manager().ClearToastLog();
 
-    if (g_ReturnInt >= 0)
-    {
-        resetScreen();
-        // the messages of the previous game do not belong to this one
-        window_manager().ClearToastLog();
-
-        m_Loading = true;
-        m_IsNewGame = g_ReturnInt;
-        if(g_ReturnInt != 0) {
-            std::stringstream ss1;
-            ss1 << "Starting New Game:   " << g_ReturnText;
-            EditTextItem(ss1.str(), m_Text1_id);
-            m_AsyncLoad = std::async(std::launch::async,
-                       [this](){
-               return NewGame(g_ReturnText);
-            });
-        } else {
-            std::stringstream ss1;
-            // TODO strip the save path here?
-            ss1 << "Loading Game:   " << g_ReturnText;
-            EditTextItem(ss1.str(), m_Text1_id);
-            g_LogFile.info("prepare", "Loading game from ", g_ReturnText);
-            m_AsyncLoad = std::async(std::launch::async,
-                                     [this](){
-                                         return LoadGame(g_ReturnText);
-                                     });
-        }
-        g_ReturnInt = -1;
-        return;
+    m_IsNewGame = std::exchange(g_ReturnInt, -1) != 0;
+    m_NewMessages.clear();
+    m_LastMessage.clear();
+    auto& v = m_View;
+    v.failed = false;
+    v.reason.clear();
+    v.steps.clear();
+    const std::string what = g_ReturnText;
+    if(m_IsNewGame) {
+        v.kind = "Starting a new game";
+        v.name = what;
+        v.failure = "The game could not be started.";
+    } else {
+        g_LogFile.info("prepare", "Loading game from ", what);
+        v.kind = "Loading";
+        v.name = cScreenLoadGame::save_title(what.substr(what.find_last_of("/\\") + 1), "");
+        v.failure = "This game could not be loaded.";
     }
-    Focused();
+    page().Blur();
+    page().Refresh();
+    m_AsyncLoad = std::async(std::launch::async, [this, what]() { return m_IsNewGame ? new_game(what) : load_game(what); });
 }
 
-void cScreenPreparingGame::resetScreen()
+void cScreenPreparingGame::report(std::string message)
 {
-    m_MessagesText.str("");
-    EditTextItem("", m_Text1_id);
-    EditTextItem("", m_Text2_id);
+    std::lock_guard<std::mutex> lock(m_Mutex);
+    m_NewMessages.push_back(std::move(message));
 }
 
-bool cScreenPreparingGame::NewGame(std::string name) {
-    auto callback = [this](std::string str) {
-        std::lock_guard<std::mutex> lck(m_Mutex);
-        if(starts_with(str, "ERROR:")) {
-            m_LastError = str;
-        }
-        m_NewMessages.push_back(std::move(str));
-    };
-    g_Game->NewGame(callback);
+bool cScreenPreparingGame::new_game(const std::string& name)
+{
+    g_Game->NewGame([this](std::string message) { report(std::move(message)); });
 
-    callback("Setting Up Buildings");
+    report("Setting up buildings");
     g_LogFile.info("prepare", "Adding Brothel");
     auto& new_brot = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
     new_brot.m_NumRooms = 20;
@@ -134,7 +120,7 @@ bool cScreenPreparingGame::NewGame(std::string name) {
     new_house.m_NumRooms = 20;
     new_house.set_background_image("House.jpg");
 
-    callback("Setting Up Gangs And Rivals");
+    report("Setting up gangs and rivals");
     g_LogFile.info("prepare", "Setting Up Gangs");
     int start_random_gangs = g_Game->settings().get_integer(settings::INITIAL_RANDOM_GANGS);
     int start_boosted_gangs = g_Game->settings().get_integer(settings::INITIAL_BOOSTED_GANGS);
@@ -145,9 +131,9 @@ bool cScreenPreparingGame::NewGame(std::string name) {
     // stage 3a: the rivals of a new game run brothels on the free lots of the brothel street
     g_Game->rivals().CreateStartingRivals();
 
-    callback("Creating Savegame");
+    report("Saving the game");
     g_LogFile.info("prepare", "Saving");
-    if(g_ReturnText == "Cheat") {
+    if(name == "Cheat") {
         g_Game->enable_cheating();
     }
     // a save of its own, even if there is another game with a first building of the same name
@@ -156,93 +142,73 @@ bool cScreenPreparingGame::NewGame(std::string name) {
     return true;
 }
 
-bool cScreenPreparingGame::LoadGame(const std::string& file_path) {
-    auto callback = [this](std::string str) {
-        std::lock_guard<std::mutex> lck(m_Mutex);
-        if(starts_with(str, "ERROR:")) {
-            m_LastError = str;
-        }
-        m_NewMessages.push_back(std::move(str));
-    };
-
-    bool loaded = SavesList::LoadGame(file_path, callback, *g_Game);
-    if(!loaded) {
-        m_Loading = false;
-        return false;
-    }
-
-    tinyxml2::XMLDocument doc;
-    if (doc.LoadFile(file_path.c_str()) != tinyxml2::XML_SUCCESS) {
-        m_Loading = false;
-        callback(doc.ErrorStr());
-        return false;
-    }
-    auto pRoot = doc.FirstChildElement("Root");
-    if (pRoot == nullptr) {
-        return false;
-    }
-    return true;
+bool cScreenPreparingGame::load_game(const std::string& file)
+{
+    return SavesList::LoadGame(file, [this](std::string message) { report(std::move(message)); }, *g_Game);
 }
 
-void cScreenPreparingGame::loadFailed()
+/// Shows what the other thread has reported. The last step is the one that is going on.
+void cScreenPreparingGame::show_messages()
 {
-    EditTextItem("Something went wrong while loading the game. Click the back button to go to the main menu.", m_Text3_id);
+    std::vector<std::string> messages;
+    {
+        std::lock_guard<std::mutex> lock(m_Mutex);
+        messages.swap(m_NewMessages);
+    }
+    if(messages.empty()) return;
+    for(auto& message : messages) {
+        m_LastMessage = message;
+        if(starts_with(message, "ERROR:")) {
+            push_error(message);
+            continue;
+        }
+        // how long a step took is in the log too
+        if(starts_with(message, "Loaded ")) continue;
+        if(!message.empty() && message.back() == '.') message.pop_back();
+        if(!m_View.steps.empty()) m_View.steps.back().now = false;
+        m_View.steps.push_back({message, true});
+    }
+    page().Refresh();
+    page().ScrollTo(".step.now");
 }
 
 void cScreenPreparingGame::process()
 {
-    std::string last_error;
-    {
-        std::lock_guard<std::mutex> lck(m_Mutex);
-        for(auto& msg : m_NewMessages) {
-            m_MessagesText << msg << "\n";
+    if(!m_AsyncLoad.valid()) return;
+    // asked before the messages are shown, so that none of them is missed
+    const bool done = m_AsyncLoad.wait_for(std::chrono::milliseconds(1)) != std::future_status::timeout;
+    show_messages();
+    if(!done) return;
+    try {
+        if(!m_AsyncLoad.get()) {
+            if(m_View.reason.empty()) m_View.reason = m_LastMessage;
+            return fail();
         }
-        if(!m_NewMessages.empty()) {
-            EditTextItem(m_MessagesText.str(), m_Text2_id);
-        }
-        m_NewMessages.clear();
-
-        last_error = m_LastError;
-        m_LastError.clear();
+    } catch(const std::exception& error) {
+        m_View.reason = error.what();
+        return fail();
     }
-
-    DisableWidget(m_BackBtn_id, m_Loading);
-    if (!m_Loading)
-    {
-        loadFailed();
-        return;
+    if(g_Game->buildings().num_buildings() == 0) {
+        m_View.reason = "There is no building in it.";
+        return fail();
     }
-
-    if(!last_error.empty())
-        push_error(std::move(last_error));
-
-    if(m_AsyncLoad.wait_for(std::chrono::milliseconds(1)) == std::future_status::timeout) {
-        return;
-    } else {
-        try {
-            if (!m_AsyncLoad.get()) {
-                m_Loading = false;
-                return;
-            }
-        } catch (const std::exception& ex) {
-            push_message(ex.what(), 1);
-            m_Loading = false;
-            return;
-        }
-        g_LogFile.info("prepare", "Finished");
-        if(g_Game->buildings().num_buildings() == 0) {
-            g_LogFile.error("Could not find building in save game");
-            m_Loading = false;
-        }
-        set_active_building(&g_Game->buildings().get_building(0));
-        replace_window("Player's Office");
-        if(m_IsNewGame) {
-            g_Game->PushEvent("intro");
-        }
-    }
+    g_LogFile.info("prepare", "Finished");
+    set_active_building(&g_Game->buildings().get_building(0));
+    replace_window("Player's Office");
+    if(m_IsNewGame) g_Game->PushEvent("intro");
 }
 
-std::shared_ptr<cInterfaceWindow> screens::cPreparingGameScreenBase::create() {
-    return std::make_shared<cScreenPreparingGame>();
+void cScreenPreparingGame::fail()
+{
+    g_LogFile.error("prepare", m_View.failure, " ", m_View.reason);
+    m_View.failed = true;
+    // what went wrong is below
+    if(!m_View.steps.empty() && m_View.steps.back().text == m_View.reason) m_View.steps.pop_back();
+    for(auto& step : m_View.steps) step.now = false;
+    page().Refresh();
 }
 
+void cScreenPreparingGame::leave()
+{
+    if(m_View.failed) pop_to_window("Main Menu");
+}

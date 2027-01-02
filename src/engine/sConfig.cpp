@@ -121,7 +121,7 @@ namespace {
         if(directory.empty() || directory.find("..") != std::string::npos) {
             return false;
         }
-        return (DirPath() << "Resources" << "Interface" << directory << "preparing_game_screen.xml").exists();
+        return (DirPath() << "Resources" << "Interface" << directory << "main_menu.xml").exists();
     }
 }
 

@@ -1,0 +1,9 @@
+/* The screens before a game: one panel in the middle. The picture behind it is a widget of the screen (has_backdrop). */
+body { background-color: transparent; }
+#middle { position: absolute; top: 48dp; right: 0; bottom: 48dp; left: 0; display: flex; align-items: center; justify-content: center; }
+#middle .panel { padding: 26dp 32dp; max-height: 100%; }
+#foot { margin-top: 22dp; } #foot button { flex: 0 0 auto; margin-left: 10dp; } #foot button:first-child { margin-left: 0; }
+#foot .note { flex: 1 1 0; min-width: 0; margin: 0 14dp; }
+@media (max-height: 1000dp) {
+  #middle { top: 20dp; bottom: 20dp; } #middle .panel { padding: 20dp 24dp; } #foot { margin-top: 16dp; }
+}

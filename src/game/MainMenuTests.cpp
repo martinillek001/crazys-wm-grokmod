@@ -23,18 +23,23 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "screens/cScreenLoadGame.hpp"
+#include "screens/cScreenLoadGame.h"
 #include "screens/cScreenMainMenu.h"
 #include "screens/cScreenSettings.h"
 #include "screens/cScreenNewGame.h"
+#include "screens/cScreenPreparingGame.h"
+#include "PageProbe.h"
 #include "widgets/cButton.h"
-#include "widgets/cTextItem.h"
+#include "widgets/cImageItem.h"
 #include "cRival.h"
-#include "widgets/IListBox.h"
+#include "buildings/cBuilding.h"
+#include "buildings/cBuildingManager.h"
 #include "interface/cInterfaceObject.h"
 
 extern std::unique_ptr<IGame> g_Game;
 extern std::string g_ReturnText;
+extern int g_ReturnInt;
+bool SaveGameXML(const std::string& filename);
 extern cConfig cfg;
 
 namespace {
@@ -88,7 +93,7 @@ namespace {
             theme->load(theme_name);
             gfx.SetTheme(*theme);
             InitInterface(&gfx, std::move(theme));
-            for (const char* name : {"Preparing Game", "New Game", "Settings"}) {
+            for (const char* name : {"Preparing Game", "New Game", "Settings", "GameSetup", "Player's Office"}) {
                 window_manager().add_window(std::make_shared<cEmptyScreen>(name));
             }
             auto main = std::make_shared<cScreenMainMenu>(saves.dir + "/");
@@ -96,7 +101,6 @@ namespace {
             menu = main.get();
             window_manager().add_window(main);
             auto load = std::make_shared<cScreenLoadGame>(saves.dir + "/");
-            load->set_name("Load Game");
             loader = load.get();
             window_manager().add_window(load);
             window_manager().PopAll();
@@ -114,6 +118,23 @@ namespace {
             window_manager().OnKeyEvent(sym, true);
             window_manager().OnKeyEvent(sym, false);
             window_manager().UpdateCurrent();
+        }
+        void settle() { for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent(); }
+        test_game::cPageProbe probe(cRmlScreen& screen) { return test_game::cPageProbe(screen.page()); }
+        void write(cRmlScreen& screen, const std::string& where, const std::string& text) {
+            probe(screen).click(where);
+            for (int i = 0; i < 30; ++i) { press(SDLK_END); press(SDLK_BACKSPACE); }
+            if (!text.empty()) screen.TextInput(text.c_str());
+            press(SDLK_RETURN);     // leaves the field
+        }
+        void add_preparing() {
+            preparing = std::make_shared<cScreenPreparingGame>();
+            window_manager().add_window(preparing);     // replaces the empty "Preparing Game"
+        }
+        /// Waits until the game is there or cannot be, at most a minute.
+        void wait_for_game() {
+            const Uint64 start = SDL_GetTicks();
+            while (top() == "Preparing Game" && !probe(*preparing).shown("#failed") && SDL_GetTicks() - start < 60000) window_manager().UpdateCurrent();
         }
         void save(const std::string& name) {
             SDL_Renderer* renderer = gfx.GetRenderer();
@@ -135,6 +156,7 @@ namespace {
         bool ok = false;
         cScreenMainMenu* menu = nullptr;
         cScreenLoadGame* loader = nullptr;
+        std::shared_ptr<cScreenPreparingGame> preparing;
     };
 }
 
@@ -200,9 +222,15 @@ TEST_CASE("load game: every save with its week, gold, buildings and girls, the n
     if (!ui.ok) return;
     window_manager().push("Load Game");
     window_manager().UpdateCurrent();
-    IListBox& list = *ui.loader->GetListBox(ui.loader->list_id());
-    REQUIRE(list.NumItems() == 3);
+    auto page = ui.probe(*ui.loader);
+    REQUIRE(ui.loader->saves().size() == 3);
     CHECK(ui.loader->selected_file() == "autosave.gam");
+    CHECK(page.has_class("#save-0", "chosen"));
+    CHECK(page.text("#save-0 .c-week") == "34");
+    CHECK(page.text("#save-0 .c-gold") == "12 500");
+    CHECK(page.text("#save-0 .c-girls") == "18");
+    CHECK(page.text("#save-0 .c-saved") == "2 minutes ago");
+    CHECK(page.text("#save-2 .c-buildings") == "-");        // an older version did not note it
     ui.save("load_game");
 
     CHECK(cScreenLoadGame::save_title("autosave.gam", "The Golden Rose") == "Autosave \xC2\xB7 The Golden Rose");
@@ -216,9 +244,44 @@ TEST_CASE("load game: every save with its week, gold, buildings and girls, the n
         CHECK(g_ReturnText.size() >= std::string("autosave.gam").size());
         CHECK(g_ReturnText.substr(g_ReturnText.size() - 12) == "autosave.gam");
     }
+    SUBCASE("a double click loads too") {
+        g_ReturnText.clear();
+        page.click("#save-1", 2);
+        CHECK(ui.top() == "Preparing Game");
+        CHECK(g_ReturnText.find("The Golden Rose.gam") != std::string::npos);
+    }
     SUBCASE("Escape goes back to the menu") {
         ui.press(SDLK_ESCAPE);
         CHECK(ui.top() == "Main Menu");
+    }
+    SUBCASE("the heads sort, and the same save stays marked") {
+        page.click("#head-name");
+        CHECK(ui.loader->saves().front().File == "autosave.gam");
+        CHECK(ui.loader->saves()[1].File == "Old.gam");
+        page.click("#head-name");
+        CHECK(ui.loader->saves().front().File == "The Golden Rose.gam");
+        CHECK(ui.loader->selected_file() == "autosave.gam");
+        page.click("#head-gold");
+        CHECK(ui.loader->saves().front().File == "autosave.gam");
+        ui.press(SDLK_DOWN);
+        CHECK(ui.loader->selected_file() == "The Golden Rose.gam");
+    }
+    SUBCASE("deleting asks first") {
+        ui.press(SDLK_DOWN);
+        ui.press(SDLK_DELETE);
+        CHECK(ui.top() == "ModalWindow");
+        ui.press(SDLK_RETURN);      // the safe answer is marked first
+        ui.settle();
+        CHECK(ui.top() == "Load Game");
+        CHECK(ui.loader->saves().size() == 3);
+        CHECK(ui.loader->selected_file() == "The Golden Rose.gam");
+        page.click("#delete");
+        ui.press(SDLK_TAB);
+        ui.press(SDLK_RETURN);
+        ui.settle();
+        CHECK(ui.loader->saves().size() == 2);
+        CHECK_FALSE(std::filesystem::exists(ui.saves.dir + "/The Golden Rose.gam"));
+        CHECK(std::filesystem::exists(ui.saves.dir + "/autosave.gam"));
     }
 }
 
@@ -274,49 +337,149 @@ TEST_CASE("settings: the window sizes that are offered") {
     CHECK(cScreenSettings::shape_of({1000, 1000}).empty());
 }
 
-TEST_CASE("new game: the form on a panel, the sliders show the birthday") {
-    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
-        sMenuUi ui(true, size.first, size.second);
+TEST_CASE("new game: names, birthday and rivals") {
+    for (auto [w, h] : {std::pair{1920, 1080}, {1366, 768}, {1024, 768}}) {
+        CAPTURE(w);
+        sMenuUi ui(true, w, h);
         if (!ui.ok) return;
         auto screen = std::make_shared<cScreenNewGame>();
         window_manager().add_window(screen);   // replaces the empty "New Game"
         window_manager().push("New Game");
         window_manager().UpdateCurrent();
         REQUIRE(g_Game);
-        // the month slider used to stay on January while the day slider showed the month
-        CHECK(screen->SliderValue(screen->get_id_optional("PlayerBirthMonth")) == g_Game->player().BirthMonth());
-        CHECK(screen->SliderValue(screen->get_id_optional("PlayerBirthDay")) == g_Game->player().BirthDay());
-        CHECK(screen->get_id_optional("Panel") >= 0);
-
-        // stage 3c: the characters of the four rivals, left to chance at first; stage 6b: each in its district
-        auto label = [&](const char* name) { return screen->GetButton(screen->get_id_optional(name))->GetLabel(); };
-        auto difficulty = [&]() {
-            return screen->GetTextItem(screen->get_id_optional("RivalsDifficulty"))->GetText();
-        };
-        CHECK(label("Rival1") == "Harbour Dive: Random");
-        CHECK(label("Rival2") == "Townhouse: Random");
-        CHECK(label("Rival3") == "Noble Salon: Random");
-        CHECK(label("Rival4") == "Lower Town Dive: Random");
-        CHECK(difficulty() == "Difficulty: Normal");
-        // a click goes round: predatory, vengeful, cautious, chance
-        cButton* first = screen->GetButton(screen->get_id_optional("Rival1"));
-        first->Activate();
-        CHECK(label("Rival1") == "Harbour Dive: Predatory");
-        CHECK(g_Game->rivals().starting_character(0));
-        CHECK(first->GetTooltipBody().find("Click to change it") != std::string::npos);
-        first->Activate();
-        CHECK(label("Rival1") == "Harbour Dive: Vengeful");
-        first->Activate();
-        CHECK(label("Rival1") == "Harbour Dive: Cautious");
-        first->Activate();
-        CHECK(label("Rival1") == "Harbour Dive: Random");
-        CHECK_FALSE(g_Game->rivals().starting_character(0));
-        // four predatory rivals: hard
-        for (const char* name : {"Rival1", "Rival2", "Rival3", "Rival4"}) {
-            screen->GetButton(screen->get_id_optional(name))->Activate();
+        auto page = ui.probe(*screen);
+        // the picture behind it covers the whole window
+        const auto* picture = screen->GetImage(0);
+        REQUIRE(picture);
+        CHECK(picture->GetXPos() <= 0);
+        CHECK(picture->GetYPos() <= 0);
+        CHECK(picture->GetXPos() + picture->GetWidth() >= w);
+        CHECK(picture->GetYPos() + picture->GetHeight() >= h);
+        const SDL_Rect form = page.area("#form");
+        CHECK(form.x >= 0);
+        CHECK(form.y >= 0);
+        CHECK(form.x + form.w <= w);
+        CHECK(form.y + form.h <= h);
+        for (const char* part : {"#rival-3 .tabs", "#rival-3 .about", "#day", "#sign", "#start", "#another", "#month-12"}) {
+            CAPTURE(part);
+            const SDL_Rect at = page.area(part);
+            REQUIRE(at.w > 0);
+            CHECK(at.x + at.w <= form.x + form.w);
+            CHECK(at.y + at.h <= form.y + form.h);
         }
-        CHECK(label("Rival3") == "Noble Salon: Predatory");
-        CHECK(difficulty() == "Difficulty: Hard");
-        ui.save("new_game_" + std::to_string(size.first) + "x" + std::to_string(size.second));
+
+        // a game needs all three names
+        CHECK(page.disabled("#start"));
+        ui.press(SDLK_RETURN);
+        CHECK(ui.top() == "New Game");
+        ui.write(*screen, "#brothel", "  The Golden Rose ");
+        CHECK_FALSE(page.disabled("#start"));
+        ui.write(*screen, "#first", " ");
+        CHECK(page.disabled("#start"));
+        CHECK(page.text("#foot .note") == "You need a first and a last name.");
+        page.click("#another");
+        CHECK_FALSE(page.disabled("#start"));
+        ui.write(*screen, "#first", "Edmund");
+        ui.write(*screen, "#last", "Ashdown");
+
+        page.click("#month-3");
+        for (int i = 0; i < 30; ++i) ui.press(SDLK_HOME);
+        CHECK(page.text("#birthday") == "March 1");
+        CHECK(page.text("#sign strong") == "Pisces");
+        for (int i = 0; i < 24; ++i) ui.press(SDLK_END);
+        CHECK(page.text("#birthday") == "March 25");
+        CHECK(page.text("#sign strong") == "Aries");
+
+        // the characters of the four rivals, left to chance at first; each in its district
+        CHECK(page.text("#rival-0 .name") == "Harbour Dive");
+        CHECK(page.text("#rival-3 .name") == "Lower Town Dive");
+        CHECK(page.text("#difficulty") == "Difficulty: Normal");
+        for (int i = 0; i < 4; ++i) {
+            CHECK_FALSE(g_Game->rivals().starting_character(i));
+            page.click("#rival-" + std::to_string(i) + " .predatory");
+            CHECK(g_Game->rivals().starting_character(i));
+        }
+        CHECK(page.text("#difficulty") == "Difficulty: Hard");
+        ui.save("new_game_" + std::to_string(w));
+        page.click("#rival-0 .random");
+        CHECK_FALSE(g_Game->rivals().starting_character(0));
+
+        // the game rules keep what was entered, and the star sign follows the horoscope
+        page.click("#rules");
+        CHECK(ui.top() == "GameSetup");
+        g_Game->settings().set_value("user.horoscopetype", 2);
+        window_manager().Pop();
+        window_manager().UpdateCurrent();
+        CHECK(page.text("#birthday") == "March 25");
+        CHECK(page.text("#sign strong") == "Pisces");
+        ui.press(SDLK_RETURN);
+        CHECK(ui.top() == "Preparing Game");
+        CHECK(g_ReturnText == "The Golden Rose");
+        CHECK(g_Game->player().FirstName() == "Edmund");
+        CHECK(g_Game->player().BirthMonth() == 3);
+        CHECK(g_Game->player().BirthDay() == 25);
     }
+}
+
+TEST_CASE("preparing a game: a new one starts, and its save can be loaded") {
+    sMenuUi ui;
+    if (!ui.ok) return;
+    ui.add_preparing();
+    const auto old_saves = cfg.saves();
+    cfg.set_value("folders.saves", ui.saves.dir);
+    g_ReturnInt = 1;
+    g_ReturnText = "The Blue Lantern";
+    window_manager().push("Preparing Game");
+    window_manager().UpdateCurrent();
+    auto page = ui.probe(*ui.preparing);
+    CHECK(page.text("#name") == "The Blue Lantern");
+    ui.press(SDLK_ESCAPE);      // it cannot be left now
+    CHECK(ui.top() == "Preparing Game");
+    ui.save("preparing_game");
+    ui.wait_for_game();
+    CHECK(ui.top() == "ModalWindow");       // the story begins, over the office
+    REQUIRE(g_Game->buildings().num_buildings() == 2);
+    CHECK(g_Game->buildings().get_building(0).name() == "The Blue Lantern");
+
+    g_Game.reset();
+    window_manager().PopAll();
+    window_manager().push("Main Menu");
+    g_ReturnInt = 0;
+    g_ReturnText = ui.saves.dir + "/The Blue Lantern.gam";
+    window_manager().push("Preparing Game");
+    window_manager().UpdateCurrent();
+    CHECK(page.text("#name") == "The Blue Lantern");
+    ui.wait_for_game();
+    CHECK(ui.top() == "Player's Office");
+    CHECK(g_Game->buildings().num_buildings() == 2);
+    std::remove((ui.saves.dir + "/The Blue Lantern.gam").c_str());
+    cfg.set_value("folders.saves", old_saves);
+}
+
+TEST_CASE("preparing a game: a broken save says so and leads back to the menu") {
+    sMenuUi ui;
+    if (!ui.ok) return;
+    ui.add_preparing();
+    std::string file = "Old.gam";
+    SUBCASE("not a save at all") {}
+    SUBCASE("a save without any building") {
+        // the game used to open the office of a building that is not there
+        file = "Empty.gam";
+        g_Game = IGame::CreateGame();
+        REQUIRE(SaveGameXML(ui.saves.dir + "/" + file));
+        g_Game.reset();
+    }
+    g_ReturnInt = 0;
+    g_ReturnText = ui.saves.dir + "/" + file;
+    window_manager().push("Preparing Game");
+    window_manager().UpdateCurrent();
+    ui.wait_for_game();
+    CHECK(ui.top() == "Preparing Game");
+    auto page = ui.probe(*ui.preparing);
+    REQUIRE(page.shown("#failed"));
+    CHECK_FALSE(page.text("#reason").empty());
+    if (file == "Old.gam") ui.save("preparing_failed");
+    page.click("#back");
+    CHECK(ui.top() == "Main Menu");
+    std::remove((ui.saves.dir + "/Empty.gam").c_str());
 }

@@ -1,0 +1,28 @@
+<rml>
+<head>
+<title>Preparing the game</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="menu.rcss"/>
+<style>
+#card { width: 720dp; } #card h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#kind { font-size: 13dp; font-weight: 600; letter-spacing: 1dp; text-transform: uppercase; color: #D9A441; }
+#steps { margin-top: 16dp; overflow-y: auto; }
+.step { display: flex; align-items: center; height: 32dp; color: #B9AFC2; } .step .icon { width: 16dp; height: 16dp; margin-right: 14dp; }
+.step .dot { width: 10dp; height: 10dp; margin: 0 17dp 0 3dp; border-radius: 5dp; background-color: #D9A441; animation: 0.7s cubic-in-out infinite alternate glow; }
+.step.now { color: #F2ECE4; font-weight: 600; }
+@keyframes glow { from { opacity: 0.25; } to { opacity: 1; } }
+#failed { margin-top: 16dp; } #failed p { line-height: 22dp; } #reason { margin-top: 6dp; }
+@media (max-height: 1000dp) { .step { height: 28dp; } }
+</style>
+</head>
+<body data-model="page">
+<div id="middle"><div id="card" class="panel">
+  <p id="kind">{{kind}}</p><h1 id="name">{{name}}</h1>
+  <div id="steps"><div data-for="step : steps"><div class="step" data-class-now="step.now">
+    <img class="icon good" data-if="!step.now" src="../../Themes/Default/KitIcons/check@2x.png"/><div class="dot" data-if="step.now"></div><span>{{step.text}}</span></div></div></div>
+  <div id="failed" class="box bad" data-if="failed"><p><strong>{{failure}}</strong></p><p id="reason" data-if="reason != ''">{{reason}}</p></div>
+  <div id="foot" class="line fixed" data-if="failed"><span class="note"></span><button id="back" class="primary" data-event-click="back()" tip-key="Esc">Back to the menu</button></div>
+</div></div>
+</body>
+</rml>

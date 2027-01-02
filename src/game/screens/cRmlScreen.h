@@ -53,8 +53,11 @@ protected:
     void go_back();
     /// Puts the picture where the document has room for it. After a change of the layout.
     void place_picture();
+    /// Whether the picture of the menus is behind the document. Its background has to let it through, see menu.rcss.
+    virtual bool has_backdrop() const { return false; }
 
 private:
+    void add_backdrop();
     void set_ids() override {}
     std::string m_File;
     cRmlPage* m_Page = nullptr;
