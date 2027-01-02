@@ -583,9 +583,12 @@ namespace {
         void SetGirl(const sGirl* girl) override {
             m_Picture = {};
             if(!girl || !has_window_manager()) return;
-            m_Picture.name = girl->FullName();      // the title, if there is no picture
             const auto screen = dynamic_cast<cGameWindow*>(window_manager().GetWindow(false));
-            if(screen && screen->ShowsGirl(*girl)) return;
+            if(screen && screen->ShowsGirl(*girl)) {
+                // her name is the title, but not before she has appeared
+                if(screen->IsGirlVisible(*girl)) m_Picture.name = girl->FullName();
+                return;
+            }
             // the same one for the whole story
             const std::uint64_t seed = g_Game->get_weeks_played() + 1000 + girl->GetID();
             const auto file = g_Game->image_lookup().find_image(girl->GetImageFolder().str(),

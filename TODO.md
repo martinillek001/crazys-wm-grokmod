@@ -304,6 +304,8 @@ the gladiators; luck is about 15 %; the big race is in the week of the big tourn
 * [ ] Choose your job interaction
 
 ## Bugs
+* [ ] The test "rival girls' work: a week of work makes a rival's girl better" fails if only a part of the suite runs before it
+  (`--first=401`): something of an earlier test changes its luck. It passes in the whole suite
 * [x] Pregnancies of runaway/prison girls currently don't work (done by Whoremaster)
 * [x] GetRandomRivalToSabotage function is wrong (done by Whoremaster)
 * [x] async scripts and messages may get scrambled (done by Whoremaster)

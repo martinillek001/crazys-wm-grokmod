@@ -1208,6 +1208,7 @@ TEST_CASE("an interaction can be cancelled, and costs nothing if nothing happene
     // Esc is the way back
     talk(*ui.ivy);
     CHECK(options().back() == "Cancel");
+    CHECK(window_manager().GetDialog()->content().title == "Ivy Thorne");
     ui.press(SDLK_ESCAPE);
     CHECK_FALSE(window_manager().GetDialog());
     CHECK(g_Game->GetTalkCount() == 5);

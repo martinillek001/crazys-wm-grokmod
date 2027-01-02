@@ -55,6 +55,7 @@ public:
     bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
     void ShowVisitor(const sGirl* girl) override;
     bool ShowsGirl(const sGirl& girl) override { return m_Visitor == &girl; }
+    bool IsGirlVisible(const sGirl& girl) override { return ShowsGirl(girl); }
 
     /// Reads the game again.
     void refresh();
