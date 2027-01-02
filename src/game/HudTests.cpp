@@ -23,6 +23,9 @@
 #include "interface/cWindowManager.h"
 #include "widgets/cButton.h"
 #include "screens/cScreenTurnSummary.h"
+#include "Audience.h"
+#include "TownEvents.h"
+#include "cRival.h"
 #include "screens/cScreenGameMenu.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
@@ -315,6 +318,101 @@ TEST_CASE("N ends the week from any game screen") {
     CHECK(g_Game->get_weeks_played() == 1);
     window_manager().UpdateCurrent();
     CHECK(ui.hud->WeekText() == "Week 2");
+}
+
+TEST_CASE("the HUD shows who waits in the house, and the week does not end without a question") {
+    int w = 1920, h = 1080;
+    SUBCASE("1920 x 1080") {}
+    SUBCASE("1366 x 768") { w = 1366; h = 768; }
+    SUBCASE("1024 x 768") { w = 1024; h = 768; }
+    CAPTURE(w);
+    sHudUi ui(w, h);
+    if (!ui.ok) return;
+    g_Game->town_events().enabled(false);
+    auto office = add_screen(test_game::PLAIN_OFFICE);
+    auto gangs = add_gangs();
+    auto summary = std::make_shared<cScreenTurnSummary>();
+    summary->SetHasHud(true);
+    window_manager().add_window(summary);
+    window_manager().PopAll();
+    window_manager().push(office->name());
+    window_manager().push(gangs->name());
+    window_manager().UpdateCurrent();
+    cUIWidget* guests = ui.hud->GetWidget(ui.hud->guests_button());
+    CHECK(guests->IsHidden());
+
+    auto& audiences = g_Game->audiences();
+    const cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::DIVE, "brothel_2", 20000, 4, 10, 0);
+    for (int i = 0; i < 2; ++i) {
+        auto& guest = audiences.comes(audience::EGuest::ENVOY);
+        guest.Name = rival.m_Name;
+        guest.Gold = 500;
+    }
+    REQUIRE(audiences.waiting().size() == 2);
+    window_manager().UpdateCurrent();
+    CHECK_FALSE(guests->IsHidden());
+    CHECK(guests->GetTooltipTitle() == "Guests in your house");
+    for (int other : {ui.hud->bell_button(), ui.hud->next_week_button(), ui.hud->building_button()}) {
+        CHECK_FALSE(overlaps(guests, ui.hud->GetWidget(other)));
+    }
+    CHECK_FALSE(overlaps(ui.hud->GetWidget(ui.hud->building_button()), ui.hud->GetWidget(ui.hud->next_week_button())));
+    ui.save("hud_guests_" + std::to_string(w));
+
+    // a closed dialog takes another frame to go
+    const auto answer = [](SDL_Keycode key) {
+        press(key);
+        for (int i = 0; i < 3; ++i) window_manager().UpdateCurrent();
+    };
+    // N asks first; "Back" and Escape leave everything as it is
+    const auto end_week = [&]() {
+        sKeyPress ctrl{SDL_SCANCODE_LCTRL, SDLK_LCTRL, SDL_KMOD_NONE};
+        window_manager().OnKeyEvent(ctrl, true);            // no autosave
+        press(SDLK_N, SDL_KMOD_LCTRL);
+        window_manager().OnKeyEvent(ctrl, false);
+        window_manager().UpdateCurrent();
+    };
+    end_week();
+    REQUIRE(window_manager().GetDialog());
+    ui.save("hud_guests_question_" + std::to_string(w));
+    answer(SDLK_ESCAPE);
+    CHECK_FALSE(window_manager().GetDialog());
+    CHECK(name_of_top() == "Gangs");
+    CHECK(g_Game->get_weeks_played() == 0);
+
+    // the button: a list of the guests, and the last entry closes it
+    click(guests);
+    window_manager().UpdateCurrent();
+    REQUIRE(window_manager().GetDialog());
+    ui.save("hud_guests_list_" + std::to_string(w));
+    answer(SDLK_ESCAPE);
+    CHECK(audiences.waiting().size() == 2);
+    CHECK_FALSE(audiences.present());
+
+    // choosing one opens the office and receives the guest
+    click(guests);
+    window_manager().UpdateCurrent();
+    answer(SDLK_1);
+    CHECK(window_manager().GetWindow(false)->name() == "Player's Office");
+    CHECK(audiences.present());
+    CHECK(audiences.waiting().size() == 1);
+    answer(SDLK_3);                                         // throw him out
+    for (int i = 0; i < 5 && window_manager().GetDialog(); ++i) answer(SDLK_RETURN);
+    CHECK_FALSE(window_manager().GetDialog());
+    CHECK_FALSE(audiences.present());
+    CHECK(guests->GetTooltipTitle() == "A guest in your house");
+
+    // the other one leaves with the week
+    end_week();
+    REQUIRE(window_manager().GetDialog());
+    answer(SDLK_2);
+    CHECK(g_Game->get_weeks_played() == 1);
+    CHECK(window_manager().GetWindow(false)->name() == "Turn Summary");
+    CHECK(audiences.waiting().empty());
+    CHECK(guests->IsHidden());
+
+    // nobody waits: no question
+    end_week();
+    CHECK(g_Game->get_weeks_played() == 2);
 }
 
 TEST_CASE("dialogs above a screen also cover its HUD") {

@@ -26,6 +26,8 @@
 #include "buildings/cBuildingManager.h"
 #include "buildings/cBuilding.h"
 #include "InterfaceProcesses.h"
+#include "WeekEnd.h"
+#include "Audience.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cNineSlice.h"
@@ -299,6 +301,15 @@ void cHud::load(cWindowManager* root) {
         if (m_LogOpen) close_log(); else open_log();
     });
 
+    m_GuestsId = AddButton("", "", "", 0, 0, 1, 1);
+    GetButton(m_GuestsId)->SetLabel("", "talk", EButtonStyle::SECONDARY);
+    HideWidget(m_GuestsId, true);
+    SetButtonCallback(m_GuestsId, [this]() {
+        close_dropdown();
+        close_log();
+        if (has_game()) receive_guests();
+    });
+
     m_NextWeekId = AddButton("", "", "", 0, 0, 1, 1);
     GetButton(m_NextWeekId)->SetLabel("Next Week", "next-week", EButtonStyle::PRIMARY);
     SetButtonHotKey(m_NextWeekId, SDLK_N);
@@ -351,6 +362,10 @@ void cHud::layout() {
     const int bell_w = px(BELL_W);
     GetWidget(m_BellId)->SetPosition(right - bell_w, control_y, bell_w, control_h);
     right -= bell_w + px(PILL_GAP);
+    if (!m_GuestsText.empty()) {
+        GetWidget(m_GuestsId)->SetPosition(right - bell_w, control_y, bell_w, control_h);
+        right -= bell_w + px(PILL_GAP);
+    }
     int week_w = m_Week->Wanted(theme);
     m_Week->SetPosition(right - week_w, pill_y, week_w, pill_h);
     right -= week_w + px(PILL_GAP);
@@ -446,6 +461,18 @@ void cHud::update_readouts() {
         layout();
     }
 
+    // who waits in the house; the button is only there when somebody does
+    const std::string guests = waiting_guests();
+    if (guests != m_GuestsText) {
+        m_GuestsText = guests;
+        const auto count = g_Game->audiences().waiting().size();
+        m_GuestsBadge = guests.empty() ? cSurface{} : m_BadgeFont->RenderText(std::to_string(count));
+        SetWidgetTooltip(m_GuestsId, count == 1 ? "A guest in your house" : "Guests in your house",
+                         guests + ". Click to receive " + (count == 1 ? "the guest" : "them") + " before the week ends.");
+        HideWidget(m_GuestsId, guests.empty());
+        layout();
+    }
+
     cBuilding* active = window_manager().GetActiveBuilding();
     std::string building_text = active ? active->name() : std::string("No building");
     if (building_text != m_BuildingText) {
@@ -515,16 +542,19 @@ void cHud::Draw(const CGraphics& gfx) {
         if (std::find(m_DropdownIds.begin(), m_DropdownIds.end(), widget->get_id()) == m_DropdownIds.end())
             widget->Draw(gfx);
     }
-    if (m_Badge) {
-        // a pill with the number on the top right of the bell's icon
-        const cUIWidget* bell = GetWidget(m_BellId);
+    // a pill with a number on the top right of a button's icon
+    auto draw_badge = [&](int button, const cSurface& number) {
+        if (!number) return;
+        const cUIWidget* widget = GetWidget(button);
         int h = theme.ui_px(BADGE_H);
-        int w = std::max(h, m_Badge.GetWidth() + 2 * theme.ui_px(BADGE_PAD));
-        int x = bell->GetXPos() + bell->GetWidth() / 2 + theme.ui_px(1);
-        int y = bell->GetYPos() + theme.ui_px(1);
+        int w = std::max(h, number.GetWidth() + 2 * theme.ui_px(BADGE_PAD));
+        int x = widget->GetXPos() + widget->GetWidth() / 2 + theme.ui_px(1);
+        int y = widget->GetYPos() + theme.ui_px(1);
         if (const cNineSlice& badge = kit.get("badge_count")) badge.Draw(x, y, w, h, scale);
-        m_Badge.DrawSurface(x + (w - m_Badge.GetWidth()) / 2, y + (h - m_Badge.GetHeight()) / 2);
-    }
+        number.DrawSurface(x + (w - number.GetWidth()) / 2, y + (h - number.GetHeight()) / 2);
+    };
+    draw_badge(m_BellId, m_Badge);
+    draw_badge(m_GuestsId, m_GuestsBadge);
     if (m_LogOpen) draw_log(gfx);
     if (m_DropdownOpen) {
         if (const cNineSlice& shadow = kit.get("shadow_e2_r8")) {
@@ -659,18 +689,7 @@ void cHud::next_week() {
     close_dropdown();
     close_log();
     if (!has_game()) return;
-    cWindowManager& wm = window_manager();
-    if (!wm.IsCtrlHeld()) AutoSaveGame();
-    cInterfaceWindow* screen = wm.GetWindow(false);
-    if (screen && screen->name() == "Turn Summary") {
-        // the report shows the new week, as its own Next Week button does
-        g_Game->NextWeek();
-        screen->init(true);
-        return;
-    }
-    // switch to the report first, so that the events of the new week show up there
-    wm.push("Turn Summary");
-    g_Game->NextWeek();
+    end_week();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

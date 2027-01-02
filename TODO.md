@@ -94,8 +94,8 @@ Bugs the study found (its part 8):
 * [x] The player's house, stage 1: the household (`Household.h`): the onboarding, three of four positions, your own lessons
 * [x] The player's house, stage 2: the guests wait in the house, four new ones, the word of the companion and of the scribe,
   feasts for others than the nobility (`Audience.h`, `Feasts.h`)
-* [ ] Guests who wait in the player's house must stand out (Martin, 27 December). Today only the first lines of the office and
-  a message at the end of the week tell of them, so that they are easy to miss from the other screens and when the week ends
+* [x] Guests who wait in the player's house must stand out (Martin, 27 December): a button with their number in the bar at the
+  top of every screen, and a question before the week ends (`screens/WeekEnd.h`)
 * [x] The player's house, stage 3: evenings, a favourite and a wife instead of the bed warmer, the honourable release of a
   slave (`Family.h`, `Resources/Scripts/Family.lua`)
 * [x] The player's house, stage 4: the residence, with room for a fourth position and four wings (`Residence.h`)
@@ -176,6 +176,15 @@ Screens and pictures:
   interaction, which `IGame::TalkToGirl` takes at the start; Esc should do the same
 * [x] A new design for the interactions and the dialog windows (1 January): the windows of RmlUi work, but their
   look needs more work. The panel at the side was chosen from four designs
+* [ ] More life in the town on the map (Martin, 2 January: think about it later, nothing is decided). The living town draws lights,
+  weather and smoke with the graphics card (`cTownLife`), so these could follow:
+  - feasts: lanterns, garlands and fireworks over a district, when the game has something to celebrate (the big tournament and
+    the parade of its winner, a feast in the player's house, New Year)
+  - a fire that burns in a building or a district, with smoke and glow, after a raid, a war with a rival or a riot
+  - people and carts in the streets, more of them in the districts that do well, the city guard where there is trouble
+  - ships that sail in and out of the harbour, birds over the roofs, fog in the morning, lightning in a storm
+  - smooth changes from one screen to the next
+  For each: does it show something of the game or only look good, and can it be switched off with "Living town"?
 * [ ] The same picture for several girls, and texts that repeat
 
 Never tested by the analysis:

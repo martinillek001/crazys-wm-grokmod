@@ -852,7 +852,7 @@ void cAudiences::week_end() {
     std::vector<std::string> titles;
     for (const auto& guest : m_Waiting) titles.push_back(title(guest));
     for (std::size_t i = 0; i < titles.size(); ++i) text += (i > 0 ? "; " : "") + titles[i];
-    g_Game->push_message(text + ". Receive them in your office before you end the next week.", COLOR_EMPHASIS);
+    g_Game->push_message(text + ". Receive them before you end the next week, in your office or with the speech bubble in the bar at the top.", COLOR_EMPHASIS);
 }
 
 void cAudiences::ward_week() {

@@ -108,7 +108,6 @@ private:
 
     void setup() override;
     void bind(Rml::DataModelConstructor& model);
-    void next_week();
     void walk();
     void zoom(int steps);
     void show_active();
