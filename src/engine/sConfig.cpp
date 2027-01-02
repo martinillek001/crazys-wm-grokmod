@@ -94,6 +94,7 @@ sConfigData::sConfigData(const char *a_filename) : cSimpleKeyValue("Entry", "Key
 
     add_setting("interface.town-names", "Building names on the town map", true);
     add_setting("interface.living-town", "Day, night and weather on the town map", true);
+    add_setting("interface.town-light", "Light on the town map: 0 changes, 1 day, 2 night", unbounded(0));
 
     FileName = config_file_path(a_filename);
     load(FileName);
@@ -219,3 +220,4 @@ bool cConfig::fullscreen() const { return data->get_bool("interface.fullscreen")
 int cConfig::image_style() const { return data->get_integer("interface.image-styles"); }
 bool cConfig::town_names() const { return data->get_bool("interface.town-names"); }
 bool cConfig::living_town() const { return data->get_bool("interface.living-town"); }
+int cConfig::town_light() const { return data->get_integer("interface.town-light"); }

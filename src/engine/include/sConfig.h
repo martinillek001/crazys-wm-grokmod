@@ -50,6 +50,8 @@ public:
     /// Whether the town map writes the names of the buildings next to their icons.
     bool                town_names() const;
     bool                living_town() const;
+    /// The light of the living town: 0 day and night take turns, 1 always day, 2 always night.
+    int                 town_light() const;
 
     template <typename T>
     void set_value(const char* id, T value);

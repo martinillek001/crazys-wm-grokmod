@@ -6,7 +6,7 @@
   * the parade of your winner: lanterns in her district as long as it brings guests, fireworks in the first week,
   * your feast: at your house in the week after it. The poor of the church get lanterns only.
 * **The evening begins** when you open the map for the first time in a week with fireworks. There are none while it rains.
-* It belongs to "Living town" in the settings and can be turned off there.
+* **"Living town" is now on the town screen**, at the bottom left: day and night take turns (Auto), always day, always night, or off. You need not wait for the night any more. The choice is kept; "Living town" in the settings turns it on and off too.
 
 ## The famous fighters and racers are always those of the game
 * **Files:** the game reads the 24 fighters and 12 racers only from its own `Resources/Characters/Arena Stars`. Files of them in other folders are ignored.

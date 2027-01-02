@@ -1330,9 +1330,21 @@ void cTownMap::Draw(std::uint32_t now) {
     if (m_Life) {
         // (the day does not begin again with a new week: a player who is quick would never see the night)
         if (m_Morning == 0) m_Morning = std::max(1u, now);
-        if (std::exchange(m_Evening, false)) m_Morning = now - (std::uint32_t)(0.58f * TOWN_DAY);
+        if (std::exchange(m_Evening, false)) {
+            m_Morning = now - (std::uint32_t)(0.58f * TOWN_DAY);
+            m_LightTime = 0;
+        }
         sTownWeather weather = town_weather(m_Date[0], m_Date[1], m_Date[2]);
-        set_town_light(now - m_Morning, weather);
+        if (m_Light == ETownLight::CHANGES) set_town_light(now - m_Morning, weather);
+        if (m_Light == ETownLight::NIGHT) weather.night = 1;
+        // what the player has chosen comes within two seconds
+        if (m_LightTime != 0) {
+            const float step = (float)(now - m_LightTime) / 2000.f;
+            weather.night = std::clamp(weather.night, m_ShownLight.night - step, m_ShownLight.night + step);
+            weather.dusk = std::clamp(weather.dusk, m_ShownLight.dusk - step, m_ShownLight.dusk + step);
+        }
+        m_ShownLight = weather;
+        m_LightTime = std::max(1u, now);
         m_Life->SetWeather(m_FixedWeather ? *m_FixedWeather : weather);
         m_Life->Begin(m_Camera);
     }

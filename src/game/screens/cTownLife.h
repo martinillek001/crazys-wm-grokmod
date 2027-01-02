@@ -49,6 +49,8 @@ struct sTownWeather {
 constexpr std::uint32_t TOWN_DAY = 10 * 60 * 1000;
 /// The light at a time (milliseconds since the morning of the first day; a day follows the other).
 void set_town_light(std::uint32_t time, sTownWeather& weather);
+/// Whether the light goes through the day or stays as the player wants it.
+enum class ETownLight { CHANGES, DAY, NIGHT };
 /// The weather of a week: always the same for the same date, with snow in the winter and rain in the other seasons.
 sTownWeather town_weather(int year, int month, int day);
 
