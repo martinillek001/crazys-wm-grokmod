@@ -16,6 +16,10 @@ Game screens (all screens that the game opens from the office) are drawn below t
 navigation, the active building, gold, the week, the bell and Next Week (N). Dialogs, the main menu and the new game
 screens have no bar.
 
+While somebody waits in the player's house (`Audience.h`), a speech bubble with the number of guests is beside the bell. A
+click lists them, and the chosen one is received in the office. Every way to end the week goes through `end_week`
+(`screens/WeekEnd.h`), which asks first if somebody still waits.
+
 The bell keeps the last 50 toasts (the short messages in the bottom right corner), each with the week it came in. Its
 badge counts the ones that came since the log was last opened. Opening the log takes the toasts off the corner.
 

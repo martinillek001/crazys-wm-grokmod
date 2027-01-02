@@ -13,6 +13,7 @@ set(SCREENS_SRC
         screens/cScreenGallery.cpp
         screens/cScreenGangs.cpp
         screens/cHud.cpp
+        screens/WeekEnd.cpp
         screens/cJobListScreen.cpp
         screens/cJobPicker.cpp
         screens/cTownMap.cpp

@@ -44,6 +44,7 @@
 #include "cGirls.h"
 #include "character/sGirl.h"
 #include "InterfaceProcesses.h"
+#include "WeekEnd.h"
 #include "cGold.h"
 #include "cRival.h"
 #include "Fear.h"
@@ -327,15 +328,7 @@ void cScreenTown::setup()
 
     // Escape closes the card first, see cTownMap::Key
     on_key(SDLK_ESCAPE, [this]() { go_back(); });
-    on_key(SDLK_N, [this]() { next_week(); });
-}
-
-void cScreenTown::next_week()
-{
-    if (!is_ctrl_held()) { AutoSaveGame(); }
-    // need to switch the windows first, so that any new events will show up!
-    push_window("Turn Summary");
-    g_Game->NextWeek();
+    on_key(SDLK_N, []() { end_week(); });
 }
 
 void cScreenTown::walk()

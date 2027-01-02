@@ -73,6 +73,8 @@ public:
     bool IsCompact() const { return m_Compact; }
     const std::string& GoldText() const { return m_GoldText; }
     const std::string& WeekText() const { return m_WeekText; }
+    /// Shown while somebody waits in the player's house (Audience.h).
+    int guests_button() const { return m_GuestsId; }
     int bell_button() const { return m_BellId; }
     /// The number on the bell: how many messages came since the log was last opened; empty for none.
     const std::string& BadgeText() const { return m_BadgeText; }
@@ -124,6 +126,11 @@ private:
     std::vector<int> m_DropdownIds;
     SDL_Rect m_DropdownRect{0, 0, 0, 0};
     const cInterfaceWindow* m_DropdownScreen = nullptr;     // the list closes when the screen changes
+
+    // who waits in the house
+    int m_GuestsId = -1;
+    std::string m_GuestsText;
+    cSurface m_GuestsBadge;
 
     // the bell and its message log
     int m_BellId = -1;

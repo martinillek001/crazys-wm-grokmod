@@ -40,6 +40,7 @@
 #include "jobs/cJobManager.h"
 #include "interface/cWindowManager.h"
 #include "InterfaceProcesses.h"
+#include "WeekEnd.h"
 #include "cHud.h"
 #include "Family.h"
 #include "Household.h"
@@ -280,15 +281,7 @@ void cScreenPlayerOffice::setup()
                                {SDLK_G, "Gangs"}, {SDLK_I, "Item Management"}, {SDLK_S, "UserSettings"}, {SDLK_M, "Turn Summary"}}) {
         on_key(key, [this, window = window]() { push_window(window); });
     }
-    on_key(SDLK_N, [this]() { next_week(); });
-}
-
-void cScreenPlayerOffice::next_week()
-{
-    if (!is_ctrl_held()) { AutoSaveGame(); }
-    // need to switch the windows first, so that any new events will show up!
-    push_window("Turn Summary");
-    g_Game->NextWeek();
+    on_key(SDLK_N, []() { end_week(); });
 }
 
 void cScreenPlayerOffice::init(bool back)
@@ -568,7 +561,7 @@ std::vector<sOfficeGuideStep> cScreenPlayerOffice::build_guide()
 
     add("Play the week",
         "Next Week (N) plays the week. Then the week summary shows what each girl and gang did.",
-        false, {action("Next Week", "next-week", "Play the week. The game saves first.", [this]() { next_week(); })});
+        false, {action("Next Week", "next-week", "Play the week. The game saves first.", []() { end_week(); })});
     return steps;
 }
 

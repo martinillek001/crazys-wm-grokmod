@@ -180,7 +180,6 @@ private:
     /// The first steps of a new game, while no week has been played; empty afterwards.
     std::vector<sOfficeGuideStep> build_guide();
     /// As the Next Week button: saves, then plays the week and shows its summary.
-    void next_week();
     sOfficeCard objective_card();
     sOfficeCard gangs_card();
     sOfficeCard dungeon_card();

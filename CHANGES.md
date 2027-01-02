@@ -1,4 +1,8 @@
 # After Velvet Crown 1.5 alpha
+## Guests in your house
+* **A speech bubble in the bar at the top** shows on every screen how many guests wait to talk to you. Rest the mouse on it to see who they are. Click it and choose whom you receive.
+* **Before the week ends,** the game asks when somebody still waits: receive your guests first, end the week anyway, or go back. If nobody waits, it does not ask.
+
 ## Traits
 * **Fixed:** a trait that a girl was born with and also gained later was shown twice, for example "Not Human". Now it is shown once.
 
