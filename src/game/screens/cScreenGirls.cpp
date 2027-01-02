@@ -116,7 +116,7 @@ namespace {
         return chips;
     }
 
-    sStat stat(const char* label, int value, bool high_is_bad = false) {
+    sStat bar_stat(const char* label, int value, bool high_is_bad = false) {
         value = std::clamp(value, 0, 100);
         return {label, value, tone(high_is_bad ? 100 - value : value)};
     }
@@ -352,7 +352,7 @@ cScreenGirls::sRow cScreenGirls::read_girl(sGirl& girl, int id) const
     if(is_addict(girl)) row.chips.push_back({"Addict", "warn"});
     if(has_shifts(m_Building->type())) row.jobs.push_back(read_job(girl, false));
     row.jobs.push_back(read_job(girl, true));
-    row.stats = {stat("Health", girl.health()), stat("Happiness", girl.happiness()), stat("Tiredness", girl.tiredness(), true)};
+    row.stats = {bar_stat("Health", girl.health()), bar_stat("Happiness", girl.happiness()), bar_stat("Tiredness", girl.tiredness(), true)};
     for(const auto& column : columns_of(m_Building->type())) {
         const auto data = girl.GetDetail(column.detail);
         const int* value = std::get_if<int>(&data.val_);
@@ -452,7 +452,7 @@ void cScreenGirls::fill_girl(sGirl& girl)
     v.note = g_Game->job_manager().get_job_info(job).Description;
     v.warning = treatment_warning(girl, job);
     v.stats = row.stats;
-    v.stats.push_back(stat("Obedience", girl.obedience()));
+    v.stats.push_back(bar_stat("Obedience", girl.obedience()));
     const auto columns = columns_of(m_Building->type());
     for(std::size_t i = 0; i < columns.size(); ++i) v.facts.push_back({row.numbers[i].text, 0, column_name(columns[i])});
     v.facts.push_back({std::to_string(row.refuse) + " %", 0, "Refuses"});
@@ -491,10 +491,10 @@ void cScreenGirls::fill_many(const std::vector<sGirl*>& girls)
         for(const auto* girl : girls) sum += value(*girl);
         return sum / number;
     };
-    v.stats = {stat("Health", average([](const sGirl& girl) { return girl.health(); })),
-               stat("Happiness", average([](const sGirl& girl) { return girl.happiness(); })),
-               stat("Tiredness", average([](const sGirl& girl) { return girl.tiredness(); }), true),
-               stat("Obedience", average([](const sGirl& girl) { return girl.obedience(); }))};
+    v.stats = {bar_stat("Health", average([](const sGirl& girl) { return girl.health(); })),
+               bar_stat("Happiness", average([](const sGirl& girl) { return girl.happiness(); })),
+               bar_stat("Tiredness", average([](const sGirl& girl) { return girl.tiredness(); }), true),
+               bar_stat("Obedience", average([](const sGirl& girl) { return girl.obedience(); }))};
 }
 
 void cScreenGirls::fill_actions(const std::vector<sGirl*>& girls)
