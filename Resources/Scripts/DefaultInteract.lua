@@ -16,30 +16,26 @@ function DungeonRegimeChoice(girl)
     local regime = ChoiceBox("She is currently kept under " .. (current or "order") .. ". How should she be kept?",
             "Order: regular food and a firm routine (slow, gentle)",
             "Isolation: no contact, basic food (faster, but she suffers)",
-            "Leave it as it is")
+            "Go Back")
     if regime == 0 then
         girl:dungeon_regime("order")
         Dialog("Your guards are told to keep her fed and to stick to a strict daily routine.")
     elseif regime == 1 then
         girl:dungeon_regime("isolation")
         Dialog("She is moved to a cell of her own. Nobody is to talk to her.")
+    else
+        return DungeonInteractChoice(girl)
     end
 end
 
 function DungeonInteractChoice(girl)
     wm.UpdateImage(wm.IMG.JAIL)
     local choice = ChoiceBox("What would you like to do with her?", PregnancyRisk(girl, "Torture", true), "Chat", "Scold",
-            "Ask", "Force", "Change how she is kept")
+            "Ask", "Force", "Change how she is kept", "Cancel")
     if choice == 0 then
         girl:torture()
         wm.UpdateImage(wm.IMG.TORTURE)
     elseif choice == 1 then
-        -- talking to her, once a week, builds a bit of trust, unless she hates you
-        if not girl:weekly_flag("talked") and girl:pclove() >= -20 then
-            girl:weekly_flag("talked", true)
-            girl:change_obedience(1, "talked with you")
-            girl:pclove(2)
-        end
         return girl:trigger("girl:chat:dungeon")
     elseif choice == 2 then
         ScoldGirl(girl)
@@ -214,7 +210,9 @@ function DungeonInteractChoice(girl)
         girl:pcfear(2)
         girl:pclove(-3)
     elseif choice == 5 then
-        DungeonRegimeChoice(girl)
+        return DungeonRegimeChoice(girl)
+    else
+        wm.CancelInteraction()
     end
 end
 
@@ -245,10 +243,11 @@ function BrothelInteractChoice(girl)
         option("Talk about you and her", function() return girl:trigger("girl:family") end)
     end
     option("Scold ${firstname}", ScoldGirl)
-    option("Punish ${firstname}", PunishGirl)
+    option("Punish ${firstname}", function() return PunishGirl(girl, BrothelInteractChoice) end)
     if wm.IsCheating() then
         option("Cheat", CheatMenu)
     end
+    option("Cancel", wm.CancelInteraction)
 
     local choice = ChoiceBox("What would you like to do?", table.unpack(options))
     return actions[choice + 1](girl)
@@ -256,7 +255,7 @@ end
 
 function RewardGirl(girl)
     local reward = ChoiceBox("What?", "Money (100G)",
-            "Let her go to a concert (50G)", "Sent her to see a movie (10G)", "Praise her work")
+            "Let her go to a concert (50G)", "Sent her to see a movie (10G)", "Praise her work", "Go Back")
     if reward == 0 then
         Dialog("You give ${firstname} some spending money to cheer her up.")
         girl:give_money(100)
@@ -272,6 +271,8 @@ function RewardGirl(girl)
         Dialog(text)
     elseif reward == 3 then
         PraiseGirl(girl)
+    else
+        return BrothelInteractChoice(girl)
     end
 end
 

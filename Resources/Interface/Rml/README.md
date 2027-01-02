@@ -6,7 +6,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 
 | File | Windows |
 |---|---|
-| `talk.rml` | Messages, the stories of the scripts, and choices. At the bottom, so that the screen behind stays visible |
+| `talk.rml` | Messages, the stories of the scripts, and choices. At the right, so that the screen behind stays visible, or at the left if the screen has a picture at the right |
 | `input.rml` | Amounts, names and confirmations, in the middle of the screen |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |
 

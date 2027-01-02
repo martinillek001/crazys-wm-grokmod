@@ -1058,6 +1058,7 @@ TEST_CASE("the story of a girl has her portrait in the dialog, unless the screen
     };
     run();
     REQUIRE(window_manager().GetDialog());
+    CHECK_FALSE(window_manager().GetDialog()->IsLeft());
     CHECK(window_manager().GetDialog()->content().picture.name == "Arwen Undomiel");
     REQUIRE_FALSE(window_manager().GetDialog()->content().picture.file.empty());
     CHECK(window_manager().GetDialog()->Find("#picture").size() == 1);
@@ -1075,6 +1076,9 @@ TEST_CASE("the story of a girl has her portrait in the dialog, unless the screen
     ui.screen->ShowVisitor(girl.get());
     run();
     CHECK(window_manager().GetDialog()->content().picture.file.empty());
+    // her picture is at the right, so the dialog is at the left
+    CHECK(window_manager().GetDialog()->IsLeft());
+    CHECK(window_manager().GetDialog()->Find("#box").front().x < size.first / 2);
     ui.save("story_visitor" + width);
     window_manager().PopAll();
   }

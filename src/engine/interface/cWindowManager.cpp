@@ -226,7 +226,7 @@ void cWindowManager::OnMouseClick(int x, int y, bool down)
         m_ClickOnToast = false;
         if(toast >= 0) {
             m_Toasts.Close(toast, SDL_GetTicks());
-            if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible(), IsBottomTaken());
+            if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible(), IsRightTaken());
         }
         return;
     }
@@ -366,7 +366,7 @@ void cWindowManager::DrawToasts()
     if(!m_ToastView) {
         m_ToastView = std::make_unique<cToastView>(*m_GFX, *m_Theme, GetUIKit());
     }
-    m_ToastRects = m_ToastView->Draw(m_Toasts.visible(), IsBottomTaken());
+    m_ToastRects = m_ToastView->Draw(m_Toasts.visible(), IsRightTaken());
 }
 
 void cWindowManager::PushToast(EToastKind kind, std::string title, std::string text)
@@ -378,7 +378,7 @@ void cWindowManager::PushToast(EToastKind kind, std::string title, std::string t
     m_ToastLog.Add(toast, m_ToastStamp ? m_ToastStamp() : std::string{});
     m_Toasts.Push(std::move(toast), SDL_GetTicks());
     // place it right away, so that it can be clicked before the next frame is drawn
-    if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible(), IsBottomTaken());
+    if(m_ToastView) m_ToastRects = m_ToastView->Layout(m_Toasts.visible(), IsRightTaken());
 }
 
 void cWindowManager::PushNotice(const std::string& message, int color)
@@ -505,6 +505,10 @@ void cWindowManager::PushDialog(sDialog dialog, std::function<void(int, const st
     auto window = GetModalWindow();
     // one that follows another does not slide in again
     dialog.follows = window->NumWidgets() > 0;
+    if(dialog.picture.file.empty()) dialog.title = dialog.picture.name;
+    if(dialog.title.empty()) {
+        if(const auto screen = GetWindow(false)) dialog.title = screen->name();
+    }
     window->AddWidget(std::make_unique<cDialog>(*this, window.get(), std::move(dialog), std::move(on_answer)));
 }
 
@@ -558,10 +562,11 @@ void cWindowManager::PushMessage(std::string text, int color, std::function<void
 }
 
 void cWindowManager::InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback,
-                                 sDialogPicture picture)
+                                 sDialogPicture picture, int way_back)
 {
     sDialog dialog;
     dialog.kind = sDialog::CHOICE;
+    dialog.way_back = way_back;
     if(question.empty()) question = "What do you do?";
     if(m_LastLine.empty()) {
         dialog.text = std::move(question);
@@ -576,10 +581,11 @@ void cWindowManager::InputChoice(std::string question, std::vector<std::string> 
     PushDialog(std::move(dialog), [callback = std::move(callback)](int option, const std::string&) { if(callback) callback(option); });
 }
 
-bool cWindowManager::IsBottomTaken() const
+bool cWindowManager::IsRightTaken() const
 {
     const auto dialog = GetDialog();
-    return dialog && (dialog->content().kind == sDialog::MESSAGE || dialog->content().kind == sDialog::CHOICE);
+    return dialog && (dialog->content().kind == sDialog::MESSAGE || dialog->content().kind == sDialog::CHOICE) &&
+           !dialog->IsLeft();
 }
 
 cDialog* cWindowManager::GetDialog() const

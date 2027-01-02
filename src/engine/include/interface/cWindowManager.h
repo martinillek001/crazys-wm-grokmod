@@ -123,8 +123,9 @@ public:
     void InputString(std::function<void(const std::string&)> callback, std::string def_value,
                      std::string prompt);
     /// "(500 gold)" at the end of an option is shown as its price.
+    /// Esc takes the option `way_back`, if there is one.
     void InputChoice(std::string question, std::vector<std::string> options, std::function<void(int)> callback,
-                     sDialogPicture picture = {});
+                     sDialogPicture picture = {}, int way_back = -1);
     /// The dialog that waits for the player, or nullptr.
     cDialog* GetDialog() const;
 
@@ -226,7 +227,7 @@ private:
     std::function<std::string()> m_ToastStamp;
     std::unique_ptr<cToastView> m_ToastView;
     /// A dialog is where the toasts would be.
-    bool IsBottomTaken() const;
+    bool IsRightTaken() const;
     std::vector<SDL_Rect> m_ToastRects;     // where the toasts were drawn last
     bool m_ClickOnToast = false;            // a click that started on a toast also ends there
     int ToastAt(int x, int y) const;

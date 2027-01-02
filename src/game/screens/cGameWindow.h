@@ -47,6 +47,11 @@ public:
     /// Whether the screen shows this girl itself, or will when the script wants it. Then the dialogs of a script
     /// about her do not show her, too.
     virtual bool ShowsGirl(const sGirl& girl) { return get_image_girl() == &girl; }
+    /// Her picture can be seen now. In the town, a story about a girl begins before she does.
+    virtual bool IsGirlVisible(const sGirl& girl) {
+        const auto picture = GetWidget(m_MainImageId);
+        return ShowsGirl(girl) && picture && !picture->IsHidden();
+    }
 
 protected:
     // active building
@@ -70,7 +75,7 @@ protected:
     /// Buys anti-pregnancy potions for a building or the dungeon, as many as fit in; tells the player if it cannot.
     void buy_anti_preg_potions(sAntiPregStock& stock, int amount);
 
-    int m_MainImageId;
+    int m_MainImageId = -1;
 private:
 
 };

@@ -13,6 +13,8 @@ function c:happiness(change) end
 
 --- Low level function, use the global ChoiceBox instead, which also waits for the answer.
 function wm.ChoiceBox(question, ...) end
+--- The player changed their mind before anything happened: the talk with the girl costs no interaction.
+function wm.CancelInteraction() end
 --- Low level function, use the global Dialog instead, which also waits until the message has been closed.
 --- Returns whether the message was shown (and the script has to wait for it).
 ---@return boolean

@@ -41,11 +41,13 @@ struct sDialog {
         CONFIRM     // yes or no; only yes is an answer
     };
     EKind kind = MESSAGE;
+    std::string title;      // where it is asked, or whom it is about
     std::string before;     // what was said just before, for context
     std::string text;
     std::string question;   // below the text, above the options
     int color = 0;          // COLOR_NEUTRAL, COLOR_WARNING, ...
     std::vector<std::string> options;
+    int way_back = -1;      // the option that Esc takes, if any
     std::string value;      // what the text field starts with
     std::string yes = "OK"; // the button that answers
     bool danger = false;    // a yes cannot be taken back
@@ -69,6 +71,8 @@ public:
     ~cDialog() override;
 
     const sDialog& content() const { return m_Dialog; }
+    /// A message or a choice is at the left of the screen, not at the right.
+    bool IsLeft() const;
     /// The option or button that Enter takes, or -1.
     int marked() const;
     /// Sets what is in the text field.
@@ -97,6 +101,8 @@ private:
     sView& view();
     void mark(int index);
     int num_marks() const;
+    /// Makes room for what does not fit on the screen: a lower picture, and a list of answers that scrolls.
+    void Fit();
     /// Scrolls a long text on by a page, or closes the message if it was read to the end.
     void Advance();
     /// Does what the player clicked on.

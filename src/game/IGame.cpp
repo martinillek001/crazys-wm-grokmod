@@ -400,17 +400,23 @@ void IGame::TalkToGirl(sGirl &target) {
     }
 
     // paid before she speaks: a lesson she may get in this talk costs another one
-    if (!allow_cheats()) m_TalkCount--;
+    const bool paid = !allow_cheats();
+    if (paid) m_TalkCount--;
+    m_InteractionCancelled = false;
 
     // when the talk is over, the player sees what it changed
     std::weak_ptr<sGirl> talked_to = target.weak_from_this();
     const auto before = talk_stats(target);
     auto talk = target.TriggerEvent(target.m_Building != nullptr ? events::GIRL_INTERACT_BROTHEL
                                                                  : events::GIRL_INTERACT_DUNGEON);
-    talk->SetDoneCallback([talked_to, before](const scripting::sScriptValue&) {
+    talk->SetDoneCallback([this, paid, talked_to, before](const scripting::sScriptValue&) {
         auto girl = talked_to.lock();
         if (!g_Game || !girl || girl->is_dead()) return;
         const std::string changes = talk_changes(before, talk_stats(*girl));
+        if (m_InteractionCancelled && changes.empty()) {
+            if (paid) m_TalkCount++;
+            return;
+        }
         g_Game->notify(girl->FullName() + "\n" + (changes.empty() ? "The talk changed nothing." : changes),
                        COLOR_NEUTRAL);
     });

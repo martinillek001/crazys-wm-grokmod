@@ -664,7 +664,7 @@ TEST_CASE("family: the talk about you and her") {
     auto girl = in(house(), make_girl());
     {
         // the second time she only chats, or "Go Back" would lead here for ever
-        cAnswers answers({"Go Back", "Casual"});
+        cAnswers answers({"Casual", "Go Back"});
         int talks = 0;
         answers.first = [&](const std::vector<std::string>& options) {
             return options[0].rfind("Reward", 0) != 0 ? std::string() : std::string(talks++ == 0 ? "Talk about you" : "Chat");

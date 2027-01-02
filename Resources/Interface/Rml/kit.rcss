@@ -5,6 +5,8 @@
 @spritesheet row { src: ../../Themes/Default/Kit/row_selected@2x.png; resolution: 2x; row: 0px 0px 64px 64px; row-in: 20px 12px 32px 40px; }
 @spritesheet key { src: ../../Themes/Default/Kit/input_normal@2x.png; resolution: 2x; key: 0px 0px 48px 48px; key-in: 12px 12px 24px 24px; }
 @spritesheet key-on { src: ../../Themes/Default/Kit/input_focus@2x.png; resolution: 2x; key-on: 0px 0px 48px 48px; key-on-in: 12px 12px 24px 24px; }
+@spritesheet titled { src: ../../Themes/Default/Kit/panel_header@2x.png; resolution: 2x; titled: 0px 0px 96px 192px; titled-in: 40px 100px 16px 44px; }
+@spritesheet pill { src: ../../Themes/Default/Kit/field_pill@2x.png; resolution: 2x; pill: 0px 0px 96px 64px; pill-in: 32px 30px 32px 4px; }
 @spritesheet ring { src: ../../Themes/Default/Kit/focus_ring_r8@2x.png; resolution: 2x; ring: 0px 0px 80px 80px; ring-in: 36px 36px 8px 8px; }
 @spritesheet primary { src: ../../Themes/Default/Kit/btn_primary_normal_m@2x.png; resolution: 2x; primary: 0px 0px 64px 80px; primary-in: 16px 38px 32px 4px; }
 @spritesheet primary-hover { src: ../../Themes/Default/Kit/btn_primary_hover_m@2x.png; resolution: 2x; primary-hover: 0px 0px 64px 80px; primary-hover-in: 16px 38px 32px 4px; }
@@ -23,6 +25,7 @@ body { width: 100%; height: 100%; font-family: text; font-size: 16dp; color: #F2
 div, p { display: block; }
 strong { font-weight: 600; }
 .card { decorator: ninepatch(card, card-in); }
+.card.titled { decorator: ninepatch(titled, titled-in); }
 .shadow { position: absolute; top: -60dp; right: -60dp; bottom: -60dp; left: -60dp; z-index: -1; decorator: ninepatch(shadow, shadow-in); }
 .muted { color: #B9AFC2; }
 .brass { color: #D9A441; }

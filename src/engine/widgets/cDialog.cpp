@@ -18,6 +18,7 @@
  */
 
 #include "widgets/cDialog.h"
+#include "widgets/cImageItem.h"
 #include "interface/cInterfaceWindow.h"
 #include "interface/cRmlUi.h"
 #include "interface/cTheme.h"
@@ -26,6 +27,7 @@
 #include "interface/sColor.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <RmlUi/Core.h>
 #include <RmlUi/Core/Elements/ElementFormControlInput.h>
@@ -33,13 +35,20 @@
 
 namespace {
     // the size of the picture, as in talk.rml
-    constexpr int PICTURE_W = 300;
-    constexpr int PICTURE_H = 380;
+    constexpr int PICTURE_W = 452;
+    constexpr int PICTURE_H = 452;
     // what Tab goes through in a window with buttons
     enum EMark { MARK_FIELD = 0, MARK_CANCEL = 1, MARK_OK = 2 };
 
+    // the largest height of a window at the side: below the HUD, with the same margin as at the side
+    constexpr int SIDE_TOP = 88;
+    constexpr int SIDE_MARGIN = 32;
+    // a list of answers is never smaller than this
+    constexpr int MIN_OPTIONS_H = 150;
+
     struct sOption {
         Rml::String key, text, price;
+        bool back = false;
     };
 
     /// "Pay the guard. (500 gold)" -> "Pay the guard." and "500 gold"
@@ -90,7 +99,9 @@ struct cDialog::sView {
     Rml::Context* context = nullptr;
     Rml::ElementDocument* document = nullptr;
     Rml::DataModelHandle model;
-    Rml::String speaker, text, before_speaker, before, question, picture, name, about, value, yes;
+    Rml::String speaker, text, before_speaker, before, question, picture, name, about, value, yes, title;
+    bool left = false;
+    bool tight = false;         // little room: a lower picture
     std::vector<sOption> options;
     int color = 0;
     int marked = -1;
@@ -125,6 +136,7 @@ cDialog::~cDialog() {
 
 cDialog::sView& cDialog::view() {
     if(m_View) return *m_View;
+    const bool left = IsLeft();
     m_Rml = m_Manager.GetRmlUi();
     m_View = std::make_unique<sView>();
     auto& v = *m_View;
@@ -145,6 +157,21 @@ cDialog::sView& cDialog::view() {
     v.value = m_Dialog.value;
     v.yes = m_Dialog.yes;
     for(std::size_t i = 0; i < m_Dialog.options.size(); ++i) v.options.push_back(make_option(m_Dialog.options[i], i));
+    if(m_Dialog.way_back >= 0 && m_Dialog.way_back < int(v.options.size())) {
+        v.options[m_Dialog.way_back].back = true;
+        v.options[m_Dialog.way_back].key = "Esc";
+    }
+    v.title = m_Dialog.title;
+    v.left = left;
+    if(!talks) {
+        // a short question is the title
+        v.title.clear();
+        const auto end = v.text.find('?');
+        if(end != std::string::npos && end < 40 && v.text.find('\n') > end && (end + 1 == v.text.size() || std::isspace((unsigned char)v.text[end + 1]))) {
+            v.title = v.text.substr(0, end + 1);
+            v.text = trim(v.text.substr(end + 1));
+        }
+    }
     if(m_Dialog.kind == sDialog::CONFIRM) v.marked = MARK_CANCEL;
     else if(has_field) v.marked = MARK_FIELD;
 
@@ -164,6 +191,7 @@ cDialog::sView& cDialog::view() {
     option.RegisterMember("key", &sOption::key);
     option.RegisterMember("text", &sOption::text);
     option.RegisterMember("price", &sOption::price);
+    option.RegisterMember("back", &sOption::back);
     model.RegisterArray<std::vector<sOption>>();
     model.Bind("speaker", &v.speaker);
     model.Bind("text", &v.text);
@@ -171,6 +199,9 @@ cDialog::sView& cDialog::view() {
     model.Bind("before", &v.before);
     model.Bind("question", &v.question);
     model.Bind("options", &v.options);
+    model.Bind("title", &v.title);
+    model.Bind("left", &v.left);
+    model.Bind("tight", &v.tight);
     model.Bind("color", &v.color);
     model.Bind("marked", &v.marked);
     model.Bind("more", &v.more);
@@ -201,6 +232,7 @@ cDialog::sView& cDialog::view() {
     v.document->SetClass("animated", cRmlUi::is_animated() && !m_Dialog.follows);
     v.document->Show();
     v.context->Update();
+    if(talks) Fit();
     if(has_field) {
         if(auto field = v.field()) {
             field->Focus();
@@ -208,6 +240,36 @@ cDialog::sView& cDialog::view() {
         }
     }
     return v;
+}
+
+void cDialog::Fit() {
+    auto& v = *m_View;
+    const auto box = v.document->GetElementById("box");
+    const float room = float(GetHeight() - m_Manager.GetTheme().ui_px(SIDE_TOP + SIDE_MARGIN));
+    auto excess = [&] { return box->GetBox().GetSize(Rml::BoxArea::Border).y - room; };
+    if(excess() <= 0) return;
+    if(!v.picture.empty()) {
+        v.tight = true;
+        v.model.DirtyVariable("tight");
+        v.context->Update();
+    }
+    const auto options = v.document->GetElementById("options");
+    if(excess() <= 0 || !options) return;
+    const float height = std::max(float(m_Manager.GetTheme().ui_px(MIN_OPTIONS_H)), options->GetClientHeight() - excess());
+    options->SetProperty(Rml::PropertyId::MaxHeight, Rml::Property(std::floor(height), Rml::Unit::PX));
+    v.context->Update();
+}
+
+bool cDialog::IsLeft() const {
+    if(m_View) return m_View->left;
+    // a picture at the right of the screen behind stays visible, such as that of a prisoner
+    const auto screen = m_Manager.GetWindow(false);
+    for(int i = 0; screen && i < int(screen->NumWidgets()); ++i) {
+        const auto picture = dynamic_cast<const cImageItem*>(screen->GetWidget(i));
+        if(!picture || picture->IsHidden() || picture->GetHeight() < GetHeight() / 5) continue;
+        if(picture->GetXPos() > GetWidth() * 2 / 3) return true;
+    }
+    return false;
 }
 
 int cDialog::marked() const { return m_View ? m_View->marked : -1; }
@@ -391,7 +453,9 @@ bool cDialog::HandleKeyPress(sKeyPress key) {
         case sDialog::CHOICE: {
             const int count = num_marks();
             if(count == 0) break;
-            if(key.sym == SDLK_DOWN) mark((v.marked + 1) % count);
+            if(key.sym == SDLK_ESCAPE) {
+                if(m_Dialog.way_back >= 0 && m_Dialog.way_back < count) Answer(m_Dialog.way_back);
+            } else if(key.sym == SDLK_DOWN) mark((v.marked + 1) % count);
             else if(key.sym == SDLK_UP) mark(v.marked <= 0 ? count - 1 : v.marked - 1);
             else if(is_enter(key)) {
                 // the first Enter only marks an option, so that a player who reads fast does not take it by accident

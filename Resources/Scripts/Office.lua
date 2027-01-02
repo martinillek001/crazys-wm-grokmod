@@ -425,7 +425,8 @@ function ManagePiercings(girl)
             "Nose (100)",
             "Navel (100)",
             "Nipples (200)",
-            "Clit (200)"
+            "Clit (200)",
+            "Go Back"
     )
 
     if choice == 0 then
@@ -444,12 +445,12 @@ function ManagePiercings(girl)
 end
 
 function HandleGetPiercing(girl, cost, where)
-    if not wm.TakePlayerGold(cost) then
-        Dialog("You don't have enough money")
-        return false
-    end
     if girl:has_trait("Pierced " .. where) then
         Dialog("Her " .. where .. " is already pierced.")
+        return false
+    end
+    if not wm.TakePlayerGold(cost) then
+        Dialog("You don't have enough money")
         return false
     end
 
