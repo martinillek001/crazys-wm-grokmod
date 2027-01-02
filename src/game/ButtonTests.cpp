@@ -22,7 +22,6 @@
 #include "interface/cFont.h"
 #include "interface/cWindowManager.h"
 #include "interface/cInterfaceWindow.h"
-#include "interface/cInterfaceWindowXML.h"
 #include "interface/cNineSlice.h"
 #include "widgets/cButton.h"
 
@@ -91,16 +90,6 @@ namespace {
         CGraphics gfx;
         bool ok = false;
         std::shared_ptr<cModalWindow> window;
-    };
-
-    /// A screen that is loaded from an XML file, without any game behind it.
-    class cPlainScreen : public cInterfaceWindowXML {
-    public:
-        explicit cPlainScreen(const char* file) : cInterfaceWindowXML(file) {}
-        using cInterfaceWindowXML::get_id;
-    private:
-        void set_ids() override {}
-        void process() override {}
     };
 
     /// A window that draws all its widgets (a cModalWindow only draws its first one).
@@ -293,10 +282,10 @@ TEST_CASE("a narrow button drops its icon, then makes its label smaller") {
     ui.save("button_narrow");
 }
 
-TEST_CASE("buttons of the new interface in the XML screens") {
+TEST_CASE("a screen with buttons") {
     sUi ui;
     if (!ui.ok) return;
-    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
+    auto screen = std::make_shared<test_game::cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());
@@ -308,12 +297,6 @@ TEST_CASE("buttons of the new interface in the XML screens") {
     CHECK(next_week->GetIcon() == "next-week");
     CHECK(next_week->GetStyle() == EButtonStyle::PRIMARY);
     ui.save("buttons_office");
-
-    auto girls = std::make_shared<cPlainScreen>(test_game::PLAIN_GIRLS);
-    window_manager().add_window(girls);
-    window_manager().PopAll();
-    window_manager().push(girls->name());
-    ui.save("buttons_girls");
 }
 
 TEST_CASE("the pictures of all screens exist") {
@@ -335,13 +318,3 @@ TEST_CASE("the pictures of all screens exist") {
     CHECK(found > 100);
 }
 
-TEST_CASE("buttons at the default window size") {
-    // 1366x768: the screens are scaled to 71 %, the kit to 87.5 % so that text stays readable
-    sUi ui(1366, 768);
-    if (!ui.ok) return;
-    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_GIRLS);
-    window_manager().add_window(screen);
-    window_manager().PopAll();
-    window_manager().push(screen->name());
-    ui.save("buttons768_girls");
-}

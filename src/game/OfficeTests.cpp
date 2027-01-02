@@ -44,8 +44,6 @@
 #include "Feasts.h"
 #include "Household.h"
 #include "Residence.h"
-#include "widgets/cCheckBox.h"
-#include "widgets/IListBox.h"
 #include "widgets/cDialog.h"
 #include "scripting/src/cLuaScript.h"
 #include "scripting/sLuaParameter.h"

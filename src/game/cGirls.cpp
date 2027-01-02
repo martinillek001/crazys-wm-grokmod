@@ -1037,10 +1037,8 @@ string cGirls::GetSimpleDetails(const sGirl& girl)
     else if (is_addict(girl) && has_disease(girl))            { ss << "Has an addiciton and a disease"; }
     for (int i = 0; i < skillcount; i++)    { ss << '\n' << skillstr[i] << girl.get_skill(skillnum[i]); }
     ss << "\n \n";    int trait_count = 0;
-    auto all_traits = const_cast<sGirl&>(girl).raw_traits().get_trait_info();
-    for (auto& t : all_traits)
+    for (const auto& t : girl.get_shown_traits())
     {
-        if(!t.active) continue;
         trait_count++;
         if (trait_count > 1) ss << ",   ";
         ss << t.trait->display_name();

@@ -17,7 +17,6 @@
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "interface/cInterfaceWindow.h"
-#include "interface/cInterfaceWindowXML.h"
 
 TEST_CASE("reading_order") {
     SUBCASE("rows from top to bottom, left to right within a row") {
@@ -88,16 +87,6 @@ namespace {
         CGraphics gfx;
         bool ok = false;
         std::shared_ptr<cModalWindow> window;
-    };
-
-    /// A screen that is loaded from an XML file, without any game behind it.
-    class cPlainScreen : public cInterfaceWindowXML {
-    public:
-        explicit cPlainScreen(const char* file) : cInterfaceWindowXML(file) {}
-        using cInterfaceWindowXML::get_id;
-    private:
-        void set_ids() override {}
-        void process() override {}
     };
 
     void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
@@ -204,64 +193,17 @@ TEST_CASE("Tab moves the focus over the buttons of a window") {
     }
 
     SUBCASE("opening another window hides the ring") {
-        auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_GIRLS);
+        auto screen = std::make_shared<test_game::cPlainScreen>(test_game::PLAIN_TOWN);
         window_manager().add_window(screen);
         window_manager().push(screen->name());
         CHECK_FALSE(window_manager().IsFocusRingVisible());
     }
 }
 
-TEST_CASE("Space ticks a focused check box") {
-    sUi ui;
-    if (!ui.ok) return;
-    int id = -1;
-    ui.window->AddCheckbox(id, 100, 100, 20, 20, "Auto", 16);
-    bool state = false;
-    int calls = 0;
-    ui.window->SetCheckBoxCallback(id, [&](bool on) { state = on; ++calls; });
-    press(SDLK_TAB);
-    REQUIRE(ui.focus() == ui.window->GetWidget(id));
-    press(SDLK_SPACE);
-    CHECK(state);
-    CHECK(ui.window->IsCheckboxOn(id));
-    press(SDLK_SPACE);
-    CHECK_FALSE(state);
-    CHECK(calls == 2);
-}
-
-TEST_CASE("opening a window focuses its list, not a button") {
-    sUi ui;
-    if (!ui.ok) return;
-    int presses = 0;
-    int button_id = ui.add_button(100, 50, presses);
-    REQUIRE(ui.window->AddListBox(100, 120, 400, 300, 1, true));
-    ui.window->Focused();
-    // the list is the widget that is not the button
-    cUIWidget* list = ui.focus();
-    REQUIRE(list);
-    CHECK(list != ui.window->GetWidget(button_id));
-    CHECK_FALSE(list->IsKeyboardOnlyFocus());
-    CHECK(list->GetYPos() == 120);
-    CHECK_FALSE(window_manager().IsFocusRingVisible());
-
-    // the first Tab shows where the focus is, the next one moves it
-    press(SDLK_TAB);
-    CHECK(window_manager().IsFocusRingVisible());
-    CHECK(ui.focus() == list);
-    press(SDLK_TAB);
-    CHECK(ui.focus() == ui.window->GetWidget(button_id));
-
-    // a click keeps the focus of a list, since it takes the arrow keys
-    press(SDLK_TAB);
-    REQUIRE(ui.focus() == list);
-    click(5, 5);
-    CHECK_FALSE(window_manager().IsFocusRingVisible());
-}
-
 TEST_CASE("Tab over a real screen") {
     sUi ui;
     if (!ui.ok) return;
-    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
+    auto screen = std::make_shared<test_game::cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());

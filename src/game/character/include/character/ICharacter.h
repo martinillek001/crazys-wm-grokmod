@@ -145,6 +145,9 @@ public:
     bool any_active_trait(std::initializer_list<const char*> trait_names) const;
 
     std::vector<sTraitInfo> get_trait_info() const;
+    /// Her active traits for the player, each of them once: one that she was born with she can also gain, or have for a
+    /// time. Then it is shown as the one that lasts.
+    std::vector<sTraitInfo> get_shown_traits() const;
 
     /// provide direct access to the underlying traits collection
     ITraitsCollection& raw_traits() { return *m_Traits; }

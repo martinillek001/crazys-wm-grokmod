@@ -50,10 +50,6 @@
 #include "widgets/cButton.h"
 #include "widgets/cDialog.h"
 #include "widgets/cImageItem.h"
-#include "widgets/cCheckBox.h"
-#include "widgets/cSlider.h"
-#include "widgets/cListBox.h"
-#include "widgets/cTextItem.h"
 
 extern std::unique_ptr<IGame> g_Game;
 

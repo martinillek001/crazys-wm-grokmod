@@ -21,7 +21,6 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "interface/cInterfaceWindowXML.h"
 #include "widgets/cButton.h"
 #include "screens/cScreenTurnSummary.h"
 #include "screens/cScreenGameMenu.h"
@@ -116,18 +115,8 @@ namespace {
         std::unique_ptr<IGame> previous;
     };
 
-    /// A screen that is loaded from an XML file, without any game code behind it.
-    class cPlainScreen : public cInterfaceWindowXML {
-    public:
-        explicit cPlainScreen(const char* file) : cInterfaceWindowXML(file) {}
-        using cInterfaceWindowXML::get_id;
-    private:
-        void set_ids() override {}
-        void process() override {}
-    };
-
-    std::shared_ptr<cPlainScreen> add_screen(const char* file, bool hud = true) {
-        auto screen = std::make_shared<cPlainScreen>(file);
+    std::shared_ptr<test_game::cPlainScreen> add_screen(test_game::EPlainScreen kind, bool hud = true) {
+        auto screen = std::make_shared<test_game::cPlainScreen>(kind);
         screen->SetHasHud(hud);
         window_manager().add_window(screen);
         return screen;
@@ -167,31 +156,10 @@ namespace {
     }
 }
 
-TEST_CASE("game screens are laid out below the HUD") {
-    sHudUi ui;
-    if (!ui.ok) return;
-    const int bar = window_manager().GetTheme().hud_height();
-    CHECK(bar == 56);
-    auto office = add_screen(test_game::PLAIN_OFFICE);
-    auto plain = add_screen(test_game::PLAIN_OFFICE, false);
-
-    // the same button, once below the bar and once on the whole screen
-    cUIWidget* below = office->GetWidget(office->get_id("Turn Summary"));
-    cUIWidget* full = plain->GetWidget(plain->get_id("Turn Summary"));
-    REQUIRE(below);
-    REQUIRE(full);
-    CHECK(below->GetXPos() == full->GetXPos());
-    CHECK(std::abs(below->GetYPos() - (bar + full->GetYPos() * (1080 - bar) / 1080)) <= 1);
-    for (int i = 0; i < (int)office->NumWidgets(); ++i) {
-        if (auto* widget = office->GetWidget(i)) CHECK(widget->GetYPos() >= bar);
-    }
-    // loading a screen does not change the layout of the next one
-    CHECK(window_manager().GetTheme().calc_y(100) == 100);
-}
-
 TEST_CASE("the HUD shows gold, week and the active building, and underlines the page") {
     sHudUi ui;
     if (!ui.ok) return;
+    CHECK(window_manager().GetTheme().hud_height() == 56);
     auto office = add_screen(test_game::PLAIN_OFFICE);
     auto gangs = add_gangs();
     g_Game->gold().reset();
@@ -347,22 +315,6 @@ TEST_CASE("N ends the week from any game screen") {
     CHECK(g_Game->get_weeks_played() == 1);
     window_manager().UpdateCurrent();
     CHECK(ui.hud->WeekText() == "Week 2");
-}
-
-TEST_CASE("a busy screen below the HUD") {
-    sHudUi ui;
-    if (!ui.ok) return;
-    auto girls = add_screen(test_game::PLAIN_GIRLS);
-    window_manager().PopAll();
-    window_manager().push(girls->name());
-    ui.save("hud_busy_1080p");
-    const int bar = window_manager().GetTheme().hud_height();
-    for (int i = 0; i < (int)girls->NumWidgets(); ++i) {
-        auto* widget = girls->GetWidget(i);
-        if (!widget || widget->IsHidden()) continue;
-        CHECK(widget->GetYPos() >= bar);
-        CHECK(widget->GetYPos() + widget->GetHeight() <= 1080);
-    }
 }
 
 TEST_CASE("dialogs above a screen also cover its HUD") {

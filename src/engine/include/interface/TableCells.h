@@ -17,7 +17,7 @@ struct Error
    constexpr friend bool operator< (Error, Error) { return false;}
 };
 
-/// Data that we want to put in a \c cListBox cell.
+/// What a table of a screen can show in a cell.
 using CellData = std::variant<std::string, int, bool, Error>;
 
 /// Cell data with attached formatting.

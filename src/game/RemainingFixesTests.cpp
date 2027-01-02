@@ -16,6 +16,7 @@
 #include "cGirls.h"
 #include "cInventory.h"
 #include "Inventory.h"
+#include "screens/cGirlSheet.h"
 #include "HeadlessTestGame.h"
 #include "character/cGirlPool.h"
 #include "character/sGirl.h"
@@ -114,6 +115,39 @@ TEST_CASE("remaining fixes: only a type that says so is Not Human") {
     auto girl = girl_of_type(file.path);
     REQUIRE(girl);
     CHECK(girl->has_active_trait(traits::NOT_HUMAN) == not_human);
+}
+
+TEST_CASE("remaining fixes: a trait that she has in two ways is shown once") {
+    test_game::sHeadlessGame game;
+    auto girl = std::make_shared<sGirl>(false);
+    auto& hers = girl->raw_traits();
+    const auto shown = [&]() {
+        hers.update();
+        return girl->get_shown_traits();
+    };
+    // for a time only
+    hers.add_temporary_trait(traits::NOT_HUMAN, 5);
+    REQUIRE(shown().size() == 1);
+    CHECK(shown()[0].remaining_time == 5);
+    // dormant since her birth: what she has is still the one for a time
+    hers.add_inherent_trait(traits::NOT_HUMAN, false);
+    REQUIRE(shown().size() == 1);
+    CHECK(shown()[0].remaining_time == 5);
+    // gained as well, and awake: the one that lasts
+    hers.add_permanent_trait(traits::NOT_HUMAN);
+    REQUIRE(shown().size() == 1);
+    CHECK(shown()[0].type == traits::sTraitInfo::PERMANENT);
+    hers.add_inherent_trait(traits::NOT_HUMAN);
+    REQUIRE(shown().size() == 1);
+    CHECK(shown()[0].type == traits::sTraitInfo::INHERENT);
+    // and her sheet
+    int labels = 0;
+    for (const auto& page : build_girl_sheet(*girl, true).pages) {
+        for (const auto& section : page.sections) {
+            for (const auto& chip : section.chips) labels += chip.label == "Not Human";
+        }
+    }
+    CHECK(labels == 1);
 }
 
 TEST_CASE("remaining fixes: Dependant is Dependent in the newer format as well") {

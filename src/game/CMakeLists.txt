@@ -247,7 +247,6 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         SlaveMarketScreenTests.cpp
         DungeonScreenTests.cpp
         GirlsScreenTests.cpp
-        ListBoxTests.cpp
         GirlDetailsTests.cpp
         TableColumnsTests.cpp
         ClinicCentreTests.cpp

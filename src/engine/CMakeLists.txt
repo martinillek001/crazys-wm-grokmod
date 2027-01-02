@@ -23,7 +23,6 @@ set(INTERFACE_SRC
         interface/cRmlUi.cpp
         interface/CGraphics.cpp
         interface/cImageCache.cpp
-        interface/cInterfaceWindowXML.cpp
 		interface/cFramePacer.cpp
         interface/ffmpeg.cpp
         interface/cTheme.cpp
@@ -34,12 +33,6 @@ set(INTERFACE_SRC
 
 set(WIDGETS_SRC
         widgets/cButton.cpp
-        widgets/cListBox.cpp
-        widgets/cCheckBox.cpp
-        widgets/cSlider.cpp
-        widgets/cEditBox.cpp
-        widgets/cTextItem.cpp
-        widgets/cScrollBar.cpp
         widgets/cImageItem.cpp
         widgets/cDialog.cpp
         widgets/cRmlPage.cpp

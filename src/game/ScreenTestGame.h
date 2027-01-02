@@ -39,7 +39,6 @@
 #include "screens/cGirlSheet.h"
 #include "screens/cRmlScreen.h"
 #include "screens/cHud.h"
-#include "widgets/cTextItem.h"
 
 extern cRng g_Dice;
 extern cNameList g_GirlNameList, g_BoysNameList, g_SurnameList;
@@ -85,7 +84,7 @@ namespace test_game {
             if (ok) ShutdownInterface();
         }
 
-        void open(const std::shared_ptr<cInterfaceWindowXML>& window, cBuilding& building) {
+        void open(const std::shared_ptr<cRmlScreen>& window, cBuilding& building) {
             window->SetHasHud(true);
             screen = window.get();
             window_manager().SetActiveBuilding(&building);
@@ -94,21 +93,8 @@ namespace test_game {
             window_manager().push(window->name());
             window_manager().UpdateCurrent();
         }
-        cUIWidget* widget(const std::string& name) {
-            auto* w = screen->GetWidget(screen->get_id(name));
-            REQUIRE_MESSAGE(w, name);
-            return w;
-        }
-        std::string text(const std::string& name) { return dynamic_cast<cTextItem*>(widget(name))->GetText(); }
-        void click(const std::string& name) {
-            auto* w = widget(name);
-            const int x = w->GetXPos() + w->GetWidth() / 2, y = w->GetYPos() + w->GetHeight() / 2;
-            window_manager().UpdateMouseMovement(x, y);
-            window_manager().OnMouseClick(x, y, true);
-            window_manager().OnMouseClick(x, y, false);
-        }
         /// The document of a screen that has one.
-        cPageProbe page() { return cPageProbe(dynamic_cast<cRmlScreen&>(*screen).page()); }
+        cPageProbe page() { return cPageProbe(screen->page()); }
         /// These parts of the document are shown, inside of the window.
         void inside(std::initializer_list<const char*> parts) {
             for (const char* what : parts) {
@@ -135,19 +121,6 @@ namespace test_game {
             press(SDLK_RETURN);
             for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();
         }
-        /// Every text fits its box and nothing is outside of the window.
-        void check_texts(std::initializer_list<const char*> names) {
-            for (const char* name : names) {
-                CAPTURE(name);
-                auto* w = widget(name);
-                CHECK(w->GetXPos() + w->GetWidth() <= width);
-                CHECK(w->GetYPos() + w->GetHeight() <= height);
-                if (auto* item = dynamic_cast<cTextItem*>(w)) {
-                    CAPTURE(item->GetText());
-                    CHECK(item->HeightTotal() <= item->GetHeight());
-                }
-            }
-        }
         void save(const std::string& name) {
             const char* folder = std::getenv("WM_UI_SHOTS");
             window_manager().UpdateCurrent();
@@ -168,7 +141,7 @@ namespace test_game {
         CGraphics gfx;
         bool ok = false;
         std::set<std::string> known;
-        cInterfaceWindowXML* screen = nullptr;
+        cRmlScreen* screen = nullptr;
     };
 }
 

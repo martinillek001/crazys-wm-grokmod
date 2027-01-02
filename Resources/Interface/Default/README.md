@@ -2,38 +2,17 @@
 
 `Default` (`Resources/Interface/Default.xml`) is the only theme; the old Light and Dark themes and their colour
 schemes are gone, and a config that still names one gets `Default` (with a warning in the log). The screens are the
-documents in `Resources/Interface/Rml` (see the README there). `Default.xml` has the size of the layout of everything
-else: 1920 x 1080, or 1024 x 768 on windows closer to 4:3 than to 16:9 (narrower than 1.55 : 1).
+documents in `Resources/Interface/Rml` (see the README there). `Default.xml` has the fonts, the colours and the folder of
+the pictures for what is drawn without a document: dialogs, tooltips, toasts and the names on the town map.
 
 The backdrop behind all windows (`Resources/Themes/Default/Backdrops/background.jpg`) is the town at dusk, dark and
 blurred. The main menu shows Rose Street with the Golden Rose (`main_menu.jpg`), loading, a new game and its preparation the
 same picture blurred (`menu_soft.jpg`); the 4:3 layouts use crops of their own (`*_4_3.jpg`). They are all made
 from one render of the models of the town map.
 
-## Windows of widgets
-
-No screen of the game is made of XML files any more; only tests still load some (`src/game/testdata`). Their buttons use
-`Label`, `Icon` and `Style`. The old button pictures (`Image`, `On`, `Off`, `Disabled`) are no longer read.
-
-## Attributes of the new interface
-
-| Attribute | Widgets | Meaning |
-|---|---|---|
-| `Label`, `Icon`, `Style`, `IconPosition="right"` | Button | text, icon name and style (`primary`, `secondary`, `danger`, `ghost`) of a kit button |
-| `Tooltip`, `TooltipText` | all | title and longer text of the tooltip |
-| `Shortcut` | all | key name shown in the tooltip, for keys that the screen's code handles itself |
-| `HotKey` | Button | key that presses the button, as an SDL key name such as `N` or `Escape`; the tooltip shows it |
-| `Hidden="true"` | Button | the button is not shown, but its key still works (e.g. a screen's own Next Week, which the HUD bar has) |
-| `Color` | Text | a colour of the colour scheme by name, e.g. `TextMutedColor` for text that explains or adds detail; a scheme without that colour uses its `TextColor` |
-| `Picker="true"` | Column of a ListBox | the cells look like a drop-down (a chevron, a box under the mouse, an outline on the active cell of the selected rows) and a click on one tells the screen's code, which opens its own list (e.g. the job list of the girls table) |
-
-A button without `HotKey` that leads back (`PushWindow="<back>"` or the name `BackButton`) gets the Escape key, so
-Escape goes back one screen everywhere. A button with a key but without a tooltip uses its label as the tooltip title.
-
 ## The HUD bar
 
-Game screens (all screens that the game opens from the office) are drawn below the HUD bar at the top: the layout of
-a screen is scaled into the rest of the screen, so the XML keeps its 1920 x 1080 coordinates. The bar has the
+Game screens (all screens that the game opens from the office) are drawn below the HUD bar at the top. The bar has the
 navigation, the active building, gold, the week, the bell and Next Week (N). Dialogs, the main menu and the new game
 screens have no bar.
 
@@ -114,17 +93,6 @@ The keys are N, G, I, D, B, T, M, S and Escape; the names of keys in the title r
 of the buildings goes back to the office that is already open instead of opening another one. The woman a guest of the house
 talks about is shown beside the question (`ShowVisitor`, see `Audience.h`).
 
-## Lists and tables
-
-Every list (`cListBox`) draws itself in the kit's look; the XML does not change. The headers are small capitals in a
-quiet colour, cut to the width of their column; the column the list is sorted by has a brass arrow, and a cross in the
-right corner of the header row turns sorting off. Rows alternate with a faint stripe (`row_zebra`), light up under the
-mouse (`row_hover`) and, when selected, take the selection colour with a brass bar on the left. A row with a state
-(the colours in `DefaultColors.xml`) gets a coloured bar and an icon in a narrow strip on the left, so the state can be
-told without the colour: warning, star (emphasis), check (positive) and bell (attention). Text is centred in its row
-and cut at its column. The scrollbar (`cScrollBar`) is a thin track with a thumb (`scroll_track`,
-`scroll_thumb_*`) and arrows at its ends; when everything fits it is not drawn, and the rows use its place.
-
 ## The girl's details
 
 At the left of the girl's details (`Rml/girl.rml`) is a sheet (`cGirlSheet`) with three tabs: **Overview** (status
@@ -140,15 +108,14 @@ The mission of a gang is picked in its row: a click on its mission cell, or Ente
 of the missions in three groups (protect, raid and earn, build up) with their weekly cost, how many of your gangs are
 on each, and the description of the mission under the mouse, with what it needs (nets) or brings (businesses you need
 to buy buildings). With several gangs selected, the mission is set for all of them. W and S still step the mission
-as before (the old mission list stays in the XML, hidden, for these keys). The tables have a Weapons column and the
+as before. The tables have a Weapons column and the
 same columns in the same places, so that gangs for hire compare at a glance; red and orange rows are explained under
 the table. Upgrading weapons says the level and the price, firing is red and on the right, and the right column has
 the mission of the selected gang, the supplies, and the catacomb loot as a bar split by the two handles.
 
 ## Items
 
-The selected item has a card in the middle column, in place of the old description text (`ItemDesc` keeps its place
-in the XML and the screen hides it). The card says what the item is (type, where it is found, worn, used up, wears off),
+The selected item has a card in the middle column, in place of the old description text. The card says what the item is (type, where it is found, worn, used up, wears off),
 what it costs and sells for, and how many the owner has. With a girl on either side, each stat and skill it changes
 shows her value now and after ("40 → 54"), with what the traits it gives or takes add to it (Cute adds Charisma
 and Beauty), up to what the value can reach; for an item she wears, what it adds and her value now. Under that, what

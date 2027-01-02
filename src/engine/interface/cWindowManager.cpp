@@ -17,7 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <algorithm>
-#include "interface/cInterfaceWindowXML.h"
+#include "interface/cInterfaceWindow.h"
 #include "interface/cWindowManager.h"
 #include "CLog.h"
 #include "widgets/cDialog.h"
@@ -187,8 +187,6 @@ void cWindowManager::SetHud(std::shared_ptr<cInterfaceWindow> hud)
     m_Hud = std::move(hud);
     if(m_Hud) m_Hud->load(this);
 }
-
-cTheme& cWindowManager::EditTheme() { return *m_Theme; }
 
 void cWindowManager::UpdateMouseMovement(int x, int y)
 {

@@ -35,7 +35,6 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "widgets/cTextItem.h"
 #include "PageProbe.h"
 #include "screens/cScreenRepertoire.h"
 #include "screens/cHud.h"
