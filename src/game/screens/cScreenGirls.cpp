@@ -54,51 +54,36 @@ namespace {
             CONSTITUTION{"STAT_Constitution", "Const.", "Constitution"}, INTELLIGENCE{"STAT_Intelligence", "Int.", "Intelligence"},
             SERVICE{"SKILL_Service", "Serv.", "Service"};
 
-    /// What is special about the screen of a kind of building.
-    struct sKind {
-        std::vector<EJobFilter> jobs;
-        std::vector<sColumn> columns;
-    };
-
-    sKind kind_of(BuildingType type) {
+    /// The numbers that matter in a kind of building.
+    std::vector<sColumn> columns_of(BuildingType type) {
         switch(type) {
             case BuildingType::ARENA:
-                return {{JOBFILTER_ARENASTAFF, JOBFILTER_ARENA},
-                        {AGE, CONSTITUTION, {"SKILL_Magic", "Magic", "Magic"}, {"SKILL_Combat", "Comb.", "Combat"}}};
+                return {AGE, CONSTITUTION, {"SKILL_Magic", "Magic", "Magic"}, {"SKILL_Combat", "Comb.", "Combat"}};
             case BuildingType::CASINO:
-                return {{JOBFILTER_CASINO}, {AGE, LOOKS, SERVICE, CHARISMA}};
+                return {AGE, LOOKS, SERVICE, CHARISMA};
             case BuildingType::CLINIC:
-                return {{JOBFILTER_CLINICSTAFF}, {AGE, INTELLIGENCE, {"SKILL_Medicine", "Med.", "Medicine"}}};
+                return {AGE, INTELLIGENCE, {"SKILL_Medicine", "Med.", "Medicine"}};
             case BuildingType::FARM:
-                return {{JOBFILTER_FARMSTAFF, JOBFILTER_LABORERS},
-                        {AGE, {"SKILL_Farming", "Farm", "Farming"}, {"SKILL_Crafting", "Craft", "Crafting"},
-                         {"SKILL_AnimalHandling", "Anim.", "Animal handling"}}};
+                return {AGE, {"SKILL_Farming", "Farm", "Farming"}, {"SKILL_Crafting", "Craft", "Crafting"},
+                         {"SKILL_AnimalHandling", "Anim.", "Animal handling"}};
             case BuildingType::HOUSE:
-                return {{JOBFILTER_HOUSE, JOBFILTER_HOUSETTRAINING},
-                        {AGE, {"SO", "Likes", "Whom she likes: L women, S men, B both"}, {"STAT_PCLove", "Love", "How much she loves you"}, SEX}};
+                return {AGE, {"SO", "Likes", "Whom she likes: L women, S men, B both"}, {"STAT_PCLove", "Love", "How much she loves you"}, SEX};
             case BuildingType::SCHOOL:
-                return {{JOBFILTER_SCHOOL},
-                        {AGE, {"STAT_Refinement", "Ref.", "Refinement"}, {"STAT_Beauty", "Beau.", "Beauty"}, CHARISMA}};
+                return {AGE, {"STAT_Refinement", "Ref.", "Refinement"}, {"STAT_Beauty", "Beau.", "Beauty"}, CHARISMA};
             case BuildingType::THEATRE:
-                return {{JOBFILTER_THEATRE},
-                        {AGE, LOOKS, {"STAT_Fame", "Fame", "Fame"}, {"SKILL_Performance", "Perf.", "Performance"}, {"STAT_Level", "Level", "Level"}}};
+                return {AGE, LOOKS, {"STAT_Fame", "Fame", "Fame"}, {"SKILL_Performance", "Perf.", "Performance"}, {"STAT_Level", "Level", "Level"}};
             case BuildingType::WORKSHOP:
-                return {{JOBFILTER_WORKSHOP}, {AGE, {"SKILL_Crafting", "Craft", "Crafting"}, INTELLIGENCE, SERVICE}};
+                return {AGE, {"SKILL_Crafting", "Craft", "Crafting"}, INTELLIGENCE, SERVICE};
             case BuildingType::BROTHEL:
                 break;
         }
-        sKind brothel{{}, {AGE, LOOKS, CONSTITUTION, SEX}};
-        for(int i = 0; i <= JOBFILTER_BROTHEL; ++i) brothel.jobs.push_back(EJobFilter(i));
-        return brothel;
+        return {AGE, LOOKS, CONSTITUTION, SEX};
     }
 
     std::string column_name(const sColumn& column) {
         const std::string name = column.name;
         return name.substr(0, name.find(':'));
     }
-
-    /// The jobs of the theatre take the whole day, so that there is one column for them.
-    bool has_shifts(BuildingType type) { return type != BuildingType::THEATRE; }
 
     /// "Mela Ross", "Mela Ross and Kira Moon", "Mela Ross, Kira Moon and 3 more"
     std::string names(const std::vector<sGirl*>& girls) {
@@ -109,19 +94,6 @@ namespace {
             text += girls[i]->FullName();
         }
         if(shown < int(girls.size())) text += " and " + std::to_string(girls.size() - shown) + " more";
-        return text;
-    }
-
-    std::string group_note(EJobFilter group, cBuilding& building) {
-        std::string text = g_Game->job_manager().get_filter(group).Description;
-        if(building.type() != BuildingType::CLINIC) return text;
-        if(DoctorNeeded(building)) text += "\n*** A Doctor is required to perform any surgeries. ";
-        for(bool night : {false, true}) {
-            if(building.num_girls_on_job(JOB_COUNSELOR, night) < 1 && Num_Patients(building, night) > 0) {
-                text += "\n*** A Counselor is required to guide Rehab and Therapy patients. ";
-                break;
-            }
-        }
         return text;
     }
 
@@ -150,7 +122,7 @@ namespace {
     }
 }
 
-cScreenGirls::cScreenGirls() : cRmlScreen("Girl Management", "girls.rml"), m_JobPicker(std::make_unique<cJobPicker>()) {}
+cScreenGirls::cScreenGirls() : cJobListScreen("Girl Management", "girls.rml") {}
 cScreenGirls::~cScreenGirls() = default;
 
 void cScreenGirls::bind(Rml::DataModelConstructor& model)
@@ -292,7 +264,7 @@ std::string cScreenGirls::job_cell_name(int row, bool night) { return "#row-" + 
 
 void cScreenGirls::init(bool back)
 {
-    m_JobPicker->Close();
+    job_picker().Close();
     page().Blur();
     auto& building = active_building();
     auto& v = m_View;
@@ -307,14 +279,13 @@ void cScreenGirls::init(bool back)
         m_Night = !has_shifts(building.type());
     }
 
-    const auto kind = kind_of(building.type());
-    m_JobFilters = kind.jobs;
+    m_JobFilters = job_groups(building.type());
     v.job_heads.clear();
     if(has_shifts(building.type())) v.job_heads = {{"day", "Day job", ""}, {"night", "Night job", ""}};
     else v.job_heads = {{"night", "Job", ""}};
     v.stat_heads = {{"stat0", "Health", ""}, {"stat1", "Happiness", ""}, {"stat2", "Tiredness", ""}};
     v.number_heads.clear();
-    for(const auto& column : kind.columns) v.number_heads.push_back({"number" + std::to_string(v.number_heads.size()), column.label, column.name});
+    for(const auto& column : columns_of(building.type())) v.number_heads.push_back({"number" + std::to_string(v.number_heads.size()), column.label, column.name});
     v.links = building_links(building.type());
 
     read_girls();
@@ -382,7 +353,7 @@ cScreenGirls::sRow cScreenGirls::read_girl(sGirl& girl, int id) const
     if(has_shifts(m_Building->type())) row.jobs.push_back(read_job(girl, false));
     row.jobs.push_back(read_job(girl, true));
     row.stats = {stat("Health", girl.health()), stat("Happiness", girl.happiness()), stat("Tiredness", girl.tiredness(), true)};
-    for(const auto& column : kind_of(m_Building->type()).columns) {
+    for(const auto& column : columns_of(m_Building->type())) {
         const auto data = girl.GetDetail(column.detail);
         const int* value = std::get_if<int>(&data.val_);
         const std::string text = data.fmt_;
@@ -482,7 +453,7 @@ void cScreenGirls::fill_girl(sGirl& girl)
     v.warning = treatment_warning(girl, job);
     v.stats = row.stats;
     v.stats.push_back(stat("Obedience", girl.obedience()));
-    const auto columns = kind_of(m_Building->type()).columns;
+    const auto columns = columns_of(m_Building->type());
     for(std::size_t i = 0; i < columns.size(); ++i) v.facts.push_back({row.numbers[i].text, 0, column_name(columns[i])});
     v.facts.push_back({std::to_string(row.refuse) + " %", 0, "Refuses"});
     for(const auto& info : girl.get_trait_info()) {
@@ -669,10 +640,8 @@ void cScreenGirls::open_job_picker(const std::string& anchor, bool night)
     auto girls = chosen();
     if(girls.empty()) return;
     const SDL_Rect cell = page().area(anchor);
-    auto& building = active_building();
-    m_JobPicker->Open(std::move(girls), building, night, m_JobFilters, cell.w > 0 ? cell : page().area("#rows"),
-                      [this](JOBS job, bool both_shifts) { assign(job, both_shifts); },
-                      [&building](EJobFilter group) { return group_note(group, building); });
+    open_job_list(std::move(girls), active_building(), night, cell.w > 0 ? cell : page().area("#rows"),
+                  [this](JOBS job, bool both_shifts) { assign(job, both_shifts); });
 }
 
 bool cScreenGirls::fits_shift(JOBS job) const
@@ -766,52 +735,4 @@ void cScreenGirls::fire_girls()
         cGirls::FireGirls(girls);
         init(true);
     }, "Fire " + names(girls) + "?\n" + std::string(m_View.fire_text), "Fire", true);
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-//  The open job list
-// ---------------------------------------------------------------------------------------------------------------------
-
-void cScreenGirls::Draw(const CGraphics& gfx)
-{
-    cRmlScreen::Draw(gfx);
-    m_JobPicker->Draw();
-}
-
-void cScreenGirls::MouseClick(int x, int y, bool down)
-{
-    if(m_JobPicker->IsOpen() && m_JobPicker->HandleClick(x, y, down)) return;
-    cRmlScreen::MouseClick(x, y, down);
-}
-
-void cScreenGirls::MouseWheel(int x, int y, bool down)
-{
-    if(m_JobPicker->IsOpen()) m_JobPicker->HandleWheel(x, y, down);
-    else cRmlScreen::MouseWheel(x, y, down);
-}
-
-void cScreenGirls::UpdateWindow(int x, int y)
-{
-    if(m_JobPicker->IsOpen()) m_JobPicker->HandleMouseMove(x, y);
-    else cRmlScreen::UpdateWindow(x, y);
-}
-
-void cScreenGirls::OnKeyPress(sKeyPress key)
-{
-    if(!m_JobPicker->IsOpen()) {
-        cRmlScreen::OnKeyPress(key);
-        return;
-    }
-    // it takes all keys, so that typing filters it
-    m_JobPicker->HandleKey(key);
-    MarkKeyHandled();
-}
-
-void cScreenGirls::TextInput(const char* text) { if(!m_JobPicker->IsOpen()) cRmlScreen::TextInput(text); }
-
-bool cScreenGirls::OnTabKey(bool backwards) { return m_JobPicker->IsOpen() || cRmlScreen::OnTabKey(backwards); }
-
-bool cScreenGirls::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
-{
-    return !m_JobPicker->IsOpen() && cRmlScreen::GetCustomTooltip(x, y, key, content);
 }

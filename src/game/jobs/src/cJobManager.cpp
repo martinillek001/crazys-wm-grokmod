@@ -1638,6 +1638,10 @@ std::string cJobManager::assign_job(sGirl& girl, JOBS job, EJobShift shift) cons
             return "There can be only one " + get_job_name(job) + "!";
         }
     }
+    if(job == JOB_TORTURER) {
+        const auto* torturer = random_girl_on_job(g_Game->buildings(), JOB_TORTURER, false);
+        if(torturer && torturer != &girl) return "You can only have one torturer among all of your brothels.";
+    }
 
     // Assignment
     if(shift == EJobShift::FULL) {

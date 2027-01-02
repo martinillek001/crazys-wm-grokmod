@@ -16,336 +16,370 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
+#include <algorithm>
+#include <cmath>
+#include <utility>
+#include <RmlUi/Core/Element.h>
 #include "buildings/cBuilding.h"
 #include "buildings/cDungeon.h"
 #include "cScreenGirlDetails.h"
+#include "cJobPicker.h"
 #include "interface/cWindowManager.h"
-#include "cTariff.h"
 #include "jobs/cJobManager.h"
 #include "character/willingness.h"
-#include "cGangs.h"
-#include <cmath>
 #include "Gladiators.h"
 #include "IGame.h"
-#include "CLog.h"
 #include "traits/ITraitSpec.h"
-#include "cGirlSheet.h"
+#include "traits/ITraitsCollection.h"
 #include "Establishment.h"
 #include "Treatments.h"
 
 extern bool g_AllTogle;
 
-static std::stringstream ss;
+using namespace screen_parts;
 
-cScreenGirlDetails::cScreenGirlDetails() : m_Sheet(std::make_unique<cGirlSheetView>())
-{
+namespace {
+    /// From here on a refusal is a warning.
+    constexpr int REFUSES_OFTEN = 25;
+    constexpr int BEST_ROOM = 9;
 }
 
+cScreenGirlDetails::cScreenGirlDetails() : cJobListScreen("Girl Details", "girl.rml") {}
 cScreenGirlDetails::~cScreenGirlDetails() = default;
 
-void cScreenGirlDetails::setup_callbacks()
+void cScreenGirlDetails::bind(Rml::DataModelConstructor& model)
 {
-    m_MainImageId = m_GirlImage_id;
+    register_parts(model);
+    register_sheet(model);
+    if (auto one = model.RegisterStruct<sPage>()) one.RegisterMember("label", &sPage::label);
+    model.RegisterArray<std::vector<sPage>>();
+    if (auto job = model.RegisterStruct<sJob>()) {
+        job.RegisterMember("id", &sJob::id);
+        job.RegisterMember("label", &sJob::label);
+        job.RegisterMember("text", &sJob::text);
+        job.RegisterMember("letter", &sJob::letter);
+        job.RegisterMember("tip", &sJob::tip);
+        job.RegisterMember("note", &sJob::note);
+        job.RegisterMember("tone", &sJob::tone);
+        job.RegisterMember("night", &sJob::night);
+    }
+    model.RegisterArray<std::vector<sJob>>();
 
-    SetButtonHotKey(m_GalleryBtn_id, SDLK_SPACE);
-    SetButtonCallback(m_DayBtn_id, [this]( ) { set_shift(SHIFT_DAY); });
-    SetButtonCallback(m_NightBtn_id, [this]( ) { set_shift(SHIFT_NIGHT); });
-
-    SetButtonCallback(m_NextBtn_id, [this]( ) { NextGirl(); });
-    SetButtonCallback(m_PrevBtn_id, [this]( ) { PrevGirl(); });
-    SetButtonHotKey(m_PrevBtn_id, SDLK_A);
-    SetButtonHotKey(m_NextBtn_id, SDLK_D);
-
-    SetButtonCallback(m_InteractBtn_id, [this]( ) { do_interaction(); });
-    SetButtonCallback(m_SendDungeonBtn_id, [this]( ) { send_to_dungeon(); });
-    SetButtonCallback(m_ReleaseDungeonBtn_id, [this]( ) { release_from_dungeon(); });
-    SetButtonCallback(m_TakeGoldBtn_id, [this]( ) { take_gold(*m_SelectedGirl); });
-    SetButtonCallback(m_TreatmentBtn_id, [this]( ) { choose_treatment(); });
-    SetButtonCallback(m_ArenaBtn_id, [this]( ) { choose_fight(); });
-    // the sheet's tabs and the S key turn its pages
-    SetButtonCallback(m_MoreBtn_id, [this]( ) { m_Sheet->NextPage(); });
-    SetButtonCallback(m_InventoryBtn_id, [this]( ) {
-        if (m_SelectedGirl)
-        {
-            if (m_SelectedGirl->is_dead()) return;
-            g_AllTogle = true;
-            push_window("Item Management");
-            return;
-        }
-    });
-
-    SetListBoxSelectionCallback(m_TraitList_id, [this](int selection){
-        EditTextItem((selection != -1 ? m_TraitInfoCache.at(selection).trait->desc() : ""), m_TraitDescription_id);
-    });
-    SetListBoxSelectionCallback(m_JobTypeList_id, [this](int selection){
-        RefreshJobList();
-    });
-    SetListBoxSelectionCallback(m_JobList_id, [this](int selection){
-        if (selection != -1) { on_select_job(selection, is_ctrl_held());  }
-    });
-
-    SetCheckBoxCallback(m_UseAntiPregToggle_id, [this](int on) {
-        m_SelectedGirl->m_UseAntiPreg = on;
-    });
-    SetCheckBoxCallback(m_ForcedWorkToggle_id, [this](int on) {
-        // a slave works even against her will, and loses happiness for it
-        m_SelectedGirl->m_ForcedToWork = on;
-        RefreshJobList();
-    });
-
-    SetSliderCallback(m_HousePercSlider_id, [this](int value) { set_house_percentage(value); });
-    SetSliderCallback(m_AccomSlider_id, [this](int value) { set_accomodation(value); });
+    auto& v = m_View;
+    for (auto [name, value] : {std::pair{"name", &v.name}, {"busy", &v.busy}, {"room_text", &v.room_text}, {"room_tip", &v.room_tip},
+                               {"share_text", &v.share_text}, {"talks", &v.talks}}) {
+        model.Bind(name, value);
+    }
+    for (auto [name, value] : {std::pair{"page", &v.page}, {"room", &v.room}, {"room_likes", &v.room_likes}, {"share", &v.share},
+                               {"promise", &v.promise}}) {
+        model.Bind(name, value);
+    }
+    for (auto [name, value] : {std::pair{"forced", &v.forced}, {"can_force", &v.can_force}, {"pills", &v.pills}, {"can_talk", &v.can_talk},
+                               {"has_building", &v.has_building}, {"has_gold", &v.has_gold}, {"arena", &v.arena}, {"locked", &v.locked}}) {
+        model.Bind(name, value);
+    }
+    model.Bind("pages", &v.pages);
+    model.Bind("sections", &v.sections);
+    model.Bind("jobs", &v.jobs);
+    model.Bind("traits", &v.traits);
 }
+
+void cScreenGirlDetails::setup()
+{
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("back", [this](action) { go_back(); });
+    page().OnAction("cycle", [this](action a) { cycle(a.number()); });
+    page().OnAction("page", [this](action a) { show_page(a.number()); });
+    page().OnAction("job", [this](action a) { open_jobs(a.number() != 0); });
+    page().OnAction("force", [this](action) {
+        // a slave works even against her will, and loses happiness for it
+        m_SelectedGirl->m_ForcedToWork = !willingness::is_forced(*m_SelectedGirl);
+        refresh();
+    });
+    page().OnAction("pills", [this](action) {
+        m_SelectedGirl->m_UseAntiPreg = !m_SelectedGirl->m_UseAntiPreg;
+        refresh();
+    });
+    page().OnAction("room", [this](action a) { set_room(a.number()); });
+    page().OnAction("share", [this](action a) { set_share(a.number()); });
+    page().OnAction("traits", [this](action) { push_window("Info Traits"); });
+    page().OnAction("interact", [this](action) { interact(); });
+    page().OnAction("items", [this](action) { show_items(); });
+    page().OnAction("gallery", [this](action) { push_window("Gallery"); });
+    page().OnAction("treatment", [this](action) { choose_treatment(); });
+    page().OnAction("gold", [this](action) { take_gold(); });
+    page().OnAction("arena", [this](action) { choose_fight(); });
+    page().OnAction("lock", [this](action) { send_to_dungeon(); });
+    page().OnAction("release", [this](action) { release_from_dungeon(); });
+
+    on_key(SDLK_ESCAPE, [this]() { go_back(); });
+    on_key(SDLK_A, [this]() { cycle(-1); });
+    on_key(SDLK_D, [this]() { cycle(1); });
+    on_key(SDLK_SPACE, [this]() { push_window("Gallery"); });
+    on_key(SDLK_Z, [this]() { open_jobs(false); });
+    on_key(SDLK_C, [this]() { open_jobs(true); });
+    // H and J move the share of the house by one percent
+    on_key(SDLK_H, [this]() { set_share(m_SelectedGirl->house() - 1); });
+    on_key(SDLK_J, [this]() { set_share(m_SelectedGirl->house() + 1); });
+    // S: the next page of the sheet; Shift+S: her job ratings
+    on_key(SDLK_S, [this]() { show_page(window_manager().IsShiftHeld() ? int(SHEET_JOBS) : m_View.page + 1); });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the screen shows
+// ---------------------------------------------------------------------------------------------------------------------
 
 void cScreenGirlDetails::init(bool back)
 {
     m_Refresh = false;
+    job_picker().Close();
+    page().Blur();
     m_SelectedGirl = selected_girl();
-    if(!m_SelectedGirl) {
+    if (m_SelectedGirl && m_SelectedGirl->is_dead()) {
+        // the dead stay in the list: the next one
+        cycle_girl_forward();
+        m_SelectedGirl = selected_girl();
+    }
+    if (!m_SelectedGirl || m_SelectedGirl->is_dead()) {
         pop_window();
         return;
     }
-    m_TraitInfoCache = m_SelectedGirl->get_trait_info();
-    Focused();
-
-    if (m_SelectedGirl->is_dead())
-    {
-        // `J` instead of removing dead girls from the list which breaks the game, just skip past her in the list.
-        NextGirl();                                // `J` currently this prevents scrolling backwards past her - need to fix that.
-        //        selected_girl = remove_selected_girl();
-        if (m_SelectedGirl == nullptr || m_SelectedGirl->is_dead())
-        {
-            pop_window();
-            return;
+    const bool other = m_Shown != m_SelectedGirl.get();
+    m_Shown = m_SelectedGirl.get();
+    refresh();
+    if (other) {
+        for (const char* list : {"#parts", "#traits"}) {
+            if (auto* element = page().query(list)) element->SetScrollTop(0);
         }
     }
-
-    int job = m_SelectedGirl->get_job(m_EditNightShift);
-
-    EditTextItem(m_SelectedGirl->FullName(), m_GirlName_id);
-
-    // the sheet takes the place of the detail text; its tabs take the place of "More Details"
-    HideWidget(m_GirlDescription_id, true);
-    HideWidget(m_MoreBtn_id, true);
-    refresh_sheet();
-
-    /// TODO when do we reset the image?
-    if(!back && m_SelectedGirl) {
-        PrepareImage(m_MainImageId, *m_SelectedGirl, EImageBaseType::PROFILE);
+    // what a talk showed stays until the screen opens again
+    if (!back || other) {
+        place_picture();
+        UpdateImage(EImageBaseType::PROFILE);
     }
-
-    SliderRange(m_HousePercSlider_id, 0, 100, m_SelectedGirl->house(), 10);
-    show_house_percentage();
-
-    ClearListBox(m_JobTypeList_id);
-
-    // `J` Replacing accom buttons with slider
-    if (m_AccomSlider_id != -1)
-    {
-        SliderRange(m_AccomSlider_id, 0, 9, m_SelectedGirl->m_AccLevel, 1);
-        SliderMarker(m_AccomSlider_id, cGirls::PreferredAccom(*m_SelectedGirl));
-    }
-    update_accommodation_text();
-    DisableWidget(m_InteractBtn_id, (g_Game->GetTalkCount() <= 0));
-    if (m_InteractCount_id >= 0)
-    {
-        ss.str(""); ss << "Interactions Left: ";
-        if (g_Game->allow_cheats()) ss << "Infinite Cheat";
-        else if (g_Game->GetTalkCount() <= 0) ss << "0 (buy more in your office)";
-        else ss << g_Game->GetTalkCount();
-        EditTextItem(ss.str(), m_InteractCount_id);
-    }
-    DisableWidget(m_TreatmentBtn_id, !m_SelectedGirl->m_Building);
-    HideWidget(m_ArenaBtn_id, !m_SelectedGirl->m_Building || m_SelectedGirl->m_Building->type() != BuildingType::ARENA);
-    DisableWidget(m_TakeGoldBtn_id, (m_SelectedGirl->m_Money <= 0));
-    SetCheckBox(m_UseAntiPregToggle_id, (m_SelectedGirl->m_UseAntiPreg));
-    SetCheckBox(m_ForcedWorkToggle_id, willingness::is_forced(*m_SelectedGirl));
-    DisableWidget(m_ForcedWorkToggle_id, !willingness::can_be_forced(*m_SelectedGirl));
-
-    cBuilding* pBuilding = m_SelectedGirl->m_Building;
-    HideWidget(m_ReleaseDungeonBtn_id, m_SelectedGirl->m_DayJob != JOB_INDUNGEON);
-    HideWidget(m_SendDungeonBtn_id, m_SelectedGirl->m_DayJob == JOB_INDUNGEON);
-
-    ClearListBox(m_JobList_id);
-    bool HideDNButtons = false;
-
-    if(m_SelectedGirl->m_DayJob == JOB_INDUNGEON)
-    {  // if in dungeon, effectively disable job lists
-        HideDNButtons = true;
-        ClearListBox(m_JobList_id);
-        AddToListBox(m_JobTypeList_id, -1, "Languishing in dungeon");
-        SetSelectedItemInList(m_JobTypeList_id, 0, false);
-    } else if (treatments::is_treatment(m_SelectedGirl->m_DayJob)) {
-        // her work waits until she is done; the Treatment button takes her out
-        HideDNButtons = true;
-        AddToListBox(m_JobTypeList_id, -1, "In treatment: " + g_Game->job_manager().get_job_name(m_SelectedGirl->m_DayJob));
-        SetSelectedItemInList(m_JobTypeList_id, 0, false);
-    } else if(pBuilding) {
-        std::vector<EJobFilter> jobfilters;
-        switch (pBuilding->type()) {
-            case BuildingType::ARENA:
-                jobfilters.push_back(JOBFILTER_ARENASTAFF);
-                jobfilters.push_back(JOBFILTER_ARENA);
-                break;
-            case BuildingType::SCHOOL:
-                jobfilters.push_back(JOBFILTER_SCHOOL);
-                break;
-            case BuildingType::WORKSHOP:
-                jobfilters.push_back(JOBFILTER_WORKSHOP);
-                break;
-            case BuildingType::CLINIC:
-                jobfilters.push_back(JOBFILTER_CLINICSTAFF);
-                break;
-            case BuildingType::CASINO:
-                jobfilters.push_back(JOBFILTER_CASINO);
-                break;
-            case BuildingType::HOUSE:
-                jobfilters.push_back(JOBFILTER_HOUSE);
-                jobfilters.push_back(JOBFILTER_HOUSETTRAINING);
-                break;
-            case BuildingType::FARM:
-                jobfilters.push_back(JOBFILTER_FARMSTAFF);
-                jobfilters.push_back(JOBFILTER_LABORERS);
-                break;
-            case BuildingType::BROTHEL:
-                jobfilters.push_back(JOBFILTER_GENERAL);
-                jobfilters.push_back(JOBFILTER_BROTHEL);
-                break;
-            case BuildingType::THEATRE:
-                jobfilters.push_back(JOBFILTER_THEATRE);
-                break;
-        }
-
-        for(auto& f : jobfilters) {
-            AddToListBox(m_JobTypeList_id, f, g_Game->job_manager().JobFilters[f].Name);
-        }
-        RefreshJobList();
-        for(auto& f : jobfilters) {
-            if (g_Game->job_manager().job_filter(f, (JOBS)job))
-                SetSelectedItemInList(m_JobTypeList_id, f);
-        }
-    }
-
-    HideWidget(m_DayBtn_id, HideDNButtons);
-    HideWidget(m_NightBtn_id, HideDNButtons);
-    if (!HideDNButtons)
-    {
-        DisableWidget(m_DayBtn_id, !m_EditNightShift);
-        DisableWidget(m_NightBtn_id, m_EditNightShift);
-    }
-
-    ClearListBox(m_TraitList_id);
-    for (int i = 0; i < m_TraitInfoCache.size(); ++i)
-    {
-        auto& trait = m_TraitInfoCache[i];
-        if(!trait.active)
-            continue;
-        ss.str(""); ss << trait.trait->display_name();
-        if (trait.remaining_time > 0) ss << "   (" << trait.remaining_time << ")";
-        int color = COLOR_NEUTRAL2;
-        if(trait.type == sTraitInfo::DYNAMIC) {
-            color = COLOR_EMPHASIS;
-        } else if (trait.type == sTraitInfo::INHERENT ) {
-            color = COLOR_NEUTRAL;
-        }
-        AddToListBox(m_TraitList_id, i, ss.str(), color );
-    }
-    EditTextItem("", m_TraitDescription_id);
 }
 
-void cScreenGirlDetails::set_accomodation(int value)
+void cScreenGirlDetails::refresh()
 {
-    // stage R2: no better room than her building has; the slider goes back to the best one
-    m_SelectedGirl->m_AccLevel = establishment::allowed_accommodation(*m_SelectedGirl, value);
-    SliderRange(m_AccomSlider_id, 0, 9, m_SelectedGirl->m_AccLevel, 1);
-    update_accommodation_text();
+    auto& v = m_View;
+    auto& girl = *m_SelectedGirl;
+    v.name = girl.FullName();
+    m_Sheet = build_girl_sheet(girl);
+    v.pages.clear();
+    for (const auto& one : m_Sheet.pages) v.pages.push_back({one.name});
+    v.page = std::clamp(v.page, 0, int(m_Sheet.pages.size()) - 1);
+    v.sections = sheet_sections(m_Sheet.pages[v.page]);
+
+    fill_work();
+    fill_living();
+    fill_traits();
+
+    const int talks = g_Game->GetTalkCount();
+    v.can_talk = talks > 0;
+    v.talks = g_Game->allow_cheats() ? "Any number of interactions: cheats are on" :
+              talks > 0 ? count(talks, "interaction left", "interactions left") : "No interactions left. Buy more in your office.";
+    v.has_building = girl.m_Building != nullptr;
+    v.has_gold = girl.m_Money > 0;
+    v.arena = girl.m_Building && girl.m_Building->type() == BuildingType::ARENA;
+    v.locked = girl.m_DayJob == JOB_INDUNGEON;
+    page().Refresh();
+}
+
+cScreenGirlDetails::sJob cScreenGirlDetails::read_job(bool night) const
+{
+    auto& manager = g_Game->job_manager();
+    auto& girl = *m_SelectedGirl;
+    const JOBS job = girl.get_job(night);
+    sJob result;
+    result.night = night ? 1 : 0;
+    result.id = night ? "night" : "day";
+    result.label = !has_shifts(girl.m_Building->type()) ? "Job" : night ? "Night" : "Day";
+    if (job == JOB_RESTING || job == JOB_UNSET || job >= NUM_JOBS) {
+        result.text = job == JOB_RESTING ? manager.get_job_name(job) : std::string("Nothing");
+        result.tip = "Click to give her work.";
+        return result;
+    }
+    result.text = manager.get_job_name(job);
+    result.letter = job_rating(girl, job).letter;
+    result.tip = manager.get_job_info(job).Description;
+    const auto* data = manager.get_job(job);
+    if (!data || !data->IsJobValid(girl, night)) return result;
+    auto add = [&result](const std::string& text) {
+        if (!result.note.empty()) result.note += " \xC2\xB7 ";
+        result.note += text;
+    };
+    if (gladiators::is_fight(job)) {
+        const auto fight = gladiators::outlook(girl, job);
+        add(fight.Rests ? std::string("Rests this week") : "Wins " + std::to_string(std::lround(100 * fight.Wins)) + "%");
+    }
+    result.tone = "muted";
+    const auto refuse = data->EstimateRefusal(girl);
+    if (refuse.Forced) {
+        add("Works against her will");
+        result.tone = "text-warn";
+    } else if (refuse.Chance >= 0) {
+        add("Refuses " + std::to_string(refuse.Chance) + "%" + (refuse.Reason.empty() ? "" : ": " + refuse.Reason));
+        if (refuse.Chance >= REFUSES_OFTEN) result.tone = "text-warn";
+    }
+    return result;
+}
+
+void cScreenGirlDetails::fill_work()
+{
+    auto& v = m_View;
+    auto& girl = *m_SelectedGirl;
+    v.busy.clear();
+    v.jobs.clear();
+    if (girl.m_DayJob == JOB_INDUNGEON) {
+        v.busy = "She is locked up in your dungeon.";
+    } else if (treatments::is_treatment(girl.m_DayJob)) {
+        // her work waits until she is done; the Treatment button takes her out
+        v.busy = "In treatment: " + g_Game->job_manager().get_job_name(girl.m_DayJob) + ". Her work waits until it is done.";
+    } else if (girl.m_Building) {
+        if (has_shifts(girl.m_Building->type())) v.jobs.push_back(read_job(false));
+        v.jobs.push_back(read_job(true));
+    }
+    v.forced = willingness::is_forced(girl);
+    v.can_force = willingness::can_be_forced(girl);
+    v.pills = girl.m_UseAntiPreg;
+}
+
+void cScreenGirlDetails::fill_living()
+{
+    auto& v = m_View;
+    auto& girl = *m_SelectedGirl;
+    const int likes = std::clamp(cGirls::PreferredAccom(girl), 0, BEST_ROOM);
+    v.room = girl.m_AccLevel;
+    v.room_likes = 100 * likes / BEST_ROOM;
+    v.room_text = cGirls::Accommodation(girl.m_AccLevel);
+    if (girl.m_Building && girl.m_AccLevel >= girl.m_Building->max_accommodation() && girl.m_AccLevel < BEST_ROOM) v.room_text += " (best here)";
+    v.room_tip = std::string("A better room makes her happier and a customer pays more for her. The mark is what she expects: ") +
+                 cGirls::Accommodation(likes) + ". Her building's rooms set the best: refit them in the building setup.";
+
+    v.share = girl.house();
+    // a girl he courted away from a rival holds him to the share he promised her
+    v.promise = girl.house_promised() ? girl.m_HousePromise : -1;
+    v.share_text = std::to_string(v.share) + "%";
+    if (v.promise >= 0) v.share_text += ", promised " + std::to_string(v.promise) + "%";
+}
+
+void cScreenGirlDetails::fill_traits()
+{
+    m_View.traits.clear();
+    for (const auto& info : m_SelectedGirl->get_trait_info()) {
+        if (!info.active) continue;
+        std::string text = info.trait->display_name();
+        if (info.remaining_time > 0) text += " \xC2\xB7 " + count(info.remaining_time, "week", "weeks");
+        m_View.traits.push_back({text, info.type == sTraitInfo::DYNAMIC ? "info" : info.type == sTraitInfo::INHERENT ? "" : "worn",
+                                 info.trait->desc()});
+    }
+}
+
+void cScreenGirlDetails::show_page(int number)
+{
+    m_View.page = number % int(m_Sheet.pages.size());
+    m_View.sections = sheet_sections(m_Sheet.pages[m_View.page]);
+    page().Refresh();
+    if (auto* parts = page().query("#parts")) parts->SetScrollTop(0);
+}
+
+void cScreenGirlDetails::process()
+{
+    if (m_Refresh) init(false);
+}
+
+sGirl* cScreenGirlDetails::get_image_girl() { return m_SelectedGirl.get(); }
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Her work and her living
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenGirlDetails::cycle(int direction)
+{
+    if (direction < 0) cycle_girl_backward();
+    else cycle_girl_forward();
+    if (selected_girl() != m_SelectedGirl) init(false);
+}
+
+void cScreenGirlDetails::open_jobs(bool night)
+{
+    if (m_View.jobs.empty()) return;
+    auto& building = *m_SelectedGirl->m_Building;
+    if (!has_shifts(building.type())) night = true;
+    open_job_list({m_SelectedGirl.get()}, building, night, page().area(night ? "#night" : "#day"),
+                  [this, night](JOBS job, bool both_shifts) { assign(job, night, both_shifts); });
+}
+
+void cScreenGirlDetails::assign(JOBS job, bool night, bool both_shifts)
+{
+    // the game says why it cannot be done
+    auto& manager = g_Game->job_manager();
+    manager.HandleSpecialJobs(*m_SelectedGirl, job, m_SelectedGirl->get_job(night), night, both_shifts || manager.is_full_time(job));
+    refresh();
+}
+
+void cScreenGirlDetails::set_room(int level)
+{
+    if (level == m_SelectedGirl->m_AccLevel) return;
+    // no better room than her building has: the slider goes back to the best one
+    m_SelectedGirl->m_AccLevel = establishment::allowed_accommodation(*m_SelectedGirl, level);
+    refresh();
+    if (auto* slider = page().query("#room")) slider->SetAttribute("value", m_View.room);
+}
+
+void cScreenGirlDetails::set_share(int percent)
+{
+    percent = std::clamp(percent, 0, 100);
+    if (percent == m_SelectedGirl->house()) return;
+    m_SelectedGirl->house(percent);
+    // her rebelliousness may have changed too, and the slider goes back to what he promised her
+    refresh();
+    if (auto* slider = page().query("#share")) slider->SetAttribute("value", m_View.share);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the player can do with her
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenGirlDetails::interact()
+{
+    g_Game->TalkToGirl(*m_SelectedGirl);
     init(true);
 }
 
-void cScreenGirlDetails::update_accommodation_text()
+void cScreenGirlDetails::show_items()
 {
-    if (m_AccomValue_id == -1) return;
-    ss.str(""); ss << "Accommodation: " << cGirls::Accommodation(m_SelectedGirl->m_AccLevel);
-    if (m_SelectedGirl->m_Building && m_SelectedGirl->m_AccLevel >= m_SelectedGirl->m_Building->max_accommodation() &&
-        m_SelectedGirl->m_AccLevel < 9) {
-        ss << " (best room)";
-    }
-    EditTextItem(ss.str(), m_AccomValue_id);
+    g_AllTogle = true;
+    push_window("Item Management");
 }
 
-void cScreenGirlDetails::set_house_percentage(int value)
+void cScreenGirlDetails::take_gold()
 {
-    m_SelectedGirl->house(value);
-    // a girl he courted away from a rival holds him to the share he promised her: the slider goes back to it
-    if (m_SelectedGirl->house() != value) SliderValue(m_HousePercSlider_id, m_SelectedGirl->house());
-    show_house_percentage();
-    refresh_sheet();                                    // Rebelliousness might have changed, so update details
-}
-
-void cScreenGirlDetails::show_house_percentage()
-{
-    ss.str("");
-    // the promise shows beside her share, and as a mark on the slider (short, for the narrow 4:3 layout)
-    if (m_SelectedGirl->house_promised()) {
-        ss << "House: " << m_SelectedGirl->house() << "%, promised " << m_SelectedGirl->m_HousePromise << "%";
-        SliderMarker(m_HousePercSlider_id, m_SelectedGirl->m_HousePromise);
-    } else {
-        ss << "House Percentage: " << m_SelectedGirl->house() << "%";
-        SliderMarkerOff(m_HousePercSlider_id);
+    cGirls::TakeGold(*m_SelectedGirl);
+    if (m_SelectedGirl->m_RunAway) {
+        remove_from_cycle();
+        pop_window();
+        return;
     }
-    EditTextItem(ss.str(), m_HousePercValue_id);
-}
-
-void cScreenGirlDetails::on_select_job(int selection, bool fulltime)
-{// `J` When modifying Jobs, search for "J-Change-Jobs"  :  found in >>
-    JOBS old_job = m_SelectedGirl->get_job(m_EditNightShift);
-    // handle special job requirements and assign - if HandleSpecialJobs returns true, the job assignment was modified or cancelled
-    if (g_Game->job_manager().HandleSpecialJobs(*m_SelectedGirl, JOBS(selection), old_job, m_EditNightShift, fulltime))
-    {
-        selection = m_SelectedGirl->get_job(m_EditNightShift);
-        SetSelectedItemInList(m_JobList_id, selection, false);
-    }
-    // refresh job worker counts for former job and current job
-    if (old_job != selection)
-    {
-        std::stringstream text;
-        text << g_Game->job_manager().get_job_name(old_job) << " (" << m_SelectedGirl->m_Building->num_girls_on_job((JOBS)old_job, m_EditNightShift) << ")";
-        SetSelectedItemText(m_JobList_id, old_job, text.str());
-        text.str("");
-        text << g_Game->job_manager().get_job_name((JOBS)selection) << " (" << m_SelectedGirl->m_Building->num_girls_on_job((JOBS)selection, m_EditNightShift) << ")";
-    }
-    RefreshJobList();
+    init(true);
 }
 
 void cScreenGirlDetails::release_from_dungeon()
 {
-    if (!m_SelectedGirl) return;
-    cBuilding& current_brothel = active_building();
-    if (current_brothel.free_rooms() <= 0)
-    {
+    cBuilding& building = active_building();
+    if (building.free_rooms() <= 0) {
         push_notice("The building is full\nBuy a new one, get rid of some girls, or manage another building.", COLOR_WARNING);
+        return;
     }
-    else
-    {
-        auto tempGirl = g_Game->dungeon().RemoveGirl(m_SelectedGirl.get());
-        current_brothel.add_girl(std::move(tempGirl));
-    }
+    building.add_girl(g_Game->dungeon().RemoveGirl(m_SelectedGirl.get()));
     init(true);
 }
 
 void cScreenGirlDetails::send_to_dungeon()
 {
-    if (!m_SelectedGirl) return;
-    if(!m_SelectedGirl->m_Building) return;
-
-    if(g_Game->dungeon().SendGirlToDungeon(m_SelectedGirl->m_Building->remove_girl(m_SelectedGirl.get()))) {
-        // if this was successful
-    } else {
-        remove_from_cycle();
-    }
-
-    // cannot call init() directly, because we would enable the release button directly under the pressed mouse
+    if (!m_SelectedGirl->m_Building) return;
+    if (!g_Game->dungeon().SendGirlToDungeon(m_SelectedGirl->m_Building->remove_girl(m_SelectedGirl.get()))) remove_from_cycle();
     m_Refresh = true;
 }
 
@@ -526,185 +560,3 @@ void cScreenGirlDetails::choose_tactics()
                      m_Refresh = true;
                  });
 }
-
-void cScreenGirlDetails::do_interaction()
-{
-    if (!m_SelectedGirl) return;
-    g_Game->TalkToGirl(*m_SelectedGirl);
-    init(true);
-}
-
-void cScreenGirlDetails::set_shift(int shift)
-{
-    m_EditNightShift = shift;
-    DisableWidget(m_DayBtn_id, shift == SHIFT_DAY);
-    DisableWidget(m_NightBtn_id, shift == SHIFT_NIGHT);
-    init(true);
-}
-
-void cScreenGirlDetails::RefreshJobList()
-{
-    ClearListBox(m_JobList_id);
-    int job_filter = GetSelectedItemFromList(m_JobTypeList_id);
-    if (job_filter == -1) return;
-
-    std::string text;
-    // populate Jobs listbox with jobs in the selected category
-    for (auto i : g_Game->job_manager().JobFilters[job_filter].Contents)
-    {
-        if (g_Game->job_manager().get_job_name(i).empty()) continue;
-        std::stringstream btext;
-        btext << g_Game->job_manager().get_job_name(i);
-        btext << " (";
-        if(m_SelectedGirl->m_Building) {
-            btext << m_SelectedGirl->m_Building->num_girls_on_job((JOBS)i, m_EditNightShift);
-        } else {
-            btext << '?';
-        }
-        btext << ")";
-        // show how likely she is to refuse this job in a single shift
-        if (m_SelectedGirl) {
-            const auto* job = g_Game->job_manager().get_job((JOBS)i);
-            if (job && job->IsJobValid(*m_SelectedGirl, m_EditNightShift)) {
-                if (gladiators::is_fight((JOBS)i)) {
-                    // first and short: the list is narrow
-                    const auto fight = gladiators::outlook(*m_SelectedGirl, (JOBS)i);
-                    if (fight.Rests) btext << "  [Rests]";
-                    else btext << "  [Wins " << std::lround(100 * fight.Wins) << "%]";
-                }
-                auto refuse = job->EstimateRefusal(*m_SelectedGirl);
-                if (refuse.Forced) {
-                    btext << "  [Forced]";
-                } else if (refuse.Chance >= 0) {
-                    btext << "  [Refuse " << refuse.Chance << "%";
-                    if (!refuse.Reason.empty()) btext << ": " << refuse.Reason;
-                    btext << "]";
-                }
-            }
-        }
-        AddToListBox(m_JobList_id, i, btext.str());
-    }
-    if (m_SelectedGirl)
-    {
-        int sel_job = m_SelectedGirl->get_job(m_EditNightShift);
-        SetSelectedItemInList(m_JobList_id, sel_job, false);
-    }
-}
-
-void cScreenGirlDetails::PrevGirl()
-{
-    cycle_girl_backward();
-    // if we did change the girl, update screen
-    if(m_SelectedGirl.get() != &active_girl()) {
-        init(false);
-    }
-}
-
-void cScreenGirlDetails::NextGirl()
-{
-    cycle_girl_forward();
-    // if we did change the girl, update screen
-    if(m_SelectedGirl.get() != &active_girl()) {
-        init(false);
-    }
-}
-
-void cScreenGirlDetails::take_gold(sGirl& girl)
-{
-    // a bit inefficient, but we can't do this after the girl has run away
-    cGirls::TakeGold(girl);
-    if(girl.m_RunAway) {
-        if (remove_from_cycle()) pop_window();;
-    }
-    init(true);
-}
-
-void cScreenGirlDetails::OnKeyPress(sKeyPress keysym)
-{
-    auto key = keysym.sym;
-
-    if (key == SDLK_H || key == SDLK_J)
-    {
-        // H and J move the share of the house by one point (the slider moves it by ten). Before, they set it to
-        // -1 and 1, which made it 0% and 1%.
-        const int mod = (key == SDLK_H ? -1 : 1);
-        m_SelectedGirl->house(m_SelectedGirl->house() + mod);
-        SliderValue(m_HousePercSlider_id, m_SelectedGirl->house());
-        show_house_percentage();
-        // Rebelliousness might have changed, so update details
-        refresh_sheet();
-        MarkKeyHandled();
-    }
-    if (key == SDLK_S)
-    {
-        // S: the next page of the sheet; Shift+S: her job ratings
-        if (keysym.mod & SDL_KMOD_SHIFT) m_Sheet->SetPage(SHEET_JOBS);
-        else                         m_Sheet->NextPage();
-        MarkKeyHandled();
-        return;
-    }
-    if (key == SDLK_H || key == SDLK_J) return;
-    // the buttons' keys: A and D for the previous and next girl, Space for the gallery, Escape for Back
-    cGirlDetailsScreenBase::OnKeyPress(keysym);
-}
-
-void cScreenGirlDetails::process()
-{
-    if(m_Refresh) {
-        init(false);
-    }
-}
-
-sGirl* cScreenGirlDetails::get_image_girl() {
-    return m_SelectedGirl.get();
-}
-
-void cScreenGirlDetails::refresh_sheet()
-{
-    if (!m_SelectedGirl) return;
-    update_sheet_area();
-    const bool same_girl = m_SheetGirl == m_SelectedGirl.get();
-    m_SheetGirl = m_SelectedGirl.get();
-    m_Sheet->SetSheet(build_girl_sheet(*m_SelectedGirl), same_girl);
-}
-
-void cScreenGirlDetails::update_sheet_area()
-{
-    // the sheet goes where the XML puts the old detail text
-    m_Sheet->FollowWidget(m_GirlDescription_id >= 0 ? GetWidget(m_GirlDescription_id) : nullptr);
-}
-
-void cScreenGirlDetails::Draw(const CGraphics& gfx)
-{
-    cGirlDetailsScreenBase::Draw(gfx);
-    update_sheet_area();
-    m_Sheet->Draw();
-}
-
-void cScreenGirlDetails::MouseClick(int x, int y, bool down)
-{
-    if (down ? m_Sheet->MouseDown(x, y) : m_Sheet->MouseUp(x, y)) return;
-    cGirlDetailsScreenBase::MouseClick(x, y, down);
-}
-
-void cScreenGirlDetails::MouseWheel(int x, int y, bool down)
-{
-    if (m_Sheet->Wheel(x, y, down)) return;
-    cGirlDetailsScreenBase::MouseWheel(x, y, down);
-}
-
-void cScreenGirlDetails::UpdateWindow(int x, int y)
-{
-    cGirlDetailsScreenBase::UpdateWindow(x, y);
-    m_Sheet->MouseMove(x, y);
-}
-
-bool cScreenGirlDetails::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
-{
-    return m_Sheet->TooltipAt(x, y, key, content);
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cGirlDetailsScreenBase::create() {
-    return std::make_shared<cScreenGirlDetails>();
-}
-

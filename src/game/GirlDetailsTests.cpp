@@ -12,9 +12,15 @@
 #include <vector>
 #include <SDL3/SDL.h>
 #include "ReadScreen.h"
+#include "PageProbe.h"
+#include <cmath>
+#include <RmlUi/Core/Context.h>
+#include "interface/cRmlUi.h"
+#include "screens/cJobPicker.h"
 #include "Gladiators.h"
 #include "doctest.h"
 #include "IGame.h"
+#include "jobs/cJobManager.h"
 #include "Prison.h"
 #include "buildings/src/clinic/cClinic.h"
 #include "buildings/cBuildingManager.h"
@@ -110,6 +116,7 @@ namespace {
             InitInterface(&gfx, std::move(theme));
             window_manager().SetActiveBuilding(brothel);
             window_manager().SetHud(std::make_shared<cHud>());
+            cRmlUi::set_animated(false);
             for (const char* name : {"Player's Office", "Girl Management", "Gallery", "Item Management",
                                      "Info Traits"}) {
                 auto empty = std::make_shared<cEmptyScreen>(name);
@@ -135,44 +142,34 @@ namespace {
         }
 
         std::string top() { return window_manager().GetWindow()->name(); }
-        cGirlSheetView& sheet() { return screen->sheet(); }
-        const sSheetPage& page(int index) { return sheet().Sheet().pages.at(index); }
-        /// The line `label` of the current page: section and row, or {-1, -1}.
-        std::pair<int, int> find(const std::string& label) {
-            const auto& sections = page(sheet().Page()).sections;
-            for (int s = 0; s < (int)sections.size(); ++s) {
-                for (int r = 0; r < (int)sections[s].rows.size(); ++r) {
-                    if (sections[s].rows[r].label == label) return {s, r};
-                }
+        test_game::cPageProbe see() { return test_game::cPageProbe(screen->page()); }
+        const sSheetPage& sheet_page(int index) { return screen->sheet().pages.at(index); }
+        /// The line `label` of the open page, or nullptr.
+        const sSheetRow* find(const std::string& label) {
+            for (const auto& section : sheet_page(screen->sheet_page()).sections) {
+                for (const auto& row : section.rows) if (row.label == label) return &row;
             }
-            return {-1, -1};
+            return nullptr;
         }
         const sSheetRow& row(const std::string& label) {
-            auto [s, r] = find(label);
-            REQUIRE(s >= 0);
-            return page(sheet().Page()).sections[s].rows[r];
+            const auto* found = find(label);
+            REQUIRE_MESSAGE(found, label);
+            return *found;
         }
+        /// Clicks on a slider where this value is.
+        void slide(const std::string& what, int value) {
+            const SDL_Rect at = screen->page().area(what);
+            REQUIRE(at.w > 0);
+            const double handle = 16.0 * screen->page().query(what)->GetContext()->GetDensityIndependentPixelRatio();
+            const int most = screen->page().query(what)->GetAttribute<int>("max", 100);
+            click(at.x + int(std::lround(handle / 2 + (at.w - handle) * value / most)), at.y + at.h / 2);
+        }
+        int slider(const std::string& what) { return int(std::lround(screen->page().query(what)->GetAttribute<float>("value", -1.f))); }
         void wheel(int x, int y, bool down) {
             move(x, y);
             window_manager().OnMouseWheel(x, y, down);
         }
-        /// The widgets that the player clicks or drags, and the picture, as shown.
-        std::vector<std::pair<std::string, SDL_Rect>> controls() {
-            std::vector<std::pair<std::string, SDL_Rect>> found;
-            for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
-                cUIWidget* w = screen->GetWidget(i);
-                if (!w || w->IsHidden()) continue;
-                std::string kind;
-                if (dynamic_cast<cButton*>(w)) kind = "button";
-                else if (dynamic_cast<cSlider*>(w)) kind = "slider";
-                else if (dynamic_cast<cCheckBox*>(w)) kind = "checkbox";
-                else if (dynamic_cast<cImageItem*>(w)) kind = "picture";
-                else continue;
-                found.emplace_back(kind + " " + std::to_string(i),
-                                   SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
-            }
-            return found;
-        }
+        int scrolled() { return int(screen->page().query("#parts")->GetScrollTop()); }
         void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
         void click(int x, int y) {
             move(x, y);
@@ -229,16 +226,17 @@ namespace {
     }
 }
 
-TEST_CASE("girl details: a sheet with bars and groups takes the place of the long text") {
+TEST_CASE("girl details: her sheet, with bars and what changed since last week") {
     sDetailsUi ui;
     if (!ui.ok) return;
     REQUIRE(ui.top() == "Girl Details");
-    cGirlSheetView& sheet = ui.sheet();
-    REQUIRE(sheet.Sheet().pages.size() == 3);
-    CHECK(ui.page(SHEET_OVERVIEW).name == "Overview");
-    CHECK(ui.page(SHEET_STATS).name == "Stats");
-    CHECK(ui.page(SHEET_JOBS).name == "Job ratings");
-    CHECK(sheet.Page() == SHEET_OVERVIEW);
+    auto page = ui.see();
+    CHECK(page.text("#name") == "Ivy Thorne");
+    REQUIRE(ui.screen->sheet().pages.size() == 3);
+    CHECK(page.text("#page-0") == "Overview");
+    CHECK(page.text("#page-1") == "Stats");
+    CHECK(page.text("#page-2") == "Job ratings");
+    CHECK(page.has_class("#page-0", "on"));
 
     // her condition, with what changed since last week
     const sSheetRow& health = ui.row("Health");
@@ -251,9 +249,13 @@ TEST_CASE("girl details: a sheet with bars and groups takes the place of the lon
     CHECK(tired.rising_is_bad);
     CHECK(ui.row("Age").value == "23");
     CHECK(ui.row("Level 3").value == "120 / 400 XP");
+    CHECK(ui.row("Level 3").tooltip == "She needs 280 more experience for level 4.");
+    const std::string condition = page.text("#part-1");
+    CHECK(condition.find("Health\xE2\x88\x92" "7822") != std::string::npos);
+    CHECK(condition.find("Tiredness+7575") != std::string::npos);
 
     // skills in their groups, with her cap
-    const auto& sections = ui.page(SHEET_OVERVIEW).sections;
+    const auto& sections = ui.sheet_page(SHEET_OVERVIEW).sections;
     std::vector<std::string> titles;
     for (const auto& section : sections) titles.push_back(section.title);
     CHECK(titles == std::vector<std::string>{"", "Condition", "At a glance", "Skills", "Sex skills"});
@@ -262,115 +264,220 @@ TEST_CASE("girl details: a sheet with bars and groups takes the place of the lon
     const sSheetRow& magic = ui.row("Magic");
     CHECK(magic.value == "12");
     if (magic.cap >= 0.f) CHECK(magic.tooltip.find("cap") != std::string::npos);
-
-    // the old text and its button are gone; the sheet is where the text was, beside the picture
-    SDL_Rect area = sheet.Area();
-    CHECK(area.w > 0);
-    CHECK(area.h > 0);
-    for (auto& [kind, r] : ui.controls()) {
-        INFO(kind);
-        CHECK_FALSE(overlap(area, r));
-    }
     // the first page fits without scrolling
-    ui.draw();
-    CHECK(sheet.MaxScroll() == 0);
+    auto* parts = ui.screen->page().query("#parts");
+    CHECK(parts->GetScrollHeight() <= parts->GetClientHeight() + 1);
     ui.save("details_overview");
 }
 
 TEST_CASE("girl details: tabs, S and the wheel turn and scroll the pages") {
-    sDetailsUi ui;
+    sDetailsUi ui(1366, 768);
     if (!ui.ok) return;
-    cGirlSheetView& sheet = ui.sheet();
-    ui.draw();
-
-    SDL_Rect stats = sheet.TabRect(SHEET_STATS);
-    REQUIRE(stats.w > 0);
-    ui.click(stats.x + stats.w / 2, stats.y + stats.h / 2);
-    CHECK(sheet.Page() == SHEET_STATS);
+    auto page = ui.see();
+    page.click("#page-1");
+    CHECK(ui.screen->sheet_page() == SHEET_STATS);
     CHECK(ui.row("Fear of you").kind == sSheetRow::BAR);
     CHECK(ui.row("Accommodation").kind == sSheetRow::FACT);
 
     // the stats page is longer than the sheet: the wheel scrolls it, but not from outside
-    ui.draw();
-    REQUIRE(sheet.MaxScroll() > 0);
-    const SDL_Rect content = sheet.ContentRect();
-    ui.wheel(content.x + 20, content.y + 40, true);
-    CHECK(sheet.Scroll() > 0);
-    const int scrolled = sheet.Scroll();
-    ui.wheel(content.x + content.w + 200, content.y + 40, true);
-    CHECK(sheet.Scroll() == scrolled);
+    const SDL_Rect parts = page.area("#parts");
+    ui.wheel(parts.x + 20, parts.y + 40, true);
+    window_manager().UpdateCurrent();
+    CHECK(ui.scrolled() > 0);
+    const int scrolled = ui.scrolled();
+    ui.wheel(parts.x + parts.w + 200, parts.y + 40, true);
+    window_manager().UpdateCurrent();
+    CHECK(ui.scrolled() == scrolled);
     ui.save("details_stats");
 
     ui.press(SDLK_S);
-    CHECK(sheet.Page() == SHEET_JOBS);
-    CHECK(sheet.Scroll() == 0);
+    CHECK(ui.screen->sheet_page() == SHEET_JOBS);
+    CHECK(ui.scrolled() == 0);
     ui.press(SDLK_S);
-    CHECK(sheet.Page() == SHEET_OVERVIEW);
+    CHECK(ui.screen->sheet_page() == SHEET_OVERVIEW);
+    const sKeyPress shift{SDL_SCANCODE_LSHIFT, SDLK_LSHIFT, SDL_KMOD_LSHIFT};
+    window_manager().OnKeyEvent(shift, true);
     ui.press(SDLK_S, SDL_KMOD_LSHIFT);
-    CHECK(sheet.Page() == SHEET_JOBS);
+    window_manager().OnKeyEvent(shift, false);
+    CHECK(ui.screen->sheet_page() == SHEET_JOBS);
 
     // job ratings: her building first, a letter for each job
-    const auto& jobs = ui.page(SHEET_JOBS).sections;
+    const auto& jobs = ui.sheet_page(SHEET_JOBS).sections;
     REQUIRE(jobs.size() >= 3);
     CHECK(jobs.front().title == "Brothel");
     CHECK(jobs.back().title == "How to read this");
     const sSheetRow& cleaning = ui.row("Cleaning");
     CHECK(cleaning.kind == sSheetRow::GRADE);
     CHECK(cleaning.value == "estimate");
+    CHECK(cleaning.tooltip.find("estimate") != std::string::npos);
     CHECK(std::string("ISABCDEX\xE2\x80\x93").find(cleaning.grade) != std::string::npos);
     ui.save("details_jobs");
 
     // the next girl: the same page, from the top
+    page.click("#page-1");
+    ui.wheel(parts.x + 20, parts.y + 40, true);
+    window_manager().UpdateCurrent();
+    CHECK(ui.scrolled() > 0);
     ui.press(SDLK_D);
     CHECK(ui.screen->get_image_girl() == ui.mela.get());
-    CHECK(sheet.Page() == SHEET_JOBS);
-    CHECK(sheet.Scroll() == 0);
+    CHECK(page.text("#name") == "Mela Ross");
+    CHECK(ui.screen->sheet_page() == SHEET_STATS);
+    CHECK(ui.scrolled() == 0);
     ui.press(SDLK_A);
     CHECK(ui.screen->get_image_girl() == ui.ivy.get());
+    page.click("#next");
+    CHECK(ui.screen->get_image_girl() == ui.mela.get());
 
-    // Escape is Back
+    // Space is the gallery, Escape is Back
+    ui.press(SDLK_SPACE);
+    CHECK(ui.top() == "Gallery");
+    window_manager().Pop();
     ui.press(SDLK_ESCAPE);
     CHECK(ui.top() == "Player's Office");
 }
 
-TEST_CASE("girl details: tooltips explain the level, caps and job ratings") {
-    sDetailsUi ui;
-    if (!ui.ok) return;
-    cGirlSheetView& sheet = ui.sheet();
-    ui.draw();
-    auto [s, r] = ui.find("Level 3");
-    REQUIRE(s >= 0);
-    SDL_Rect level = sheet.RowRect(s, r);
-    const void* key = nullptr;
-    sTooltipContent content;
-    REQUIRE(sheet.TooltipAt(level.x + 10, level.y + level.h / 2, key, content));
-    CHECK(content.title == "Level 3");
-    CHECK(content.body == "She needs 280 more experience for level 4.");
-
-    sheet.SetPage(SHEET_JOBS);
-    ui.draw();
-    std::tie(s, r) = ui.find("Cleaning");
-    REQUIRE(s >= 0);
-    SDL_Rect cleaning = sheet.RowRect(s, r);
-    REQUIRE(sheet.TooltipAt(cleaning.x + 40, cleaning.y + cleaning.h / 2, key, content));
-    CHECK(content.body.find("estimate") != std::string::npos);
-}
-
-TEST_CASE("girl details: the buttons and sliders do not overlap") {
-    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}}) {
+TEST_CASE("girl details: everything fits, beside the whole picture") {
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}, std::pair<int, int>{1024, 768}}) {
+        CAPTURE(size.first);
         sDetailsUi ui(size.first, size.second);
         if (!ui.ok) return;
+        for (const char* trait : {"Abnormally Large Boobs", "Elegant", "Nymphomaniac", "Psychic", "Quick Learner", "Strong Magic", "Tough", "Sadistic"}) ui.ivy->gain_trait(trait);
+        // the most buttons: a girl of an arena
+        auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{20, "Sands", BuildingType::ARENA});
+        arena.add_girl(ui.brothel->remove_girl(ui.ivy.get()));
+        ui.screen->init(false);
         ui.draw();
-        auto controls = ui.controls();
-        CHECK(controls.size() >= 12);
-        for (std::size_t a = 0; a < controls.size(); ++a) {
-            for (std::size_t b = a + 1; b < controls.size(); ++b) {
-                INFO(size.first << ": " << controls[a].first << " and " << controls[b].first);
-                CHECK_FALSE(overlap(controls[a].second, controls[b].second));
+        auto page = ui.see();
+        const std::vector<const char*> parts{"#previous", "#next", "#pages", "#parts", "#picture", "#back", "#day", "#night", "#forced", "#pills",
+                                             "#room-slide", "#share-slide", "#all-traits", "#traits", "#interact", "#talks", "#items", "#gallery",
+                                             "#treatment", "#gold", "#arena", "#lock"};
+        for (std::size_t a = 0; a < parts.size(); ++a) {
+            CAPTURE(parts[a]);
+            const SDL_Rect r = page.area(parts[a]);
+            CHECK(r.w > 0);
+            CHECK(r.h > 0);
+            CHECK(r.x >= 0);
+            CHECK(r.x + r.w <= size.first);
+            CHECK(r.y + r.h <= size.second);
+            for (std::size_t b = a + 1; b < parts.size(); ++b) {
+                CAPTURE(parts[b]);
+                CHECK_FALSE(overlap(r, page.area(parts[b])));
             }
         }
-        if (size.first == 1366) ui.save("details_768p");
+        // at least two lines of traits
+        CHECK(page.area("#traits").h >= size.second / 22);
+        // the picture is where the page has room for it
+        for (int i = 0; i < (int)ui.screen->NumWidgets(); ++i) {
+            auto* image = dynamic_cast<cImageItem*>(ui.screen->GetWidget(i));
+            if (!image || image->IsHidden()) continue;
+            const SDL_Rect at = page.area("#picture");
+            CHECK(image->GetXPos() >= at.x);
+            CHECK(image->GetXPos() + image->GetWidth() <= at.x + at.w);
+        }
+        ui.save("details_" + std::to_string(size.first));
+        // a talk opens over her sheet, beside the picture; on a 4:3 screen it covers a little of it
+        window_manager().PushMessage("She looks up.", 0);
+        REQUIRE(window_manager().GetDialog());
+        CHECK(window_manager().GetDialog()->IsLeft());
+        ui.draw();
+        const SDL_Rect box = window_manager().GetDialog()->Find("#box").front();
+        if (size.first != 1024) CHECK(box.x + box.w <= page.area("#picture").x);
     }
+}
+
+TEST_CASE("girl details: her work is given from the list of jobs") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    auto page = ui.see();
+    ui.ivy->set_stat(STAT_HEALTH, 90);
+    ui.ivy->set_stat(STAT_TIREDNESS, 0);
+    ui.ivy->m_DayJob = ui.ivy->m_NightJob = JOB_RESTING;
+    ui.screen->init(false);
+    auto& picker = ui.screen->job_picker();
+    auto pick = [&](const char* what, const char* job, Uint16 mod) {
+        page.click(what);
+        REQUIRE(picker.IsOpen());
+        for (const char* c = job; *c; ++c) ui.press(SDL_Keycode(*c));
+        if (!mod) ui.save("details_job_list");
+        ui.press(SDLK_RETURN, mod);
+        CHECK_FALSE(picker.IsOpen());
+    };
+    pick("#day", "cleaning", SDL_KMOD_NONE);
+    CHECK(ui.ivy->m_DayJob == JOB_CLEANING);
+    CHECK(ui.ivy->m_NightJob == JOB_RESTING);
+    CHECK(page.text("#day").find("Cleaning") != std::string::npos);
+    CHECK(page.text("#jobs").find("Refuses ") != std::string::npos);
+    pick("#night", "cleaning", SDL_KMOD_LSHIFT);
+    CHECK(ui.ivy->m_NightJob == JOB_CLEANING);
+    // Escape closes the list first
+    ui.press(SDLK_Z);
+    CHECK(picker.IsOpen());
+    ui.press(SDLK_ESCAPE);
+    CHECK_FALSE(picker.IsOpen());
+    CHECK(ui.top() == "Girl Details");
+
+    // the matron has both shifts; given other work by day, she rests at night
+    pick("#night", "matron", SDL_KMOD_NONE);
+    CHECK(ui.ivy->m_DayJob == JOB_MATRON);
+    CHECK(ui.ivy->m_NightJob == JOB_MATRON);
+    pick("#day", "cleaning", SDL_KMOD_NONE);
+    CHECK(ui.ivy->m_DayJob == JOB_CLEANING);
+    CHECK(ui.ivy->m_NightJob == JOB_RESTING);
+
+    // only a slave can be forced
+    ui.ivy->remove_status(STATUS_SLAVE);
+    ui.screen->init(false);
+    CHECK(page.disabled("#forced"));
+    ui.ivy->set_slave();
+    ui.screen->init(false);
+    CHECK_FALSE(page.disabled("#forced"));
+    const bool forced = ui.ivy->m_ForcedToWork;
+    page.click("#forced");
+    CHECK(ui.ivy->m_ForcedToWork != forced);
+    CHECK(page.has_class("#forced .check", "on") == !forced);
+    const bool pills = ui.ivy->m_UseAntiPreg;
+    page.click("#pills");
+    CHECK(ui.ivy->m_UseAntiPreg != pills);
+}
+
+TEST_CASE("girl details: no better room than her building has") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    auto page = ui.see();
+    const int best = ui.brothel->max_accommodation();
+    REQUIRE(best < 9);
+    ui.slide("#room", 3);
+    CHECK(ui.ivy->m_AccLevel == 3);
+    ui.slide("#room", 0);
+    CHECK(ui.ivy->m_AccLevel == 0);
+    CHECK(page.text("#room-text") == cGirls::Accommodation(0));
+    ui.slide("#room", 9);
+    CHECK(ui.ivy->m_AccLevel == best);
+    CHECK(ui.slider("#room") == best);
+    CHECK(page.text("#room-text") == cGirls::Accommodation(best) + std::string(" (best here)"));
+    // once more, from the best one
+    ui.slide("#room", 9);
+    CHECK(ui.ivy->m_AccLevel == best);
+    CHECK(ui.slider("#room") == best);
+}
+
+TEST_CASE("girl details: to the dungeon, and back") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    auto page = ui.see();
+    page.click("#lock");
+    window_manager().UpdateCurrent();
+    REQUIRE(ui.top() == "Girl Details");
+    CHECK(ui.ivy->m_DayJob == JOB_INDUNGEON);
+    CHECK(page.text("#busy") == "She is locked up in your dungeon.");
+    CHECK_FALSE(page.shown("#day"));
+    CHECK_FALSE(page.shown("#lock"));
+    CHECK(page.disabled("#treatment"));
+    ui.save("details_dungeon");
+    page.click("#release");
+    CHECK(ui.ivy->m_Building == ui.brothel);
+    CHECK(page.shown("#day"));
+    CHECK(page.shown("#lock"));
 }
 
 TEST_CASE("girl details: a girl he courted holds him to the share he promised her") {
@@ -380,90 +487,83 @@ TEST_CASE("girl details: a girl he courted holds him to the share he promised he
         if (!ui.ok) return;
         sGirl& ivy = *ui.ivy;
         ivy.remove_status(STATUS_SLAVE);
-        const int slider_id = ui.screen->get_id_optional("HousePercSlider");
-        const int label_id = ui.screen->get_id_optional("HousePercValue");
-        REQUIRE(slider_id >= 0);
-        REQUIRE(label_id >= 0);
-        cSlider* slider = ui.screen->GetSlider(slider_id);
-        REQUIRE(slider);
-        auto text = [&]() { return ui.screen->GetTextItem(label_id)->GetText(); };
+        auto page = ui.see();
+        auto text = [&]() { return page.text("#share-text"); };
 
         // no promise: the share is his to set
-        slider->Value(80, true);
+        ui.slide("#share", 80);
         CHECK(ivy.house() == 80);
-        CHECK(text() == "House Percentage: 80%");
+        CHECK(text() == "80%");
+        CHECK_FALSE(page.shown("#share-slide .mark"));
 
         // she came for his promise to take no more than half: the screen says so
         ivy.promise_house(50, (int)g_Game->get_weeks_played() + 26);
         ui.screen->init(false);
         CHECK(ivy.house() == 50);
-        CHECK(slider->Value() == 50);
-        CHECK(text() == "House: 50%, promised 50%");
+        CHECK(ui.slider("#share") == 50);
+        CHECK(text() == "50%, promised 50%");
+        CHECK(page.shown("#share-slide .mark"));
         // more he cannot take: the slider goes back
-        slider->Value(90, true);
+        ui.slide("#share", 90);
         CHECK(ivy.house() == 50);
-        CHECK(slider->Value() == 50);
-        CHECK(text() == "House: 50%, promised 50%");
-        // even the widest text fits one line of the label
-        ivy.promise_house(100, (int)g_Game->get_weeks_played() + 26);
-        ui.screen->init(false);
-        slider->Value(100, true);
-        CHECK(text() == "House: 100%, promised 100%");
-        ui.save(size.first == 1920 ? "girl_details_promise_wide_1080p" : "girl_details_promise_wide_4_3");
-        ivy.promise_house(50, (int)g_Game->get_weeks_played() + 26);
-        ui.screen->init(false);
+        CHECK(ui.slider("#share") == 50);
+        CHECK(text() == "50%, promised 50%");
         // less he can
-        slider->Value(30, true);
+        ui.slide("#share", 30);
         CHECK(ivy.house() == 30);
-        CHECK(text() == "House: 30%, promised 50%");
-        ui.save(size.first == 1920 ? "girl_details_promise_1080p" : "girl_details_promise_4_3");
+        CHECK(text() == "30%, promised 50%");
+        ui.save("girl_details_promise_" + std::to_string(size.first));
+
+        // another girl, whose share is higher, does not get the one of the first
+        ui.mela->remove_status(STATUS_SLAVE);
+        ui.mela->house(95);
+        ui.press(SDLK_D);
+        CHECK(ui.slider("#share") == 95);
+        ui.press(SDLK_A);
+        window_manager().UpdateCurrent();
+        CHECK(ui.mela->house() == 95);
+        CHECK(ivy.house() == 30);
 
         // the promise is over: the share is his to set again
         ivy.end_house_promise();
         ui.screen->init(false);
-        slider->Value(90, true);
+        ui.slide("#share", 90);
         CHECK(ivy.house() == 90);
-        CHECK(text() == "House Percentage: 90%");
+        CHECK(text() == "90%");
     }
 }
 
-TEST_CASE("girl details: H and J move the share of the house by one point") {
+TEST_CASE("girl details: H and J move the share of the house by one percent") {
     sDetailsUi ui;
     if (!ui.ok) return;
     sGirl& ivy = *ui.ivy;
     ivy.remove_status(STATUS_SLAVE);
-    const int slider_id = ui.screen->get_id_optional("HousePercSlider");
-    const int label_id = ui.screen->get_id_optional("HousePercValue");
-    REQUIRE(slider_id >= 0);
-    REQUIRE(label_id >= 0);
-    cSlider* slider = ui.screen->GetSlider(slider_id);
-    REQUIRE(slider);
-    auto text = [&]() { return ui.screen->GetTextItem(label_id)->GetText(); };
-    slider->Value(60, true);
+    auto page = ui.see();
+    auto text = [&]() { return page.text("#share-text"); };
+    ui.slide("#share", 60);
     REQUIRE(ivy.house() == 60);
 
-    // J: one point more; the slider and the text follow
+    // J: one percent more; the slider and the text follow
     ui.press(SDLK_J);
     CHECK(ivy.house() == 61);
-    CHECK(slider->Value() == 61);
-    CHECK(text() == "House Percentage: 61%");
-    // H: one point less
+    CHECK(ui.slider("#share") == 61);
+    CHECK(text() == "61%");
+    // H: one percent less
     ui.press(SDLK_H);
     ui.press(SDLK_H);
     CHECK(ivy.house() == 59);
-    CHECK(slider->Value() == 59);
-    CHECK(text() == "House Percentage: 59%");
+    CHECK(ui.slider("#share") == 59);
 
     // they stop at nothing and at everything
-    slider->Value(0, true);
+    ui.slide("#share", 0);
     ui.press(SDLK_H);
     CHECK(ivy.house() == 0);
     ui.press(SDLK_J);
     CHECK(ivy.house() == 1);
-    slider->Value(100, true);
+    ui.slide("#share", 100);
     ui.press(SDLK_J);
     CHECK(ivy.house() == 100);
-    CHECK(text() == "House Percentage: 100%");
+    CHECK(text() == "100%");
     ui.press(SDLK_H);
     CHECK(ivy.house() == 99);
 
@@ -472,11 +572,11 @@ TEST_CASE("girl details: H and J move the share of the house by one point") {
     ui.screen->init(false);
     ui.press(SDLK_J);
     CHECK(ivy.house() == 50);
-    CHECK(slider->Value() == 50);
-    CHECK(text() == "House: 50%, promised 50%");
+    CHECK(ui.slider("#share") == 50);
+    CHECK(text() == "50%, promised 50%");
     ui.press(SDLK_H);
     CHECK(ivy.house() == 49);
-    CHECK(text() == "House: 49%, promised 50%");
+    CHECK(text() == "49%, promised 50%");
 }
 
 TEST_CASE("rival girls: the screen of a rival's girls fits a 16:9 and a 4:3 window") {
@@ -761,19 +861,15 @@ TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay"
     window_manager().UpdateCurrent();
     REQUIRE(ui.top() == "Girl Details");
 
-    cGirlSheetView& sheet = ui.sheet();
-    ui.draw();
-    SDL_Rect stats = sheet.TabRect(SHEET_STATS);
-    ui.click(stats.x + stats.w / 2, stats.y + stats.h / 2);
-    REQUIRE(sheet.Page() == SHEET_STATS);
+    auto page = ui.see();
+    page.click("#page-1");
+    REQUIRE(ui.screen->sheet_page() == SHEET_STATS);
     CHECK(ui.row("Patron").value == "Edmund Crane");
     CHECK(ui.row("Mood").value == "satisfied (68)");
     CHECK(ui.row("Mood").tone == ESheetTone::GOOD);
     CHECK(ui.row("Pays").value == "640 gold a week");
     // scroll down to it, for the picture
-    ui.draw();
-    const SDL_Rect content = sheet.ContentRect();
-    for (int i = 0; i < 40 && sheet.Scroll() < sheet.MaxScroll(); ++i) ui.wheel(content.x + 20, content.y + 40, true);
+    ui.screen->page().query("#parts")->SetScrollTop(9999);
     ui.save("details_patron");
 }
 
@@ -782,17 +878,8 @@ TEST_CASE("girl details: the treatment button sends her to the clinic and takes 
         sDetailsUi ui(size.first, size.second);
         if (!ui.ok) return;
         INFO(size.first);
-        const int id = ui.screen->get_id_optional("TreatmentButton");
-        REQUIRE(id >= 0);
-        cUIWidget* button = ui.screen->GetWidget(id);
-        const auto press_button = [&]() {
-            ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
-        };
-        // it covers nothing else
-        const SDL_Rect own{button->GetXPos(), button->GetYPos(), button->GetWidth(), button->GetHeight()};
-        int covered = 0;
-        for (auto& control : ui.controls()) covered += overlap(own, control.second);
-        CHECK(covered == 1);
+        auto page = ui.see();
+        const auto press_button = [&]() { page.click("#treatment"); };
 
         // no clinic: a notice, and nothing happens
         press_button();
@@ -831,11 +918,9 @@ TEST_CASE("girl details: the sheet of a fighter shows her strength, and the aren
         sDetailsUi ui(size.first, size.second);
         if (!ui.ok) return;
         INFO(size.first);
-        const int id = ui.screen->get_id_optional("ArenaButton");
-        REQUIRE(id >= 0);
-        cUIWidget* button = ui.screen->GetWidget(id);
-        CHECK(button->IsHidden());                      // she is in a brothel
-        CHECK(ui.find("Strength").first == -1);
+        auto page = ui.see();
+        CHECK_FALSE(page.shown("#arena"));             // she is in a brothel
+        CHECK_FALSE(ui.find("Strength"));
 
         auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{20, "Sands", BuildingType::ARENA});
         for (STATS stat : {STAT_STRENGTH, STAT_SPIRIT, STAT_CONSTITUTION}) ui.mela->set_stat(stat, 70);
@@ -851,11 +936,7 @@ TEST_CASE("girl details: the sheet of a fighter shows her strength, and the aren
         other.Experience = 50;
         arena.add_girl(ui.brothel->remove_girl(ui.mela.get()));
         ui.press(SDLK_D);
-        CHECK_FALSE(button->IsHidden());
-        const SDL_Rect own{button->GetXPos(), button->GetYPos(), button->GetWidth(), button->GetHeight()};
-        int covered = 0;
-        for (auto& control : ui.controls()) covered += overlap(own, control.second);
-        CHECK(covered == 1);
+        CHECK(page.shown("#arena"));
         CHECK(ui.row("Style").value == "Ironclad");
         CHECK(ui.row("Strength").value == "42");        // 70 x 71 %, and a net is bad for plates
         CHECK(ui.row("Experience").value == "42");
@@ -865,7 +946,7 @@ TEST_CASE("girl details: the sheet of a fighter shows her strength, and the aren
         ui.save(size.first == 1920 ? "arena_sheet_1080p" : "arena_sheet_4_3");
 
         const auto choose = [&](int first, int second) {
-            ui.click(own.x + own.w / 2, own.y + own.h / 2);
+            page.click("#arena");
             if (first == 0 && second == 5) ui.save(size.first == 1920 ? "arena_what_1080p" : "arena_what_4_3");
             for (int i = 0; i <= first; ++i) ui.press(SDLK_DOWN);
             ui.press(SDLK_RETURN);
@@ -879,7 +960,8 @@ TEST_CASE("girl details: the sheet of a fighter shows her strength, and the aren
         choose(0, 5);
         CHECK(gladiators::style(*ui.mela) == gladiators::IRONCLAD);
         CHECK(ui.mela->m_Gladiator.NewStyle == gladiators::ICE);
-        const auto& text = ui.page(SHEET_OVERVIEW).sections.at(ui.find("Style").first).text;
+        std::string text;
+        for (const auto& section : ui.sheet_page(SHEET_OVERVIEW).sections) text += section.text;
         CHECK(text.find("She learns to be an ice mage: 4 weeks more") != std::string::npos);
         choose(2, 0);       // after her style and her second style
         CHECK(ui.mela->m_Gladiator.Tactics == gladiators::CAREFUL);
@@ -919,13 +1001,7 @@ TEST_CASE("girl details: the talk leads to an evening, to the favourite and to t
             ui.press(SDLK_RETURN);
         };
         auto talk = [&] {
-            cButton* button = nullptr;
-            for (int i = 0; i < (int)ui.screen->NumWidgets(); ++i) {
-                auto* made = dynamic_cast<cButton*>(ui.screen->GetWidget(i));
-                if (made && made->GetLabel() == "Interact") button = made;
-            }
-            REQUIRE(button);
-            ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+            ui.see().click("#interact");
             REQUIRE(ui.top() != "Girl Details");
         };
         // the talk: reward, chat, bedroom, office, evening, lesson, you and her
@@ -964,7 +1040,7 @@ TEST_CASE("girl details: the talk leads to an evening, to the favourite and to t
         REQUIRE(family::is_wife(ivy));
         ui.screen->init(false);
         shot("family_wife");
-        const auto& chips = ui.page(SHEET_OVERVIEW).sections.front().chips;
+        const auto& chips = ui.sheet_page(SHEET_OVERVIEW).sections.front().chips;
         for (const char* label : {"Your wife", "Your favourite"}) {
             CHECK(std::any_of(chips.begin(), chips.end(), [&](const sSheetChip& chip) { return chip.label == label; }));
         }
@@ -1049,4 +1125,21 @@ TEST_CASE("an interaction can be cancelled, and costs nothing if nothing happene
     for (int i = 0; i < 20 && window_manager().GetDialog(); ++i) ui.press(SDLK_RETURN);
     CHECK_FALSE(window_manager().GetDialog());
     CHECK(g_Game->GetTalkCount() == 4);
+}
+
+TEST_CASE("a job from the list of all girls: one torturer for all brothels") {
+    sDetailsUi ui;
+    if (!ui.ok) return;
+    auto& manager = g_Game->job_manager();
+    for (sGirl* girl : {ui.ivy.get(), ui.mela.get()}) {
+        girl->remove_status(STATUS_SLAVE);
+        girl->set_stat(STAT_HEALTH, 100);
+    }
+    CHECK(manager.assign_job(*ui.ivy, JOB_TORTURER, EJobShift::FULL).empty());
+    CHECK(manager.assign_job(*ui.ivy, JOB_TORTURER, EJobShift::FULL).empty());      // she is the one
+    auto& second = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
+    second.m_NumRooms = 20;
+    second.add_girl(ui.brothel->remove_girl(ui.mela.get()));
+    CHECK(manager.assign_job(*ui.mela, JOB_TORTURER, EJobShift::FULL) == "You can only have one torturer among all of your brothels.");
+    CHECK(ui.mela->m_DayJob != JOB_TORTURER);
 }

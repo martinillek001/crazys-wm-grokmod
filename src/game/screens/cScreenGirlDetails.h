@@ -17,14 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #pragma once
+#pragma once
 
 #include <memory>
-#include "ScreenBase.h"
-#include "traits/ITraitsCollection.h"
+#include <string>
+#include <vector>
+#include "RmlGirlSheet.h"
+#include "cJobListScreen.h"
 
-class cGirlSheetView;
-
-class cScreenGirlDetails : public screens::cGirlDetailsScreenBase
+/// One girl: her sheet, her picture, and her work, her living and what the player can do with her.
+class cScreenGirlDetails : public cJobListScreen
 {
 public:
     cScreenGirlDetails();
@@ -32,20 +34,57 @@ public:
 
     void init(bool back) override;
     void process() override;
+    sGirl* get_image_girl() override;
 
-    void Draw(const CGraphics& gfx) override;
-    void MouseClick(int x, int y, bool down) override;
-    void MouseWheel(int x, int y, bool down) override;
-    void UpdateWindow(int x, int y) override;
-    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+    /// Her condition, skills, stats and job ratings, and which page of them is open.
+    const sGirlSheet& sheet() const { return m_Sheet; }
+    int sheet_page() const { return m_View.page; }
 
-    /// The sheet with her condition, skills, stats and job ratings, in place of the old detail text.
-    cGirlSheetView& sheet() { return *m_Sheet; }
+private:
+    struct sPage { Rml::String label; };
+    /// What she does in a shift. `note`: how likely she refuses it, or wins the fight.
+    struct sJob { Rml::String id, label, text, letter, tip, note, tone; int night = 0; };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        Rml::String name;
+        std::vector<sPage> pages;
+        int page = 0;
+        std::vector<screen_parts::sSection> sections;
 
-    void do_interaction();
+        Rml::String busy;               ///< why she does no work: the dungeon, a treatment
+        std::vector<sJob> jobs;
+        bool forced = false, can_force = false, pills = false;
+        int room = 0, room_likes = 0;   ///< the level, and where the mark of what she expects is, in percent
+        Rml::String room_text, room_tip;
+        int share = 0, promise = -1;    ///< the share of the house, and the most he promised her
+        Rml::String share_text;
+        std::vector<screen_parts::sChip> traits;
 
+        Rml::String talks;
+        bool can_talk = false, has_building = false, has_gold = false, arena = false, locked = false;
+    };
+
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
+    /// Shows her as she is now.
+    void refresh();
+    void fill_work();
+    void fill_living();
+    void fill_traits();
+    sJob read_job(bool night) const;
+    void show_page(int page);
+
+    void cycle(int direction);
+    void open_jobs(bool night);
+    void assign(JOBS job, bool night, bool both_shifts);
+    void set_room(int level);
+    void set_share(int percent);
+
+    void interact();
+    void show_items();
+    void take_gold();
     void send_to_dungeon();
-
+    void release_from_dungeon();
     /// The list of what the clinic can do for her, or the way out of a treatment.
     void choose_treatment();
     /// Her style and her tactics in the arena.
@@ -54,37 +93,10 @@ public:
     void choose_second_style();
     void choose_tactics();
 
-    void release_from_dungeon();
-
-    void on_select_job(int selection, bool fulltime);
-
-    void set_house_percentage(int value);
-    void show_house_percentage();                       ///< her share in words, with the share he promised her
-    void set_accomodation(int value);
-    void update_accommodation_text();
-
-    sGirl* get_image_girl() override;
-
-private:
-    void setup_callbacks() override;
-    void RefreshJobList();
-    void PrevGirl();
-    void NextGirl();
-
-    void take_gold(sGirl& girl);
-    void set_shift(int shift);
-    /// Fills the sheet in again from the girl; the scroll stays if she is the one it showed.
-    void refresh_sheet();
-    void update_sheet_area();
-
-    std::shared_ptr<sGirl> m_SelectedGirl = nullptr;
-
-    void OnKeyPress(sKeyPress keysym) override;
-
+    std::shared_ptr<sGirl> m_SelectedGirl;
+    const sGirl* m_Shown = nullptr;         ///< whose picture and sheet the page has
+    sGirlSheet m_Sheet;
+    sView m_View;
+    /// After a deed: everything again in the next frame, so that no other button is under the pressed mouse.
     bool m_Refresh = false;
-    bool m_EditNightShift = false;
-
-    std::vector<sTraitInfo> m_TraitInfoCache;
-    std::unique_ptr<cGirlSheetView> m_Sheet;
-    const sGirl* m_SheetGirl = nullptr;
 };

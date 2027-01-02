@@ -16,6 +16,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `gangs.rml` | The gangs |
 | `office.rml` | The office: what needs the player, the buildings, last week or the first steps, and the cards. `cScreenPlayerOffice::build` fills it in |
 | `town.rml` | What is over the town map: the card of a building, what the map shows, the colours and the buttons. The map itself is drawn by `cTownMap`; `cScreenTown::show` fills in the page. Where the page has nothing, the mouse goes to the map |
+| `girl.rml` | The details of a girl: her sheet, her picture, her work, her living, her traits and the buttons. `cScreenGirlDetails::refresh` fills it in; the list of jobs above it is `cJobPicker`, which it shares with `girls.rml` (`cJobListScreen`) |
 | `items.rml` | Your items, the shop and the items of a girl |
 | `market.rml` | The slave market |
 | `prison.rml` | The town prison |

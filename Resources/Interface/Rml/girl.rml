@@ -1,0 +1,100 @@
+<rml>
+<head>
+<title>Girl details</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="sheet.rcss"/>
+<style>
+#who { width: 600dp; padding: 20dp 24dp; } #who h1 { font-size: 30dp; line-height: 36dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#who button.arrow { flex: 0 0 auto; min-width: 0; width: 34dp; padding: 0; margin-left: 8dp; } #who button.arrow .icon { margin: 0; }
+#who .tabs { margin-top: 12dp; }
+/* a long value gives way to its name */
+.entry .k-fact .label { flex: 1 0 auto; } .entry .k-fact .value { flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry .change { flex: 0 0 auto; width: 30dp; text-align: right; font-size: 12dp; }
+
+#look { position: relative; margin-left: 16dp; } #look #frame { width: auto; height: 100%; margin: 0; border-radius: 10dp; background-color: #14111AC0; }
+#look #picture { top: 12dp; right: 12dp; bottom: 12dp; left: 12dp; }
+
+#doing { width: 390dp; margin-left: 16dp; padding: 20dp 22dp; } #doing h2 { margin: 16dp 0 8dp 0; } #doing #top h2 { margin: 0; }
+#back { flex: 0 0 auto; margin-left: 12dp; }
+.job { display: flex; align-items: center; height: 40dp; margin-top: 8dp; padding: 0 10dp; cursor: pointer; tab-index: auto; decorator: ninepatch(key, key-in); }
+.job:hover, .job:focus-visible { decorator: ninepatch(key-on, key-on-in); }
+.job .label { flex: 0 0 auto; width: 48dp; color: #B9AFC2; } .job .name { flex: 1 1 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .job .icon { flex: 0 0 auto; width: 14dp; height: 14dp; margin: 0 0 0 6dp; image-color: #D9A441; }
+.outlook { margin: 3dp 0 0 10dp; } #busy { margin-top: 8dp; line-height: 20dp; }
+.option { display: flex; align-items: center; height: 26dp; margin-top: 8dp; cursor: pointer; tab-index: auto; } .option .check { margin-right: 12dp; tab-index: none; }
+.option:hover span, .option:focus-visible span { color: #F0C368; } .option.disabled { cursor: arrow; } .option.disabled span { color: #7C7286; }
+.slide { margin-top: 4dp; } .slide .text { display: flex; line-height: 22dp; } .slide .label { flex: 1 1 0; color: #B9AFC2; } .slide strong { flex: 0 0 auto; }
+.slide .track { position: relative; height: 24dp; } .slide .mark { position: absolute; top: 15dp; width: 2dp; height: 8dp; margin-left: -1dp; background-color: #D9A441; } .slide .marks { pointer-events: none; position: absolute; top: 0; bottom: 0; left: 8dp; right: 8dp; }
+.slide input { width: 100%; height: 20dp; line-height: 20dp; padding: 0; cursor: pointer; decorator: none; tab-index: auto; }
+input slidertrack { height: 6dp; margin-top: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; }
+input sliderbar { width: 16dp; height: 16dp; margin-top: 2dp; border-radius: 8dp; background-color: #F2ECE4; }
+input sliderbar:hover, input sliderbar:active, input:focus-visible sliderbar { background-color: #D9A441; }
+input sliderarrowdec, input sliderarrowinc { width: 0; height: 0; }
+#traits-head .link { margin-left: 10dp; text-transform: none; letter-spacing: 0; font-size: 13dp; }
+#traits { flex: 1 1 0; min-height: 40dp; overflow-y: auto; margin-right: -12dp; padding-right: 12dp; }
+#acts { margin-top: 10dp; padding-top: 12dp; border-top: 1dp #3A3145; }
+#acts .pair { display: flex; margin: 0 -4dp; } #acts .pair button { flex: 1 1 0; margin: 8dp 4dp 0 4dp; } #acts button { min-width: 0; white-space: nowrap; }
+#interact { display: block; } #talks { text-align: center; margin-top: 5dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  #look { margin-left: 12dp; }
+  #who { width: 490dp; padding: 14dp 16dp; } #who h1 { font-size: 25dp; line-height: 30dp; } #who .tabs { margin-top: 8dp; } .tab { padding: 0 10dp; }
+  #doing { width: 320dp; margin-left: 12dp; padding: 14dp 16dp; } #doing h2 { margin: 10dp 0 5dp 0; } .job { height: 34dp; margin-top: 6dp; } .option { margin-top: 5dp; height: 24dp; } .slide { margin-top: 2dp; } .slide .text { line-height: 20dp; } .slide .track { height: 22dp; }
+  #acts { margin-top: 6dp; padding-top: 9dp; } #acts button { height: 36dp; line-height: 36dp; font-size: 14dp; padding: 0 8dp; } #acts .pair button { margin-top: 6dp; } #talks { margin-top: 2dp; }
+}
+@media (max-aspect-ratio: 3/2) {
+  .screen { left: 12dp; right: 12dp; } #look { margin-left: 8dp; }
+  #who { width: 400dp; padding: 12dp; } #who h1 { font-size: 22dp; } #doing { width: 290dp; margin-left: 8dp; padding: 12dp; }
+  #look #frame { height: 100%; } .entry { padding-right: 12dp; } .entries { margin-right: -12dp; } /* a long value gives way to its name */
+.entry .k-fact .label { flex: 1 0 auto; } .entry .k-fact .value { flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry .change { width: 24dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="who" class="panel fixed">
+    <div class="line fixed"><div class="grow"><h1 id="name">{{name}}</h1></div>
+      <button id="previous" class="secondary slim arrow" tip-title="Previous girl" tip-key="A" data-event-click="cycle(-1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-left@2x.png"/></button><button id="next" class="secondary slim arrow" tip-title="Next girl" tip-key="D" data-event-click="cycle(1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-right@2x.png"/></button></div>
+    <div class="line fixed"><div id="pages" class="tabs" tip-title="Pages" tip-key="S"><div data-for="one : pages"><div class="tab" data-attr-id="'page-' + it_index" data-class-on="page == it_index" data-event-click="page(it_index)">{{one.label}}</div></div></div></div>
+    <div id="parts"><div data-for="part : sections"><div class="part" data-attr-id="'part-' + it_index">
+      <h2 data-if="part.title != ''"><span>{{part.title}}</span><span class="rule"/></h2>
+      <div><span data-for="chip : part.chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip" data-attr-tip-title="chip.text">{{chip.text}}</span></span></div>
+      <div data-attr-class="'entries columns' + part.columns"><div class="entry" data-for="entry : part.entries"><div data-attr-class="'k-' + entry.kind" data-attr-tip="entry.tip" data-attr-tip-title="entry.label">
+        <div class="words"><span data-if="entry.kind == 'grade'" data-attr-class="'rate r' + entry.grade">{{entry.grade}}</span><span class="label">{{entry.label}}</span><span data-if="entry.change != ''" data-attr-class="'change ' + entry.change_tone">{{entry.change}}</span><span data-attr-class="'value ' + entry.tone">{{entry.value}}</span></div>
+        <div class="meter" data-if="entry.kind == 'bar'"><div data-attr-class="'fill ' + entry.tone" data-style-width="entry.percent + '%'"/><div class="cap" data-if="entry.cap >= 0" data-style-left="entry.cap + '%'"/></div></div></div></div>
+      <p class="words-text" data-if="part.text != ''">{{part.text}}</p><p class="note muted small" data-if="part.note != ''">{{part.note}}</p></div></div></div>
+  </div>
+
+  <div id="look" class="grow"><div id="frame"><div id="picture"/></div></div>
+
+  <div id="doing" class="panel fixed">
+    <div id="top" class="line fixed"><div class="grow"><h2><span>Work</span><span class="rule"/></h2></div><button id="back" class="secondary slim" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button></div>
+    <p id="busy" class="text-warn fixed" data-if="busy != ''">{{busy}}</p>
+    <div id="jobs" class="fixed"><div data-for="job : jobs"><div data-attr-id="job.id" class="job" data-attr-tip="job.tip" data-attr-tip-title="job.text" data-event-click="job(job.night)"><span class="label">{{job.label}}</span><span data-if="job.letter != ''" data-attr-class="'rate r' + job.letter">{{job.letter}}</span><span class="name">{{job.text}}</span><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><p data-if="job.note != ''" data-attr-class="'outlook small ' + job.tone">{{job.note}}</p></div></div>
+    <div id="forced" class="option fixed" data-class-disabled="!can_force" tip-title="Must work" tip="Slaves only. She works even when she does not want to, but she loses happiness and fears you more for every shift against her will." data-event-click="force()"><div class="check" data-class-on="forced"/><span>Must work</span></div>
+    <div id="pills" class="option fixed" tip-title="Anti-pregnancy potions" tip="She takes one before each shift in which she could get pregnant, as long as her building has them." data-event-click="pills()"><div class="check" data-class-on="pills"/><span>Use anti-pregnancy potions</span></div>
+
+    <h2 class="fixed"><span>Her living</span><span class="rule"/></h2>
+    <div id="room-slide" class="slide fixed" tip-title="Accommodation" data-attr-tip="room_tip"><div class="text"><span class="label">Room</span><strong id="room-text">{{room_text}}</strong></div><div class="track"><input id="room" type="range" min="0" max="9" step="1" data-attr-value="room" data-event-change="room(ev.value)"/><div class="marks"><div class="mark" data-style-left="room_likes + '%'"/></div></div></div>
+    <div id="share-slide" class="slide fixed" tip-title="Share of the house" tip="How much of what she earns is yours. H takes one percent less, J one more."><div class="text"><span class="label">House share</span><strong id="share-text">{{share_text}}</strong></div><div class="track"><input id="share" type="range" min="0" max="100" step="1" data-attr-value="share" data-event-change="share(ev.value)"/><div class="marks"><div class="mark" data-if="promise >= 0" data-style-left="promise + '%'"/></div></div></div>
+
+    <h2 id="traits-head" class="fixed"><span>Traits</span><span class="rule"/><span id="all-traits" class="link" tip-title="All traits" tip="What every trait does." data-event-click="traits()">All traits</span></h2>
+    <div id="traits"><span data-for="chip : traits"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip" data-attr-tip-title="chip.text">{{chip.text}}</span></span><p class="muted small" data-if="traits.size == 0">She has no traits.</p></div>
+
+    <div id="acts" class="fixed">
+      <button id="interact" class="primary" data-class-disabled="!can_talk" tip-title="Interact" tip="Talk to her or spend time with her. Uses one interaction." data-event-click="interact()"><img class="icon" src="../../Themes/Default/KitIcons/talk@2x.png"/>Interact</button>
+      <p id="talks" class="muted small">{{talks}}</p>
+      <div class="pair"><button id="items" class="secondary" tip-title="Items" tip="Give her items or take them away." data-event-click="items()"><img class="icon" src="../../Themes/Default/KitIcons/items@2x.png"/>Items</button>
+        <button id="gallery" class="secondary" tip-title="Gallery" tip="All pictures of her." tip-key="Space" data-event-click="gallery()"><img class="icon" src="../../Themes/Default/KitIcons/eye@2x.png"/>Gallery</button></div>
+      <div class="pair"><button id="treatment" class="secondary" data-class-disabled="!has_building" tip-title="Treatment" tip="What your clinic can do for her: healing, therapies and operations. She comes back to her work when it is done." data-event-click="treatment()"><img class="icon" src="../../Themes/Default/KitIcons/heal@2x.png"/>Treatment</button>
+        <button id="gold" class="secondary" data-class-disabled="!has_gold" tip-title="Take her gold" tip="Take the money she has saved. She may resist, and she will like you less; a free girl much less than a slave." data-event-click="gold()"><img class="icon" src="../../Themes/Default/KitIcons/gold@2x.png"/>Take gold</button></div>
+      <div class="pair"><button id="arena" class="secondary" data-if="arena" tip-title="Arena" tip="Her style, a second style and her tactics in the fights of the arena." data-event-click="arena()"><img class="icon" src="../../Themes/Default/KitIcons/b-arena@2x.png"/>Arena</button>
+        <button id="lock" class="danger" data-if="!locked" data-class-disabled="!has_building" tip-title="Send to dungeon" tip="Lock her up in your dungeon." data-event-click="lock()"><img class="icon" src="../../Themes/Default/KitIcons/dungeon@2x.png"/>{{arena ? 'Dungeon' : 'Send to dungeon'}}</button>
+        <button id="release" class="secondary" data-if="locked" tip-title="Release from dungeon" tip="She goes back to the building you are managing, if it has a free room." data-event-click="release()"><img class="icon" src="../../Themes/Default/KitIcons/unlock@2x.png"/>Release</button></div>
+    </div>
+  </div>
+</div>
+</body>
+</rml>

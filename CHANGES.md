@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## The details of a girl
+* **Three parts:** who she is at the left, her picture in the middle, and her work, her room and what you can do with her at the right. Nothing covers the picture any more, also on small screens.
+* **Her work** is given from the same list as on the page of all girls. It shows how well she does each job, how likely she refuses it and what it does, and typing filters it. Shift gives her the job for the day and the night. Z and C open it for the day and for the night.
+* **Under each job** you see how likely she refuses it and why, and for a fighter how likely she wins.
+* **Traits** are small labels. Rest the mouse on one to see what it does. Those that pass say how many weeks they have left.
+* **The share of the house** can be set by one percent with the slider too. A mark shows what you promised her, and another one on the slider of her room what she expects.
+* **Questions and talks** open at the side where they cover less of the picture behind them.
+* **Fixed:** the list of all girls let you have a torturer in each brothel. There can only be one in all of them.
+
 ## The town in the new look
 * **The card of a building** is a panel at the right edge with larger text and buttons. It moves to the left edge when the building would be under it, so the building you chose stays in view.
 * **Nothing is cut off:** the card shows the whole description and all notes. When there is more than fits, it scrolls, and its buttons stay in place.

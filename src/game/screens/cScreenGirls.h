@@ -25,14 +25,13 @@
 #include <vector>
 #include "Constants.h"
 #include "RmlScreenParts.h"
-#include "cRmlScreen.h"
+#include "cJobListScreen.h"
 #include "cScreenBuilding.h"
 
 class cBuilding;
-class cJobPicker;
 
 /// The girls of the active building, whatever its kind: a table with their jobs, and a card of those who are chosen.
-class cScreenGirls : public cRmlScreen
+class cScreenGirls : public cJobListScreen
 {
 public:
     cScreenGirls();
@@ -41,17 +40,6 @@ public:
     void init(bool back) override;
     sGirl* get_image_girl() override { return m_Girl.get(); }
 
-    // the open job list is above the page, and takes the mouse and the keys
-    void Draw(const CGraphics& gfx) override;
-    void MouseClick(int x, int y, bool down) override;
-    void MouseWheel(int x, int y, bool down) override;
-    void UpdateWindow(int x, int y) override;
-    void OnKeyPress(sKeyPress key) override;
-    void TextInput(const char* text) override;
-    bool OnTabKey(bool backwards) override;
-    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
-
-    cJobPicker& job_picker() { return *m_JobPicker; }
     bool is_night_shift() const { return m_Night; }
     /// The chosen girls, in the order of the building.
     std::vector<sGirl*> chosen() const;
@@ -145,7 +133,6 @@ private:
     sView m_View;
     std::vector<sRow> m_Rows;
     std::vector<EJobFilter> m_JobFilters;
-    std::unique_ptr<cJobPicker> m_JobPicker;
     const cBuilding* m_Building = nullptr;
     std::set<std::uint64_t> m_Chosen;
     std::shared_ptr<sGirl> m_Girl;              ///< whose picture is shown

@@ -26,7 +26,7 @@
 namespace screen_parts {
     /// A line of her sheet, see sSheetRow.
     struct sEntry {
-        Rml::String kind, label, value, grade, tone, tip;
+        Rml::String kind, label, value, grade, tone, tip, change, change_tone;      ///< `change`: since last week, or empty
         int percent = 0, cap = -1;
     };
     struct sSection {
@@ -52,6 +52,8 @@ namespace screen_parts {
             entry.RegisterMember("grade", &sEntry::grade);
             entry.RegisterMember("tone", &sEntry::tone);
             entry.RegisterMember("tip", &sEntry::tip);
+            entry.RegisterMember("change", &sEntry::change);
+            entry.RegisterMember("change_tone", &sEntry::change_tone);
             entry.RegisterMember("percent", &sEntry::percent);
             entry.RegisterMember("cap", &sEntry::cap);
         }
@@ -102,6 +104,10 @@ namespace screen_parts {
                 sEntry entry{kind_name(row.kind), row.label, row.value, row.grade, tone_class(row.tone), row.tooltip};
                 entry.percent = int(std::lround(100 * std::clamp(row.fraction, 0.f, 1.f)));
                 if(row.cap >= 0 && row.cap < 1) entry.cap = int(std::lround(100 * row.cap));
+                if(row.change != 0) {
+                    entry.change = (row.change > 0 ? "+" : "\xE2\x88\x92") + std::to_string(std::abs(row.change));
+                    entry.change_tone = (row.change > 0) != row.rising_is_bad ? "text-good" : "text-bad";
+                }
                 section.entries.push_back(std::move(entry));
             }
             sections.push_back(std::move(section));

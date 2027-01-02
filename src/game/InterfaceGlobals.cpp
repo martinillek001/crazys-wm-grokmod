@@ -94,7 +94,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenLoadGame>("Load Game", true, cfg.saves());
     load_window<cScreenSettings>("Settings", true);
 
-    load_window_easy<cScreenGirlDetails>(false);
+    load_window<cScreenGirlDetails>("Girl Details");
     load_window<cScreenGangs>("Gangs");
     load_window<cScreenItemManagement>("Item Management");
     load_window<cScreenTransfer>("Transfer Screen");
