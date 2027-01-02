@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## New settings and game rules
+* **One look** for the settings in the main menu and for the game rules: the groups are at the left, and a search looks through all of them.
+* **Plain names and explanations** for all rules. "Base Free Accom" is now "Rooms for free girls", and says what the level is called.
+* **What is changed** has a mark, its default beside it and "Reset". You see how many changes are not saved, and can undo all of them.
+* **Sliders, switches and choices** instead of boxes to type into. What you type is brought into the allowed range.
+* **Leaving with changes** asks first. Before, they were lost without a word.
+* **Window sizes** are all visible at once, with their shape. In fullscreen they are off, as they do not matter then.
+* **Fixed:** the Hindu horoscope could not be chosen, because the rule allowed only the Western one.
+
 ## A new gallery
 * **The kinds of pictures** are in two lists: those she has pictures of her own for, and all, with the kinds for which the game uses another of her pictures.
 * **About the picture** is now on the right: its kind, who is in it, its file, and in words whether it fits or only stands in for another kind.

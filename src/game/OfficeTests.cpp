@@ -607,13 +607,12 @@ TEST_CASE("an office with nothing to fix") {
     ui.save("office_new_game");
 }
 
-TEST_CASE("the screens that the redesign came to last: the menu, game rules") {
+TEST_CASE("the screens that the redesign came to last: the menu") {
   for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
     sOfficeUi ui(size.first, size.second);
     if (!ui.ok) return;
     std::vector<std::pair<std::string, std::shared_ptr<cInterfaceWindow>>> screens{
         {"game_menu", std::make_shared<cScreenGameMenu>()},
-        {"game_rules", std::make_shared<cScreenGameConfig>(true)},
     };
     for (auto& s : screens) {
         auto name = s.second->name();
@@ -636,8 +635,6 @@ TEST_CASE("the screens that the redesign came to last: the menu, game rules") {
 }
 
 TEST_CASE("game rules: nothing of the film studio is left, and every group has a name") {
-    sOfficeUi ui(1920, 1080);
-    if (!ui.ok) return;
     const cGameSettings settings;
     for (const auto* rule : settings.list_all_settings()) {
         CAPTURE(rule->tag);
@@ -649,11 +646,6 @@ TEST_CASE("game rules: nothing of the film studio is left, and every group has a
         const std::string tag = rule->tag;
         CHECK_FALSE(cScreenGameConfig::heading_of(tag.substr(0, tag.find('.'))).first.empty());
     }
-    auto rules = std::make_shared<cScreenGameConfig>(false);
-    window_manager().add_window(rules);
-    window_manager().push(rules->name());
-    window_manager().UpdateCurrent();
-    ui.save("other_game_rules_new_game");
 }
 
 TEST_CASE("the building setup of a clinic offers the doctor of the town, and only there") {

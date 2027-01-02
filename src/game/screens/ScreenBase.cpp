@@ -78,20 +78,6 @@ void cClinictryScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cGameSetupBase::cGameSetupBase() : cInterfaceWindowXML("game_setup.xml") { };
-
-void cGameSetupBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_LoadBtn_id         = get_id("LoadBtn");
-    m_OkBtn_id           = get_id("OkButton");
-    m_RevertBtn_id       = get_id("RevertButton");
-    m_RulesHint_id       = get_id("RulesHint");
-    m_ScreenHeader_id    = get_id("ScreenHeader");
-    m_SettingsList_id    = get_id("SettingsList");
-
-    setup_callbacks();
-}
-
 cGirlDetailsScreenBase::cGirlDetailsScreenBase() : cGameWindow("girl_details_screen.xml") { };
 
 void cGirlDetailsScreenBase::set_ids() {
@@ -311,44 +297,6 @@ void cRivalGirlsScreenBase::set_ids() {
     m_ScreenHeader_id    = get_id("ScreenHeader");
     m_SubHeader_id       = get_id("SubHeader");
     m_TargetBtn_id       = get_id("TargetButton");
-
-    setup_callbacks();
-}
-
-cSettingsBase::cSettingsBase() : cInterfaceWindowXML("settings.xml") { };
-
-void cSettingsBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_Background_id      = get_id("Background");
-    m_CharactersLabel_id = get_id("CharactersLabel");
-    m_Characters_id      = get_id("Characters");
-    m_DefaultImagesLabel_id = get_id("DefaultImagesLabel");
-    m_DefaultImages_id   = get_id("DefaultImages");
-    m_DisplayHeading_id  = get_id("DisplayHeading");
-    m_DrawingsCb_id      = get_id("DrawingsCB");
-    m_FoldersHeading_id  = get_id("FoldersHeading");
-    m_FoldersHint_id     = get_id("FoldersHint");
-    m_Fullscreen_id      = get_id("Fullscreen");
-    m_HeightLabel_id     = get_id("HeightLabel");
-    m_ImagesHeading_id   = get_id("ImagesHeading");
-    m_ItemsLabel_id      = get_id("ItemsLabel");
-    m_Items_id           = get_id("Items");
-    m_LivingTown_id      = get_id("LivingTown");
-    m_OkBtn_id           = get_id("OkButton");
-    m_Panel_id           = get_id("Panel");
-    m_PhotosCb_id        = get_id("PhotosCB");
-    m_RenderingsCb_id    = get_id("RenderingsCB");
-    m_RestartHint_id     = get_id("RestartHint");
-    m_RevertBtn_id       = get_id("RevertButton");
-    m_SavesLabel_id      = get_id("SavesLabel");
-    m_Saves_id           = get_id("Saves");
-    m_ScreenHeader_id    = get_id("ScreenHeader");
-    m_SizeLabel_id       = get_id("SizeLabel");
-    m_SizeList_id        = get_id("SizeList");
-    m_StyleLabel_id      = get_id("StyleLabel");
-    m_WidthLabel_id      = get_id("WidthLabel");
-    m_WindowHeight_id    = get_id("WindowHeight");
-    m_WindowWidth_id     = get_id("WindowWidth");
 
     setup_callbacks();
 }

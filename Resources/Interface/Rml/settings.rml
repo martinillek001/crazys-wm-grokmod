@@ -1,0 +1,115 @@
+<rml>
+<head>
+<title>Settings</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+/* in the main menu there is no HUD bar, but a picture behind the panels */
+.bare { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.bare .screen { top: 48dp; right: 200dp; bottom: 48dp; left: 200dp; }
+#backdrop { position: absolute; top: 0; right: 0; bottom: 0; left: 0; } #backdrop img { display: block; width: 100%; height: 100%; }
+#groups { width: 340dp; } #page { padding-right: 20dp; }
+#find { margin: 16dp 0 12dp 0; height: 40dp; line-height: 40dp; font-size: 15dp; }
+#nav { flex: 1 1 0; overflow-y: auto; }
+.nav { display: flex; align-items: center; height: 42dp; padding: 0 12dp; cursor: pointer; tab-index: auto; }
+.nav .name { flex: 1 1 0; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav .info { flex: 0 0 auto; margin-left: 8dp; font-size: 13dp; color: #B9AFC2; } .nav .info.changed { color: #D9A441; }
+.nav:hover, .nav:focus-visible { decorator: ninepatch(row-hover, row-hover-in); } .nav.on, .nav.on:hover { decorator: ninepatch(row, row-in); }
+#back { display: block; margin-top: 12dp; }
+
+#rows { flex: 1 1 0; overflow-y: auto; margin-top: 12dp; padding-right: 8dp; }
+.heading { margin-top: 14dp; height: 24dp; line-height: 24dp; font-size: 12dp; font-weight: 600; letter-spacing: 1dp; text-transform: uppercase; color: #D9A441; }
+.set { padding: 11dp 0; border-bottom: 1dp #2C2536; } .set.off { opacity: 0.45; }
+.dot { flex: 0 0 auto; width: 8dp; height: 8dp; margin-right: 12dp; border-radius: 4dp; } .changed .dot { background-color: #D9A441; }
+.words { flex: 1 1 0; min-width: 0; margin-right: 20dp; } .words .name { font-weight: 600; line-height: 21dp; } .words .about { font-size: 13dp; line-height: 18dp; color: #B9AFC2; }
+.control { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; width: 440dp; }
+.normal { flex: 0 0 auto; width: 150dp; margin-left: 20dp; font-size: 13dp; line-height: 18dp; color: #B9AFC2; }
+
+.switch { flex: 0 0 auto; box-sizing: border-box; width: 46dp; height: 26dp; padding: 3dp; border: 1dp #6B6175; border-radius: 13dp; background-color: #0E0B12; cursor: pointer; tab-index: auto; }
+.switch div { width: 18dp; height: 18dp; border-radius: 9dp; background-color: #9A8FA5; }
+.switch:hover, .switch:focus-visible { border-color: #F0C368; } .switch.on { border-color: #D9A441; background-color: #6E5222; } .switch.on div { margin-left: 20dp; background-color: #F2ECE4; }
+.state { flex: 0 0 auto; width: 36dp; text-align: right; margin-right: 12dp; color: #B9AFC2; }
+
+.slider { flex: 1 1 0; min-width: 0; height: 20dp; line-height: 20dp; margin-right: 16dp; padding: 0; cursor: pointer; decorator: none; tab-index: auto; }
+.slider slidertrack { height: 6dp; margin-top: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; }
+.slider sliderbar { width: 16dp; height: 16dp; margin-top: 2dp; border-radius: 8dp; background-color: #F2ECE4; }
+.slider sliderbar:hover, .slider sliderbar:active, .slider:focus-visible sliderbar { background-color: #D9A441; }
+.slider sliderarrowdec, .slider sliderarrowinc { width: 0; height: 0; }
+.field { flex: 0 0 auto; width: 84dp; height: 34dp; line-height: 34dp; padding: 0 10dp; font-size: 15dp; text-align: right; tab-index: auto; }
+.step { flex: 0 0 auto; min-width: 0; width: 34dp; height: 34dp; line-height: 34dp; padding: 0; margin: 0 6dp; }
+.unit { flex: 0 0 auto; width: 92dp; margin-left: 4dp; color: #B9AFC2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sizes { display: flex; flex-wrap: wrap; margin: 10dp 0 0 20dp; }
+.size { width: 150dp; box-sizing: border-box; margin: 0 8dp 8dp 0; padding: 7dp 12dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #14111A80; cursor: pointer; tab-index: auto; }
+.size .name { font-weight: 600; line-height: 20dp; } .size .note { font-size: 12dp; line-height: 16dp; height: 16dp; color: #B9AFC2; }
+.size:hover, .size:focus-visible { border-color: #F0C368; } .size.on { border-color: #D9A441; background-color: #3A2E1A; }
+.path { margin: 8dp 0 0 20dp; height: 38dp; line-height: 38dp; font-size: 15dp; tab-index: auto; }
+#nothing { margin-top: 24dp; }
+
+#foot { margin-top: 14dp; } #foot .note { flex: 1 1 0; min-width: 0; color: #D9A441; } #foot button { flex: 0 0 auto; margin-left: 10dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel { padding: 16dp 18dp; } .panel + .panel { margin-left: 12dp; }
+  .bare .screen { top: 24dp; right: 60dp; bottom: 24dp; left: 60dp; }
+  #groups { width: 290dp; } .control { width: 370dp; } .normal { width: 120dp; margin-left: 14dp; } .nav { height: 38dp; } .set { padding: 9dp 0; }
+}
+@media (max-aspect-ratio: 3/2) {
+  .bare .screen { right: 24dp; left: 24dp; }
+  .panel { padding: 12dp 14dp; } #groups { width: 236dp; } .control { width: 314dp; } .normal { width: 96dp; margin-left: 10dp; } .words { margin-right: 12dp; }
+  .nav { padding: 0 8dp; } .field { width: 70dp; } .unit { width: 80dp; } .step { width: 30dp; margin: 0 4dp; } .slider { margin-right: 10dp; } .size { width: 128dp; padding: 6dp 9dp; } .tab { padding: 0 9dp; font-size: 14dp; }
+  #foot button { margin-left: 8dp; padding: 0 12dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div data-class-bare="bare">
+<div id="backdrop" data-if="bare"><img data-if="backdrop != ''" data-attr-src="backdrop"/></div>
+<div class="screen">
+  <div id="groups" class="panel fixed">
+    <h1 id="title">{{title}}</h1>
+    <input id="find" type="text" maxlength="40" placeholder="Search" data-value="search" data-event-change="filter()" tip-title="Search" tip="Looks through the settings of all groups."/>
+    <div id="nav">
+      <div data-for="entry : nav"><div class="nav" data-class-on="entry.on" data-attr-id="'group-' + it_index" data-event-click="group(it_index)">
+        <span class="name">{{entry.name}}</span><span class="info" data-class-changed="entry.changed">{{entry.info}}</span></div></div>
+    </div>
+    <button id="back" class="secondary" data-event-click="back()" tip-title="Back" tip="Leaves without saving." tip-key="Esc">Back</button>
+  </div>
+  <div id="page" class="panel grow">
+    <h1 id="group" class="fixed">{{group}}</h1><p id="about" class="muted fixed">{{about}}</p>
+    <div id="rows">
+      <div data-for="row : rows">
+        <div class="heading" data-if="row.id &lt; 0">{{row.heading}}</div>
+        <div class="set" data-if="row.id &gt;= 0" data-class-changed="row.changed" data-class-off="row.off" data-attr-id="'set-' + row.id">
+          <div class="line">
+            <div class="dot"></div>
+            <div class="words"><p class="name">{{row.name}}</p><p class="about" data-if="row.text != ''">{{row.text}}</p></div>
+            <div class="control" data-if="row.kind == 'switch'">
+              <span class="state">{{row.on ? 'On' : 'Off'}}</span><div class="switch" data-class-on="row.on" data-event-click="flip(row.id)"><div></div></div></div>
+            <div class="control" data-if="row.kind == 'number'">
+              <input class="slider" type="range" min="0" max="100" step="1" data-if="row.slider" data-attr-value="row.value" data-event-change="slide(row.id, ev.value)"/>
+              <button class="secondary step less" data-if="!row.slider" data-class-disabled="row.off" data-event-click="add(row.id, -1)">−</button>
+              <input class="field" type="text" maxlength="9" data-attrif-disabled="row.off" data-attr-value="row.value" data-event-change="type(row.id, ev.value)" data-event-blur="typed(row.id)"/>
+              <button class="secondary step more" data-if="!row.slider" data-class-disabled="row.off" data-event-click="add(row.id, 1)">+</button>
+              <span class="unit">{{row.unit}}</span></div>
+            <div class="control" data-if="row.kind == 'choice' &amp;&amp; !row.wide"><div class="tabs">
+              <div data-for="option : row.options"><div class="tab" data-attr-id="'pick-' + row.id + '-' + it_index" data-class-on="option.on" data-class-disabled="row.off" data-event-click="pick(row.id, it_index)">{{option.name}}</div></div></div></div>
+            <div class="normal" data-if="row.normal != ''"><p>default {{row.normal}}</p><p class="link reset" data-if="row.changed" data-event-click="reset(row.id)">Reset</p></div>
+          </div>
+          <div class="sizes" data-if="row.wide"><div data-for="option : row.options"><div class="size" data-class-on="option.on" data-class-disabled="row.off" data-event-click="pick(row.id, it_index)">
+            <p class="name">{{option.name}}</p><p class="note">{{option.note}}</p></div></div></div>
+          <input class="path" type="text" data-if="row.kind == 'text'" data-attr-value="row.value" data-event-change="type(row.id, ev.value)"/>
+        </div>
+      </div>
+      <p id="nothing" class="muted" data-if="rows.size == 0">Nothing with these words.</p>
+    </div>
+    <div id="foot" class="line fixed">
+      <span class="note">{{note}}</span>
+      <button id="load" class="secondary" data-if="load != ''" data-event-click="load()" tip="Easy, medium or hard rules in one go. You can still change them before you save.">{{load}}</button>
+      <button id="undo" class="secondary" data-class-disabled="note == ''" data-event-click="undo()" tip="Everything is again as it was when you came here.">Undo changes</button>
+      <button id="save" class="primary" data-event-click="save()">Save</button>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</rml>

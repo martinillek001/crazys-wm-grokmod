@@ -38,6 +38,7 @@ set(SCREENS_SRC
         screens/cScreenPrison.cpp
         screens/cScreenRivalGirls.cpp
         screens/cScreenSettings.cpp
+        screens/cSettingsPage.cpp
         screens/cScreenSlaveMarket.cpp
         screens/cScreenTown.cpp
         screens/cScreenTransfer.cpp
@@ -247,6 +248,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         PrisonScreenTests.cpp
         BuildingScreenTests.cpp
         BuildingSetupTests.cpp
+        SettingsScreenTests.cpp
         TraitsScreenTests.cpp
         SlaveMarketScreenTests.cpp
         DungeonScreenTests.cpp

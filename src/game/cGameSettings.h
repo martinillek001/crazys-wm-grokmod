@@ -30,6 +30,7 @@ struct sKeyValueEntry {
     const char* name;
     const char* description;
     settings_value_t value;
+    int place = 0;      ///< in the order in which they are shown
 };
 
 /*

@@ -22,7 +22,6 @@
     <Setting Name="interact.torture_injury_chance" Value="3"/>
     <Setting Name="money.sell.slave" Value="95"/>
     <Setting Name="money.cost.healing_potion" Value="8"/>
-    <Setting Name="pregnancy.chance.miscarriage.beast" Value="0.1"/>
     <Setting Name="slave_market.min_weekly_new" Value="8"/>
     <Setting Name="tax.laundry" Value="33"/>
     <Setting Name="world.encounter_chance" Value="75"/>

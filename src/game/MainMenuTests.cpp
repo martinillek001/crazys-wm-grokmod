@@ -255,7 +255,7 @@ TEST_CASE("main menu and load game on small screens") {
     }
 }
 
-TEST_CASE("settings: the window size is picked from a list") {
+TEST_CASE("settings: the window sizes that are offered") {
     // the list: common sizes that fit on the screen, the screen's own size and the current one, the smallest first
     auto sizes = cScreenSettings::offered_sizes({1920, 1080}, {1500, 1000});
     REQUIRE_FALSE(sizes.empty());
@@ -272,38 +272,6 @@ TEST_CASE("settings: the window size is picked from a list") {
     CHECK(cScreenSettings::shape_of({1024, 768}) == "4:3");
     CHECK(cScreenSettings::shape_of({3440, 1440}) == "21:9");
     CHECK(cScreenSettings::shape_of({1000, 1000}).empty());
-
-    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
-        sMenuUi ui(true, size.first, size.second);
-        if (!ui.ok) return;
-        auto settings = std::make_shared<cScreenSettings>();
-        window_manager().add_window(settings);      // replaces the empty "Settings" of the menu
-        window_manager().push("Settings");
-        window_manager().UpdateCurrent();
-        // no choice of theme any more, and the size of the window is in the list
-        CHECK(settings->get_id_optional("ThemeList") < 0);
-        CHECK(settings->get_id_optional("PreferDefault") < 0);
-        IListBox& list = *settings->GetListBox(settings->size_list());
-        CHECK(list.NumItems() == (int)settings->sizes().size());
-        const int current = settings->GetSelectedItemFromList(settings->size_list());
-        REQUIRE(current >= 0);
-        CHECK(settings->sizes()[current] == sWindowSize{cfg.width(), cfg.height()});
-        // picking another size fills in the width and the height
-        const int other = current == 0 ? 1 : 0;
-        if (other < (int)settings->sizes().size()) {
-            settings->SetSelectedItemInList(settings->size_list(), other, true, true);
-            CHECK(settings->GetEditBoxText(settings->get_id_optional("WindowWidth")) ==
-                  std::to_string(settings->sizes()[other].width));
-            CHECK(settings->GetEditBoxText(settings->get_id_optional("WindowHeight")) ==
-                  std::to_string(settings->sizes()[other].height));
-            settings->SetSelectedItemInList(settings->size_list(), current, true, true);
-        }
-        // the life of the town map can be turned off
-        const int living = settings->get_id_optional("LivingTown");
-        REQUIRE(living >= 0);
-        CHECK(settings->IsCheckboxOn(living) == cfg.living_town());
-        ui.save("settings_" + std::to_string(size.first) + "x" + std::to_string(size.second));
-    }
 }
 
 TEST_CASE("new game: the form on a panel, the sliders show the birthday") {

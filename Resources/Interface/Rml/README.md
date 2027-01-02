@@ -18,6 +18,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `market.rml` | The slave market |
 | `prison.rml` | The town prison |
 | `gallery.rml` | The pictures of a girl. The thumbnails are loaded a few per frame, and only those near what can be seen |
+| `settings.rml` | The settings in the main menu and the rules of a game. `cSettingsPage` shows any list of settings; `cScreenSettings` and `cScreenGameConfig` say which |
 | `traits.rml` | All traits. The kind of a trait is the `Category` of its file in `Resources/Data/Traits` |
 | `transfer.rml` | Moving girls between two buildings |
 | `girls.rml` | The girls of a building, for all kinds of buildings |
