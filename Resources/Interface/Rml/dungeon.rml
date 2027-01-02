@@ -121,7 +121,7 @@
       <div id="nobody" class="muted" data-if="girls.size + customers.size == 0">{{nobody}}</div>
     </div>
     <div id="foot" class="fixed">
-      <div class="line"><span class="muted" tip-title="Anti-pregnancy potions" tip="Prisoners use them so that sex and torture do not make them pregnant. One is taken whenever a girl needs it.">Anti-pregnancy potions: <strong id="potions">{{potions}}</strong></span>
+      <div class="line"><span class="muted" tip-title="Anti-pregnancy potions" tip="Prisoners use them so that sex does not make them pregnant. One is taken whenever a girl needs it.">Anti-pregnancy potions: <strong id="potions">{{potions}}</strong></span>
         <button id="buy-potions" class="secondary slim" style="margin-left: 14dp;" tip-title="Buy 10 anti-pregnancy potions" data-event-click="buy_potions()"><img class="icon" src="../../Themes/Default/KitIcons/buy@2x.png"/>Buy 10 for {{potions_price}} gold</button>
         <span id="auto" class="line" data-event-click="auto_buy()" tip-title="Auto buy" tip="Buys a potion whenever a girl needs one: at the normal price up to the number in stock, beyond it at five times the price. The stock itself is not used up."><span class="check" data-class-on="potions_auto"/><span>Auto buy</span></span></div>
       <div class="line"><span class="muted">{{num_chosen}} selected</span><span id="all-girls" class="link" data-class-disabled="num_girls == 0" data-event-click="all_girls()">Select all girls</span><span id="all-customers" class="link" data-class-disabled="num_customers == 0" data-event-click="all_customers()">Select all customers</span><span class="space"/>

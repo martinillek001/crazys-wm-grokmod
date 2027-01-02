@@ -414,13 +414,34 @@ TEST_CASE("the talk in the dungeon warns of a pregnancy, and the potions there p
         g_Game->AddTalkCount(5);
         test_game::cAnswers answers({"Ask", "To have sex"});
         test_game::talk(*girl);
-        CHECK(answers.offers("Torture (small pregnancy risk)") == (potions == 0));
+        CHECK(answers.offers("Torture"));
+        CHECK_FALSE(answers.offers("Torture ("));
         CHECK(answers.offers("To have sex (pregnancy risk)") == (potions == 0));
         CHECK_FALSE(answers.offers("For a blowjob (pregnancy risk)"));
         CHECK(girl->is_pregnant() == (potions == 0));
         CHECK(stock.Potions == 0);
         g_Game->dungeon().RemoveGirl(girl.get());
     }
+}
+
+TEST_CASE("torture does not make a prisoner pregnant, and its option does not warn of it") {
+    g_Dice.seed(83);
+    test_game::sHeadlessGame game;
+    certain_pregnancy();
+    int tortured = 0;
+    for (int i = 0; i < 40; ++i) {
+        auto girl = willing_girl();
+        g_Game->dungeon().AddGirl(girl, DUNGEON_GIRLWHIM);
+        g_Game->AddTalkCount(5);
+        test_game::cAnswers answers({"Torture"});
+        test_game::talk(*girl);
+        CHECK(answers.offers("Torture"));
+        CHECK_FALSE(answers.offers("Torture ("));
+        CHECK_FALSE(girl->is_pregnant());
+        tortured += girl->m_Tort;
+        g_Game->dungeon().RemoveGirl(girl.get());
+    }
+    CHECK(tortured > 30);
 }
 
 TEST_CASE("the inspection in the office can end in a pregnancy") {

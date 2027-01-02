@@ -9,6 +9,7 @@ The dungeon is the first of the old screens in the new look.
 * **What cannot be undone** is apart in a red box: to brand, to torture, to sell. It says what it costs or brings, or why it is not
   possible now, and asks you first.
 * Choose several with the boxes, with Ctrl or Shift and a click, or with Shift and the arrow keys.
+* **Torture has no pregnancy risk** any more, and the talk with a prisoner does not warn of one.
 * **Keys:** Enter or Space opens the details, T talks, R releases, Esc goes back, and Tab goes through all buttons.
 
 ## New dialog windows
