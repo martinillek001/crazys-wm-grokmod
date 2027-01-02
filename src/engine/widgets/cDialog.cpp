@@ -266,8 +266,8 @@ bool cDialog::IsLeft() const {
     const auto screen = m_Manager.GetWindow(false);
     for(int i = 0; screen && i < int(screen->NumWidgets()); ++i) {
         const auto picture = dynamic_cast<const cImageItem*>(screen->GetWidget(i));
-        if(!picture || picture->IsHidden() || picture->GetHeight() < GetHeight() / 5) continue;
-        if(picture->GetXPos() > GetWidth() * 2 / 3) return true;
+        if(!picture || picture->IsHidden() || picture->GetHeight() < GetHeight() / 6) continue;
+        if(picture->GetXPos() > GetWidth() * 3 / 5) return true;
     }
     return false;
 }

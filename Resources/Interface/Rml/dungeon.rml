@@ -130,7 +130,7 @@
   </div>
 
   <div id="card" class="panel fixed">
-    <div id="empty" class="muted" data-if="kind == 'none'">Choose a prisoner to see what you can do.</div>
+    <div id="empty" class="muted" data-if="kind == 'none'"><p data-if="num_girls + num_customers > 0">Choose a prisoner to see what you can do.</p><p data-if="num_girls + num_customers == 0">Girls whom you capture, buy for it or punish come here, and customers who cheat you or beat your girls.</p></div>
     <div id="who" data-if="kind != 'none'">
       <div id="frame" data-if="kind == 'girl'"><div id="picture"/></div>
       <div id="about"><p class="name">{{name}}</p><div><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div>

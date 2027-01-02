@@ -35,6 +35,7 @@
 #include "interface/cRmlUi.h"
 #include "interface/cTooltip.h"
 #include "screens/cScreenDungeon.h"
+#include "widgets/cDialog.h"
 
 namespace {
     class cEmptyScreen : public cInterfaceWindow {
@@ -374,7 +375,7 @@ TEST_CASE("dungeon screen: permanent actions ask first, and say what they cost o
 }
 
 TEST_CASE("dungeon screen: anti-pregnancy potions and talks") {
-    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1024, 768}}) {
+    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1366, 768}, std::pair{1024, 768}}) {
         CAPTURE(width);
         sDungeonUi ui(width, height);
         if (!ui.ok) return;
@@ -396,6 +397,7 @@ TEST_CASE("dungeon screen: anti-pregnancy potions and talks") {
         // the talk is beside her picture
         page.click("#talk");
         REQUIRE(ui.asks());
+        CHECK(dynamic_cast<cDialog&>(*window_manager().GetWindow()->GetWidget(0)).IsLeft());
         ui.save("dungeon_talk");
         ui.press(SDLK_ESCAPE);
         for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();
