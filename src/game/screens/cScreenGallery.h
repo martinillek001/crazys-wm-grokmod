@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -19,87 +19,84 @@
 
 #pragma once
 
-#include "images/cImageList.h"
-#include "ScreenBase.h"
-#include <thread>
 #include <atomic>
-#include <mutex>
-#include <deque>
-#include <functional>
-#include <map>
+#include <future>
 #include <string>
 #include <vector>
-#include <SDL3/SDL_rect.h>
-#include "interface/cSurface.h"
+#include "cRmlScreen.h"
+#include "images/cImageList.h"
 
-/// The pictures of a girl: the kinds of pictures on the left, the pictures of the chosen kind as a grid of thumbnails,
-/// or one of them large. Left and Right choose a picture, Up and Down a kind, Space (or a double click) shows the chosen
-/// picture large and the grid again.
-class cScreenGallery : public screens::cGalleryScreenBase
+/// The pictures of a girl: the kinds of pictures on the left, the pictures of the chosen kind as thumbnails or one of
+/// them large, and what the chosen picture is on the right. Left and Right choose a picture, Up and Down a kind, Space
+/// (or a double click) shows the picture large and the thumbnails again, A and D go to another girl.
+class cScreenGallery : public cRmlScreen
 {
-private:
-    std::vector<std::vector<std::pair<sImageRecord, int>>> m_ImageFiles;
-    int m_CurrentImageID = 0;
-    EImageBaseType m_CurrentType = EImageBaseType::PROFILE;
-    bool m_Large = false;
-    int m_FirstRow = 0;
-    bool m_TypeChosen = false;
-    /// thumbnails by file; an empty surface for a file that could not be read
-    std::map<std::string, cSurface> m_Thumbs;
-    int m_ThumbWidth = 0;
-
-    void setup_callbacks() override;
-    void determine_images();
-    void update_view();
-    void scroll_to(int index);
-    std::string file_of(int index) const;
-    bool is_still(int index) const;
-    /// Whether a picture is of another kind and only stands in for the chosen one.
-    bool stand_in(int index) const;
-    void draw_grid();
-
-    sGirl* m_SelectedGirl;
-
-    std::mutex m_UpdateMutex;
-    std::deque<std::function<void()>> m_ScheduledUpdates;
-    std::thread m_AsyncLoad;
-    std::atomic<bool> m_Cancel;
-    std::atomic<bool> m_Loading{false};
 public:
     cScreenGallery();
     ~cScreenGallery() override;
-
     void init(bool back) override;
     void process() override;
-    void Draw(const CGraphics& gfx) override;
-    void MouseClick(int x, int y, bool down) override;
-    void MouseWheel(int x, int y, bool down) override;
-    void OnKeyPress(sKeyPress keysym) override;
 
-    void update_image();
-
-    /// Whether one picture is shown large, rather than the grid.
-    bool large() const { return m_Large; }
-    void set_large(bool large);
-    /// The chosen picture of the chosen kind.
-    int current() const { return m_CurrentImageID; }
-    EImageBaseType current_type() const { return m_CurrentType; }
-    void select(int index);
-    void select_type(EImageBaseType type);
-    /// How many pictures the chosen kind has.
-    int count() const;
     /// Whether the pictures are still being looked up.
-    bool loading() const { return m_Loading; }
+    bool loading() const { return m_Search.valid(); }
+    /// The chosen kind; NUM_TYPES for the pictures that fit no kind.
+    EImageBaseType current_type() const { return EImageBaseType(m_Kind); }
+    /// How many pictures the chosen kind has, and which of them is chosen.
+    int count() const { return int(pictures().size()); }
+    int current() const { return m_Picture; }
+    bool large() const { return m_View.large; }
+    /// How many thumbnails are loaded.
+    int num_thumbnails() const;
 
-    SDL_Rect grid_area() const;
-    int columns() const;
-    int visible_rows() const;
-    int first_row() const { return m_FirstRow; }
-    /// Where the thumbnail of a picture is, with the grid scrolled as it is (it may be outside the grid).
-    SDL_Rect tile_rect(int index) const;
-    int tile_at(int x, int y) const;
+private:
+    struct sPicture { sImageRecord record; int cost = 0; };
+    using pictures_t = std::vector<sPicture>;       // the best fitting first
+    struct sKind { int id = 0; Rml::String name; int own = 0, all = 0; bool chosen = false; };
+    struct sTile { Rml::String picture, name, sign; bool chosen = false, stand_in = false; };
+    struct sChoice { Rml::String name; bool on = false; };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        Rml::String girl, folder;
+        bool many_girls = false;
+        int tab = 0, own_kinds = 0, all_kinds = 0;      ///< tab 0: only the kinds she has pictures of her own for
+        std::vector<sKind> kinds;
+        bool pregnant = false, futa = false, tied = false, who_open = false;
+        Rml::String who;
+        std::vector<sChoice> people;
 
-    int type_list_id() const { return m_ImageList_id; }
-    int view_button() const { return m_ViewBtn_id; }
-    int image_id() const { return m_GirlImage_id; }
+        Rml::String title, place, empty;
+        bool any = false, several = false, large = false;
+        std::vector<sTile> tiles;
+        Rml::String kind, with, extras, file, source, fit;
+        bool exact = false;
+    };
+
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
+    /// What the filters ask for, for no kind yet.
+    sImageSpec filters() const;
+    /// Looks the pictures up for the chosen filters, in the background.
+    void search();
+    void show_kinds();
+    void choose_kind(int kind);
+    void step_kind(int direction);
+    void choose(int picture);
+    void step(int direction);
+    void show_large(bool large);
+    void other_girl(int direction);
+    void show_picture();
+    /// Loads some of the thumbnails that can be seen, and forgets those far away.
+    void load_thumbnails();
+    void drop_thumbnails(int first, int last);
+    const pictures_t& pictures() const;
+    std::string file_of(int picture) const;
+
+    std::string m_Folder;
+    std::vector<pictures_t> m_Found;    // by kind, and last those that fit none
+    std::future<std::vector<pictures_t>> m_Search;
+    std::atomic<bool> m_Cancel{false};
+    int m_Kind = 0;
+    int m_Picture = 0;
+    int m_People = 0;                   // an ESexParticipants
+    sView m_View;
 };

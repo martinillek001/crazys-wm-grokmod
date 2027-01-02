@@ -1,54 +1,52 @@
 /*
- * Tests for the gallery: the kinds of a girl's pictures on the left, the pictures of the chosen kind as a grid of
- * thumbnails that the arrow keys, clicks and the wheel move through, and Space (or a double click) to show one large.
- * The pictures are plain coloured test images made here. Drawing uses SDL's "dummy" video driver, so it needs neither a
- * display nor a graphics card. If the video cannot be initialized, the tests do nothing. If the environment variable
- * WM_UI_SHOTS is set to a folder, screenshots are written there.
+ * Copyright 2019-2026, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+
+// The gallery: the kinds of a girl's pictures, the pictures of a kind as thumbnails or one of them large. The pictures
+// are plain coloured cards made here.
+
+#include "doctest.h"
 #include <chrono>
 #include <cstdio>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
 #include <thread>
-#include <utility>
 #include <vector>
 #include <SDL3/SDL.h>
-#include "ReadScreen.h"
-#include "doctest.h"
-#include "IGame.h"
+#include "PageProbe.h"
+#include "ScreenTestGame.h"
 #include "character/sGirl.h"
-#include "interface/CGraphics.h"
-#include "interface/cTheme.h"
-#include "interface/cWindowManager.h"
-#include "screens/cHud.h"
-#include "screens/cKitPainter.h"
+#include "interface/cRmlUi.h"
 #include "screens/cScreenGallery.h"
 #include "utils/DirPath.h"
-#include "widgets/cButton.h"
-#include "widgets/cCheckBox.h"
-#include "widgets/cListBox.h"
-#include "widgets/cTextItem.h"
-
-extern std::unique_ptr<IGame> g_Game;
 
 namespace {
     class cEmptyScreen : public cInterfaceWindow {
     public:
-        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) { SetHasHud(true); }
         void process() override {}
     };
 
-    struct sSilentSink : public IMessageSink {
-        void message(const std::string&, int) override {}
-        void error(const std::string&) override {}
-    };
-
-    /// A folder with 20 profile pictures, 3 portraits and 3 formal ones, each a coloured card, and their images.xml.
+    /// A folder with 20 or more profile pictures, 3 portraits and 3 formal ones, each a coloured card, and their images.xml.
     struct sPictureFolder {
-        sPictureFolder() {
+        explicit sPictureFolder(int profiles = 20, int width = 300) {
             static int counter = 0;
             dir = "gallerytest_tmp_" + std::to_string(counter++);
             std::filesystem::create_directory(dir);
@@ -56,7 +54,7 @@ namespace {
             auto add = [&](const std::string& type, int n, Uint8 r, Uint8 g, Uint8 b) {
                 for (int i = 1; i <= n; ++i) {
                     std::string file = type + "_" + std::to_string(i) + ".bmp";
-                    SDL_Surface* s = SDL_CreateSurface(300, 400, SDL_PIXELFORMAT_ARGB8888);
+                    SDL_Surface* s = SDL_CreateSurface(width, width * 4 / 3, SDL_PIXELFORMAT_ARGB8888);
                     SDL_FillSurfaceRect(s, nullptr, SDL_MapSurfaceRGB(s, r, g, b));
                     SDL_Rect inner{30, 30 + (i % 5) * 40, 240, 140};
                     SDL_FillSurfaceRect(s, &inner, SDL_MapSurfaceRGB(s, (Uint8)(r / 2 + 100), (Uint8)(g / 2 + 100),
@@ -68,7 +66,7 @@ namespace {
                            "\" Pregnant=\"no\" Futa=\"no\" TiedUp=\"no\" Participants=\"solo\" Source=\"test\"/>\n";
                 }
             };
-            add("profile", 20, 70, 110, 160);
+            add("profile", profiles, 70, 110, 160);
             add("portrait", 3, 150, 90, 120);
             add("formal", 3, 90, 140, 100);
             xml += "</Images>\n";
@@ -83,225 +81,229 @@ namespace {
         std::vector<std::string> files;
     };
 
-    struct sGalleryUi {
-        explicit sGalleryUi(int width = 1920, int height = 1080, const char* theme_name = "Default") :
-            width(width), height(height) {
-            previous = std::move(g_Game);
-            g_Game = IGame::CreateGame();
-            g_Game->set_message_sink(std::make_shared<sSilentSink>());
-            g_Game->NewGame([](std::string) {});
-            girl = std::make_shared<sGirl>(false);
-            girl->SetName("Ivy", "", "Thorne");
-            girl->SetImageFolder(DirPath(pictures.dir.c_str()));
-
-            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", width, height, false)) return;
-            auto theme = std::make_unique<cTheme>();
-            theme->load(theme_name);
-            gfx.SetTheme(*theme);
-            InitInterface(&gfx, std::move(theme));
-            window_manager().SetHud(std::make_shared<cHud>());
+    /// The gallery of Ivy; Mela, who has no pictures, comes after her.
+    struct sGalleryUi : test_game::sScreens {
+        explicit sGalleryUi(int width = 1920, int height = 1080, int profiles = 20) :
+            sScreens(width, height), pictures(profiles, profiles > 20 ? 30 : 300) {
+            if (!ok) return;
+            cRmlUi::set_animated(false);
+            gallery = std::make_shared<cScreenGallery>();
+            gallery->SetHasHud(true);
+            window_manager().add_window(std::make_shared<cEmptyScreen>("Girl Details"));
+            window_manager().add_window(gallery);
+            std::filesystem::create_directory(nothing);
             window_manager().ResetCycleList();
-            window_manager().AddToCycleList(girl);
-            auto details = std::make_shared<cEmptyScreen>("Girl Details");
-            details->SetHasHud(true);
-            window_manager().add_window(details);
-            auto made = std::make_shared<cScreenGallery>();
-            made->SetHasHud(true);
-            screen = made.get();
-            window_manager().add_window(made);
+            window_manager().AddToCycleList(ivy = girl("Ivy", pictures.dir));
+            window_manager().AddToCycleList(girl("Mela", nothing));
             window_manager().PopAll();
             window_manager().push("Girl Details");
             window_manager().push("Gallery");
-            window_manager().UpdateCurrent();
             wait();
-            ok = true;
         }
-        ~sGalleryUi() {
-            if (ok) ShutdownInterface();
-            g_Game = std::move(previous);
+        ~sGalleryUi() { std::filesystem::remove(nothing); }
+        static std::shared_ptr<sGirl> girl(const char* name, const std::string& folder) {
+            auto made = std::make_shared<sGirl>(false);
+            made->SetName(name, "", "Thorne");
+            made->SetImageFolder(DirPath(folder.c_str()));
+            return made;
         }
-        /// Until the pictures are looked up.
+        /// Until the pictures are found and the thumbnails that can be seen are loaded.
         void wait() {
-            for (int i = 0; i < 500 && screen->loading(); ++i) {
-                screen->process();
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            for (int i = 0; i < 1000 && gallery->loading(); ++i) {
+                window_manager().UpdateCurrent();
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
-            screen->process();
+            REQUIRE_FALSE(gallery->loading());
+            for (int i = 0; i < 12; ++i) window_manager().UpdateCurrent();
         }
-        void press(SDL_Keycode key) {
-            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
-            window_manager().OnKeyEvent(sym, true);
-            window_manager().OnKeyEvent(sym, false);
+        void key(SDL_Keycode code) {
+            press(code);
             window_manager().UpdateCurrent();
         }
-        void click(SDL_Point p) {
-            window_manager().UpdateMouseMovement(p.x, p.y);
-            window_manager().OnMouseClick(p.x, p.y, true);
-            window_manager().OnMouseClick(p.x, p.y, false);
-            window_manager().UpdateCurrent();
-        }
-        SDL_Point tile_point(int index) {
-            SDL_Rect r = screen->tile_rect(index);
-            return SDL_Point{r.x + r.w / 2, r.y + r.h / 3};
-        }
-        bool image_shown() {
-            cUIWidget* w = screen->GetWidget(screen->image_id());
-            return w && !w->IsHidden();
-        }
-        void draw() {
-            SDL_Renderer* renderer = gfx.GetRenderer();
-            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
-            SDL_RenderClear(renderer);
-            window_manager().Draw();
-        }
-        void save(const std::string& name) {
-            // the thumbnails are read a few per frame
-            for (int i = 0; i < 10; ++i) draw();
-            const char* folder = std::getenv("WM_UI_SHOTS");
-            if (!folder) return;
-            SDL_Surface* shot = read_screen(gfx.GetRenderer());
-            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_DestroySurface(shot);
-        }
-        std::vector<std::pair<std::string, SDL_Rect>> widgets() {
-            std::vector<std::pair<std::string, SDL_Rect>> found;
-            for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
-                cUIWidget* w = screen->GetWidget(i);
-                if (!w || w->IsHidden()) continue;
-                std::string kind;
-                if (dynamic_cast<cButton*>(w)) kind = "button";
-                else if (dynamic_cast<cCheckBox*>(w)) kind = "checkbox";
-                else if (dynamic_cast<cListBox*>(w)) kind = "list";
-                else if (dynamic_cast<cTextItem*>(w)) kind = "text";
-                else continue;
-                found.emplace_back(kind + " " + std::to_string(i),
-                                   SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
-            }
-            return found;
-        }
+        test_game::cPageProbe probe() { return test_game::cPageProbe(gallery->page()); }
 
         sPictureFolder pictures;
-        int width;
-        int height;
-        std::unique_ptr<IGame> previous;
-        std::shared_ptr<sGirl> girl;
-        CGraphics gfx;
-        bool ok = false;
-        cScreenGallery* screen = nullptr;
+        std::string nothing = "gallerytest_nothing";
+        std::shared_ptr<sGirl> ivy;
+        std::shared_ptr<cScreenGallery> gallery;
     };
 
-    bool overlap(const SDL_Rect& a, const SDL_Rect& b) {
-        return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    std::string kind(EImageBaseType type) { return "#kind-" + std::to_string(int(type)); }
+    bool inside(const SDL_Rect& a, const SDL_Rect& b) {
+        return a.w > 0 && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
     }
 }
 
-TEST_CASE("gallery: the pictures of a kind are a grid; Space shows the chosen one large") {
-    sGalleryUi ui;
-    if (!ui.ok) return;
-    REQUIRE_FALSE(ui.screen->loading());
-    CHECK(ui.screen->current_type() == EImageBaseType::PROFILE);
-    CHECK(ui.screen->count() >= 20);
-    CHECK(ui.screen->current() == 0);
-    CHECK_FALSE(ui.screen->large());
-    CHECK_FALSE(ui.image_shown());
-    CHECK(ui.screen->columns() >= 4);
-    ui.save("gallery_grid");
-
-    // Right chooses the next picture
-    ui.press(SDLK_RIGHT);
-    CHECK(ui.screen->current() == 1);
-    ui.press(SDLK_LEFT);
-    ui.press(SDLK_LEFT);
-    CHECK(ui.screen->current() == ui.screen->count() - 1);
-    ui.press(SDLK_RIGHT);
-    CHECK(ui.screen->current() == 0);
-
-    // Space shows it large, and the grid again
-    ui.press(SDLK_SPACE);
-    CHECK(ui.screen->large());
-    CHECK(ui.image_shown());
-    ui.save("gallery_large");
-    ui.press(SDLK_RIGHT);
-    CHECK(ui.screen->current() == 1);
-    ui.press(SDLK_SPACE);
-    CHECK_FALSE(ui.screen->large());
-    CHECK_FALSE(ui.image_shown());
-
-    // Enter shows it large too; Escape shows the grid before it leaves
-    ui.press(SDLK_RETURN);
-    CHECK(ui.screen->large());
-    ui.press(SDLK_ESCAPE);
-    CHECK_FALSE(ui.screen->large());
-    CHECK(window_manager().GetWindow() == ui.screen);
+TEST_CASE("gallery: everything fits the screen") {
+    for (auto [w, h] : {std::pair{1920, 1080}, {1366, 768}, {1024, 768}}) {
+        CAPTURE(w);
+        sGalleryUi ui(w, h);
+        REQUIRE(ui.ok);
+        auto page = ui.probe();
+        const SDL_Rect all{0, 0, w, h};
+        for (const char* what : {"#list", "#pictures", "#more"}) CHECK(inside(page.area(what), all));
+        for (const char* what : {"#girl-after", "#tab-1", ".foot"}) CHECK(inside(page.area(what), page.area("#list")));
+        for (const char* what : {"#about", "#filters", "#who", "#large", "#back"}) CHECK(inside(page.area(what), page.area("#more")));
+        CHECK(inside(page.area("#tile-0"), page.area("#grid")));
+        CHECK(page.area("#who").y + page.area("#who").h < page.area("#large").y);
+        ui.save("gallery_grid");
+        page.click("#who");
+        CHECK(inside(page.area("#people .choices"), all));
+        ui.save("gallery_who");
+        page.click("#who-0");
+        ui.wait();
+        ui.key(SDLK_SPACE);
+        CHECK(inside(page.area("#picture"), page.area("#pictures")));
+        ui.save("gallery_large");
+    }
 }
 
-TEST_CASE("gallery: a click chooses a picture, a second click shows it large") {
+TEST_CASE("gallery: keys choose a picture, and Space shows it large") {
     sGalleryUi ui;
-    if (!ui.ok) return;
-    ui.click(ui.tile_point(3));
-    CHECK(ui.screen->current() == 3);
-    CHECK_FALSE(ui.screen->large());
-    ui.click(ui.tile_point(3));
-    CHECK(ui.screen->large());
+    REQUIRE(ui.ok);
+    auto& gallery = *ui.gallery;
+    auto page = ui.probe();
+    CHECK(gallery.current_type() == EImageBaseType::PROFILE);
+    CHECK(gallery.count() >= 20);
+    CHECK(gallery.current() == 0);
+    CHECK(page.text("#place") == "1 of " + std::to_string(gallery.count()));
+    ui.key(SDLK_RIGHT);
+    CHECK(gallery.current() == 1);
+    CHECK(page.has_class("#tile-1", "chosen"));
+    ui.key(SDLK_LEFT);
+    ui.key(SDLK_LEFT);
+    CHECK(gallery.current() == gallery.count() - 1);
+    CHECK(inside(page.area("#tile-" + std::to_string(gallery.current())), page.area("#grid")));
+    ui.key(SDLK_RIGHT);
+    CHECK(gallery.current() == 0);
+
+    ui.key(SDLK_SPACE);
+    CHECK(gallery.large());
+    CHECK(page.shown("#picture"));
+    CHECK_FALSE(page.shown("#grid"));
+    page.click("#after");
+    CHECK(gallery.current() == 1);
+    ui.key(SDLK_SPACE);
+    CHECK_FALSE(gallery.large());
+    CHECK(page.shown("#grid"));
+
+    // Escape shows the thumbnails before it leaves
+    ui.key(SDLK_RETURN);
+    CHECK(gallery.large());
+    ui.key(SDLK_ESCAPE);
+    CHECK_FALSE(gallery.large());
+    CHECK(window_manager().GetWindow() == &gallery);
+    ui.key(SDLK_ESCAPE);
+    CHECK(window_manager().GetWindow()->name() == "Girl Details");
 }
 
-TEST_CASE("gallery: the grid scrolls to the chosen picture, and with the wheel") {
+TEST_CASE("gallery: a click chooses a picture, a double click shows it large") {
     sGalleryUi ui;
-    if (!ui.ok) return;
-    const int cols = ui.screen->columns();
-    const int rows = ui.screen->visible_rows();
-    REQUIRE(cols * rows < ui.screen->count());
-    CHECK(ui.screen->first_row() == 0);
-    ui.screen->select(cols * rows);
-    CHECK(ui.screen->first_row() == 1);
-    ui.save("gallery_scrolled");
-    ui.screen->select(0);
-    CHECK(ui.screen->first_row() == 0);
-    SDL_Rect area = ui.screen->grid_area();
-    window_manager().UpdateMouseMovement(area.x + 50, area.y + 50);
-    window_manager().OnMouseWheel(area.x + 50, area.y + 50, true);
-    CHECK(ui.screen->first_row() == 1);
-    window_manager().OnMouseWheel(area.x + 50, area.y + 50, false);
-    CHECK(ui.screen->first_row() == 0);
+    REQUIRE(ui.ok);
+    auto page = ui.probe();
+    page.click("#tile-3");
+    CHECK(ui.gallery->current() == 3);
+    CHECK_FALSE(ui.gallery->large());
+    CHECK(page.text("#about").find("profile_4.bmp") != std::string::npos);
+    CHECK(page.text("#about").find("Just her") != std::string::npos);
+    page.click("#tile-4", 2);
+    CHECK(ui.gallery->current() == 4);
+    CHECK(ui.gallery->large());
 }
 
-TEST_CASE("gallery: pictures of another kind that stand in are marked") {
+TEST_CASE("gallery: only the thumbnails near what can be seen are loaded") {
+    sGalleryUi ui(1366, 768);
+    REQUIRE(ui.ok);
+    auto page = ui.probe();
+    const int loaded = ui.gallery->num_thumbnails();
+    CHECK(loaded > 0);
+    CHECK(loaded < ui.gallery->count());
+    CHECK(page.shown("#tile-0 img"));
+    CHECK_FALSE(page.shown("#tile-19 img"));
+    page.click("#tile-19");
+    ui.wait();
+    CHECK(page.shown("#tile-19 img"));
+}
+
+TEST_CASE("gallery: the kinds she has pictures for, and those with stand-ins") {
     sGalleryUi ui;
-    if (!ui.ok) return;
-    ui.screen->select_type(EImageBaseType::COOK);
-    REQUIRE(ui.screen->current_type() == EImageBaseType::COOK);
-    REQUIRE(ui.screen->count() > 0);
+    REQUIRE(ui.ok);
+    auto page = ui.probe();
+    CHECK(page.shown(kind(EImageBaseType::PORTRAIT)));
+    CHECK_FALSE(page.shown(kind(EImageBaseType::COOK)));
+    page.click(kind(EImageBaseType::PORTRAIT));
+    CHECK(ui.gallery->current_type() == EImageBaseType::PORTRAIT);
+    CHECK(page.text(kind(EImageBaseType::PORTRAIT) + " .number") == "3");
+    CHECK(page.text("#fit").find("fits all") != std::string::npos);
+
+    page.click("#tab-1");
+    page.click(kind(EImageBaseType::COOK));
+    CHECK(ui.gallery->current_type() == EImageBaseType::COOK);
+    REQUIRE(ui.gallery->count() > 0);
+    CHECK(page.shown("#tile-0 .chip"));
+    CHECK(page.text("#fit").find("stands in") != std::string::npos);
+    ui.wait();
     ui.save("gallery_stand_in");
+
+    // a kind without pictures of her own is not in the first list
+    page.click("#tab-0");
+    CHECK(ui.gallery->current_type() == EImageBaseType::PROFILE);
+    ui.key(SDLK_UP);
+    CHECK(ui.gallery->current_type() == EImageBaseType::PORTRAIT);
 }
 
-TEST_CASE("gallery: the list chooses another kind of pictures") {
+TEST_CASE("gallery: the filters look the pictures up again") {
     sGalleryUi ui;
-    if (!ui.ok) return;
-    ui.screen->select(5);
-    ui.screen->select_type(EImageBaseType::PORTRAIT);
-    CHECK(ui.screen->current_type() == EImageBaseType::PORTRAIT);
-    CHECK(ui.screen->current() == 0);
-    CHECK(ui.screen->count() >= 3);
+    REQUIRE(ui.ok);
+    auto page = ui.probe();
+    CHECK(page.has_class("#fit", "good"));
+    page.click("#filter-0");
+    ui.wait();
+    CHECK(page.has_class("#filter-0 .check", "on"));
+    CHECK_FALSE(page.has_class("#fit", "good"));
+    page.click("#filter-0");
+    page.click("#filter-0");
+    page.click("#filter-0");
+    ui.wait();
+    CHECK(page.has_class("#fit", "good"));
 }
 
-TEST_CASE("gallery: nothing overlaps") {
-    struct sSize { int w; int h; const char* theme; };
-    for (auto [w, h, theme] : {sSize{1920, 1080, "Default"}, sSize{1366, 768, "Default"}, sSize{1024, 768, "Default"}}) {
-        sGalleryUi ui(w, h, theme);
-        if (!ui.ok) return;
-        INFO(w << "x" << h << " " << theme);
-        ui.draw();
-        auto found = ui.widgets();
-        CHECK(found.size() > 10);
-        for (size_t a = 0; a < found.size(); ++a) {
-            for (size_t b = a + 1; b < found.size(); ++b) {
-                INFO(found[a].first << " and " << found[b].first);
-                CHECK_FALSE(overlap(found[a].second, found[b].second));
-            }
-            CHECK_FALSE(overlap(ui.screen->grid_area(), found[a].second));
-        }
-        ui.save(std::string("gallery_") + std::to_string(w) + "x" + std::to_string(h) + "_" + theme);
+TEST_CASE("gallery: another girl, and one without pictures") {
+    sGalleryUi ui;
+    REQUIRE(ui.ok);
+    auto page = ui.probe();
+    ui.key(SDLK_D);
+    ui.wait();
+    CHECK(window_manager().GetActiveGirl() != ui.ivy);
+    CHECK(page.text("#girl").find("Mela") != std::string::npos);
+    CHECK(ui.gallery->count() == 0);
+    CHECK(page.text("#empty").find("no pictures") != std::string::npos);
+    CHECK(page.disabled("#large"));
+    for (auto key : {SDLK_SPACE, SDLK_LEFT, SDLK_DOWN, SDLK_RETURN}) ui.key(key);
+    CHECK_FALSE(ui.gallery->large());
+    ui.save("gallery_empty");
+    page.click("#girl-before");
+    ui.wait();
+    CHECK(window_manager().GetActiveGirl() == ui.ivy);
+    CHECK(ui.gallery->count() >= 20);
+}
+
+TEST_CASE("gallery: many pictures do not make it slow, and not all thumbnails are kept") {
+    sGalleryUi ui(1920, 1080, 400);
+    REQUIRE(ui.ok);
+    REQUIRE(ui.gallery->count() == 400);
+    const auto start = std::chrono::steady_clock::now();
+    for (int i = 0; i < 20; ++i) ui.key(SDLK_RIGHT);
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count() / 20;
+    MESSAGE("one step: " << ms << " ms");
+    CHECK(ms < 60);
+    auto page = ui.probe();
+    int most = 0;
+    for (int i = 0; i < 400; i += 10) {
+        page.click("#tile-" + std::to_string(i));
+        for (int frame = 0; frame < 8; ++frame) window_manager().UpdateCurrent();
+        CHECK(page.shown("#tile-" + std::to_string(i) + " img"));
+        most = std::max(most, ui.gallery->num_thumbnails());
     }
+    CHECK(most <= 125);
 }

@@ -78,32 +78,6 @@ void cClinictryScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cGalleryScreenBase::cGalleryScreenBase() : cGameWindow("gallery_screen.xml") { };
-
-void cGalleryScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_FilterHint_id      = get_id("FilterHint");
-    m_Futa_id            = get_id("Futa");
-    m_GalleryHeader_id   = get_id("GalleryHeader");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_Grid_id            = get_id("Grid");
-    m_ImageData_id       = get_id("ImageData");
-    m_ImageList_id       = get_id("ImageList");
-    m_ImageName_id       = get_id("ImageName");
-    m_ImageSource_id     = get_id("ImageSource");
-    m_NextBtn_id         = get_id("NextButton");
-    m_ParticipantsLabel_id = get_id("ParticipantsLabel");
-    m_Participants_id    = get_id("Participants");
-    m_Pregnant_id        = get_id("Pregnant");
-    m_PrevBtn_id         = get_id("PrevButton");
-    m_TiedUp_id          = get_id("TiedUp");
-    m_TypeHeader_id      = get_id("TypeHeader");
-    m_ViewBtn_id         = get_id("ViewButton");
-    m_ViewHint_id        = get_id("ViewHint");
-
-    setup_callbacks();
-}
-
 cGameSetupBase::cGameSetupBase() : cInterfaceWindowXML("game_setup.xml") { };
 
 void cGameSetupBase::set_ids() {

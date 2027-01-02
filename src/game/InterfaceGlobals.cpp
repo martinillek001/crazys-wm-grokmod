@@ -40,6 +40,7 @@
 #include "screens/cScreenSlaveMarket.h"
 #include "screens/cScreenTransfer.h"
 #include "screens/cScreenGangs.h"
+#include "screens/cScreenGallery.h"
 #include "screens/cScreenGirls.h"
 #include "screens/cScreenTown.h"
 
@@ -93,7 +94,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenItemManagement>("Item Management");
     load_window<cScreenTransfer>("Transfer Screen");
     load_window_easy<cTurnSummaryBase>(false);
-    load_window_easy<screens::cGalleryScreenBase>(false);
+    load_window<cScreenGallery>("Gallery");
 
     load_window<cScreenGirls>("Girl Management");
     load_window<cScreenBuilding>("Building Management");

@@ -189,7 +189,7 @@ TEST_CASE("traits screen: it opens and steps fast enough") {
     CHECK(steps < 200);
 }
 
-TEST_CASE("trait modifiers: each names a trait that exists") {
+TEST_CASE("trait modifiers: each names a trait that exists, and only once") {
     test_game::sScreens ui(1920, 1080);
     REQUIRE(ui.ok);
     std::set<std::string> names;
@@ -201,10 +201,12 @@ TEST_CASE("trait modifiers: each names a trait that exists") {
         REQUIRE(doc.LoadFile(file.path().string().c_str()) == tinyxml2::XML_SUCCESS);
         if (std::string(doc.RootElement()->Value()) != "TraitMods") continue;
         for (auto* mod = doc.RootElement()->FirstChildElement("Modifier"); mod; mod = mod->NextSiblingElement("Modifier")) {
+            std::set<std::string> once;
             for (auto* el = mod->FirstChildElement("Trait"); el; el = el->NextSiblingElement("Trait")) {
                 CAPTURE(mod->Attribute("Name"));
                 CAPTURE(el->Attribute("Name"));
                 CHECK(names.count(el->Attribute("Name")) == 1);
+                CHECK(once.insert(el->Attribute("Name")).second);
                 ++checked;
             }
         }
@@ -223,4 +225,15 @@ TEST_CASE("trait modifiers: halves count for the room a girl prefers") {
     CHECK(girl.get_exact_trait_modifier("pref-accommodation") == doctest::Approx(0.5));
     CHECK(girl.get_trait_modifier("pref-accommodation") == 0);
     CHECK(cGirls::PreferredAccom(girl) == 3);
+}
+
+TEST_CASE("trait modifiers: the page does not show jobs that do not use them") {
+    sTraitsUi ui;
+    REQUIRE(ui.ok);
+    auto page = ui.see();
+    ui.search(page, "waitress");
+    page.click("#rows .row");
+    REQUIRE(page.text("#name") == "Waitress");
+    CHECK(has(page.text("#effects"), "Cleaning+5"));
+    CHECK_FALSE(has(page.text("#effects"), "+25"));
 }

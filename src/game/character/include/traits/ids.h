@@ -929,8 +929,6 @@ namespace traits {
         constexpr const char* WORK_BARMAID = "work.barmaid";
         constexpr const char* WORK_BEASTCARE = "work.beastcare";
         constexpr const char* WORK_CLEANING = "work.cleaning";
-        constexpr const char* WORK_COMMUNITYSERVICE = "work.communityservice";
-        constexpr const char* WORK_COOKING = "work.cooking";
         constexpr const char* WORK_COUNSELOR = "work.counselor";
         constexpr const char* WORK_CUSTOMERSERVICE = "work.customerservice";
         constexpr const char* WORK_ESCORT = "work.escort";
@@ -939,15 +937,9 @@ namespace traits {
         constexpr const char* WORK_HALLDEALER = "work.halldealer";
         constexpr const char* WORK_HALLENTERTAINER = "work.hallentertainer";
         constexpr const char* WORK_HALLXXX = "work.hallxxx";
-        constexpr const char* WORK_HOUSECOOK = "work.housecook";
-        constexpr const char* WORK_JOUSTING = "work.jousting";
         constexpr const char* WORK_MASSEUSE = "work.masseuse";
-        constexpr const char* WORK_PEEPSHOW = "work.peepshow";
-        constexpr const char* WORK_PORNSTAR = "work.pornstar";
         constexpr const char* WORK_RECRUITER = "work.recruiter";
-        constexpr const char* WORK_RESEARCH = "work.research";
         constexpr const char* WORK_SECURITY = "work.security";
-        constexpr const char* WORK_SLEAZYWAITRESS = "work.sleazywaitress";
         constexpr const char* WORK_STAGEHAND_CLEAN_AMOUNT = "work.stagehand.clean-amount";
         constexpr const char* WORK_STAGEHAND_PERFORMANCE = "work.stagehand.performance";
         constexpr const char* WORK_STRIPPER = "work.stripper";

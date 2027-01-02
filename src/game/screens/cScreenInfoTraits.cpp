@@ -64,9 +64,9 @@ namespace {
     /// The job of a modifier such as "halldealer".
     std::string job_label(const std::string& key) {
         static const std::map<std::string, std::string> NAMES = {
-                {"beastcare", "Beast carer"}, {"communityservice", "Community service"}, {"customerservice", "Customer service"}, {"explorecatacombs", "Explore the catacombs"},
-                {"fightarena", "Fights in the arena"}, {"halldealer", "Game dealer"}, {"hallentertainer", "Entertainer"}, {"hallxxx", "XXX entertainer"}, {"housecook", "Cook"},
-                {"peepshow", "Peep show"}, {"pornstar", "Porn star"}, {"sleazywaitress", "Waitress"}, {"stagehand.clean-amount", "Stagehand, cleaning"},
+                {"beastcare", "Beast carer"}, {"customerservice", "Customer service"}, {"explorecatacombs", "Explore the catacombs"},
+                {"fightarena", "Fights in the arena"}, {"halldealer", "Game dealer"}, {"hallentertainer", "Entertainer"}, {"hallxxx", "XXX entertainer"},
+                {"stagehand.clean-amount", "Stagehand, cleaning"},
                 {"stagehand.performance", "Stagehand"}};
         const auto found = NAMES.find(key);
         return found == NAMES.end() ? words_of(key) : found->second;
