@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## A new slave market
+* **The list** shows the price of each girl and the job she would do best in your buildings. You can see only those you can afford, and a
+  click on a heading sorts.
+* **In the middle** are her picture and all that a buyer can see of her, on three pages as before.
+* **The purchase** at the right says what it costs, how much gold is left, where she goes and what happens to her there. If you cannot buy
+  her, it says why before you try. You can buy several girls at once.
+* **Keys:** the arrows or A and D choose a girl, S turns the page, Shift+S shows the job ratings, Space or Enter buys.
+* **Repaired:** the message in her log says the price you paid. It said another one if the place where she went had changed her.
+
 ## A new screen to transfer girls
 * **Each side** has a building and its girls. The list above shows all buildings with their girls and free rooms.
 * **Before you move** anybody you see how many rooms both buildings have afterwards, and how many of the chosen girls fit.

@@ -152,7 +152,8 @@ Screens and pictures:
   - [x] the gangs
   - [x] items
   - [x] transfer of girls
-  - [ ] the slave market, the prison,
+  - [x] the slave market
+  - [ ] the prison,
     the pages of the buildings and their settings, traits, gallery, settings, new game and loading
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have

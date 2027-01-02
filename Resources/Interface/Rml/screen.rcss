@@ -50,11 +50,18 @@ input:placeholder-shown { color: #8F8599; }
 .chip.info { color: #9CC8EE; border-color: #41688C; background-color: #1E3247; image-color: white; }
 .chip.warn { color: #F2A266; border-color: #8C5A35; background-color: #46301F; image-color: white; }
 .chip.bad { color: #F28C90; border-color: #8C4448; background-color: #47222A; image-color: white; }
+.chip.worn { color: #E8C27A; border-color: #7A5F2C; background-color: #3A2E1A; }
 .chip.slave { color: #C9A6EE; border-color: #6A4A8C; background-color: #33244A; }
 
 /* a round sign with the first letters of a name */
 .face { flex: 0 0 auto; width: 34dp; height: 34dp; line-height: 34dp; border-radius: 17dp; text-align: center; font-size: 13dp; font-weight: 600; background-color: #7A4A9C; }
 .face.c1 { background-color: #A5623C; } .face.c2 { background-color: #2F8F80; } .face.c3 { background-color: #8A8F35; } .face.c4 { background-color: #3F6FA8; } .face.c5 { background-color: #A8465A; }
+
+/* how well she does the job: the colours of job_rating_color */
+.rate { flex: 0 0 auto; width: 20dp; height: 20dp; line-height: 20dp; margin-right: 8dp; border: 1dp #5A5162; border-radius: 5dp; text-align: center; font-size: 13dp; font-weight: 600; color: #9A8FA5; background-color: #1A1620; }
+.rate.r { border-color: transparent; background-color: transparent; }
+.rate.rI { color: #D9A441; border-color: #D9A441; } .rate.rS { color: #4CBF82; border-color: #4CBF82; } .rate.rA { color: #8CC56A; border-color: #8CC56A; }
+.rate.rB { color: #3FB8A8; border-color: #3FB8A8; } .rate.rC { color: #A49BB0; border-color: #A49BB0; } .rate.rD { color: #EE8A3C; border-color: #EE8A3C; } .rate.rE { color: #EF6B6F; border-color: #EF6B6F; }
 
 /* a value with a bar */
 .stat { display: flex; align-items: center; }

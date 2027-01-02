@@ -350,10 +350,10 @@ TEST_CASE("N ends the week from any game screen") {
 TEST_CASE("a busy screen below the HUD") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto girls = add_screen("slavemarket_screen.xml");
+    auto girls = add_screen("rival_girls_screen.xml");
     window_manager().PopAll();
     window_manager().push(girls->name());
-    ui.save("hud_market_1080p");
+    ui.save("hud_rival_girls_1080p");
     const int bar = window_manager().GetTheme().hud_height();
     for (int i = 0; i < (int)girls->NumWidgets(); ++i) {
         auto* widget = girls->GetWidget(i);
