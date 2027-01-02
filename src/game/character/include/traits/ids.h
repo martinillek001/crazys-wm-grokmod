@@ -943,7 +943,6 @@ namespace traits {
         constexpr const char* WORK_JOUSTING = "work.jousting";
         constexpr const char* WORK_MASSEUSE = "work.masseuse";
         constexpr const char* WORK_PEEPSHOW = "work.peepshow";
-        constexpr const char* WORK_PORNSTAR = "work.pornstar";
         constexpr const char* WORK_RECRUITER = "work.recruiter";
         constexpr const char* WORK_RESEARCH = "work.research";
         constexpr const char* WORK_SECURITY = "work.security";
