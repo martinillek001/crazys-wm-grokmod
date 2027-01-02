@@ -39,7 +39,7 @@ void {class_name}::set_ids() {{
 
 
 game_screens = {
-    "TownScreen", "DungeonScreen", "GirlDetailsScreen", 
+    "DungeonScreen", "GirlDetailsScreen",
     "TurnSummary", "RepertoireScreen", "RivalGirlsScreen", "LeagueScreen"
 }
 

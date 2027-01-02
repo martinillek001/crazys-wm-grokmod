@@ -24,6 +24,8 @@ namespace test_game {
     /// A screen with the name of the office for cInterfaceWindowXML, seen from the folders with the screens of the game.
     /// Only for tests of what all windows share.
     constexpr const char* PLAIN_OFFICE = "../../../src/game/testdata/plain_office.xml";
+    /// The same with the buttons of the old town: a tooltip for each, and N for the next week.
+    constexpr const char* PLAIN_TOWN = "../../../src/game/testdata/plain_town.xml";
 }
 
 #endif

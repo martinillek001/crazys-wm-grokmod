@@ -83,6 +83,9 @@ public:
     Rml::Element* query(const std::string& selector);
     /// Where an element is on the screen, in pixels. Empty if it is not shown.
     SDL_Rect area(const std::string& selector);
+    /// Whether there is anything at this point of the screen. For a page over something else that takes the mouse too: its
+    /// body needs `pointer-events: none`, and what is on it `pointer-events: auto`.
+    bool Covers(int x, int y) const;
     /// Scrolls as far as needed to show the element.
     void ScrollTo(const std::string& selector);
 

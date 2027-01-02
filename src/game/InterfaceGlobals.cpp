@@ -104,7 +104,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenGirls>("Girl Management");
     load_window<cScreenBuilding>("Building Management");
     load_window<cScreenDungeon>("Dungeon");
-    load_window_easy<screens::cTownScreenBase>(false);
+    load_window<cScreenTown>("Town");
     load_window<cScreenSlaveMarket>("Slave Market");
     load_window<cScreenBuildingSetup>("Building Setup");
     load_window<cScreenPrison>("Prison");

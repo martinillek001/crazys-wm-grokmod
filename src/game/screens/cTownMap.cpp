@@ -38,12 +38,7 @@
 
 namespace {
     // sizes in kit layout pixels (1920 x 1080)
-    constexpr int CARD_W = 360;
-    constexpr int CARD_PAD = 20;
-    constexpr int CARD_GAP = 18;            // between the building and the card
-    constexpr int EDGE = 12;                // space to the edges of the map
     constexpr int MEDALLION = 48;
-    constexpr int CARD_MEDALLION = 52;
     constexpr int PLATE_H = 28;
     constexpr int PLATE_PAD = 12;
     constexpr int PLATE_ICON = 16;
@@ -52,12 +47,7 @@ namespace {
     constexpr int CAPTION_PAD = 7;
     constexpr int CAPTION_TEXT_MAX = 130;
     constexpr int TAG_H = 24;
-    constexpr int LEGEND_SIDE = 290;        // kept free on each side of the bar at the bottom, for the buttons there
     constexpr int BADGE = 24;
-    constexpr int BUTTON_H = 40;
-    constexpr int DESCRIPTION_LINES = 4;
-    constexpr int NOTE_LINES = 4;           // for each of the two notes of a building for sale,
-    constexpr int OWN_NOTE_LINES = 7;       // and for the only one of a building of the player
     constexpr int MASK_STEP = 2;            // the hit mask has one point per 2 x 2 pixels of the sprite
     constexpr std::uint8_t OPAQUE = 250;    // the building itself; its baked shadow is far below this
 
@@ -65,19 +55,12 @@ namespace {
     const sColor TEXT_300{0xB9, 0xAF, 0xC2};
     const sColor BRASS{0xD9, 0xA4, 0x41};
     const sColor BG_900{0x14, 0x11, 0x1A};
-    const sColor RULE{0x2E, 0x27, 0x36};
     const sColor LOSS{0xEF, 0x6B, 0x6F};
     const sColor GAIN{0x4C, 0xBF, 0x82};
     const sColor WARNING{0xEE, 0x8A, 0x3C};
     const sColor WHITE{0xFF, 0xFF, 0xFF};
 
-    struct sOverlayText {
-        const char* label;      ///< on the bar
-        const char* icon;
-        const char* caption;    ///< under the bar while the overlay is shown
-        const char* tooltip;
-    };
-    const sOverlayText OVERLAYS[TOWN_OVERLAY_COUNT] = {
+    const sTownOverlayText OVERLAYS[TOWN_OVERLAY_COUNT] = {
             {"Names", nullptr, "",
              "Only the names of the buildings."},
             {"Profit", "profit", "Profit of your buildings last week",
@@ -484,6 +467,8 @@ const char* town_badge_text(ETownBadge badge) {
 //  The map
 // ---------------------------------------------------------------------------------------------------------------------
 
+const sTownOverlayText& town_overlay_text(ETownOverlay overlay) { return OVERLAYS[(int)overlay]; }
+
 struct cTownMap::sImages {
     /// Stage 6b: a level of background tiles, loaded when they come into view.
     struct sTiles {
@@ -573,11 +558,6 @@ void cTownMap::load() {
     m_PlateFont = make_font(semibold, 14);
     m_PriceFont = make_font(bold, 13);
     m_SmallFont = make_font(bold, 11);
-    m_TitleFont = make_font(theme().heading_font(), 21);
-    m_SubtitleFont = make_font(medium, 13);
-    m_BodyFont = make_font(theme().ui_font(EFontWeight::REGULAR), 14);
-    m_ValueFont = make_font(semibold, 17);
-    m_ButtonFont = make_font(semibold, 14);
     m_Infos.assign(m_Layout.lots.size(), sTownLotInfo{});
 }
 
@@ -693,7 +673,7 @@ void cTownMap::Refresh() {
     if (m_KeyFn) m_DistrictKey = m_KeyFn();
     if (m_Selected >= 0 && m_Infos[m_Selected].state == ETownLotState::HIDDEN) m_Selected = -1;
     if (m_Hovered >= 0 && m_Infos[m_Hovered].state == ETownLotState::HIDDEN) m_Hovered = -1;
-    if (m_Selected >= 0) layout_card();
+    changed();
 }
 
 cSurface& cTownMap::text(const std::string& value, cFont& font, const sColor& color) {
@@ -729,7 +709,7 @@ SDL_Rect cTownMap::LotScreenRect(int lot) const {
 
 int cTownMap::LotAt(int x, int y) const {
     const SDL_Rect& vp = m_Camera.viewport();
-    if (!inside(vp, x, y) || inside(m_LegendRect, x, y)) return -1;
+    if (!inside(vp, x, y)) return -1;
     auto shown = [&](int i) { return i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN; };
     // the name plates are drawn above everything
     for (int i = (int)m_Layout.lots.size() - 1; i >= 0; --i) {
@@ -807,19 +787,7 @@ bool cTownMap::SelectNextOwned(bool backwards) {
 }
 
 void cTownMap::CycleOverlay() {
-    m_Overlay = (ETownOverlay)(((int)m_Overlay + 1) % TOWN_OVERLAY_COUNT);
-}
-
-SDL_Rect cTownMap::OverlayChoiceRect(ETownOverlay overlay) const {
-    return m_OverlayRects.at((int)overlay);
-}
-
-int cTownMap::overlay_at(int x, int y) const {
-    if (!inside(m_OverlayBar, x, y)) return -1;
-    for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
-        if (inside(m_OverlayRects[i], x, y)) return i;
-    }
-    return -1;
+    SetOverlay((ETownOverlay)(((int)m_Overlay + 1) % TOWN_OVERLAY_COUNT));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1284,149 +1252,6 @@ void cTownMap::draw_overlay_value(int index, int cx, int top) {
     SDL_GetRectUnion(&m_LabelRects[index], &tag, &m_LabelRects[index]);
 }
 
-void cTownMap::draw_overlay_bar() {
-    cUIKit& kit = window_manager().GetUIKit();
-    CGraphics& gfx = window_manager().GetGraphics();
-    const float scale = theme().ui_scale();
-    const SDL_Rect& vp = m_Camera.viewport();
-    const int height = px(40);
-    const int inner = px(32);
-    const int pad = px(4);
-    const int icon_size = px(16);
-
-    cSurface& show = text("Show", *m_SubtitleFont, TEXT_300);
-    cSurface& key = text("V", *m_SmallFont, TEXT_300);
-    std::array<int, TOWN_OVERLAY_COUNT> widths{};
-    int width = px(14) + show.GetWidth() + px(8);
-    for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
-        const bool current = i == (int)m_Overlay;
-        cSurface& label = text(OVERLAYS[i].label, *m_PlateFont, current ? BRASS : TEXT_100);
-        widths[i] = px(12) + (OVERLAYS[i].icon ? icon_size + px(6) : 0) + label.GetWidth() + px(12);
-        width += widths[i];
-    }
-    const int key_w = std::max(px(20), key.GetWidth() + px(10));
-    width += px(10) + key_w + px(10);
-    const int x = vp.x + px(EDGE) + px(12);
-    const int y = vp.y + px(EDGE);
-    m_OverlayBar = SDL_Rect{x, y, width, height};
-    if (const cNineSlice& track = kit.get("segment_track")) track.Draw(x, y, width, height, scale);
-    const int mid = y + height / 2;
-    show.DrawSurface(x + px(14), mid - show.GetHeight() / 2);
-    int cx = x + px(14) + show.GetWidth() + px(8);
-    for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
-        const bool current = i == (int)m_Overlay;
-        const bool hovered = i == m_HoveredOverlay || i == m_PressedOverlay;
-        SDL_Rect r{cx, y + pad, widths[i], inner};
-        m_OverlayRects[i] = r;
-        const char* look = current ? "segment_active" : (hovered ? "segment_hover" : nullptr);
-        if (look) {
-            if (const cNineSlice& image = kit.get(look)) image.Draw(r.x, r.y, r.w, r.h, scale);
-        }
-        const sColor color = current ? BRASS : TEXT_100;
-        int lx = r.x + px(12);
-        if (OVERLAYS[i].icon) {
-            if (const cSurface& symbol = kit.icon(OVERLAYS[i].icon)) symbol.DrawTinted(lx, mid - icon_size / 2, icon_size, icon_size, color);
-            lx += icon_size + px(6);
-        }
-        cSurface& label = text(OVERLAYS[i].label, *m_PlateFont, color);
-        label.DrawSurface(lx, mid - label.GetHeight() / 2);
-        cx += widths[i];
-    }
-    // the key that goes through them
-    gfx.FillRect(SDL_Rect{cx + px(5), mid - px(9), std::max(1, px(1)), px(18)}, RULE);
-    SDL_Rect cap{cx + px(10), mid - px(10), key_w, px(20)};
-    gfx.FillRect(cap, RULE);
-    key.DrawSurface(cap.x + (cap.w - key.GetWidth()) / 2, mid - key.GetHeight() / 2);
-
-    // what the numbers mean
-    const char* caption = OVERLAYS[(int)m_Overlay].caption;
-    if (caption && *caption) {
-        cSurface& line = text(caption, *m_SubtitleFont, TEXT_100);
-        const int ch = px(30);
-        SDL_Rect pill{x, y + height + px(6), line.GetWidth() + px(28), ch};
-        if (const cNineSlice& image = kit.get("field_pill")) image.Draw(pill.x, pill.y, pill.w, pill.h, scale);
-        line.DrawSurface(pill.x + px(14), pill.y + (ch - line.GetHeight()) / 2);
-        SDL_GetRectUnion(&m_OverlayBar, &pill, &m_OverlayBar);
-    }
-}
-
-void cTownMap::draw_legend() {
-    cUIKit& kit = window_manager().GetUIKit();
-    const float scale = theme().ui_scale();
-    const SDL_Rect& vp = m_Camera.viewport();
-    struct sEntry { const char* plate; const char* icon; std::string label; const sColor* color; };
-    std::vector<sEntry> entries;
-    if (m_Overlay == ETownOverlay::DISTRICTS && !m_DistrictKey.empty()) {
-        // stage 6b: who holds the districts, in their colours
-        for (const auto& entry : m_DistrictKey) entries.push_back({nullptr, nullptr, entry.label, &entry.color});
-    } else {
-        entries = {
-                {"nameplate_owned", nullptr, "Yours", nullptr},
-                {"nameplate_free", nullptr, "For sale", nullptr},
-                {"lock_tag", "lock", "Not yet affordable", nullptr},
-                {"nameplate_civic", nullptr, "Town", nullptr},
-        };
-    }
-    const int swatch_w = px(24);
-    const int swatch_h = px(18);
-    const int gap = px(16);
-    std::vector<cSurface*> labels;
-    int width = px(18);
-    for (const auto& entry : entries) {
-        labels.push_back(&text(entry.label, *m_SubtitleFont, TEXT_300));
-        width += swatch_w + px(8) + labels.back()->GetWidth() + gap;
-    }
-    cSurface& help = text("Drag to move \u00B7 Wheel to zoom \u00B7 Click a building", *m_SubtitleFont, TEXT_300);
-    // the checkbox for the names, between the colours and the help
-    cSurface& names = text("Building names", *m_SubtitleFont, m_ShowNames ? TEXT_100 : TEXT_300);
-    const int box = px(20);
-    const int names_w = box + px(8) + names.GetWidth();
-    width += px(4) + names_w + gap;
-    // the help gives way if the buttons beside the bar leave no room for it, e.g. for a long list of rivals
-    const int help_w = px(4) + help.GetWidth();
-    const bool show_help = width + help_w + px(18) <= vp.w - 2 * px(LEGEND_SIDE);
-    width += show_help ? help_w + px(18) : px(2);
-    const int height = px(36);
-    const int x = vp.x + (vp.w - width) / 2;
-    const int y = vp.y + vp.h - px(EDGE) - height - px(6);
-    m_LegendRect = SDL_Rect{x, y, width, height};
-    if (const cNineSlice& pill = kit.get("field_pill")) pill.Draw(x, y, width, height, scale);
-    const int mid = y + height / 2;
-    int cx = x + px(18);
-    for (std::size_t i = 0; i < labels.size(); ++i) {
-        if (entries[i].color) {
-            window_manager().GetGraphics().FillRect(SDL_Rect{cx, mid - swatch_h / 2, swatch_w, swatch_h}, *entries[i].color);
-        } else if (const cNineSlice& plate = kit.get(entries[i].plate)) {
-            plate.Draw(cx, mid - swatch_h / 2, swatch_w, swatch_h, scale);
-        }
-        if (entries[i].icon) {
-            if (const cSurface& icon = kit.icon(entries[i].icon)) {
-                int size = px(11);
-                icon.DrawTinted(cx + (swatch_w - size) / 2, mid - size / 2, size, size, TEXT_300);
-            }
-        }
-        cx += swatch_w + px(8);
-        labels[i]->DrawSurface(cx, mid - labels[i]->GetHeight() / 2);
-        cx += labels[i]->GetWidth() + gap;
-    }
-    auto rule = [&](int at) {
-        window_manager().GetGraphics().FillRect(SDL_Rect{at, mid - px(9), std::max(1, px(1)), px(18)}, RULE);
-    };
-    rule(cx - gap / 2);
-    cx += px(4);
-    m_NamesRect = SDL_Rect{cx - px(6), y, names_w + px(12), height};
-    const bool hovered = m_PressedNames || inside(m_NamesRect, m_MouseX, m_MouseY);
-    if (const cNineSlice& image = kit.get(m_ShowNames ? "checkbox_on" : (hovered ? "checkbox_off_hover" : "checkbox_off"))) {
-        image.Draw(cx, mid - box / 2, box, box, scale);
-    }
-    names.DrawSurface(cx + box + px(8), mid - names.GetHeight() / 2);
-    cx += names_w + gap;
-    if (show_help) {
-        rule(cx - gap / 2);
-        help.DrawSurface(cx + px(4), mid - help.GetHeight() / 2);
-    }
-}
-
 void cTownMap::Draw(std::uint32_t now) {
     load();
     if (!m_Images) return;
@@ -1483,14 +1308,12 @@ void cTownMap::Draw(std::uint32_t now) {
             if (i < (int)m_Infos.size() && m_Infos[i].state != ETownLotState::HIDDEN) draw_medallion_name(i);
         }
     }
-    draw_legend();
-    draw_overlay_bar();
 
     SDL_SetRenderClipRect(renderer, had_clip ? &previous_clip : nullptr);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-//  The card
+//  What is chosen
 // ---------------------------------------------------------------------------------------------------------------------
 
 void cTownMap::Select(int lot) {
@@ -1499,321 +1322,29 @@ void cTownMap::Select(int lot) {
         return;
     }
     m_Selected = lot;
-    m_HoveredAction = -1;
-    m_HoveredClose = false;
-    m_PressedAction = -1;
-    m_PressedClose = false;
-    layout_card();
+    changed();
 }
 
 void cTownMap::CloseCard() {
     m_Selected = -1;
-    m_CardPieces.clear();
-    m_ActionRects.clear();
-    m_ActionLabels.clear();
-    m_ActionKeys.clear();
-    m_HoveredAction = -1;
-    m_PressedAction = -1;
-    m_HoveredClose = false;
-    m_PressedClose = false;
+    changed();
 }
 
-void cTownMap::layout_card() {
-    m_CardPieces.clear();
-    m_ActionRects.clear();
-    m_ActionLabels.clear();
-    m_ActionKeys.clear();
-    m_FactRects.clear();
-    m_CardBadges.clear();
-    m_CardBadgeAt.clear();
-    if (m_Selected < 0) return;
-    const sTownLotInfo& info = m_Infos[m_Selected];
-    const int pad = px(CARD_PAD);
-    const int width = px(CARD_W);
-    const int inner = width - 2 * pad;
-
-    auto add = [&](cSurface surface, int x, int y) {
-        int h = surface ? surface.GetHeight() : 0;
-        if (surface) m_CardPieces.push_back({std::move(surface), x, y});
-        return h;
-    };
-    auto render = [&](cFont& font, const std::string& value, const sColor& color) {
-        font.SetColor(color);
-        return value.empty() ? cSurface{} : font.RenderText(value);
-    };
-    auto add_lines = [&](cFont& font, const std::string& value, const sColor& color, int x, int y, int max_width,
-                         std::size_t max_lines) {
-        auto lines = font.break_lines(value, max_width);
-        for (std::size_t i = 0; i < lines.size() && i < max_lines; ++i) {
-            std::string shown = lines[i];
-            if (i + 1 == max_lines && lines.size() > max_lines) shown += "\u2026";
-            add(render(font, shown, color), x, y);
-            y += font.GetFontLineSkip();
-        }
-        return y;
-    };
-
-    // the building, what it is and whose
-    const int medal = px(CARD_MEDALLION);
-    const int title_x = pad + medal + px(14);
-    const int title_w = width - title_x - pad - px(28);
-    int y = pad;
-    int text_y = y + px(2);
-    text_y = add_lines(*m_TitleFont, info.title, TEXT_100, title_x, text_y, title_w, 2);
-    // e.g. "Brothel · Active building"; a building for sale is called by its type already
-    std::string subtitle = info.type == info.title ? std::string() : info.type;
-    if (!info.status.empty()) subtitle += (subtitle.empty() ? "" : " \u00B7 ") + info.status;
-    text_y = add_lines(*m_SubtitleFont, subtitle, info.state == ETownLotState::OWNED ? BRASS : TEXT_300,
-                       title_x, text_y + px(2), title_w, 2);
-    y = std::max(y + medal, text_y) + px(14);
-
-    // what it is for
-    if (!info.description.empty()) {
-        y = add_lines(*m_BodyFont, info.description, TEXT_100, pad, y, inner, DESCRIPTION_LINES) + px(12);
-    }
-
-    // the numbers
-    if (!info.facts.empty()) {
-        const int column = (inner - px(12)) / 2;
-        int row_y = y;
-        for (std::size_t i = 0; i < info.facts.size(); ++i) {
-            const sTownFact& fact = info.facts[i];
-            int x = pad + (int)(i % 2) * (column + px(12));
-            if (i % 2 == 0 && i > 0) row_y += m_SubtitleFont->GetFontLineSkip() + m_ValueFont->GetFontLineSkip() + px(10);
-            add(render(*m_SubtitleFont, fact.label, TEXT_300), x, row_y);
-            // a long value, such as a rival's name, is cut so it does not run into the next column
-            std::string value = fact.value;
-            int w = 0, h = 0;
-            m_ValueFont->GetSize(value, w, h);
-            if (w > column) {
-                while (!value.empty()) {
-                    // the last whole UTF-8 character: its continuation bytes, then its first byte
-                    while (!value.empty() && (static_cast<unsigned char>(value.back()) & 0xC0) == 0x80) value.pop_back();
-                    if (!value.empty()) value.pop_back();
-                    while (!value.empty() && value.back() == ' ') value.pop_back();
-                    m_ValueFont->GetSize(value + "\u2026", w, h);
-                    if (w <= column) break;
-                }
-                value += "\u2026";
-            }
-            add(render(*m_ValueFont, value, fact.color), x, row_y + m_SubtitleFont->GetFontLineSkip());
-            m_FactRects.push_back(SDL_Rect{x, row_y, column, 0});
-        }
-        y = row_y + m_SubtitleFont->GetFontLineSkip() + m_ValueFont->GetFontLineSkip() + px(14);
-    }
-
-    // stage 5b: a short list, e.g. a rival's best girls: the name left, cut to fit, the value right
-    if (!info.list.empty()) {
-        if (!info.list_title.empty()) {
-            add(render(*m_SubtitleFont, info.list_title, TEXT_300), pad, y);
-            y += m_SubtitleFont->GetFontLineSkip() + px(2);
-        }
-        for (const sTownFact& line : info.list) {
-            int value_w = 0, h = 0;
-            m_SubtitleFont->GetSize(line.value, value_w, h);
-            const int name_w = inner - value_w - px(10);
-            std::string name = line.label;
-            int w = 0;
-            m_BodyFont->GetSize(name, w, h);
-            if (w > name_w) {
-                while (!name.empty()) {
-                    while (!name.empty() && (static_cast<unsigned char>(name.back()) & 0xC0) == 0x80) name.pop_back();
-                    if (!name.empty()) name.pop_back();
-                    m_BodyFont->GetSize(name + "\u2026", w, h);
-                    if (w <= name_w) break;
-                }
-                name += "\u2026";
-            }
-            const int skip = std::max(m_BodyFont->GetFontLineSkip(), m_SubtitleFont->GetFontLineSkip());
-            add(render(*m_BodyFont, name, line.color), pad, y);
-            add(render(*m_SubtitleFont, line.value, TEXT_300), pad + inner - value_w,
-                y + (skip - m_SubtitleFont->GetFontLineSkip()) / 2);
-            y += skip + px(2);
-        }
-        y += px(10);
-    }
-
-    // what it gives the other buildings, who works there
-    for (const auto& note : info.notes) {
-        add(render(*m_SubtitleFont, note.title, TEXT_300), pad, y);
-        y += m_SubtitleFont->GetFontLineSkip() + px(2);
-        y = add_lines(*m_BodyFont, note.text, TEXT_100, pad, y, inner, info.notes.size() == 1 ? OWN_NOTE_LINES : NOTE_LINES) + px(10);
-    }
-
-    // what needs attention
-    for (ETownBadge badge : info.badges) {
-        m_CardBadges.push_back(badge);
-        m_CardBadgeAt.push_back(SDL_Point{pad, y});
-        int line = add_lines(*m_BodyFont, town_badge_text(badge), TEXT_100, pad + px(BADGE) + px(10),
-                             y + (px(BADGE) - m_BodyFont->GetFontLineSkip()) / 2, inner - px(BADGE) - px(10), 2);
-        y = std::max(y + px(BADGE), line) + px(6);
-    }
-    if (!info.badges.empty()) y += px(6);
-
-    // what it lacks
-    if (!info.need.empty()) y = add_lines(*m_BodyFont, info.need, WARNING, pad, y, inner, 3) + px(10);
-
-    // why it cannot be bought
-    if (!info.requirement.empty()) {
-        m_CardBadges.push_back(ETownBadge::CRITICAL);
-        m_CardBadgeAt.push_back(SDL_Point{-1, y});   // a lock, see DrawCard
-        y = add_lines(*m_BodyFont, info.requirement, LOSS, pad + px(16) + px(10), y, inner - px(26), 4) + px(14);
-    }
-
-    // the buttons: the first one across, the others below it side by side, as many in a row as their words leave room for
-    const int button_h = px(BUTTON_H);
-    const int gap = px(8);
-    const int count = (int)info.actions.size();
-    auto width_in_row = [&](int in_row) { return (inner - (in_row - 1) * gap) / in_row; };
-    auto fits = [&](int first, int in_row) {
-        for (int i = first; i < first + in_row; ++i) {
-            int label_w = 0, key_w = 0, h = 0;
-            m_ButtonFont->GetSize(info.actions[i].label, label_w, h);
-            m_SubtitleFont->GetSize(info.actions[i].key, key_w, h);
-            if (label_w + px(8) + key_w + px(24) > width_in_row(in_row)) return false;
-        }
-        return true;
-    };
-    int row_start = 0, in_row = 1;
-    for (int i = 0; i < count; ++i) {
-        const sTownLotAction& action = info.actions[i];
-        if (i == row_start + in_row) {
-            row_start = i;
-            in_row = count - i;
-            while (in_row > 1 && !fits(i, in_row)) --in_row;
-        }
-        const int w = width_in_row(in_row);
-        const SDL_Rect r{pad + (i - row_start) * (w + gap), y, w, button_h};
-        if (i + 1 == row_start + in_row) y += button_h + px(8);
-        m_ActionRects.push_back(r);
-        const sColor label_color = i == 0 ? (action.enabled ? BG_900 : TEXT_300) : (action.enabled ? TEXT_100 : TEXT_300);
-        cSurface label = render(*m_ButtonFont, action.label, label_color);
-        cSurface key = render(*m_SubtitleFont, action.key, i == 0 && action.enabled ? sColor{0x4A, 0x3A, 0x1E} : TEXT_300);
-        int label_w = label ? label.GetWidth() : 0;
-        int key_w = key ? key.GetWidth() + px(8) : 0;
-        int start = r.x + (r.w - label_w - key_w) / 2;
-        if (label) m_ActionLabels.push_back({std::move(label), start, r.y + (r.h - m_ButtonFont->GetFontLineSkip()) / 2});
-        else m_ActionLabels.push_back({cSurface{}, 0, 0});
-        if (key) m_ActionKeys.push_back({std::move(key), start + label_w + px(8), r.y + (r.h - m_SubtitleFont->GetFontLineSkip()) / 2});
-        else m_ActionKeys.push_back({cSurface{}, 0, 0});
-    }
-    y += px(2);
-    if (info.actions.empty()) y += px(6);
-    m_CardRect = SDL_Rect{0, 0, width, y + pad - px(10)};
+void cTownMap::SetOverlay(ETownOverlay overlay) {
+    m_Overlay = overlay;
+    changed();
 }
 
-SDL_Rect cTownMap::CloseRect() const {
-    SDL_Rect card = CardRect();
-    if (card.w == 0) return card;
-    const int size = px(28);
-    return SDL_Rect{card.x + card.w - px(CARD_PAD) - size + px(8), card.y + px(CARD_PAD) - px(8), size, size};
-}
-
-SDL_Rect cTownMap::ActionRect(int index) const {
-    SDL_Rect card = CardRect();
-    if (card.w == 0 || index < 0 || index >= (int)m_ActionRects.size()) return SDL_Rect{0, 0, 0, 0};
-    SDL_Rect r = m_ActionRects[index];
-    r.x += card.x;
-    r.y += card.y;
-    return r;
-}
-
-SDL_Rect cTownMap::CardRect() const {
-    if (m_Selected < 0 || m_CardRect.w == 0) return SDL_Rect{0, 0, 0, 0};
-    const sTownLot& lot = m_Layout.lots[m_Selected];
-    const SDL_Rect& vp = m_Camera.viewport();
-    const int w = m_CardRect.w;
-    const int h = m_CardRect.h;
-    float left = lot.polygon[0].x;
-    float right = lot.polygon[0].x;
-    for (const auto& p : lot.polygon) {
-        left = std::min(left, p.x);
-        right = std::max(right, p.x);
-    }
-    // next to the building, on the side where it fits
-    SDL_FPoint a = m_Camera.ToScreen(left, lot.y - lot.height / 2);
-    SDL_FPoint b = m_Camera.ToScreen(right, lot.y - lot.height / 2);
-    const int edge = px(EDGE);
-    int x = (int)std::lround(b.x) - px(CARD_GAP) / 2;
-    if (x + w > vp.x + vp.w - edge) x = (int)std::lround(a.x) + px(CARD_GAP) / 2 - w;
-    if (x < vp.x + edge) x = vp.x + vp.w - edge - w;
-    x = std::max(vp.x + edge, x);
-    int y = (int)std::lround(a.y) - h / 2;
-    y = std::max(vp.y + edge, std::min(y, vp.y + vp.h - edge - h));
-    return SDL_Rect{x, y, w, h};
-}
-
-bool cTownMap::CardContains(int x, int y) const {
-    return inside(CardRect(), x, y);
-}
-
-void cTownMap::DrawCard() {
-    if (m_Selected < 0 || !m_Images) return;
-    const sTownLotInfo& info = m_Infos[m_Selected];
-    cUIKit& kit = window_manager().GetUIKit();
-    CGraphics& gfx = window_manager().GetGraphics();
-    const float scale = theme().ui_scale();
-    const SDL_Rect r = CardRect();
-    if (r.w == 0) return;
-
-    if (const cNineSlice& shadow = kit.get("shadow_e2_r12")) shadow.Draw(r.x, r.y, r.w, r.h, scale);
-    if (const cNineSlice& card = kit.get("card")) card.Draw(r.x, r.y, r.w, r.h, scale);
-    else gfx.FillRect(r, BG_900);
-
-    const char* state = info.state == ETownLotState::OWNED ? "owned"
-                        : (info.state == ETownLotState::FOR_SALE || info.state == ETownLotState::LOCKED ? "free" : "neutral");
-    if (const cNineSlice& medal = kit.get("medallion_" + info.medallion + "_" + state)) {
-        medal.Draw(r.x + px(CARD_PAD), r.y + px(CARD_PAD), px(CARD_MEDALLION), px(CARD_MEDALLION), scale);
-    }
-    for (const auto& piece : m_CardPieces) {
-        if (piece.surface) piece.surface.DrawSurface(r.x + piece.x, r.y + piece.y);
-    }
-    for (std::size_t i = 0; i < m_CardBadges.size(); ++i) {
-        const SDL_Point& at = m_CardBadgeAt[i];
-        if (at.x < 0) {
-            if (const cSurface& lock = kit.icon("lock")) {
-                int size = px(16);
-                lock.DrawTinted(r.x + px(CARD_PAD), r.y + at.y + px(2), size, size, LOSS);
-            }
-            continue;
-        }
-        if (const cNineSlice& badge = kit.get(town_badge_image(m_CardBadges[i]))) {
-            badge.Draw(r.x + at.x, r.y + at.y, px(BADGE), px(BADGE), scale);
-        }
-    }
-
-    // close
-    SDL_Rect close = CloseRect();
-    if (m_HoveredClose) {
-        if (const cNineSlice& hover = kit.get("btn_ghost_hover_s")) hover.Draw(close.x, close.y, close.w, close.h, scale);
-    }
-    if (const cSurface& cross = kit.icon("close")) {
-        int size = px(16);
-        cross.DrawTinted(close.x + (close.w - size) / 2, close.y + (close.h - size) / 2, size, size,
-                         m_HoveredClose ? TEXT_100 : TEXT_300);
-    }
-
-    // buttons
-    for (std::size_t i = 0; i < info.actions.size() && i < m_ActionRects.size(); ++i) {
-        const sTownLotAction& action = info.actions[i];
-        SDL_Rect b = ActionRect((int)i);
-        std::string style = i == 0 ? "btn_primary_" : "btn_secondary_";
-        std::string look = !action.enabled ? "disabled"
-                           : ((int)i == m_PressedAction && (int)i == m_HoveredAction ? "pressed"
-                              : ((int)i == m_HoveredAction ? "hover" : "normal"));
-        if (const cNineSlice& image = kit.get(style + look + "_m")) image.Draw(b.x, b.y, b.w, b.h, scale);
-        const sPiece& label = m_ActionLabels[i];
-        if (label.surface) label.surface.DrawSurface(r.x + label.x, r.y + label.y);
-        const sPiece& key = m_ActionKeys[i];
-        if (key.surface && action.enabled) key.surface.DrawSurface(r.x + key.x, r.y + key.y);
-    }
+void cTownMap::SetShowNames(bool show) {
+    m_ShowNames = show;
+    changed();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 //  Input
 // ---------------------------------------------------------------------------------------------------------------------
 
-void cTownMap::run_action(int index) {
+void cTownMap::RunAction(int index) {
     if (m_Selected < 0 || index < 0 || index >= (int)m_Infos[m_Selected].actions.size()) return;
     const sTownLotAction action = m_Infos[m_Selected].actions[index];
     if (!action.enabled || !m_ActionFn) return;
@@ -1824,22 +1355,6 @@ void cTownMap::run_action(int index) {
 bool cTownMap::MouseDown(int x, int y, std::uint32_t now) {
     m_MouseX = x;
     m_MouseY = y;
-    if (CardContains(x, y)) {
-        m_PressedClose = inside(CloseRect(), x, y);
-        m_PressedAction = -1;
-        for (int i = 0; i < (int)m_ActionRects.size(); ++i) {
-            if (inside(ActionRect(i), x, y)) m_PressedAction = i;
-        }
-        return true;
-    }
-    if (inside(m_OverlayBar, x, y)) {
-        m_PressedOverlay = overlay_at(x, y);
-        return true;
-    }
-    if (inside(m_NamesRect, x, y)) {
-        m_PressedNames = true;
-        return true;
-    }
     if (!inside(m_Camera.viewport(), x, y)) return false;
     m_Pressed = true;
     m_Dragging = false;
@@ -1851,29 +1366,7 @@ bool cTownMap::MouseDown(int x, int y, std::uint32_t now) {
 bool cTownMap::MouseUp(int x, int y, std::uint32_t now) {
     m_MouseX = x;
     m_MouseY = y;
-    if (m_PressedClose || m_PressedAction >= 0) {
-        bool close = m_PressedClose && inside(CloseRect(), x, y);
-        int action = m_PressedAction >= 0 && inside(ActionRect(m_PressedAction), x, y) ? m_PressedAction : -1;
-        m_PressedClose = false;
-        m_PressedAction = -1;
-        if (close) CloseCard();
-        else if (action >= 0) run_action(action);
-        return true;
-    }
-    if (m_PressedNames) {
-        m_PressedNames = false;
-        if (inside(m_NamesRect, x, y)) {
-            m_ShowNames = !m_ShowNames;
-            if (m_NamesFn) m_NamesFn(m_ShowNames);
-        }
-        return true;
-    }
-    if (m_PressedOverlay >= 0 || (!m_Pressed && inside(m_OverlayBar, x, y))) {
-        if (m_PressedOverlay >= 0 && overlay_at(x, y) == m_PressedOverlay) m_Overlay = (ETownOverlay)m_PressedOverlay;
-        m_PressedOverlay = -1;
-        return true;
-    }
-    if (!m_Pressed) return CardContains(x, y);
+    if (!m_Pressed) return false;
     m_Pressed = false;
     if (m_Dragging) {
         m_Dragging = false;
@@ -1891,7 +1384,7 @@ bool cTownMap::MouseUp(int x, int y, std::uint32_t now) {
     if (lot == m_LastClickLot && now - m_LastClickTime <= DOUBLE_CLICK && quick && !info.actions.empty()) {
         m_LastClickLot = -1;
         Select(lot);
-        run_action(0);
+        RunAction(0);
         return true;
     }
     Select(lot);
@@ -1917,27 +1410,10 @@ void cTownMap::MouseMove(int x, int y) {
             return;
         }
     }
-    m_HoveredClose = false;
-    m_HoveredAction = -1;
-    m_HoveredOverlay = -1;
-    if (CardContains(x, y)) {
-        m_Hovered = -1;
-        m_HoveredClose = inside(CloseRect(), x, y);
-        for (int i = 0; i < (int)m_ActionRects.size(); ++i) {
-            if (inside(ActionRect(i), x, y) && m_Infos[m_Selected].actions[i].enabled) m_HoveredAction = i;
-        }
-        return;
-    }
-    if (inside(m_OverlayBar, x, y)) {
-        m_Hovered = -1;
-        m_HoveredOverlay = overlay_at(x, y);
-        return;
-    }
     m_Hovered = LotAt(x, y);
 }
 
 bool cTownMap::Wheel(int x, int y, bool down, std::uint32_t now) {
-    if (CardContains(x, y) || inside(m_OverlayBar, x, y)) return true;
     if (!inside(m_Camera.viewport(), x, y)) return false;
     m_Camera.Step(down ? -1 : 1, (float)x, (float)y, now);
     return true;
@@ -1954,12 +1430,12 @@ bool cTownMap::Key(const sKeyPress& key, std::uint32_t now) {
             return true;
         }
         if ((key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER) && !actions.empty()) {
-            if (!actions[0].careful) run_action(0);
+            if (!actions[0].careful) RunAction(0);
             return true;
         }
         for (int i = 0; i < (int)actions.size(); ++i) {
             if (actions[i].keycode != SDLK_UNKNOWN && actions[i].keycode == key.sym) {
-                run_action(i);
+                RunAction(i);
                 return true;
             }
         }
@@ -1984,7 +1460,7 @@ bool cTownMap::Key(const sKeyPress& key, std::uint32_t now) {
             }
             return true;
         case SDLK_V:
-            if (key.mod & SDL_KMOD_SHIFT) m_Overlay = ETownOverlay::NAMES;
+            if (key.mod & SDL_KMOD_SHIFT) SetOverlay(ETownOverlay::NAMES);
             else CycleOverlay();
             return true;
         // these pan while they are held, see PanHeld
@@ -2004,24 +1480,7 @@ void cTownMap::PanHeld(float dx, float dy, float seconds, bool fast) {
 }
 
 bool cTownMap::TooltipAt(int x, int y, const void*& key, sTooltipContent& content) const {
-    if (m_Dragging || CardContains(x, y)) return false;
-    if (inside(m_OverlayBar, x, y)) {
-        int choice = overlay_at(x, y);
-        if (choice < 0) return false;
-        key = &m_OverlayRects[choice];
-        content.title = choice == 0 ? "Names only" : OVERLAYS[choice].label;
-        content.body = std::string(OVERLAYS[choice].tooltip) + "\nV shows the next one, Shift+V only the names.";
-        content.shortcut.clear();
-        return true;
-    }
-    if (inside(m_NamesRect, x, y)) {
-        key = &m_NamesRect;
-        content.title = "Building names";
-        content.body = "Writes the names of the buildings on the map. Without them, only the icons show; rest the mouse "
-                       "on a building to see its name.";
-        content.shortcut.clear();
-        return true;
-    }
+    if (m_Dragging) return false;
     int lot = LotAt(x, y);
     if (lot < 0 || lot == m_Selected) return false;
     const sTownLotInfo& info = m_Infos[lot];

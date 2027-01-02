@@ -55,7 +55,7 @@ W and S the first job of the previous or next group, and Enter opens the list fo
 
 ## The town map
 
-The town screen draws the town itself (`cTownMap`), below its buttons: the background, the buildings in front of each
+The town screen draws the town itself (`cTownMap`), below its page (`Rml/town.rml`): the background, the buildings in front of each
 other, and over each building a name plate. Yours have a gold plate and a gold aura, the ones for sale a blue plate with
 the price or, if you cannot buy them yet, what is missing. The places of the town (bank, shop and so on) have a grey
 plate. Zoomed far out, the plates become round medallions. Badges above a building show what needs attention: a bad
@@ -68,7 +68,9 @@ others. A double click does the first button directly, except buying. Drag or th
 leaves the screen. Tab and Shift+Tab go through your buildings: the first Tab opens the card of the active building and
 each next one the card of your next building, the house last.
 
-The bar at the top left chooses what is shown under the names of your buildings: only the names, the profit of last
+The card is at the right edge, or at the left when the building would be under it. What does not fit in it scrolls.
+
+The bar at the top chooses what is shown under the names of your buildings: only the names, the profit of last
 week (red for a loss), the filth (orange from 50), the security (orange when a brothel with girls has almost none) or
 the girls and rooms with a bar of how full it is. V goes to the next choice and Shift+V back to the names. The line
 under the bar says what the numbers are. The thresholds are the same as the badges' and only decide what is shown.

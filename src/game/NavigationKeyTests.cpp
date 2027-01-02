@@ -65,7 +65,7 @@ TEST_CASE("Escape goes back one screen") {
     if (!ui.ok) return;
     auto office = add_screen(test_game::PLAIN_OFFICE);
     auto girls = add_screen("rival_girls_screen.xml");
-    auto setup = add_screen("town_screen.xml");
+    auto setup = add_screen(test_game::PLAIN_TOWN);
     window_manager().PopAll();
     window_manager().push(office->name());
     window_manager().push(girls->name());
@@ -95,8 +95,8 @@ TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
 TEST_CASE("HotKey names the key of a button") {
     sUi ui;
     if (!ui.ok) return;
-    SUBCASE("Next Week is N in the town") {
-        for (const char* file : {"town_screen.xml"}) {
+    SUBCASE("it is the shortcut of the button") {
+        for (const char* file : {test_game::PLAIN_TOWN}) {
             CAPTURE(file);
             auto screen = add_screen(file);
             cButton* next = screen->button("Next Week");
@@ -107,7 +107,7 @@ TEST_CASE("HotKey names the key of a button") {
         }
     }
     SUBCASE("pressing the key presses the button") {
-        auto screen = add_screen("town_screen.xml");
+        auto screen = add_screen(test_game::PLAIN_TOWN);
         window_manager().PopAll();
         window_manager().push(screen->name());
         int presses = 0;

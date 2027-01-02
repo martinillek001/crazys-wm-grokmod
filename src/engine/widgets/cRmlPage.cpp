@@ -179,6 +179,12 @@ SDL_Rect cRmlPage::area(const std::string& selector) {
     return {int(std::lround(at.x)), int(std::lround(at.y)), int(std::lround(size.x)), int(std::lround(size.y))};
 }
 
+bool cRmlPage::Covers(int x, int y) const {
+    if(!m_Document || IsHidden()) return false;
+    const auto element = m_Context->GetElementAtPoint(Rml::Vector2f(float(x), float(y)));
+    return element && element != m_Document && element != m_Context->GetRootElement();
+}
+
 void cRmlPage::ScrollTo(const std::string& selector) {
     if(auto element = query(selector)) {
         m_Context->Update();

@@ -217,6 +217,14 @@ struct sTownLotAction {
 enum class ETownOverlay { NAMES, PROFIT, FILTH, SECURITY, GIRLS, DISTRICTS };
 constexpr int TOWN_OVERLAY_COUNT = 6;
 
+struct sTownOverlayText {
+    const char* label;
+    const char* icon;       ///< or nullptr
+    const char* caption;    ///< what the numbers mean, while the overlay is shown
+    const char* tooltip;
+};
+const sTownOverlayText& town_overlay_text(ETownOverlay overlay);
+
 /// Stage 6b: one colour of the key of the Districts overlay, e.g. gold for "You".
 struct sTownKeyEntry {
     sColor color;
@@ -271,10 +279,9 @@ struct sTownLotInfo {
 // ---------------------------------------------------------------------------------------------------------------------
 
 /*!
- * \brief The town as an illustrated map: the buildings, who owns them, and a card with the details of the one that
- * was clicked.
- * \details The map is drawn and handles the mouse and keys itself, below the screen's widgets. The card is drawn
- * above them. All game actions go back to the screen through the action callback, which does what the old building
+ * \brief The town as an illustrated map: the buildings, who owns them, and which one was clicked.
+ * \details The map is drawn and handles the mouse and keys itself, below the document of the screen (town.rml), which
+ * shows the card of the building, the choice of the overlay and the buttons. All game actions go back to the screen through the action callback, which does what the old building
  * buttons did.
  */
 class cTownMap {
@@ -323,8 +330,6 @@ public:
 
     /// Draws the map into its viewport.
     void Draw(std::uint32_t now);
-    /// Draws the card of the selected building. Call it after the widgets of the screen.
-    void DrawCard();
 
     // input; each returns true if the map used it
     bool MouseDown(int x, int y, std::uint32_t now);
@@ -334,8 +339,10 @@ public:
     bool Key(const sKeyPress& key, std::uint32_t now);
     /// Pans while arrow or WASD keys are held: `dx` and `dy` are -1, 0 or 1.
     void PanHeld(float dx, float dy, float seconds, bool fast);
-    /// Whether the card or the map should get the click at (x, y) before the widgets of the screen.
-    bool CardContains(int x, int y) const;
+    /// What the card shows, the overlay or the names changed: the screen shows them beside the map.
+    void SetChangeCallback(std::function<void()> changed) { m_ChangeFn = std::move(changed); }
+    /// Does what the button with this number on the card of the selected building does, if it can be used.
+    void RunAction(int index);
 
     void Select(int lot);
     void CloseCard();
@@ -345,13 +352,10 @@ public:
     bool IsDragging() const { return m_Dragging; }
     bool IsPressed() const { return m_Pressed; }
     /// For the mouse over a widget of the screen: no building is under it.
-    void ClearHover() { m_Hovered = -1; m_HoveredOverlay = -1; }
-    /// The key to the colours at the bottom of the map, with the checkbox for the names.
-    const SDL_Rect& LegendRect() const { return m_LegendRect; }
-    /// Whether the names of the buildings are written next to their icons and medallions. The checkbox in the bar at the
-    /// bottom changes it, and then calls the callback, which keeps the choice.
+    void ClearHover() { m_Hovered = -1; }
+    /// Whether the names of the buildings are written next to their icons and medallions.
     bool ShowNames() const { return m_ShowNames; }
-    void SetShowNames(bool show) { m_ShowNames = show; }
+    void SetShowNames(bool show);
     /// Whether the town lives: day and night, water, smoke and the weather (see cTownLife.h). Off at first.
     void SetLiving(bool living);
     bool IsLiving() const { return m_Life != nullptr; }
@@ -360,9 +364,6 @@ public:
     /// Keeps the light and the weather as they are given; for tests and pictures.
     void FixWeather(const sTownWeather& weather);
     const cTownLife* Life() const { return m_Life.get(); }
-    void SetNamesCallback(std::function<void(bool)> changed) { m_NamesFn = std::move(changed); }
-    /// The checkbox with its label (for tests).
-    const SDL_Rect& NamesRect() const { return m_NamesRect; }
     /// Stage 6b: the key of the Districts overlay: the player, each rival and nobody, with their colours.
     void SetDistrictKey(std::vector<sTownKeyEntry> key) { m_DistrictKey = std::move(key); }
     const std::vector<sTownKeyEntry>& DistrictKey() const { return m_DistrictKey; }
@@ -378,34 +379,20 @@ public:
 
     /// What is shown over the player's buildings.
     ETownOverlay Overlay() const { return m_Overlay; }
-    void SetOverlay(ETownOverlay overlay) { m_Overlay = overlay; }
+    void SetOverlay(ETownOverlay overlay);
     /// The next overlay (key V), or back to the names (Shift+V).
     void CycleOverlay();
-    /// The bar that chooses the overlay, and one of its choices (for tests).
-    const SDL_Rect& OverlayBarRect() const { return m_OverlayBar; }
-    SDL_Rect OverlayChoiceRect(ETownOverlay overlay) const;
     /// The lot at a screen point; the one in front if several overlap. -1 for none.
     int LotAt(int x, int y) const;
     /// Where the lot's building is on the screen (its sprite).
     SDL_Rect LotScreenRect(int lot) const;
-    /// The card on the screen, and its buttons (for tests).
-    SDL_Rect CardRect() const;
-    SDL_Rect ActionRect(int index) const;
-    SDL_Rect CloseRect() const;
     /// The tooltip for the building under the mouse.
     bool TooltipAt(int x, int y, const void*& key, sTooltipContent& content) const;
 
 private:
     struct sImages;
-    struct sPiece {
-        cSurface surface;
-        int x;
-        int y;
-    };
-
     void load();
-    void layout_card();
-    void run_action(int index);
+    void changed() { if (m_ChangeFn) m_ChangeFn(); }
     cSurface& text(const std::string& text, cFont& font, const sColor& color);
     /// Sets the life up once the pictures of the map are there.
     void start_life();
@@ -427,12 +414,8 @@ private:
     void draw_medallion_name(int index);
     /// Stage 3c: the label of a district on the ground: its name, and who holds it.
     void draw_district_label(int index);
-    void draw_legend();
-    void draw_overlay_bar();
     /// The number of the current overlay under a building's name; `top` is where the name ends.
     void draw_overlay_value(int index, int cx, int top);
-    /// The overlay choice at a screen point, or -1.
-    int overlay_at(int x, int y) const;
     void draw_badges(const std::vector<ETownBadge>& badges, int cx, int bottom);
     SDL_Rect sprite_rect(const sTownLot& lot) const;
     cSurface load_image(const std::string& file, bool transparent);
@@ -470,50 +453,23 @@ private:
     int m_PressY = 0;
     int m_LastX = 0;
     int m_LastY = 0;
-    int m_PressedAction = -1;
-    bool m_PressedClose = false;
     int m_LastClickLot = -1;
     std::uint32_t m_LastClickTime = 0;
 
     std::vector<SDL_Rect> m_LabelRects;     ///< where the name plates were drawn, per lot
-    SDL_Rect m_LegendRect{0, 0, 0, 0};
-    SDL_Rect m_NamesRect{0, 0, 0, 0};
     bool m_ShowNames = true;
-    bool m_PressedNames = false;
-    std::function<void(bool)> m_NamesFn;
+    std::function<void()> m_ChangeFn;
     std::vector<sTownKeyEntry> m_DistrictKey;
     int m_TileLoads = 0;                    ///< tiles loaded in this frame
     bool m_FirstFrame = true;               ///< the first frame loads every tile in view at once
 
-    // the overlay bar at the top left
     ETownOverlay m_Overlay = ETownOverlay::NAMES;
-    SDL_Rect m_OverlayBar{0, 0, 0, 0};
-    std::array<SDL_Rect, TOWN_OVERLAY_COUNT> m_OverlayRects{};
-    int m_HoveredOverlay = -1;
-    int m_PressedOverlay = -1;
-
-    // the card; its position follows the building, only its size is kept here
-    SDL_Rect m_CardRect{0, 0, 0, 0};
-    std::vector<sPiece> m_CardPieces;
-    std::vector<SDL_Rect> m_ActionRects;    ///< relative to the card
-    std::vector<sPiece> m_ActionLabels;
-    std::vector<sPiece> m_ActionKeys;
-    std::vector<SDL_Rect> m_FactRects;
-    std::vector<ETownBadge> m_CardBadges;
-    std::vector<SDL_Point> m_CardBadgeAt;
-    int m_HoveredAction = -1;
-    bool m_HoveredClose = false;
 
     // text that is drawn every frame
     std::map<std::string, cSurface> m_TextCache;
     std::unique_ptr<cFont> m_PlateFont;
     std::unique_ptr<cFont> m_PriceFont;
     std::unique_ptr<cFont> m_SmallFont;
-    std::unique_ptr<cFont> m_TitleFont;
-    std::unique_ptr<cFont> m_SubtitleFont;
-    std::unique_ptr<cFont> m_BodyFont;
-    std::unique_ptr<cFont> m_ValueFont;
-    std::unique_ptr<cFont> m_ButtonFont;
 };
 
 #endif //WM_CTOWNMAP_H
