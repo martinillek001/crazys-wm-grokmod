@@ -10,7 +10,8 @@ F.canOpen = () => typeof root.showOpenFilePicker === 'function' && typeof root.s
 /// Can files be written where they are? Otherwise the changed ones are downloaded.
 F.canSave = () => !!F.game || F.canOpen();
 F.kindOf = name => /\.rgirlsx$/i.test(name) ? 'random' : /\.girlsx$/i.test(name) ? 'unique' : null;
-F.isStar = file => file.kind === 'unique' && (file.star || file.path.split('/').slice(-2, -1)[0] === F.STARS ||
+/// A famous fighter or racer in the folder of the game. star: whether the file is there, if that folder is known.
+F.isStar = file => file.kind === 'unique' && (file.star !== undefined ? file.star : file.path.split('/').slice(-2, -1)[0] === F.STARS ||
     (!file.path.includes('/') && GE.D.starNames.has(file.name.replace(/\.girlsx$/i, ''))));
 
 /// A file of the editor from the bytes on the disk. One that can not be read has an error and no girls.
@@ -92,34 +93,24 @@ async function homeOf(dir) {
     return null;
 }
 /// The folders the game reads its girls from, as its config.xml says: {list: [{path, handle, outside, arena}], missing: [path], named}
-/// arena: the famous fighters and racers are there, and the town never reads it.
+/// arena: the famous fighters and racers of the game are there.
 /// others: folders outside of the game that were picked before, by their path. One that was not has no handle.
 F.folders = async function (dir, others) {
     let config = null;
     try { config = await dir.getFileHandle('config.xml'); } catch (e) { if (e.name !== 'NotFoundError') throw e; }
-    const text = config ? GE.decode(await bytesOf(await config.getFile())).text : '', paths = GE.characterFolders(text), arenas = GE.arenaFolders(text);
-    const list = [], missing = [], home = paths.length || arenas.length ? await homeOf(dir) : null;
-    const find = async path => {
+    const text = config ? GE.decode(await bytesOf(await config.getFile())).text : '', paths = GE.characterFolders(text);
+    const list = [], missing = [], home = paths.length ? await homeOf(dir) : null;
+    for (const path of paths) {
         const inside = GE.insideGame(path, home);
         const outside = !inside && dir !== F.game;                      // with the launcher every folder of config.xml can be read
         const handle = inside ? await below(dir, inside) : outside ? others[path] || null : await GameDir.at(path).catch(e => { if (e.name === 'NotFoundError') return null; throw e; });
-        return {path, handle, outside, arena: false};
-    };
-    for (const path of paths) {
-        const f = await find(path);
-        if (!f.outside && !f.handle) missing.push(path);
-        else list.push(f);
+        if (!outside && !handle) missing.push(path);
+        else list.push({path, handle, outside, arena: false});
     }
     const named = list.length > 0;
     if (!named) list.push({path: 'Resources/Characters', handle: await usual(dir), outside: false, arena: false});
-    const arena = [];
-    for (const path of arenas.length ? arenas : config ? [GE.ARENA] : []) {
-        const f = await find(path);
-        if (!f.outside && !f.handle) { if (arenas.length) missing.push(path); continue; }
-        f.arena = true;
-        arena.push(f);
-    }
-    list.push(...arena);
+    const stars = config ? await below(dir, GE.insideGame(GE.ARENA)) : null;
+    if (stars) list.push({path: GE.ARENA, handle: stars, outside: false, arena: true});
     return {list, missing, named, config: !!config};
 };
 /// All girl files of these folders. arenas: those of them with the famous fighters and racers
@@ -136,7 +127,7 @@ F.readFolders = async function (dirs, progress, arenas = []) {
             if (handle.kind === 'directory') { if (!name.startsWith('.')) inner.push([name, handle]); continue; }
             if (!F.kindOf(name)) continue;
             const file = F.read(name, path + name, await bytesOf(await handle.getFile()), handle, d);
-            file.star = star;
+            if (arenas.length) file.star = star;
             files.push(file);
             if (progress) progress(files.length);
         }
@@ -148,9 +139,7 @@ F.readFolders = async function (dirs, progress, arenas = []) {
         const alike = seen.filter(s => s.name === d.name).length;
         await walk(d, dirs.length > 1 ? d.name + (alike > 1 ? ' (' + alike + ')' : '') + '/' : '');
     }
-    // the game does not read a usual file of a star if there is one in the folder of config.xml
-    const own = new Set(files.filter(f => f.star).map(f => f.name.toLowerCase()));
-    return files.filter(f => f.star || !(F.isStar(f) && own.has(f.name.toLowerCase()))).sort((a, b) => a.path.localeCompare(b.path));
+    return files.sort((a, b) => a.path.localeCompare(b.path));
 };
 F.openHandles = async handles => Promise.all(handles.map(async h => F.read(h.name, h.name, await bytesOf(await h.getFile()), h, null)));
 F.openUploads = async list => Promise.all(Array.from(list).filter(f => F.kindOf(f.name)).map(async f => F.read(f.name, f.name, await bytesOf(f), null, null)));

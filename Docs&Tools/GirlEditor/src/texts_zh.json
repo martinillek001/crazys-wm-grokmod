@@ -364,6 +364,7 @@
   "nového řádku": "换行符",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0}不能以空格开头，也不能以空格或句点结尾。Windows 不会创建这样的文件夹。",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} 是 Windows 的保留名称，无法创建这样的文件夹。",
+  "Jméno {0} patří slavné bojovnici nebo závodnici ze hry. Hra tuto dívku vynechá, dokud ji nepřejmenuješ.": "名字 {0} 属于游戏中著名的女战士或女赛手。在你给这个女孩改名之前，游戏会忽略她。",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "另一个女孩已经叫 {0}。两人会共用同一个图片文件夹。",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "年龄 {0} 低于 18。所有女孩都是成年人。",
   "Zvednout na 18": "提高到 18",

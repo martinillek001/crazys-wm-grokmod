@@ -36,7 +36,7 @@ function Test-Allowed([string]$path) {
     try {
         $config = New-Object Xml.XmlDocument
         $config.Load([IO.Path]::Combine($game, 'config.xml'))
-        foreach ($entry in $config.DocumentElement.SelectNodes('Entry[@Key="folders.characters" or @Key="folders.arena"]')) {
+        foreach ($entry in $config.DocumentElement.SelectNodes('Entry[@Key="folders.characters"]')) {
             foreach ($folder in $entry.GetAttribute('Value').Split(';')) {
                 if ($folder -and (Test-Inside $path (Get-FullPath $folder))) { return $true }
             }

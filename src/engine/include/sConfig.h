@@ -35,7 +35,7 @@ public:
     cConfig& operator=(cConfig&& other) noexcept;
 
     const std::string&  characters() const;
-    /// Where the girl files and the pictures of the famous fighters and racers are (see transfers::star_from_file).
+    /// Where pictures of the famous fighters and racers are, if the game itself has none (see transfers::star_pictures).
     const std::string&  arena() const;
     const std::string&  saves() const;
     const std::string&  items() const;

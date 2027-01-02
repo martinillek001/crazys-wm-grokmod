@@ -195,19 +195,16 @@ GE.removeChild = function (src, index) {
 // ------------------------------------------------------------------------------------------------- a file
 let nextId = 1;
 GE.newId = () => nextId++;
-/// The folders that config.xml names under this key, split like the game does it on Windows.
-const foldersOf = function (text, key) {
+/// The folders of the girls that config.xml names, split like the game does it on Windows. Empty: it uses Resources/Characters.
+GE.characterFolders = function (text) {
     let value = '';
     try {
         const top = GE.parseXml(text).children[0];
-        for (const e of top.children) if (e.name === 'Entry' && GE.valueOf(e, 'Key') === key) value = GE.valueOf(e, 'Value') || '';
+        for (const e of top.children) if (e.name === 'Entry' && GE.valueOf(e, 'Key') === 'folders.characters') value = GE.valueOf(e, 'Value') || '';
     } catch (e) { return []; }                                      // the game uses its defaults then, too
     return value.split(';').filter(Boolean);
 };
-/// The folders of the girls. Empty: the game uses Resources/Characters.
-GE.characterFolders = text => foldersOf(text, 'folders.characters');
-/// The folders of the famous fighters and racers. Empty: the game uses GE.ARENA.
-GE.arenaFolders = text => foldersOf(text, 'folders.arena');
+/// Where the game has its famous fighters and racers, whatever config.xml says.
 GE.ARENA = './Resources/Characters/Arena Stars';
 /// The way from the folder of the game to `path` as a list of names, or null if it leads out of it.
 /// home: where the folder of the game is on the disk, if that is known
@@ -311,6 +308,7 @@ GE.setData = function (data) {
     D.firstNames = D.first.split(' ');
     D.lastNames = D.last.split(' ');
     D.starNames = new Set(D.girls.starNames);
+    D.starKeys = new Set(D.girls.starNames.map(lower));
 };
 /// The item the game takes for this name: variants that differed only in blanks, dots and commas are one item now
 GE.plainItem = name => (name || '').replace(/[ .,]+/g, ' ').trim();
@@ -670,13 +668,15 @@ GE.nameProblem = function (name, isFile = false) {
     return null;
 };
 /// [{level: 'error' | 'warn' | 'info', tab, field, text, fix: {label, apply(src)}}]
-/// context: {names: Map of the names in use, alone: she is the only one in her file, so the image folder has the name of the file}
+/// context: {star: she is a famous fighter or racer of the game itself, names: Map of the names in use, alone: she is the only one in her file, so the image folder has the name of the file}
 GE.check = function (src, kind, version, context = {}) {
     const v = GE.view(src, kind, version), out = [];
     const add = (level, tab, field, text, label, apply) => out.push({level, tab, field, text, fix: apply ? {label, apply} : null});
     const bad = GE.nameProblem(v.name);
     if (bad) add('error', 'base', 'Name', bad);
-    if (!context.alone && context.names && context.names.get(lower(v.name)) > 1) add('warn', 'base', 'Name', GE.t('Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.', v.name));
+    const star = kind === 'unique' && !context.star && [v.name, v.shown].find(n => n && GE.D.starKeys.has(lower(n)));
+    if (star) add('warn', 'base', 'Name', GE.t('Jméno {0} patří slavné bojovnici nebo závodnici ze hry. Hra tuto dívku vynechá, dokud ji nepřejmenuješ.', star));
+    else if (!context.alone && context.names && context.names.get(lower(v.name)) > 1) add('warn', 'base', 'Name', GE.t('Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.', v.name));
     const named = tag => (tag === 'Trait' ? v.traits : v.items);
     if (kind === 'unique') {
         if (!v.missing.includes('Age') && v.values.Age < GE.MIN_AGE)

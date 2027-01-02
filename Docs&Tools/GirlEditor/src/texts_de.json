@@ -364,6 +364,7 @@
   "nového řádku": "einen Zeilenumbruch",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} darf nicht mit einem Leerzeichen beginnen und nicht mit Leerzeichen oder Punkt enden. Windows legt so einen Ordner nicht an.",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} ist von Windows reserviert, so ein Ordner lässt sich nicht anlegen.",
+  "Jméno {0} patří slavné bojovnici nebo závodnici ze hry. Hra tuto dívku vynechá, dokud ji nepřejmenuješ.": "Der Name {0} gehört einer berühmten Kämpferin oder Rennfahrerin des Spiels. Das Spiel lässt dieses Mädchen aus, bis du es umbenennst.",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "Den Namen {0} hat schon ein anderes Mädchen. Beide würden sich den Bilderordner teilen.",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "Alter {0} liegt unter 18. Alle sind erwachsen.",
   "Zvednout na 18": "Auf 18 anheben",

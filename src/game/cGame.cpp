@@ -189,6 +189,7 @@ void cGame::NewGame(const std::function<void(std::string)>& callback) {
     g_LogFile.info("prepare", "Loading Girl Files");
     for(const auto& path : DirPath::split_search_path(cfg.characters()))
         LoadGirlFiles(DirPath::expand_path(path).c_str(), callback);
+    for(const auto& file : transfers::ignored_star_files()) callback("NOTICE: " + file);
 
     g_LogFile.info("prepare", "Update Shop");
     shop().RestockShop();
@@ -224,6 +225,7 @@ void cGame::LoadGame(const tinyxml2::XMLElement& source, const std::function<voi
     g_LogFile.info("prepare", "Loading Girl Files");
     for(const auto& path : DirPath::split_search_path(cfg.characters()))
         LoadGirlFiles(DirPath::expand_path(path).c_str(), callback);
+    for(const auto& file : transfers::ignored_star_files()) callback("NOTICE: " + file);
 
     long duration = std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::steady_clock::now() - start_time_girls ).count();
     g_LogFile.info("prepare", "Loaded girls in ", duration, "ms");
@@ -375,7 +377,9 @@ void cGame::LoadGirlFiles(const DirPath& location,
         }
         m_GirlFiles.insert(girlfiles[i].leaf());
         try {
-            girl_pool().LoadGirlsXML(girlfiles[i].full(), location.str(), error_handler);
+            const auto read = girl_pool().LoadGirlsXML(girlfiles[i].full(), location.str(), error_handler);
+            // she comes into this game as soon as she has another name
+            if (read.left_out && !read.added) m_GirlFiles.erase(girlfiles[i].leaf());
         } catch (const std::runtime_error& error) {
             error_handler(std::string("ERROR: Could not read girls in file '") + girlfiles[i].full() + "': " + error.what() );
         }

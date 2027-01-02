@@ -364,6 +364,7 @@
   "nového řádku": "un salto de línea",
   "{0} nesmí začínat mezerou ani končit mezerou nebo tečkou. Windows takovou složku nevytvoří.": "{0} no puede empezar con un espacio ni terminar con un espacio o un punto. Windows no crearía esa carpeta.",
   "{0} {1} si vyhrazují Windows, taková složka nejde vytvořit.": "{0} {1} está reservado por Windows, no se puede crear esa carpeta.",
+  "Jméno {0} patří slavné bojovnici nebo závodnici ze hry. Hra tuto dívku vynechá, dokud ji nepřejmenuješ.": "El nombre {0} es de una luchadora o corredora famosa del juego. El juego omite a esta chica hasta que le cambies el nombre.",
   "Jméno {0} už má jiná dívka. Obě by sdílely složku s obrázky.": "Otra chica ya se llama {0}. Las dos compartirían la carpeta de imágenes.",
   "Věk {0} je pod 18. Všechny dívky jsou dospělé.": "La edad {0} es menor de 18. Todas las chicas son adultas.",
   "Zvednout na 18": "Subir a 18",

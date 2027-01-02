@@ -19,6 +19,7 @@
 
 #include "cScreenPreparingGame.h"
 #include <chrono>
+#include <algorithm>
 #include <utility>
 #include "CLog.h"
 #include "IGame.h"
@@ -31,6 +32,7 @@
 #include "cRival.h"
 #include "cScreenLoadGame.h"
 #include "interface/cWindowManager.h"
+#include "interface/constants.h"
 #include "sConfig.h"
 #include "utils/DirPath.h"
 #include "utils/string.hpp"
@@ -43,6 +45,8 @@ namespace settings {
 extern cConfig cfg;
 extern std::string g_ReturnText;
 extern int g_ReturnInt;
+
+namespace { const std::string NOTICE = "NOTICE: "; }
 
 cScreenPreparingGame::cScreenPreparingGame() : cRmlScreen("Preparing Game", "preparing_game.rml") {}
 
@@ -77,6 +81,7 @@ void cScreenPreparingGame::init(bool back)
 
     m_IsNewGame = std::exchange(g_ReturnInt, -1) != 0;
     m_NewMessages.clear();
+    m_LeftOut.clear();
     m_LastMessage.clear();
     auto& v = m_View;
     v.failed = false;
@@ -157,6 +162,10 @@ void cScreenPreparingGame::show_messages()
     }
     if(messages.empty()) return;
     for(auto& message : messages) {
+        if(starts_with(message, NOTICE)) {
+            m_LeftOut.push_back(message.substr(NOTICE.size()));
+            continue;
+        }
         m_LastMessage = message;
         if(starts_with(message, "ERROR:")) {
             push_error(message);
@@ -195,7 +204,22 @@ void cScreenPreparingGame::process()
     g_LogFile.info("prepare", "Finished");
     set_active_building(&g_Game->buildings().get_building(0));
     replace_window("Player's Office");
-    if(m_IsNewGame) g_Game->PushEvent("intro");
+    // the story begins after the notice, which would otherwise stand in the middle of it
+    const auto begin = [is_new = m_IsNewGame]() { if(is_new) g_Game->PushEvent("intro"); };
+    if(m_LeftOut.empty()) begin();
+    else tell_left_out(begin);
+}
+
+/// The player has girls with the name of a famous fighter or racer: those of the game go first.
+void cScreenPreparingGame::tell_left_out(std::function<void()> then)
+{
+    constexpr std::size_t SHOWN = 6;
+    std::string text = "Some of your girls have the name of a famous fighter or racer of the game. The game uses its own files and pictures of her, "
+                       "so yours are left out. Give your girls other names to meet them:";
+    for(std::size_t i = 0; i < std::min(SHOWN, m_LeftOut.size()); ++i) text += "\n" + m_LeftOut[i];
+    if(m_LeftOut.size() > SHOWN) text += "\nand " + std::to_string(m_LeftOut.size() - SHOWN) + " more, see gamelog.txt";
+    for(const auto& one : m_LeftOut) g_LogFile.warning("prepare", "Left out, as the game has its own: ", one);
+    window_manager().PushMessage(text, COLOR_WARNING, std::move(then));
 }
 
 void cScreenPreparingGame::fail()
