@@ -23,8 +23,8 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "widgets/IListBox.h"
-#include "screens/BuildingScreenManagement.h"
+#include "PageProbe.h"
+#include "screens/cScreenGirls.h"
 #include "screens/cJobPicker.h"
 #include "screens/cHud.h"
 
@@ -207,13 +207,12 @@ namespace {
             InitInterface(&gfx, std::move(theme));
             window_manager().SetActiveBuilding(brothel);
             window_manager().SetHud(std::make_shared<cHud>());
-            auto made = std::make_shared<cScreenGirlManagement>();
-            made->set_name("Girl Management Brothel");
+            auto made = std::make_shared<cScreenGirls>();
             made->SetHasHud(true);
             screen = made.get();
             window_manager().add_window(made);
             window_manager().PopAll();
-            window_manager().push("Girl Management Brothel");
+            window_manager().push("Girl Management");
             window_manager().UpdateCurrent();
             ok = true;
         }
@@ -221,7 +220,6 @@ namespace {
             if (ok) ShutdownInterface();
         }
 
-        IListBox& table() { return *screen->GetListBox(screen->girl_table_id()); }
         cJobPicker& picker() { return screen->job_picker(); }
 
         void click(int x, int y) {
@@ -230,7 +228,7 @@ namespace {
             window_manager().OnMouseClick(x, y, false);
         }
         void click_cell(int row, const char* column) {
-            SDL_Rect r = table().GetCellRect(row, column);
+            SDL_Rect r = screen->job_cell(row, std::string(column) == "NightJob");
             REQUIRE(r.w > 0);
             click(r.x + r.w / 2, r.y + r.h / 2);
         }
@@ -268,7 +266,7 @@ namespace {
         int height;
         CGraphics gfx;
         bool ok = false;
-        IBuildingScreenManagement* screen = nullptr;
+        cScreenGirls* screen = nullptr;
         sGirl* mela = nullptr;
         sGirl* kira = nullptr;
         sGirl* lyra = nullptr;
@@ -278,6 +276,7 @@ namespace {
 TEST_CASE("a click on a job cell opens the job list for that shift") {
     sScreenUi ui;
     if (!ui.ok) return;
+    test_game::cPageProbe page(ui.screen->page());
     CHECK_FALSE(ui.picker().IsOpen());
     ui.save("girls_table");
 
@@ -285,12 +284,12 @@ TEST_CASE("a click on a job cell opens the job list for that shift") {
     REQUIRE(ui.picker().IsOpen());
     CHECK(ui.picker().IsNight());
     CHECK(ui.screen->is_night_shift());
-    CHECK(ui.table().GetActiveColumn() == "NightJob");
+    CHECK(page.has_class("#row-0 .night", "active"));
     // it starts on her job, and hangs below the cell
     int highlighted = ui.picker().Highlighted();
     REQUIRE(highlighted >= 0);
     CHECK(ui.picker().Rows()[highlighted].job == JOB_BROTHELBARMAID);
-    SDL_Rect cell = ui.table().GetCellRect(0, "NightJob");
+    SDL_Rect cell = ui.screen->job_cell(0, true);
     CHECK(ui.picker().Rect().y >= cell.y + cell.h);
     CHECK(ui.picker().Rect().y + ui.picker().Rect().h <= 1080);
     ui.save("girls_job_picker");
@@ -388,15 +387,15 @@ TEST_CASE("one job for several selected girls") {
     if (!ui.ok) return;
     // Ctrl+click adds Kira to the selection
     ui.hold(SDLK_LCTRL, true);
-    SDL_Rect name = ui.table().GetCellRect(1, "Name");
+    SDL_Rect name = ui.screen->page().area("#row-1 .name");
     ui.click(name.x + 20, name.y + name.h / 2);
     ui.hold(SDLK_LCTRL, false);
-    CHECK(ui.table().NumSelectedElements() == 2);
+    CHECK(ui.screen->chosen().size() == 2);
 
     // a click on a job of a selected girl keeps the selection
     ui.click_cell(1, "DayJob");
     REQUIRE(ui.picker().IsOpen());
-    CHECK(ui.table().NumSelectedElements() == 2);
+    CHECK(ui.screen->chosen().size() == 2);
     CHECK_FALSE(ui.picker().IsNight());
     ui.save("girls_job_picker_bulk");
     ui.type("security");
@@ -409,20 +408,21 @@ TEST_CASE("one job for several selected girls") {
     // a click on a girl who is not selected works on her alone
     ui.click_cell(2, "DayJob");
     REQUIRE(ui.picker().IsOpen());
-    CHECK(ui.table().NumSelectedElements() == 1);
+    CHECK(ui.screen->chosen().size() == 1);
     ui.press(SDLK_ESCAPE);
 }
 
 TEST_CASE("the keys of the old job lists still work") {
     sScreenUi ui;
     if (!ui.ok) return;
+    test_game::cPageProbe page(ui.screen->page());
     // Mela is selected, the day shift is active
     CHECK_FALSE(ui.screen->is_night_shift());
-    CHECK(ui.table().GetActiveColumn() == "DayJob");
+    CHECK(page.has_class("#row-0 .day", "active"));
 
     ui.press(SDLK_C);
     CHECK(ui.screen->is_night_shift());
-    CHECK(ui.table().GetActiveColumn() == "NightJob");
+    CHECK(page.has_class("#row-0 .night", "active"));
     JOBS before = ui.mela->m_NightJob;
     ui.press(SDLK_Q);
     CHECK(ui.mela->m_NightJob != before);

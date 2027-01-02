@@ -25,6 +25,7 @@
 #include <vector>
 #include "cRmlScreen.h"
 #include "DungeonActions.h"
+#include "RmlScreenParts.h"
 
 class cBuilding;
 struct sDungeonGirl;
@@ -48,8 +49,8 @@ public:
     const std::set<int>& chosen() const { return m_Chosen; }
 
 private:
-    struct sChip { Rml::String text, tone; };
-    struct sStat { Rml::String label; int value = 0; Rml::String tone; };
+    using sChip = screen_parts::sChip;
+    using sStat = screen_parts::sStat;
     struct sEffect { Rml::String label, text, tone; };
     struct sRow {
         int id = 0;

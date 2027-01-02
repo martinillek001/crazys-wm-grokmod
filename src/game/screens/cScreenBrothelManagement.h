@@ -18,7 +18,7 @@
 */
 #pragma once
 
-#include "BuildingScreenManagement.h"
+#include "cGameWindow.h"
 
 
 class IBuildingScreen : public cGameWindow {

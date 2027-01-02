@@ -148,7 +148,8 @@ Screens and pictures:
 * [ ] Cut off columns in tables, and old screens that look empty next to the new ones. They move to RmlUi one by one, in the
   designs of December 2026 (see `Resources/Interface/Rml/README.md`):
   - [x] the dungeon
-  - [ ] the list of the girls and its job picker, gangs, items, transfer of girls and items, the slave market, the prison,
+  - [x] the list of the girls. Its job picker is still drawn by `cJobPicker`, in the same look
+  - [ ] gangs, items, transfer of girls and items, the slave market, the prison,
     the pages of the buildings and their settings, traits, gallery, settings, new game and loading
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have
