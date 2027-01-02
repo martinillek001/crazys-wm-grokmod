@@ -117,29 +117,6 @@ namespace screens {
             int m_WalkBtn_id         = -1;
     };
 
-    class cGameSetupBase : public cInterfaceWindowXML 
-    {
-        public:
-            cGameSetupBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_LoadBtn_id         = -1;
-            int m_OkBtn_id           = -1;
-            int m_RevertBtn_id       = -1;
-            int m_RulesHint_id       = -1;
-            int m_ScreenHeader_id    = -1;
-            int m_SettingsList_id    = -1;
-    };
-
     class cGirlDetailsScreenBase : public cGameWindow 
     {
         public:
@@ -442,53 +419,6 @@ namespace screens {
             int m_ScreenHeader_id    = -1;
             int m_SubHeader_id       = -1;
             int m_TargetBtn_id       = -1;
-    };
-
-    class cSettingsBase : public cInterfaceWindowXML 
-    {
-        public:
-            cSettingsBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_Background_id      = -1;
-            int m_CharactersLabel_id = -1;
-            int m_Characters_id      = -1;
-            int m_DefaultImagesLabel_id = -1;
-            int m_DefaultImages_id   = -1;
-            int m_DisplayHeading_id  = -1;
-            int m_DrawingsCb_id      = -1;
-            int m_FoldersHeading_id  = -1;
-            int m_FoldersHint_id     = -1;
-            int m_Fullscreen_id      = -1;
-            int m_HeightLabel_id     = -1;
-            int m_ImagesHeading_id   = -1;
-            int m_ItemsLabel_id      = -1;
-            int m_Items_id           = -1;
-            int m_LivingTown_id      = -1;
-            int m_OkBtn_id           = -1;
-            int m_Panel_id           = -1;
-            int m_PhotosCb_id        = -1;
-            int m_RenderingsCb_id    = -1;
-            int m_RestartHint_id     = -1;
-            int m_RevertBtn_id       = -1;
-            int m_SavesLabel_id      = -1;
-            int m_Saves_id           = -1;
-            int m_ScreenHeader_id    = -1;
-            int m_SizeLabel_id       = -1;
-            int m_SizeList_id        = -1;
-            int m_StyleLabel_id      = -1;
-            int m_WidthLabel_id      = -1;
-            int m_WindowHeight_id    = -1;
-            int m_WindowWidth_id     = -1;
     };
 
     class cStableScreenBase : public cInterfaceWindowXML 

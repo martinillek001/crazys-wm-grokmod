@@ -80,8 +80,7 @@ TEST_CASE("Escape goes back one screen") {
 TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
     sUi ui;
     if (!ui.ok) return;
-    for (const char* file : {"TurnSummary.xml", "LoadMenu.xml",
-                             "settings.xml"}) {
+    for (const char* file : {"TurnSummary.xml", "LoadMenu.xml"}) {
         CAPTURE(file);
         auto screen = add_screen(file);
         cButton* back = screen->button("BackButton");

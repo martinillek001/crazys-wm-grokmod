@@ -28,6 +28,7 @@
 #include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
 #include "screens/cScreenGameConfig.h"
+#include "screens/cScreenSettings.h"
 #include <tinyxml2.h>
 #include "CLog.h"
 #include "xml/util.h"
@@ -87,7 +88,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenMainMenu>("Main Menu", true, cfg.saves());
     load_window_easy<screens::cNewGameBase>(true);
     load_window<cScreenLoadGame>("Load Game", true, cfg.saves());
-    load_window_easy<screens::cSettingsBase>(true);
+    load_window<cScreenSettings>("Settings", true);
 
     load_window_easy<cScreenGirlDetails>(false);
     load_window<cScreenGangs>("Gangs");

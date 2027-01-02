@@ -20,13 +20,11 @@
 #include "cScreenSettings.h"
 #include <algorithm>
 #include <cmath>
+#include <tuple>
+#include <cstdlib>
 #include <SDL3/SDL.h>
-#include "cMenuPanel.h"
-#include "CLog.h"
 #include "sConfig.h"
 #include "images/ids.h"
-#include "interface/TableCells.h"
-#include "widgets/IListBox.h"
 
 extern cConfig cfg;
 
@@ -36,6 +34,19 @@ namespace {
             {1024, 768}, {1280, 720}, {1280, 800}, {1280, 1024}, {1366, 768}, {1440, 900}, {1600, 900},
             {1680, 1050}, {1920, 1080}, {1920, 1200}, {2560, 1080}, {2560, 1440}, {2560, 1600}, {3440, 1440},
             {3840, 2160}};
+
+    /// The styles of pictures and their settings.
+    struct sStyle { const char* key; EImageStyle style; const char* name; };
+    const sStyle STYLES[] = {{"drawings", EImageStyle::DRAWING, "Drawings"}, {"renderings", EImageStyle::RENDERING, "3D renderings"}, {"photos", EImageStyle::PHOTO, "Photos"}};
+
+    /// The folders, by the last part of their keys in the config.
+    struct sFolder { const char* key; const char* name; const char* text; };
+    const sFolder FOLDERS[] = {{"characters", "Characters", "The girls and their pictures. Several folders are separated like in PATH."},
+                               {"saves", "Saves", "Your saved games."},
+                               {"default_images", "Default images", "Pictures for girls who have none of their own."},
+                               {"items", "Items", "What can be bought and found."}};
+
+    std::string size_text(int width, int height) { return std::to_string(width) + "x" + std::to_string(height); }
 }
 
 std::string cScreenSettings::shape_of(sWindowSize size) {
@@ -67,134 +78,73 @@ std::vector<sWindowSize> cScreenSettings::offered_sizes(sWindowSize screen, sWin
     return sizes;
 }
 
-void cScreenSettings::setup_callbacks()
-{
-    SetButtonCallback(m_RevertBtn_id, [this]() { init(false); });
-    SetButtonCallback(m_OkBtn_id, [this]() {
-        update_settings();
-        pop_window();
-    });
-    SetListBoxSelectionCallback(m_SizeList_id, [this](int row) {
-        if (row < 0 || row >= (int)m_Sizes.size()) return;
-        SetEditBoxText(m_WindowWidth_id, std::to_string(m_Sizes[row].width));
-        SetEditBoxText(m_WindowHeight_id, std::to_string(m_Sizes[row].height));
-    });
-    SetCheckBoxCallback(m_Fullscreen_id, [this](bool) { update_fullscreen(); });
+cScreenSettings::cScreenSettings(sWindowSize screen) : cSettingsPage("Settings"), m_Screen(screen) {}
 
-    if (SDL_WasInit(SDL_INIT_VIDEO)) {
-        if (const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())) m_Screen = {mode->w, mode->h};
+std::vector<cSettingsPage::sGroup> cScreenSettings::groups() const
+{
+    return {{"screen", "Screen", "The window size and fullscreen take effect the next time you start the game"},
+            {"pictures", "Pictures", "Pictures in other styles are shown only when a girl has none in yours"},
+            {"folders", "Folders", "Change these only if you moved the folders of the game"}};
+}
+
+std::vector<cSettingsPage::sSetting> cScreenSettings::read()
+{
+    if(m_Screen.width <= 0 && SDL_WasInit(SDL_INIT_VIDEO)) {
+        if(const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())) m_Screen = {mode->w, mode->h};
+    }
+    const auto flag = [](bool on) { return std::string(on ? "1" : "0"); };
+    std::vector<sSetting> all;
+    all.push_back({"fullscreen", "screen", "Fullscreen", "The game fills your screen and uses its size.", EKind::SWITCH, flag(cfg.fullscreen())});
+    sSetting size{"size", "screen", "Window size", "Used when fullscreen is off. Sizes narrower than about 3:2 use a layout of their own.", EKind::CHOICE, size_text(cfg.width(), cfg.height())};
+    for(const auto& offered : offered_sizes(m_Screen, {cfg.width(), cfg.height()})) {
+        size.options.push_back({size_text(offered.width, offered.height), std::to_string(offered.width) + " \xC3\x97 " + std::to_string(offered.height),
+                                offered == m_Screen ? "your screen" : shape_of(offered)});
+    }
+    all.push_back(std::move(size));
+    for(const auto& [key, name, value, least, most] : {std::tuple{"width", "Width", cfg.width(), MIN_WINDOW_WIDTH, MAX_WINDOW_WIDTH},
+                                                       {"height", "Height", cfg.height(), MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT}}) {
+        sSetting number{key, "screen", name, "For a window size that is not in the list.", EKind::NUMBER, std::to_string(value)};
+        number.unit = "pixels";
+        number.min = least;
+        number.max = most;
+        number.step = 10;
+        all.push_back(std::move(number));
+    }
+    all.push_back({"living-town", "screen", "Living town", "Day and night, smoke, clouds, rain and snow on the town map. Turn it off if the map is slow.", EKind::SWITCH, flag(cfg.living_town())});
+    for(const auto& style : STYLES) {
+        all.push_back({style.key, "pictures", style.name, "", EKind::SWITCH, flag(cfg.image_style() & int(style.style))});
+    }
+    const std::string paths[] = {cfg.characters(), cfg.saves(), cfg.defaultimageloc(), cfg.items()};
+    for(int i = 0; i < 4; ++i) all.push_back({FOLDERS[i].key, "folders", FOLDERS[i].name, FOLDERS[i].text, EKind::TEXT, paths[i]});
+    for(auto& one : all) one.off = cfg.fullscreen() && (one.key == "size" || one.key == "width" || one.key == "height");
+    return all;
+}
+
+void cScreenSettings::changed(const sSetting& changed)
+{
+    const std::string key = changed.key, value = changed.value;
+    if(key == "fullscreen") {
+        // the game takes the size of the screen then
+        for(const char* other : {"size", "width", "height"}) mine(other).off = value == "1";
+    } else if(key == "size") {
+        const auto x = value.find('x');
+        mine("width").value = value.substr(0, x);
+        mine("height").value = value.substr(x + 1);
+    } else if(key == "width" || key == "height") {
+        mine("size").value = setting("width").value + "x" + setting("height").value;
     }
 }
 
-cScreenSettings::cScreenSettings() = default;
-
-void cScreenSettings::fill_sizes()
+void cScreenSettings::save()
 {
-    m_Sizes = offered_sizes(m_Screen, {cfg.width(), cfg.height()});
-    auto list = GetListBox(m_SizeList_id);
-    if (!list) return;
-    list->Clear();
-    for (int i = 0; i < (int)m_Sizes.size(); ++i) {
-        const sWindowSize size = m_Sizes[i];
-        std::string note;
-        if (size == m_Screen) note = "your screen";
-        else if (size.width == cfg.width() && size.height == cfg.height()) note = "current";
-        list->AddRow(i, [&](const std::string& query) -> FormattedCellData {
-            if (query == "Size") {
-                return FormattedCellData{size.width, std::to_string(size.width) + " \xC3\x97 " + std::to_string(size.height)};
-            } else if (query == "Shape") {
-                return mk_text(shape_of(size));
-            } else if (query == "Note") {
-                return mk_text(note);
-            }
-            return mk_error(query);
-        }, COLOR_NEUTRAL);
-    }
-}
-
-void cScreenSettings::select_size_of_fields()
-{
-    const int width = parse_window_dimension(GetEditBoxText(m_WindowWidth_id), -1, MIN_WINDOW_WIDTH, MAX_WINDOW_WIDTH);
-    const int height = parse_window_dimension(GetEditBoxText(m_WindowHeight_id), -1, MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT);
-    for (int i = 0; i < (int)m_Sizes.size(); ++i) {
-        if (m_Sizes[i].width == width && m_Sizes[i].height == height) {
-            SetSelectedItemInList(m_SizeList_id, i, false, true);
-            return;
-        }
-    }
-}
-
-void cScreenSettings::update_fullscreen()
-{
-    // in fullscreen the game takes the size of the screen, so the window size does not matter
-    const bool full = IsCheckboxOn(m_Fullscreen_id);
-    DisableWidget(m_SizeList_id, full);
-    DisableWidget(m_WindowWidth_id, full);
-    DisableWidget(m_WindowHeight_id, full);
-}
-
-void cScreenSettings::init(bool back)
-{
-    Focused();
-    if (!back)
-    {
-        SetEditBoxText(m_Characters_id, cfg.characters());
-        SetEditBoxText(m_Saves_id, cfg.saves());
-        SetEditBoxText(m_DefaultImages_id, cfg.defaultimageloc());
-        SetEditBoxText(m_Items_id, cfg.items());
-        SetEditBoxText(m_WindowWidth_id, std::to_string(cfg.width()));
-        SetEditBoxText(m_WindowHeight_id, std::to_string(cfg.height()));
-        SetCheckBox(m_Fullscreen_id, cfg.fullscreen());
-        SetCheckBox(m_LivingTown_id, cfg.living_town());
-        fill_sizes();
-        select_size_of_fields();
-
-        int style = cfg.image_style();
-        SetCheckBox(m_DrawingsCb_id, style & (int)EImageStyle::DRAWING);
-        SetCheckBox(m_RenderingsCb_id, style & (int)EImageStyle::RENDERING);
-        SetCheckBox(m_PhotosCb_id, style & (int)EImageStyle::PHOTO);
-    }
-    update_fullscreen();
-}
-
-void cScreenSettings::Draw(const CGraphics& gfx)
-{
-    // the picture, a dark panel over it, and the settings on the panel
-    const int picture = get_id_optional("Background");
-    const int panel = get_id_optional("Panel");
-    draw_over_menu_panel(gfx, m_Widgets, picture >= 0 ? GetWidget(picture) : nullptr,
-                         panel >= 0 ? GetWidget(panel) : nullptr);
-}
-
-void cScreenSettings::update_settings()
-{
-    cfg.set_value("folders.characters", GetEditBoxText(m_Characters_id));
-    cfg.set_value("folders.saves", GetEditBoxText(m_Saves_id));
-    cfg.set_value("folders.default_images", GetEditBoxText(m_DefaultImages_id));
-    cfg.set_value("folders.items", GetEditBoxText(m_Items_id));
-
-    cfg.set_value("interface.fullscreen", IsCheckboxOn(m_Fullscreen_id));
-    cfg.set_value("interface.living-town", IsCheckboxOn(m_LivingTown_id));
-
-    // (std::stoi threw on anything that is not a number)
-    cfg.set_value("interface.height", parse_window_dimension(GetEditBoxText(m_WindowHeight_id), cfg.height(),
-                                                              MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT));
-    cfg.set_value("interface.width", parse_window_dimension(GetEditBoxText(m_WindowWidth_id), cfg.width(),
-                                                             MIN_WINDOW_WIDTH, MAX_WINDOW_WIDTH));
-
-    EImageStyle style = EImageStyle(0);
-    if(IsCheckboxOn(m_DrawingsCb_id))
-       style = combine(style, EImageStyle::DRAWING);
-    if(IsCheckboxOn(m_RenderingsCb_id))
-       style = combine(style, EImageStyle::RENDERING);
-    if(IsCheckboxOn(m_PhotosCb_id))
-       style = combine(style, EImageStyle::PHOTO);
-    cfg.set_value("interface.image-styles", int(style));
-
+    const auto on = [this](const char* key) { return setting(key).value == "1"; };
+    for(const auto& folder : FOLDERS) cfg.set_value((std::string("folders.") + folder.key).c_str(), setting(folder.key).value);
+    cfg.set_value("interface.fullscreen", on("fullscreen"));
+    cfg.set_value("interface.living-town", on("living-town"));
+    cfg.set_value("interface.width", std::atoi(setting("width").value.c_str()));
+    cfg.set_value("interface.height", std::atoi(setting("height").value.c_str()));
+    EImageStyle styles = EImageStyle(0);
+    for(const auto& style : STYLES) if(on(style.key)) styles = combine(styles, style.style);
+    cfg.set_value("interface.image-styles", int(styles));
     cfg.save();
 }
-
-std::shared_ptr<cInterfaceWindow> screens::cSettingsBase::create() {
-    return std::make_shared<cScreenSettings>();
-}
-

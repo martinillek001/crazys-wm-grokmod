@@ -121,139 +121,140 @@ cGameSettings::cGameSettings() : cKeyValueBase("Setting", "Name", "Value")
     using namespace settings;
     using namespace IntWithBoundsFactoryFunctions;
     // game specific settings
-    add_setting(INITIAL_GOLD, "Initial Gold", "The amount of gold available to the player at the beginning of the game",
+    add_setting(INITIAL_GOLD, "Gold", "The gold you begin with.",
                 positive(4000));
-    add_setting(INITIAL_BOOSTED_GANGS, "Start Gangs Boosted", "The number of boosted gangs available at game start",
+    add_setting(INITIAL_BOOSTED_GANGS, "Strong gangs for hire", "How many gangs with better skills you can hire at the start.",
                 non_negative(2));
-    add_setting(INITIAL_RANDOM_GANGS, "Start Gangs Random", "The number of random gangs available at game start",
+    add_setting(INITIAL_RANDOM_GANGS, "Ordinary gangs for hire", "How many other gangs you can hire at the start.",
                 non_negative(2));
 
-    add_setting(WORLD_ENCOUNTER_CHANCE, "Encounter Chance", "Chance to meet a girl on a walk around town or the ER of your clinic, at the arena tryouts or at a casting in your theatre",
+    add_setting(WORLD_ENCOUNTER_CHANCE, "Meeting a girl", "Chance to meet a girl on a walk around town or the ER of your clinic, at the arena tryouts or at a casting in your theatre",
                 sPercent(30));
-    add_setting(WORLD_CATACOMB_UNIQUE, "Catacombs Unique Chance", "Percentage of unique girls in catacomb encounters",
+    add_setting(WORLD_CATACOMB_UNIQUE, "Unique girls in the catacombs", "How many of the girls found in the catacombs are unique ones.",
                 sPercent(50));
-    add_setting(WORLD_ENCOUNTER_UNIQUE, "Town Unique Chance", "Chance that a girl you meet on a walk around town is a unique one",
+    add_setting(WORLD_ENCOUNTER_UNIQUE, "Unique girls in town", "Chance that a girl you meet on a walk around town is a unique one",
                 sPercent(50));
-    add_setting(WORLD_ENCOUNTER_UNIQUE_ARENA, "Arena Unique Chance", "Chance that a girl you meet at the arena tryouts is a unique one",
+    add_setting(WORLD_ENCOUNTER_UNIQUE_ARENA, "Unique girls at the arena", "Chance that a girl you meet at the arena tryouts is a unique one",
                 sPercent(50));
-    add_setting(WORLD_ENCOUNTER_UNIQUE_CLINIC, "Clinic Unique Chance", "Chance that a girl you meet on a walk around the ER of your clinic is a unique one",
+    add_setting(WORLD_ENCOUNTER_UNIQUE_CLINIC, "Unique girls at the clinic", "Chance that a girl you meet on a walk around the ER of your clinic is a unique one",
                 sPercent(50));
     // (the key is from the film studio that the theatre replaced; old games have it)
-    add_setting(WORLD_ENCOUNTER_UNIQUE_STUDIO, "Theatre Unique Chance", "Chance that a girl you meet at a casting in your theatre is a unique one",
+    add_setting(WORLD_ENCOUNTER_UNIQUE_STUDIO, "Unique girls at the theatre", "Chance that a girl you meet at a casting in your theatre is a unique one",
                 sPercent(50));
-    add_setting(WORLD_RAPE_STREETS, "Rape Streets", "Chance that a customer will try to rape a girl when working the streets",
+    add_setting(WORLD_RAPE_STREETS, "Violence on the streets", "Chance that a customer tries to rape a girl who works the streets.",
                 sPercent(5));
-    add_setting(WORLD_RAPE_BROTHEL, "Rape Brothel", "Chance that a customer will try to rape a girl when whoring in the brothel",
+    add_setting(WORLD_RAPE_BROTHEL, "Violence in the brothel", "Chance that a customer tries to rape a girl who works in the brothel.",
                 sPercent(1));
-    add_setting(WORLD_SHOP_UPDATE, "Shop Update", "Fraction of items that are changed in the shop each week.",
+    add_setting(WORLD_SHOP_UPDATE, "New goods in the shop", "How much of what the shop sells changes each week.",
                 sPercent(50));
 
-    add_setting(GANG_MAX_RECRUIT_LIST, "Max Recruit List", "The maximum amount of gangs available for recruitment.",
+    add_setting(GANG_MAX_RECRUIT_LIST, "Gangs for hire, most", "The most gangs that wait to be hired.",
                 positive(6));
-    add_setting(GANG_MIN_START_MEMBERS, "Init Member Min", "The minimum number of members in a newly created gang.",
+    add_setting(GANG_MIN_START_MEMBERS, "New gang, fewest members", "The fewest members of a gang that can be hired.",
                 positive(1));
-    add_setting(GANG_MAX_START_MEMBERS, "Init Member Max", "The maximum number of members in a newly created gang.",
+    add_setting(GANG_MAX_START_MEMBERS, "New gang, most members", "The most members of a gang that can be hired.",
                 positive(8));
-    add_setting(GANG_MAX_MEMBERS, "Member Max", "The maximum number of members in a newly created gang.",
+    add_setting(GANG_MAX_MEMBERS, "Gang size", "The most members one of your gangs can have.",
                 positive(10));
-    add_setting(GANG_REMOVE_CHANCE, "Remove Unwanted", "The chance that an unrecruited gang will be removed.", sPercent(0.25f));
-    add_setting(GANG_MIN_WEEKLY_NEW, "Add New Weekly Min", "The minimum number of new gangs created each week.",
+    add_setting(GANG_REMOVE_CHANCE, "Gangs that leave", "Chance each week that a gang nobody hired goes away.", sPercent(0.25f));
+    add_setting(GANG_MIN_WEEKLY_NEW, "New gangs a week, fewest", "The fewest gangs that come each week to be hired.",
                 non_negative(0));
-    add_setting(GANG_MAX_WEEKLY_NEW, "Add New Weekly Max", "The maximum number of new gangs created each week.",
+    add_setting(GANG_MAX_WEEKLY_NEW, "New gangs a week, most", "The most gangs that come each week to be hired.",
                 positive(2));
-    add_setting(GANG_WEAPON_UPGRADE_COST, "Weapon Upgrade Cost", "The base cost for a weapon upgrade.",
+    add_setting(GANG_WEAPON_UPGRADE_COST, "Better weapons", "The price of the first weapon level. Each further level costs this much more.",
                 positive(150));
-    add_setting(GANG_WAGES_FACTOR, "Wages Factor", "Multiplier for all gang wages (mission costs).", 1.f);
-    add_setting(GANG_MIN_RIVAL_MEMBERS, "Rival Member Min", "The minimum number of members in a rival gang.",
+    add_setting(GANG_WAGES_FACTOR, "Wages of the gangs", "The wages for every mission are multiplied by this.", 1.f);
+    add_setting(GANG_MIN_RIVAL_MEMBERS, "Rival gang, fewest members", "The fewest members of a gang of your rivals.",
                 positive(2));
-    add_setting(GANG_MAX_RIVAL_MEMBERS, "Rival Member Max", "The maximum number of members in a rival gang.",
+    add_setting(GANG_MAX_RIVAL_MEMBERS, "Rival gang, most members", "The most members of a gang of your rivals.",
                 positive(8));
     // This is the base skill. There might be modifiers that change the effective values of these.
-    add_setting(GANG_MIN_RIVAL_SKILL, "Rival Skill Min", "The minimum skill for rival gangs.",
+    add_setting(GANG_MIN_RIVAL_SKILL, "Rival gang, lowest skill", "The lowest skill of a gang of your rivals.",
                 bounded(20, 0, 100));
-    add_setting(GANG_MAX_RIVAL_SKILL, "Rival Skill Max", "The maximum skill for rival gangs.",
+    add_setting(GANG_MAX_RIVAL_SKILL, "Rival gang, highest skill", "The highest skill of a gang of your rivals.",
                 bounded(60, 0, 100));
 
-    add_setting(PLAYER_TALK_DEFAULT, "Talk Count", "The number of free interactions per week.",
+    add_setting(PLAYER_TALK_DEFAULT, "Talks a week", "How often you can talk to girls each week.",
                 positive(10));
 
     // user adjustable settings
     // TODO why aren't these real percentage values?
-    add_setting(USER_HOUSE_PERCENT_FREE, "Free House %", "The percentage of earnings that are taken from free girls by default.",
+    add_setting(USER_HOUSE_PERCENT_FREE, "Your share, free girls", "How much of what a free girl earns is yours, unless you change it for her.",
                 bounded(60, 0, 100));
-    add_setting(USER_HOUSE_PERCENT_SLAVE, "Slave House %", "The percentage of earnings that are taken from slave girls by default.",
+    add_setting(USER_HOUSE_PERCENT_SLAVE, "Your share, slaves", "How much of what a slave earns is yours, unless you change it for her.",
                 bounded(100, 0, 100));
-    add_setting(USER_ACCOMODATION_FREE, "Base Free Accom", "The default accommodation level for free girls.",
+    add_setting(USER_ACCOMODATION_FREE, "Rooms for free girls", "How good the room of a new free girl is, from 0 to 9.",
                 bounded(5, 0, 9));
-    add_setting(USER_ACCOMODATION_SLAVE, "Base Slave Accom", "The default accommodation level for slave girls.",
+    add_setting(USER_ACCOMODATION_SLAVE, "Rooms for slaves", "How good the room of a new slave is, from 0 to 9.",
                 bounded(1, 0, 9));
-    add_setting(USER_KEEP_TIPS_FREE, "Girls Keep Tips", "Whether free girls are allowed to keep their tips.", true);
-    add_setting(USER_KEEP_TIPS_SLAVE, "Slave Keep Tips", "Whether slaves are allowed to keep their tips.", false);
-    add_setting(USER_PAY_SLAVE, "Pay Slaves", "Whether you pay your slave girls.", false);
+    add_setting(USER_KEEP_TIPS_FREE, "Free girls keep tips", "Whether free girls may keep their tips.", true);
+    add_setting(USER_KEEP_TIPS_SLAVE, "Slaves keep tips", "Whether slaves may keep their tips.", false);
+    add_setting(USER_PAY_SLAVE, "Pay slaves", "Whether you pay your slaves.", false);
 
-    add_setting(USER_ITEMS_AUTO_USE, "Auto Use Items", "Whether items from the player's inventory should be applied automatically to suitable girls.", false);
-    add_setting(USER_ITEMS_AUTO_EQUIP_COMBAT, "Auto Equip Combat", "If this is enabled, girls will equip their combat gear before doing any combat-related jobs.", true);
-    add_setting(USER_HOROSCOPE, "Horoscope", "Which horoscope to use", bounded(1, 0, 1));
-    add_setting(USER_COMBAT_POPUP, "Combat Popup", "Whether combat details are shown in a popup", true);
-    add_setting(USER_SHOW_NUMBERS, "Show Numbers", "Whether to show additional numbers in certain game texts.", false);
-    add_setting(USER_ANTIPREG, "Anti-Preg Use", "Who uses anti-pregnancy potions: Per girl (each girl's own setting), All on (every girl), or All off (no girl).",
+    add_setting(USER_ITEMS_AUTO_USE, "Use items automatically", "Items of yours are given to girls who need them.", false);
+    add_setting(USER_ITEMS_AUTO_EQUIP_COMBAT, "Put on combat gear", "Girls put on their combat gear before a job with fights.", true);
+    add_setting(USER_HOROSCOPE, "Horoscope", "Which dates the signs of the zodiac have.", bounded(1, 0, 2));
+    add_setting(USER_COMBAT_POPUP, "Show fights", "The details of a fight open in a window.", true);
+    add_setting(USER_SHOW_NUMBERS, "Show more numbers", "Some texts of the game also give the numbers behind them.", false);
+    add_setting(USER_ANTIPREG, "Anti-preg potions", "Who uses them: each girl by her own setting, every girl, or no girl.",
                 std::string("Per girl"));
 
-    add_setting(SLAVE_MARKET_MIN, "Minimum Slaves", "Minimum amount of girls at the slave market",
+    add_setting(SLAVE_MARKET_MIN, "Girls for sale, fewest", "The fewest girls at the slave market.",
                 positive(5));
-    add_setting(SLAVE_MARKET_MAX, "Maximum Slaves", "Maximum amount of girls at the slave market",
+    add_setting(SLAVE_MARKET_MAX, "Girls for sale, most", "The most girls at the slave market.",
                 positive(12));
-    add_setting(SLAVE_MARKET_UNIQUE_CHANCE, "Unique Market", "Chance that a slave market girl will be a unique girl", sPercent(0.35f));
-    add_setting(SLAVE_MARKET_TURNOVER_RATE, "Turnover", "Rate with which the girls will be replaced each week", sPercent(0.5f));
+    add_setting(SLAVE_MARKET_UNIQUE_CHANCE, "Unique girls for sale", "Chance that a girl at the slave market is a unique one.", sPercent(0.35f));
+    add_setting(SLAVE_MARKET_TURNOVER_RATE, "New girls each week", "How many of the girls at the slave market are replaced each week.", sPercent(0.5f));
 
-    add_setting(TAXES_RATE, "Rate", "The default tax rate. The effective tax rate can be lower due to influence at city hall.", sPercent(0.06f));
-    add_setting(TAXES_MINIMUM, "Minimum", "Minimum tax rate that can be achieved due to city hall influence.", sPercent(0.01f));
-    add_setting(TAXES_LAUNDRY, "Laundry", "Maximum percentage of you income that you can protect from taxation by money laundering.", sPercent(0.25f));
+    add_setting(TAXES_RATE, "Tax rate", "How much of your income the city takes. Influence at the city hall lowers it.", sPercent(0.06f));
+    add_setting(TAXES_MINIMUM, "Lowest tax rate", "Influence cannot bring the tax rate below this.", sPercent(0.01f));
+    add_setting(TAXES_LAUNDRY, "Money laundering", "The most of your income that you can hide from the city.", sPercent(0.25f));
 
-    add_setting(PREG_CONTRA_FAIL, "Contraception Failure", "Chance for a contraceptive to fail", sPercent(0.00f));
-    add_setting(PREG_MULTI_CHANCE, "Multi Birth Chance", "Chance for multiple babies in one pregnancy", sPercent(0.01f));
-    add_setting(PREG_MISS_HUMAN, "Miscarriage Chance", "Chance for miscarriage in human pregnancy", sPercent(0.01f));
+    add_setting(PREG_CONTRA_FAIL, "Contraception fails", "Chance that a potion does not protect her.", sPercent(0.00f));
+    add_setting(PREG_MULTI_CHANCE, "Twins and more", "Chance of more than one baby.", sPercent(0.01f));
+    add_setting(PREG_MISS_HUMAN, "Miscarriage", "Chance to lose a human child.", sPercent(0.01f));
 
-    add_setting(PREG_CHANCE_PLAYER, "Player Chance", "Base chance for getting impregnated by the player.", sPercent(0.25f));
-    add_setting(PREG_CHANCE_CUST, "Customer Chance", "Base chance for getting impregnated by a customer.", sPercent(0.25f));
-    add_setting(PREG_CHANCE_GIRL, "Girl Chance", "Base chance that the girl is fertile.", sPercent(0.25f));
+    add_setting(PREG_CHANCE_PLAYER, "Chance with you", "The chance that you make a girl pregnant, before her fertility.", sPercent(0.25f));
+    add_setting(PREG_CHANCE_CUST, "Chance with a customer", "The chance that a customer makes a girl pregnant, before her fertility.", sPercent(0.25f));
+    add_setting(PREG_CHANCE_GIRL, "Fertility of girls", "The chance that a girl is fertile, before her traits.", sPercent(0.25f));
 
-    add_setting(PREG_GIRL_CHILD, "Chance Of Girl", "Percentage of children that will be girls.", sPercent(0.5f));
-    add_setting(PREG_DURATION_HUMAN, "Weeks Pregnant", "Pregnancy duration (in weeks) for human babies.",
+    add_setting(PREG_GIRL_CHILD, "Daughters", "How many of the children are girls.", sPercent(0.5f));
+    add_setting(PREG_DURATION_HUMAN, "Pregnancy", "How long she carries a human child.",
                 positive(38));
-    add_setting(PREG_WEEKS_GROW, "Weeks Till Grown", "How long (weeks) it takes for a child to grow up.",
+    add_setting(PREG_WEEKS_GROW, "Growing up", "How long a child takes to grow up.",
                 positive(60));
-    add_setting(PREG_COOL_DOWN, "Cool Down", "How long it take after birth until the next pregnancy is possible.",
+    add_setting(PREG_COOL_DOWN, "Rest after a birth", "How long it takes until she can be pregnant again.",
                 positive(4));
-    add_setting(PREG_GOOD_FACTOR, "Good Preg Factor", "Factor for the pregnancy chance if both parties enjoyed the sex (scripts pass this as the 'good' argument of calc_player_pregnancy and calc_group_pregnancy). 1 means no bonus.", 2.f);
+    add_setting(PREG_GOOD_FACTOR, "Good sex", "The chance is multiplied by this if both enjoyed it. 1 changes nothing.", 2.f);
 
-    add_setting(MONEY_SELL_ITEM, "Sell Item Factor", "Percentage of item's worth (buy price) you get when selling", sPercent(.5f));
-    add_setting(MONEY_SELL_SLAVE, "Sell Slave Factor", "Percentage of slave's worth you get when selling", sPercent(.9f));
-    add_setting(MONEY_BUY_SLAVE, "Buy Slave Factor", "Factor of slave's worth used when buying", sPercent(.9f));
-    add_setting(MONEY_COST_ROOM, "Room Cost", "The cost for buying a new room.",
+    add_setting(MONEY_SELL_ITEM, "Selling items", "How much of its price you get for an item.", sPercent(.5f));
+    add_setting(MONEY_SELL_SLAVE, "Selling slaves", "How much of her worth you get for a slave.", sPercent(.9f));
+    add_setting(MONEY_BUY_SLAVE, "Buying slaves", "How much of her worth you pay for a slave.", sPercent(.9f));
+    add_setting(MONEY_COST_ROOM, "A new room", "The price of one more room in a building.",
                 positive(1000));
-    add_setting(MONEY_COST_CONTRA, "Contraception Cost", "The cost of a contraception potion.",
+    add_setting(MONEY_COST_CONTRA, "Anti-preg potion", "The price of one potion.",
                 non_negative(2));
-    add_setting(MONEY_COST_HP, "HP Potion Cost", "The cost of a healing potion (for gangs).",
+    add_setting(MONEY_COST_HP, "Healing potion", "The price of one potion for your gangs.",
                 non_negative(10));
-    add_setting(MONEY_COST_NET, "Net Cost", "The cost of a net (for gangs).",
+    add_setting(MONEY_COST_NET, "Net", "The price of one net for your gangs.",
                 non_negative(5));
 
-    add_setting(TORTURE_INJURY_CHANCE, "Torture Injury Chance", "Base chance for inflicting permanent damage on a girl during torture.",
+    add_setting(TORTURE_INJURY_CHANCE, "Injury by torture", "Chance that torture leaves a lasting injury.",
                 sPercent(.03f));
-    add_setting(DUNGEON_TORTURER_DISCIPLINE, "Torturer Uses Discipline",
+    add_setting(DUNGEON_TORTURER_DISCIPLINE, "The torturer uses discipline",
                 "If on, the girl on the Torturer job keeps the dungeon girls under a strict, non-violent routine "
                 "(+2 obedience a week up to 75, a little unhappiness) instead of torturing them.", false);
 
-    add_setting(BALANCING_HEALTH_REGAIN, "Weekly Girl Health Regain", "How many health points girls regain each week.",
+    add_setting(BALANCING_HEALTH_REGAIN, "Health a week", "How much health a girl regains each week.",
                 non_negative(2));
-    add_setting(BALANCING_FATIGUE_REGAIN, "Weekly Girl Fatigue Regain", "How many fatigue points girls regain each week.",
+    add_setting(BALANCING_FATIGUE_REGAIN, "Tiredness a week", "How much less tired a girl is each week.",
                 non_negative(2));
 }
 
 void cGameSettings::add_setting(const char* tag, const char* name, const char* desc, settings_value_t default_value)
 {
-    m_Settings[tag] = sKeyValueEntry{tag, name, desc, std::move(default_value)};
+    const int place = int(m_Settings.size());
+    m_Settings[tag] = sKeyValueEntry{tag, name, desc, std::move(default_value), place};
 }
 
 const settings_value_t & cGameSettings::get_value(const char* name) const
