@@ -21,9 +21,13 @@
 // The dungeon screen: its table, its card, and that everything that can be done to prisoners is done to the chosen ones.
 
 #include "doctest.h"
+#include <cstdio>
+#include <cstdlib>
+#include <algorithm>
 #include <memory>
 #include <string>
 #include "PageProbe.h"
+#include "ReadScreen.h"
 #include "ScreenTestGame.h"
 #include "FreedomFight.h"
 #include "IGame.h"
@@ -444,4 +448,60 @@ TEST_CASE("dungeon screen: empty") {
     CHECK(page.disabled("#all-girls"));
     for (auto key : {SDLK_DOWN, SDLK_RETURN, SDLK_T, SDLK_R}) ui.press(key);
     CHECK(ui.top() == "Dungeon");
+}
+
+TEST_CASE("dungeon screen: the card shows the whole picture, whatever its shape") {
+    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1366, 768}, std::pair{1024, 768}}) {
+        CAPTURE(width);
+        sDungeonUi ui(width, height);
+        if (!ui.ok) return;
+        ui.add("Aria", "Lune", DUNGEON_NEWSLAVE);
+        auto page = ui.see();
+        const SDL_Rect place = page.area("#picture");
+        REQUIRE(place.w > 0);
+        for (auto [w, h] : {std::pair{500, 590}, std::pair{300, 900}, std::pair{900, 300}, std::pair{400, 400}, std::pair{60, 90}}) {
+            CAPTURE(w);
+            CAPTURE(h);
+            // a green card with a magenta edge: if a side were cut off, its edge would be missing
+            const std::string file = "dungeon_picture_tmp.bmp";
+            SDL_Surface* card = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_XRGB8888);
+            SDL_FillSurfaceRect(card, nullptr, SDL_MapSurfaceRGB(card, 255, 0, 255));
+            const int edge = std::min(w, h) / 8;
+            const SDL_Rect inner{edge, edge, w - 2 * edge, h - 2 * edge};
+            SDL_FillSurfaceRect(card, &inner, SDL_MapSurfaceRGB(card, 0, 255, 0));
+            REQUIRE(SDL_SaveBMP(card, file.c_str()));
+            SDL_DestroySurface(card);
+            ui.gfx.GetImageCache().Clear();
+            ui.dungeon->UpdateImage(file);
+
+            SDL_Renderer* renderer = ui.gfx.GetRenderer();
+            SDL_RenderClear(renderer);
+            window_manager().Draw();
+            SDL_Surface* shot = read_screen(renderer);
+            REQUIRE(shot);
+            auto box = [&](bool magenta) {
+                int left = width, top = height, right = -1, bottom = -1;
+                for (int y = place.y; y < place.y + place.h; ++y)
+                    for (int x = place.x; x < place.x + place.w; ++x) {
+                        Uint8 r, g, b, a;
+                        SDL_ReadSurfacePixel(shot, x, y, &r, &g, &b, &a);
+                        if (magenta ? r > 200 && g < 60 && b > 200 : r < 60 && g > 200 && b < 60) {
+                            left = std::min(left, x), right = std::max(right, x);
+                            top = std::min(top, y), bottom = std::max(bottom, y);
+                        }
+                    }
+                return SDL_Rect{left, top, right - left + 1, bottom - top + 1};
+            };
+            const SDL_Rect whole = box(true), middle = box(false);
+            SDL_DestroySurface(shot);
+            std::remove(file.c_str());
+            // as large as it fits, in its own shape, and with an edge on each side
+            CHECK(std::max(whole.w, whole.h) >= std::max(place.w, place.h) - 2);
+            CHECK(std::abs(whole.w * h - whole.h * w) <= 2 * std::max(w, h));
+            CHECK(middle.x > whole.x);
+            CHECK(middle.y > whole.y);
+            CHECK(middle.x + middle.w < whole.x + whole.w);
+            CHECK(middle.y + middle.h < whole.y + whole.h);
+        }
+    }
 }
