@@ -195,15 +195,20 @@ GE.removeChild = function (src, index) {
 // ------------------------------------------------------------------------------------------------- a file
 let nextId = 1;
 GE.newId = () => nextId++;
-/// The folders of the girls that config.xml names, split like the game does it on Windows. Empty: it uses Resources/Characters.
-GE.characterFolders = function (text) {
+/// The folders that config.xml names under this key, split like the game does it on Windows.
+const foldersOf = function (text, key) {
     let value = '';
     try {
         const top = GE.parseXml(text).children[0];
-        for (const e of top.children) if (e.name === 'Entry' && GE.valueOf(e, 'Key') === 'folders.characters') value = GE.valueOf(e, 'Value') || '';
+        for (const e of top.children) if (e.name === 'Entry' && GE.valueOf(e, 'Key') === key) value = GE.valueOf(e, 'Value') || '';
     } catch (e) { return []; }                                      // the game uses its defaults then, too
     return value.split(';').filter(Boolean);
 };
+/// The folders of the girls. Empty: the game uses Resources/Characters.
+GE.characterFolders = text => foldersOf(text, 'folders.characters');
+/// The folders of the famous fighters and racers. Empty: the game uses GE.ARENA.
+GE.arenaFolders = text => foldersOf(text, 'folders.arena');
+GE.ARENA = './Resources/Characters/Arena Stars';
 /// The way from the folder of the game to `path` as a list of names, or null if it leads out of it.
 /// home: where the folder of the game is on the disk, if that is known
 GE.insideGame = function (path, home) {

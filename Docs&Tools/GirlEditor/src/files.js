@@ -10,7 +10,7 @@ F.canOpen = () => typeof root.showOpenFilePicker === 'function' && typeof root.s
 /// Can files be written where they are? Otherwise the changed ones are downloaded.
 F.canSave = () => !!F.game || F.canOpen();
 F.kindOf = name => /\.rgirlsx$/i.test(name) ? 'random' : /\.girlsx$/i.test(name) ? 'unique' : null;
-F.isStar = file => file.kind === 'unique' && (file.path.split('/').slice(-2, -1)[0] === F.STARS ||
+F.isStar = file => file.kind === 'unique' && (file.star || file.path.split('/').slice(-2, -1)[0] === F.STARS ||
     (!file.path.includes('/') && GE.D.starNames.has(file.name.replace(/\.girlsx$/i, ''))));
 
 /// A file of the editor from the bytes on the disk. One that can not be read has an error and no girls.
@@ -36,9 +36,11 @@ const call = async (what, path, body) => {
     if (!answer.ok) throw new Error(GE.t('Soubor {0} nejde přečíst ani zapsat: {1}', path, await answer.text()));
     return answer;
 };
+/// Windows does not tell capitals from small letters in a path.
+const plain = path => (path.includes('\\') ? path.toLowerCase() : path).replace(/[\\/]+$/, '');
 class GameEntry {
     constructor(kind, path) { this.kind = kind; this.path = path; this.name = path.split(/[\\/]/).filter(Boolean).pop() || path; }
-    async isSameEntry(other) { return this.path === other.path; }
+    async isSameEntry(other) { return plain(this.path) === plain(other.path); }
     async queryPermission() { return 'granted'; }
     async requestPermission() { return 'granted'; }
 }
@@ -51,6 +53,7 @@ class GameDir extends GameEntry {
     constructor(path) { super('directory', path); }
     static async at(path) { return new GameDir((await (await call('list', path)).json()).path); }
     child(name) { return this.path.replace(/[\\/]$/, '') + (this.path.includes('\\') ? '\\' : '/') + name; }
+    async resolve(other) { const a = plain(this.path), b = plain(other.path); return b === a || /^[\\/]/.test(b.slice(a.length)) && b.startsWith(a) ? [] : null; }
     async getDirectoryHandle(name) { return GameDir.at(this.child(name)); }
     async getFileHandle(name, options) {
         const file = new GameFile(this.child(name));
@@ -88,46 +91,66 @@ async function homeOf(dir) {
     }
     return null;
 }
-/// The folders the game reads its girls from, as its config.xml says: {list: [{path, handle, outside}], missing: [path], named}
+/// The folders the game reads its girls from, as its config.xml says: {list: [{path, handle, outside, arena}], missing: [path], named}
+/// arena: the famous fighters and racers are there, and the town never reads it.
 /// others: folders outside of the game that were picked before, by their path. One that was not has no handle.
 F.folders = async function (dir, others) {
     let config = null;
     try { config = await dir.getFileHandle('config.xml'); } catch (e) { if (e.name !== 'NotFoundError') throw e; }
-    const paths = config ? GE.characterFolders(GE.decode(await bytesOf(await config.getFile())).text) : [];
-    const list = [], missing = [], home = paths.length ? await homeOf(dir) : null;
-    for (const path of paths) {
+    const text = config ? GE.decode(await bytesOf(await config.getFile())).text : '', paths = GE.characterFolders(text), arenas = GE.arenaFolders(text);
+    const list = [], missing = [], home = paths.length || arenas.length ? await homeOf(dir) : null;
+    const find = async path => {
         const inside = GE.insideGame(path, home);
         const outside = !inside && dir !== F.game;                      // with the launcher every folder of config.xml can be read
         const handle = inside ? await below(dir, inside) : outside ? others[path] || null : await GameDir.at(path).catch(e => { if (e.name === 'NotFoundError') return null; throw e; });
-        if (!outside && !handle) missing.push(path);
-        else list.push({path, handle, outside});
+        return {path, handle, outside, arena: false};
+    };
+    for (const path of paths) {
+        const f = await find(path);
+        if (!f.outside && !f.handle) missing.push(path);
+        else list.push(f);
     }
     const named = list.length > 0;
-    if (!named) list.push({path: 'Resources/Characters', handle: await usual(dir), outside: false});
+    if (!named) list.push({path: 'Resources/Characters', handle: await usual(dir), outside: false, arena: false});
+    const arena = [];
+    for (const path of arenas.length ? arenas : config ? [GE.ARENA] : []) {
+        const f = await find(path);
+        if (!f.outside && !f.handle) { if (arenas.length) missing.push(path); continue; }
+        f.arena = true;
+        arena.push(f);
+    }
+    list.push(...arena);
     return {list, missing, named, config: !!config};
 };
-/// All girl files of these folders
-F.readFolders = async function (dirs, progress) {
-    const files = [], seen = [];
+/// All girl files of these folders. arenas: those of them with the famous fighters and racers
+F.readFolders = async function (dirs, progress, arenas = []) {
+    const files = [], seen = [], isOneOf = async (d, all) => { for (const one of all) if (await one.isSameEntry(d)) return true; return false; };
+    // usually the folder of the stars is in that of the girls and is read with it
+    const isInside = async d => { for (const other of dirs) if (other !== d && !await isOneOf(d, [other]) && await other.resolve(d)) return true; return false; };
+    const roots = [];
+    for (const d of dirs) if (!arenas.includes(d) || !await isInside(d)) roots.push(d);
+    dirs = roots;
     const walk = async (d, path) => {
-        const inner = [];
+        const inner = [], star = await isOneOf(d, arenas);
         for await (const [name, handle] of d.entries()) {
             if (handle.kind === 'directory') { if (!name.startsWith('.')) inner.push([name, handle]); continue; }
             if (!F.kindOf(name)) continue;
-            files.push(F.read(name, path + name, await bytesOf(await handle.getFile()), handle, d));
+            const file = F.read(name, path + name, await bytesOf(await handle.getFile()), handle, d);
+            file.star = star;
+            files.push(file);
             if (progress) progress(files.length);
         }
-        for (const [name, handle] of inner) await walk(handle, path + name + '/');
+        for (const [name, handle] of inner) if (!await isOneOf(handle, dirs)) await walk(handle, path + name + '/');
     };
     for (const d of dirs) {
-        let again = false;
-        for (const s of seen) if (await s.isSameEntry(d)) again = true;
-        if (again) continue;
+        if (await isOneOf(d, seen)) continue;
         seen.push(d);
         const alike = seen.filter(s => s.name === d.name).length;
         await walk(d, dirs.length > 1 ? d.name + (alike > 1 ? ' (' + alike + ')' : '') + '/' : '');
     }
-    return files.sort((a, b) => a.path.localeCompare(b.path));
+    // the game does not read a usual file of a star if there is one in the folder of config.xml
+    const own = new Set(files.filter(f => f.star).map(f => f.name.toLowerCase()));
+    return files.filter(f => f.star || !(F.isStar(f) && own.has(f.name.toLowerCase()))).sort((a, b) => a.path.localeCompare(b.path));
 };
 F.openHandles = async handles => Promise.all(handles.map(async h => F.read(h.name, h.name, await bytesOf(await h.getFile()), h, null)));
 F.openUploads = async list => Promise.all(Array.from(list).filter(f => F.kindOf(f.name)).map(async f => F.read(f.name, f.name, await bytesOf(f), null, null)));

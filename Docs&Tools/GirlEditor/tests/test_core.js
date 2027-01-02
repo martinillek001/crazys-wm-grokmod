@@ -129,6 +129,9 @@ test('the folders of the girls come from config.xml', () => {
     assert.deepStrictEqual(GE.characterFolders(config), ['./Resources/Characters']);
     assert.deepStrictEqual(of('D:\\Girls &amp; more;;.\\Mine;'), ['D:\\Girls & more', '.\\Mine']);
     for (const none of [of(''), GE.characterFolders('<Config/>'), GE.characterFolders('<Config><Entry')]) assert.deepStrictEqual(none, []);
+    assert.deepStrictEqual(GE.arenaFolders(config), [GE.ARENA]);
+    assert.deepStrictEqual(GE.arenaFolders('<Config><Entry Key="folders.arena" Value="D:\\Stars"/></Config>'), ['D:\\Stars']);
+    assert.deepStrictEqual(GE.arenaFolders('<Config/>'), []);
     const go = (p, home) => { const x = GE.insideGame(p, home); return x && x.join('/'); };
     assert.strictEqual(go('./Resources/Characters'), 'Resources/Characters');
     assert.strictEqual(go('.\\Resources\\..\\Mine\\'), 'Mine');

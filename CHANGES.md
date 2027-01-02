@@ -1,4 +1,8 @@
 # After Velvet Crown 1.5 alpha
+## The girl editor knows the folder of the fighters and racers
+* **`folders.arena` of `config.xml`** is read by the editor, too, inside or outside of the game. The famous women keep their names there, and new girls are saved elsewhere.
+* **The same woman in both folders** is shown once, from `folders.arena`, as the game does not read the other file.
+
 ## Portraits in the league
 * **The woman you choose** on the page of the league and of the races has her picture beside her name: your own women, the girls of a rival, and the famous fighters and racers whose pictures are in their folder.
 * **Which picture:** a fighter in a fight, a racer in a race. If her folder has none, a portrait or a profile. A woman of the town without pictures of her own has no picture there.
