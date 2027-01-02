@@ -47,6 +47,7 @@
 #include "screens/cScreenGangs.h"
 #include "screens/cScreenGallery.h"
 #include "screens/cScreenGirls.h"
+#include "screens/cScreenRepertoire.h"
 #include "screens/cScreenTown.h"
 #include "screens/cScreenTurnSummary.h"
 
@@ -111,7 +112,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenPrison>("Prison");
     load_window_easy<screens::cRivalGirlsScreenBase>(false);
     load_window<cScreenPlayerOffice>("Player's Office");
-    load_window_easy<screens::cRepertoireScreenBase>(false);
+    load_window<cScreenRepertoire>("Repertoire");
     load_window_easy<screens::cLeagueScreenBase>(false);
     load_window_easy<screens::cKitScreenBase>(false);
     load_window_easy<screens::cStableScreenBase>(false);

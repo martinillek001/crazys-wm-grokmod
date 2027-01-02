@@ -775,33 +775,35 @@ TEST_CASE("Arena lessons: the repertoire offers the play about the champion") {
         const auto star = *the_league().table(league::GOLD).front();
         crown(star.Id, star.Name, false);
         theatre.OnBeginWeek();
-        ui.open(std::make_shared<cScreenRepertoire>(), theatre);
+        auto screen = std::make_shared<cScreenRepertoire>();
+        ui.open(screen, theatre);
+        test_game::cPageProbe page(screen->page());
+        // without any play the offers are shown
+        CHECK(screen->shown() == cScreenRepertoire::OFFERS);
         const auto pick = [&] {
-            ui.screen->init(false);
-            ui.screen->SetSelectedItemInList(ui.screen->get_id("OffersList"), theatre::NUM_GENRES);
+            screen->init(false);
+            page.click("#offer-" + std::to_string(theatre::NUM_GENRES));
         };
         pick();
-        CHECK(ui.text("OfferTxt").find("She is not yours, so she wants 500 gold for her story.") != std::string::npos);
-        ui.check_texts({"OfferTxt"});
+        CHECK(page.text("#notes").find("She is not yours, so she wants 500 gold for her story.") != std::string::npos);
         ui.save("repertoire_star");
 
         crown(the_league().find(*girl)->Id, "Mira Hale", true);
         theatre.OnBeginWeek();
         pick();
-        CHECK(ui.text("OfferTxt").find("While it is played, she becomes more famous and 10% more people come to her fights.") != std::string::npos);
-        ui.check_texts({"OfferTxt"});
+        CHECK(page.text("#notes").find("While it is played, she becomes more famous and 10 % more people come to her fights.") != std::string::npos);
         ui.save("repertoire_own");
-        ui.click("ChooseButton");
+        page.click("#rehearse");
         ui.save("repertoire_guest");
         ui.choose(2);
         CHECK_FALSE(theatre.next());
-        ui.click("ChooseButton");
+        page.click("#rehearse");
         ui.choose(0);
         REQUIRE(theatre.next());
         CHECK(theatre.next()->heroic());
         CHECK(theatre.next()->Guest);
         CHECK(theatre.next()->fully_cast());
-        CHECK(ui.text("NextTxt").find("(Heroic Play)") != std::string::npos);
+        CHECK(page.text("#show-1 .kind") == "Heroic Play");
         ui.save("repertoire_rehearsed");
     }
 }

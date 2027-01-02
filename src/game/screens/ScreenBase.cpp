@@ -78,38 +78,6 @@ void cLeagueScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cRepertoireScreenBase::cRepertoireScreenBase() : cGameWindow("repertoire_screen.xml") { };
-
-void cRepertoireScreenBase::set_ids() {
-    m_ActressHeading_id  = get_id("ActressHeading");
-    m_ActressList_id     = get_id("ActressList");
-    m_AssignBtn_id       = get_id("AssignButton");
-    m_AutoCastBtn_id     = get_id("AutoCastButton");
-    m_BackBtn_id         = get_id("BackButton");
-    m_CastHeading_id     = get_id("CastHeading");
-    m_CastList_id        = get_id("CastList");
-    m_CastTxt_id         = get_id("CastTxt");
-    m_ChooseBtn_id       = get_id("ChooseButton");
-    m_CurrentHeading_id  = get_id("CurrentHeading");
-    m_CurrentTxt_id      = get_id("CurrentTxt");
-    m_ExpandBtn_id       = get_id("ExpandButton");
-    m_HallTxt_id         = get_id("HallTxt");
-    m_NextHeading_id     = get_id("NextHeading");
-    m_NextTxt_id         = get_id("NextTxt");
-    m_OfferTxt_id        = get_id("OfferTxt");
-    m_OffersHeading_id   = get_id("OffersHeading");
-    m_OffersList_id      = get_id("OffersList");
-    m_PatronsHeading_id  = get_id("PatronsHeading");
-    m_PatronsTxt_id      = get_id("PatronsTxt");
-    m_PremiereBtn_id     = get_id("PremiereButton");
-    m_RemoveBtn_id       = get_id("RemoveButton");
-    m_ShowCurrentBtn_id  = get_id("ShowCurrentButton");
-    m_ShowNextBtn_id     = get_id("ShowNextButton");
-    m_TheatreName_id     = get_id("TheatreName");
-
-    setup_callbacks();
-}
-
 cRivalGirlsScreenBase::cRivalGirlsScreenBase() : cGameWindow("rival_girls_screen.xml") { };
 
 void cRivalGirlsScreenBase::set_ids() {
