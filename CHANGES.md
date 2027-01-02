@@ -1,4 +1,16 @@
 # After Velvet Crown 1.5 alpha
+## A new gangs screen
+* **One table** has your gangs and, below them, those for hire, with the same columns and the same order. The best value of each
+  column is golden, so you see at once whom it is worth to hire. Each gang for hire has its own button.
+* **The mission** of a gang is picked in its row, as before. The card at the right says what the mission does, what it costs and
+  what the next level of weapons costs, also for several gangs at once.
+* **Supplies** say up to how many potions and nets are bought back every week. To buy a few more no longer lowers that number, and
+  you can turn it off when all are used up.
+* **Catacomb loot** has one slider for the girls and one for the items; the beasts are what is left.
+* **To fire** a gang asks you first, and works for several at once.
+* Keys as before: the arrows or A and D for your gangs, Q and E for those for hire, Space hires, Enter opens the missions, W and S
+  change them. New: Shift with the arrow keys chooses several.
+
 ## A new list of girls
 The girls of a building have the new look too, in all nine kinds of buildings.
 * **The table** shows both jobs of each girl with how well she does them (S to E), her condition as bars, how likely she refuses, and

@@ -24,6 +24,7 @@
 #include "widgets/cButton.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
+#include "screens/cScreenGangs.h"
 
 extern std::unique_ptr<IGame> g_Game;
 
@@ -132,6 +133,13 @@ namespace {
         return screen;
     }
 
+    std::shared_ptr<cScreenGangs> add_gangs() {
+        auto screen = std::make_shared<cScreenGangs>();
+        screen->SetHasHud(true);
+        window_manager().add_window(screen);
+        return screen;
+    }
+
     void click(int x, int y) {
         window_manager().OnMouseClick(x, y, true);
         window_manager().OnMouseClick(x, y, false);
@@ -185,7 +193,7 @@ TEST_CASE("the HUD shows gold, week and the active building, and underlines the 
     sHudUi ui;
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
-    auto gangs = add_screen("gangs_screen.xml");
+    auto gangs = add_gangs();
     g_Game->gold().reset();
     window_manager().PopAll();
     window_manager().push(office->name());
@@ -247,7 +255,7 @@ TEST_CASE("the HUD's navigation opens the pages") {
     sHudUi ui;
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
-    auto gangs = add_screen("gangs_screen.xml");
+    auto gangs = add_gangs();
     auto dungeon = std::make_shared<cScreenDungeon>();
     dungeon->SetHasHud(true);
     window_manager().add_window(dungeon);
@@ -319,7 +327,7 @@ TEST_CASE("N ends the week from any game screen") {
     sHudUi ui;
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
-    auto gangs = add_screen("gangs_screen.xml");
+    auto gangs = add_gangs();
     auto summary = add_screen("TurnSummary.xml");
     window_manager().PopAll();
     window_manager().push(office->name());
@@ -377,7 +385,7 @@ TEST_CASE("the bell keeps the messages of the game") {
     sHudUi ui;
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
-    auto gangs = add_screen("gangs_screen.xml");
+    auto gangs = add_gangs();
     window_manager().PopAll();
     window_manager().ClearToastLog();
     window_manager().push(office->name());

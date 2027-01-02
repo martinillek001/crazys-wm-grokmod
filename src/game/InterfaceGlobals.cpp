@@ -34,6 +34,7 @@
 #include "screens/ScreenBase.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
+#include "screens/cScreenGangs.h"
 #include "screens/cScreenGirls.h"
 #include "screens/cScreenTown.h"
 
@@ -83,7 +84,7 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<screens::cSettingsBase>(true);
 
     load_window_easy<cScreenGirlDetails>(false);
-    load_window_easy<screens::cGangsScreenBase>(false);
+    load_window<cScreenGangs>("Gangs");
     load_window<cScreenItemManagement>("Item Management");
     load_window_easy<cTransferGirlsBase>(false);
     load_window_easy<cTurnSummaryBase>(false);

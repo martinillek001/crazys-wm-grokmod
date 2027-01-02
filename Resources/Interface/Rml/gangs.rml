@@ -1,0 +1,149 @@
+<rml>
+<head>
+<title>Gangs</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#card { width: 440dp; padding: 22dp 24dp; }
+#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
+#top .titles { flex: 1 1 0; min-width: 0; }
+#top h1 { font-size: 28dp; line-height: 32dp; }
+#top .about { font-size: 13dp; line-height: 18dp; }
+#top button { flex: 0 0 auto; }
+.heads { margin-top: 14dp; }
+.c-check { flex: 0 0 auto; width: 44dp; padding-left: 14dp; box-sizing: border-box; }
+.c-name { flex: 1 1 150dp; min-width: 0; }
+.c-name .name { font-weight: 600; line-height: 20dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-name .chips { height: 22dp; margin-top: 2dp; }
+.c-mission { flex: 0 0 auto; width: 220dp; } .heads .c-mission { padding-left: 8dp; }
+.c-men, .c-weapons { flex: 0 0 auto; box-sizing: border-box; padding-right: 10dp; text-align: right; white-space: nowrap; }
+.c-men { width: 76dp; } .c-weapons { width: 84dp; }
+.c-men .few { color: #EF6B6F; font-weight: 600; }
+.numbers { display: flex; flex: 0 0 auto; } .s-number { width: 80dp; }
+.heads .c-men, .heads .c-weapons, .heads .numbers .head { letter-spacing: 0; padding-right: 10dp; text-align: right; }
+.number { padding-right: 10dp; text-align: right; line-height: 20dp; }
+.number .bar { width: 46dp; height: 4dp; margin: 2dp 0 0 auto; border-radius: 2dp; background-color: #0E0B12; }
+.number .fill { height: 4dp; border-radius: 2dp; background-color: #B9AFC2; }
+.number.low { color: #B9AFC2; } .number.low .fill { background-color: #75697F; }
+.number.best { color: #D9A441; font-weight: 600; } .number.best .fill { background-color: #D9A441; }
+.brief { display: none; }
+.mission { display: flex; align-items: center; height: 36dp; margin-right: 10dp; padding: 0 10dp; cursor: pointer; tab-index: auto; }
+.mission .name { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mission .icon { flex: 0 0 auto; width: 14dp; height: 14dp; margin: 0 0 0 6dp; image-color: #75697F; }
+#mission, .mission:focus-visible { decorator: ninepatch(key, key-in); }
+.row.chosen .mission, .mission:hover, #mission:hover { decorator: ninepatch(key-on, key-on-in); }
+.mission:hover .icon, .row.chosen .mission .icon { image-color: #D9A441; }
+#rows h2 { height: 44dp; } #rows h2 .rule { margin-right: 12dp; }
+#rows h2 .said { font-weight: 400; font-size: 13dp; letter-spacing: 0; text-transform: none; }
+#nobody { padding: 24dp 14dp; line-height: 22dp; }
+#heist { min-height: 48dp; box-sizing: border-box; margin-top: 10dp; padding: 6dp 10dp 6dp 16dp; }
+#heist .words { flex: 1 1 0; margin: 0 14dp; line-height: 17dp; } #heist button { flex: 0 0 auto; }
+#foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+#foot .space { flex: 1; } #foot .hint .key { margin: 0 6dp 0 12dp; } #foot .hint .key.and { margin-right: 0; } #foot .hint .key.with { margin-left: 3dp; }
+
+#who { overflow-y: auto; margin-right: -12dp; padding-right: 12dp; }
+#who .title { font-size: 23dp; line-height: 28dp; font-weight: 600; margin-bottom: 6dp; }
+#card h2 { margin: 12dp 0 8dp 0; }
+#mission { height: 40dp; margin: 0 0 8dp 0; } #mission .name { font-weight: 600; } #mission .price { flex: 0 0 auto; color: #B9AFC2; font-size: 13dp; }
+#who .text { line-height: 20dp; } #who .note { margin-top: 8dp; }
+#empty { margin-top: 30dp; text-align: center; line-height: 24dp; }
+.supply { margin-bottom: 14dp; }
+.supply .what { flex: 1 1 0; font-weight: 600; } .supply .line .icon { flex: 0 0 auto; } .supply .have.none { color: #EF6B6F; }
+.supply .have { font-weight: 600; } .supply .most { flex: 0 0 auto; }
+.supply .buy { margin-top: 6dp; } .supply .price { flex: 1 1 0; } .supply button { min-width: 0; padding: 0 12dp; margin-left: 6dp; }
+.keep { display: flex; align-items: center; margin-top: 6dp; cursor: pointer; } .keep .check { margin-right: 10dp; }
+.keep.disabled { color: #7C7286; cursor: arrow; }
+#split { display: flex; height: 10dp; border-radius: 5dp; overflow: hidden; background-color: #0E0B12; } #split div { height: 10dp; }
+.part-girls { background-color: #D9A441; } .part-items { background-color: #6FA8DC; } .part-beasts { background-color: #4CBF82; }
+.share { height: 28dp; } .share .label { flex: 0 0 auto; width: 74dp; } .share .dot { flex: 0 0 auto; width: 10dp; height: 10dp; border-radius: 5dp; margin-right: 8dp; }
+.share .percent { flex: 0 0 auto; width: 48dp; text-align: right; font-weight: 600; } .share .rest { flex: 1 1 0; }
+.share input { flex: 1 1 0; min-width: 0; height: 20dp; line-height: 20dp; padding: 0; cursor: pointer; decorator: none; tab-index: auto; }
+.share input slidertrack { height: 6dp; margin-top: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; }
+.share input sliderbar { width: 16dp; height: 16dp; margin-top: 2dp; border-radius: 8dp; background-color: #F2ECE4; }
+.share input sliderbar:hover, .share input sliderbar:active, .share input:focus-visible sliderbar { background-color: #D9A441; }
+.share input sliderarrowdec, .share input sliderarrowinc { width: 0; height: 0; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel { padding: 16dp 20dp; }
+  #card { width: 350dp; padding: 16dp 20dp; }
+  .row { height: 50dp; }
+  .heads { margin-top: 10dp; } .heads .head { font-size: 11dp; }
+  .c-check { width: 34dp; padding-left: 8dp; }
+  .c-mission { width: 190dp; } .c-men { width: 66dp; } .c-weapons { width: 70dp; } .s-number { width: 66dp; }
+  #who .title { font-size: 20dp; line-height: 24dp; }
+  #card h2 { margin: 8dp 0 6dp 0; }
+  #who .text { font-size: 13dp; line-height: 17dp; }
+  .supply { margin-bottom: 8dp; } .supply .buy, .keep { margin-top: 3dp; } .share { height: 24dp; }
+  .rare { display: none; }
+}
+/* a 4:3 screen has less room for the table: the weapons are in the card */
+@media (max-aspect-ratio: 3/2) {
+  .panel { padding: 14dp; }
+  #card { width: 320dp; padding: 14dp; }
+  .c-weapons, .number .bar, .full { display: none; } .brief { display: inline; }
+  .c-name { flex-basis: 110dp; } .cell.c-name { padding-right: 6dp; }
+  .c-mission { width: 166dp; } .c-men { width: 58dp; } .s-number { width: 46dp; }
+  .number, .c-men, .heads .c-men, .heads .numbers .head { padding-right: 6dp; }
+  .heads .numbers .head .icon { display: none; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="list" class="panel grow">
+    <div id="top" class="line fixed"><img class="mark" src="../../Themes/Default/KitIcons/gangs@2x.png"/><div class="titles"><h1>Gangs</h1><p class="about muted">{{about}}</p></div>
+      <button id="back" class="secondary slim" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button></div>
+    <div class="heads fixed"><div class="c-check"><div id="all" class="check" tip-title="Choose all" data-class-on="num_chosen > 0 && num_chosen == gangs.size" data-event-click="all()"/></div><div class="cell head sorts c-name" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')">Gang<img class="icon" data-if="sort == 'name' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-mission" data-class-sorted="sort == 'mission'" data-event-click="sort_by('mission')">Mission<img class="icon" data-if="sort == 'mission' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'mission' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-men" data-class-sorted="sort == 'men'" data-event-click="sort_by('men')">Men<img class="icon" data-if="sort == 'men' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'men' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-weapons" data-class-sorted="sort == 'weapons'" data-event-click="sort_by('weapons')">Weapons<img class="icon" data-if="sort == 'weapons' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'weapons' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="numbers"><div class="s-number" data-for="head : heads"><div class="cell head sorts" data-class-sorted="sort == head.id" data-event-click="sort_by(head.id)" data-attr-tip="head.tip"><span class="full">{{head.label}}</span><span class="brief">{{head.brief}}</span><img class="icon" data-if="sort == head.id && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == head.id && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div></div></div>
+    <div class="rows" id="rows">
+      <div><div class="item" data-for="row : gangs"><div class="row" data-class-chosen="row.chosen" data-attr-id="'gang-' + row.id" data-event-click="choose(row.id)">
+        <div class="c-check"><div class="check" data-class-on="row.chosen" data-event-click="toggle(row.id)"/></div>
+        <div class="cell c-name"><p class="name">{{row.name}}</p><div class="chips" data-if="row.chips.size > 0"><span data-for="chip : row.chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip">{{chip.text}}</span></span></div></div>
+        <div class="c-mission"><div class="mission" data-event-click="mission(row.id)"><span class="name">{{row.mission}}</span><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div>
+        <div class="c-men"><span data-class-few="row.men < 6">{{row.men}}</span><span class="muted"> / {{most_men}}</span></div>
+        <div class="c-weapons">{{row.weapons}}</div>
+        <div class="numbers"><div class="s-number" data-for="number : row.numbers"><div class="number" data-class-best="number.best" data-class-low="number.value < 50"><span>{{number.value}}</span><div class="bar"><div class="fill" data-style-width="number.value + '%'"/></div></div></div></div>
+      </div></div></div>
+      <div id="nobody" class="muted" data-if="gangs.size == 0">You have no gangs. Hire one below. Gangs guard your buildings, take over businesses (you need them to buy new buildings), steal, kidnap girls and explore the catacombs.</div>
+      <h2><span>For hire</span><span class="rule"/><span id="hire-hint" class="said">{{hire_hint}}</span></h2>
+      <div><div class="item" data-for="row : recruits"><div class="row" data-class-chosen="row.chosen" data-attr-id="'recruit-' + row.id" data-event-click="recruit(row.id)" data-event-dblclick="hire(row.id)">
+        <div class="c-check"/>
+        <div class="cell c-name"><p class="name">{{row.name}}</p><div class="chips" data-if="row.chips.size > 0"><span data-for="chip : row.chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip">{{chip.text}}</span></span></div></div>
+        <div class="c-mission"><button class="secondary slim" data-class-disabled="hire_not != ''" data-attr-tip="hire_not" tip-title="Hire" tip-key="Space" data-event-click="hire(row.id)" data-event-dblclick="nothing()"><img class="icon" src="../../Themes/Default/KitIcons/user-check@2x.png"/>Hire</button></div>
+        <div class="c-men"><span data-class-few="row.men < 6">{{row.men}}</span><span class="muted"> / {{most_men}}</span></div>
+        <div class="c-weapons">{{row.weapons}}</div>
+        <div class="numbers"><div class="s-number" data-for="number : row.numbers"><div class="number" data-class-best="number.best" data-class-low="number.value < 50"><span>{{number.value}}</span><div class="bar"><div class="fill" data-style-width="number.value + '%'"/></div></div></div></div>
+      </div></div></div>
+    </div>
+    <div id="heist" class="box line fixed"><img class="icon info" src="../../Themes/Default/KitIcons/unlock@2x.png"/><strong>Heist</strong><span class="words small muted">{{heist}}</span><button id="plan" class="secondary slim" tip-title="Plan heist" tip="Pick what the gangs on the mission Planned heist will rob, and say when they strike." data-event-click="heist()">Plan heist</button></div>
+    <div id="foot" class="line fixed"><span class="muted">{{num_chosen}} selected</span><span class="space"/><span class="hint"><span class="key">Enter</span>mission list<span class="key and">W</span><span class="key with">S</span>mission<span class="key and">Q</span><span class="key with">E</span>for hire<span class="key">Space</span>hire<span class="rare"><span class="key">Shift</span>select more</span></span></div>
+  </div>
+
+  <div id="card" class="panel fixed">
+    <div id="who" class="grow">
+      <div id="empty" class="muted" data-if="num_chosen == 0">Choose a gang to see its mission.</div>
+      <div data-if="num_chosen > 0">
+        <p class="title">{{name}}</p><div><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div>
+        <h2><span>Mission</span><span class="rule"/></h2>
+        <div id="mission" class="mission" tip-key="Enter" tip-title="Mission" data-event-click="chosen_mission()"><span class="name">{{mission}}</span><span class="price">{{cost}}</span><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div>
+        <p class="text">{{text}}</p><p class="note muted small" data-if="note != ''">{{note}}</p>
+      </div>
+    </div>
+    <div class="fixed" data-if="num_chosen > 0"><h2><span>Weapons</span><span class="rule"/></h2>
+      <div id="arms-line" class="line"><span class="words grow">{{weapons}}</span><button id="upgrade" class="secondary slim" data-class-disabled="upgrade_not != ''" data-attr-tip="upgrade_not" tip-title="Upgrade weapons" data-event-click="upgrade()">{{upgrade}}</button></div>
+      <div class="line" style="margin-top: 8dp;"><button id="fire" class="danger slim grow" tip-title="Fire" tip="You confirm it first." data-event-click="fire()"><img class="icon" src="../../Themes/Default/KitIcons/dismiss@2x.png"/>Fire</button></div></div>
+    <div class="fixed"><h2><span>Supplies of all gangs</span><span class="rule"/></h2>
+      <div><div class="supply" data-for="one : supplies"><div data-attr-id="'supply-' + it_index">
+        <div class="line" data-attr-tip="one.tip" data-attr-tip-title="one.name"><img class="icon" data-attr-src="one.icon"/><span class="what">{{one.name}}</span><span class="have" data-class-none="one.have == 0">{{one.have}}</span><span class="most muted small">&nbsp;of {{one.most}}</span></div>
+        <div class="buy line"><span class="price muted small">{{one.about}}</span><button class="secondary slim b1" data-class-disabled="one.buy_not != ''" data-attr-tip="one.buy_not" tip-title="Buy 1" data-event-click="buy(it_index, 1)">+1</button><button class="secondary slim b10" data-class-disabled="one.buy_not != ''" data-attr-tip="one.buy_not" tip-title="Buy 10" data-event-click="buy(it_index, 10)">+10</button><button class="secondary slim b20" data-class-disabled="one.buy_not != ''" data-attr-tip="one.buy_not" tip-title="Buy 20" data-event-click="buy(it_index, 20)">+20</button></div>
+        <div class="keep" data-class-disabled="!one.can_keep" data-event-click="keep(it_index)"><div class="check" data-class-on="one.kept"/><span class="small">{{one.keep}}</span></div>
+      </div></div></div></div>
+    <div class="fixed"><h2 tip-title="Catacomb loot" tip="What gangs exploring the catacombs look for."><span>Catacomb loot</span><span class="rule"/></h2>
+      <div id="split"><div class="part-girls" data-style-width="girls + '%'"/><div class="part-items" data-style-width="items + '%'"/><div class="part-beasts" data-style-width="beasts + '%'"/></div>
+      <div class="share line" style="margin-top: 6dp;"><span class="dot part-girls"/><span class="label">Girls</span><input id="loot-girls" type="range" min="0" max="100" step="1" data-attr-value="girls" data-event-change="loot(0, ev.value)"/><span class="percent">{{girls}} %</span></div>
+      <div class="share line"><span class="dot part-items"/><span class="label">Items</span><input id="loot-items" type="range" min="0" max="100" step="1" data-attr-value="items" data-event-change="loot(1, ev.value)"/><span class="percent">{{items}} %</span></div>
+      <div class="share line"><span class="dot part-beasts"/><span class="label">Beasts</span><span class="rest small muted">what is left</span><span id="loot-beasts" class="percent">{{beasts}} %</span></div></div>
+  </div>
+</div>
+</body>
+</rml>
