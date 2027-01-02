@@ -1,0 +1,101 @@
+<rml>
+<head>
+<title>Gallery</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#list { width: 340dp; padding: 20dp; }
+#top h1 { font-size: 26dp; line-height: 30dp; } #girl { flex: 1 1 0; min-width: 0; }
+#girl p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#top button { flex: 0 0 auto; min-width: 0; width: 36dp; height: 36dp; padding: 0; margin-left: 6dp; } #top button .icon { margin: 9dp 0 0 9dp; width: 18dp; height: 18dp; display: block; }
+#tabs { margin-top: 14dp; } #tabs .tab { flex: 1 1 0; text-align: center; }
+.heads { margin-top: 8dp; padding: 0 12dp; } .heads .name, .row .name { flex: 1 1 0; min-width: 0; }
+.row { height: 36dp; padding: 0 12dp; } .row .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row .name.none { color: #B9AFC2; font-weight: 400; }
+.number { flex: 0 0 auto; width: 46dp; text-align: right; }
+.foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+.foot .space { flex: 1; } .foot .key { margin: 0 6dp 0 12dp; } .foot .key.and { margin-right: 0; } .foot .key.with { margin-left: 3dp; }
+
+#pictures h1 { font-size: 30dp; line-height: 36dp; } #place { margin-left: 14dp; } #pictures .space { flex: 1; }
+#grid { overflow-y: auto; margin: 14dp -8dp 0 -8dp; }
+.tile { display: inline-block; box-sizing: border-box; width: 20%; padding: 8dp; }
+.shot { border: 2dp #3A3145; border-radius: 8dp; background-color: #14111A; cursor: pointer; }
+.shot:hover { border-color: #6B6175; } .shot.chosen { border-color: #D9A441; }
+.frame { position: relative; height: 230dp; margin: 4dp; } .frame img { display: block; width: 100%; height: 100%; }
+.sign { position: absolute; left: 0; right: 0; top: 50%; margin-top: -10dp; text-align: center; font-size: 13dp; color: #B9AFC2; }
+.shot .chip { position: absolute; left: 6dp; top: 6dp; margin: 0; }
+.shot .name { height: 26dp; line-height: 24dp; padding: 0 8dp; font-size: 13dp; color: #D8CFDF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .shot.chosen .name { color: #F0C368; }
+#empty { padding: 80dp 0; text-align: center; } #empty p { line-height: 24dp; }
+#view { display: flex; margin-top: 14dp; } #picture { flex: 1 1 0; margin: 0 12dp; background-color: #0E0B12; }
+#view .turn { flex: 0 0 auto; min-width: 0; width: 48dp; height: 96dp; padding: 0; align-self: center; } #view .turn .icon { display: block; width: 24dp; height: 24dp; margin: 36dp 0 0 12dp; }
+
+#more { width: 320dp; padding: 20dp; } #more h2 { margin: 20dp 0 8dp 0; } #more h2.top { margin-top: 0; }
+#about .fact { display: flex; line-height: 24dp; } .fact .label { flex: 0 0 auto; width: 84dp; color: #B9AFC2; } .fact .value { flex: 1 1 0; min-width: 0; word-break: break-word; }
+#fit { margin-top: 10dp; } #fit .icon { flex: 0 0 auto; width: 18dp; height: 18dp; margin-right: 10dp; } #fit p { flex: 1 1 0; line-height: 20dp; } .box.good { border-color: #2F6B4C; background-color: #1A2C25; } .box.good .icon { image-color: #4CBF82; }
+.option { display: flex; align-items: center; height: 32dp; cursor: pointer; } .option .check { margin-right: 10dp; }
+#people { position: relative; z-index: 20; margin-top: 8dp; } #people .choices { max-height: 330dp; } #people .choice { height: 34dp; }
+#more button { display: block; height: 42dp; line-height: 42dp; margin-top: 8dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel + .panel { margin-left: 12dp; }
+  #list { width: 290dp; padding: 16dp; } #pictures { padding: 16dp 20dp; } #more { width: 270dp; padding: 16dp; } .row { height: 34dp; }
+  .tile { width: 25%; } .frame { height: 210dp; } #more h2 { margin: 14dp 0 6dp 0; } #people .choices { max-height: 260dp; }
+}
+@media (max-aspect-ratio: 3/2) { #list { width: 230dp; padding: 12dp; } #pictures { padding: 14dp; } #more { width: 230dp; padding: 12dp; } .tile { width: 33.3%; } .fact .label { width: 64dp; } .number { width: 38dp; } }
+</style>
+</head>
+<body data-model="page">
+<div class="away" data-if="who_open" data-event-click="people()"/>
+<div class="screen">
+  <div id="list" class="panel fixed">
+    <div id="top" class="line fixed"><div id="girl"><h1>Gallery</h1><p class="muted">{{girl}}</p></div>
+      <button id="girl-before" class="secondary" data-if="many_girls" tip-title="The girl before her" tip-key="A" data-event-click="other(-1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-left@2x.png"/></button>
+      <button id="girl-after" class="secondary" data-if="many_girls" tip-title="The next girl" tip-key="D" data-event-click="other(1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-right@2x.png"/></button></div>
+    <div id="tabs" class="tabs"><div id="tab-0" class="tab" data-class-on="tab == 0" tip-title="Her own" tip="The kinds she has pictures of her own for." data-event-click="tab(0)">Her own<span class="count">{{own_kinds}}</span></div><div id="tab-1" class="tab" data-class-on="tab == 1" tip-title="All kinds" tip="Also the kinds for which the game uses another of her pictures." data-event-click="tab(1)">All kinds<span class="count">{{all_kinds}}</span></div></div>
+    <div class="heads fixed"><span class="head name">Kind</span><span class="head number" tip-title="Own" tip="Pictures made for this kind.">Own</span><span class="head number" tip-title="All" tip="With the pictures that stand in for it when the game needs one.">All</span></div>
+    <div id="kinds" class="rows">
+      <div class="item" data-for="row : kinds"><div class="row" data-class-chosen="row.chosen" data-attr-id="'kind-' + row.id" data-event-click="kind(row.id)"><span class="name" data-class-none="row.own == 0">{{row.name}}</span><span class="number" data-class-muted="row.own == 0">{{row.own}}</span><span class="number muted">{{row.all}}</span></div></div>
+    </div>
+    <div class="foot line fixed"><span class="space"/><span class="hint"><span class="key and">↑</span><span class="key with">↓</span>kind<span class="key and">←</span><span class="key with">→</span>picture</span></div>
+  </div>
+
+  <div id="pictures" class="panel grow">
+    <div class="line fixed"><h1 id="title">{{title}}</h1><span id="place" class="muted">{{place}}</span><span class="space"/></div>
+    <div id="empty" data-if="empty != ''"><p>{{empty}}</p><p class="muted">{{folder}}</p></div>
+    <div id="grid" class="grow" data-if="any &amp;&amp; !large">
+      <div class="tile" data-for="tile : tiles"><div class="shot" data-class-chosen="tile.chosen" data-attr-id="'tile-' + it_index" data-event-click="choose(it_index)" data-event-dblclick="open(it_index)">
+        <div class="frame"><img data-if="tile.picture != ''" data-attr-src="tile.picture"/><p class="sign" data-if="tile.sign != ''">{{tile.sign}}</p><span class="chip warn" data-if="tile.stand_in">Stands in</span></div><p class="name">{{tile.name}}</p></div></div>
+    </div>
+    <div id="view" class="grow" data-if="large">
+      <button id="before" class="secondary turn" data-class-disabled="!several" tip-title="The picture before" tip-key="←" data-event-click="step(-1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-left@2x.png"/></button>
+      <div id="picture"/>
+      <button id="after" class="secondary turn" data-class-disabled="!several" tip-title="The next picture" tip-key="→" data-event-click="step(1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-right@2x.png"/></button>
+    </div>
+  </div>
+
+  <div id="more" class="panel fixed">
+    <h2 class="top fixed"><span>This picture</span><span class="rule"/></h2>
+    <p class="muted" data-if="!any">None is chosen.</p>
+    <div id="about" class="fixed" data-if="any">
+      <div class="fact"><span class="label">Kind</span><strong class="value">{{kind}}</strong></div>
+      <div class="fact"><span class="label">Who</span><strong class="value">{{with}}</strong></div>
+      <div class="fact" data-if="extras != ''"><span class="label">She is</span><strong class="value">{{extras}}</strong></div>
+      <div class="fact"><span class="label">File</span><span class="value">{{file}}</span></div>
+      <div class="fact" data-if="source != ''"><span class="label">Source</span><span class="value">{{source}}</span></div>
+      <div id="fit" class="box line" data-class-good="exact"><img class="icon" data-if="exact" src="../../Themes/Default/KitIcons/check@2x.png"/><img class="icon" data-if="!exact" src="../../Themes/Default/KitIcons/info@2x.png"/><p>{{fit}}</p></div>
+    </div>
+    <h2 class="fixed"><span>Best pictures for</span><span class="rule"/></h2>
+    <div id="filters" class="fixed">
+      <div id="filter-0" class="option" data-event-click="filter(0)"><div class="check" data-class-on="pregnant"/><span>A pregnant girl</span></div>
+      <div id="filter-1" class="option" data-event-click="filter(1)"><div class="check" data-class-on="futa"/><span>A futa</span></div>
+      <div id="filter-2" class="option" data-event-click="filter(2)"><div class="check" data-class-on="tied"/><span>A girl who is tied up</span></div>
+    </div>
+    <div id="people" class="fixed"><div id="who" class="pick" data-class-open="who_open" data-event-click="people()"><span class="name">{{who}}</span><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div>
+      <div class="choices" data-if="who_open"><div data-for="one : people"><div class="choice" data-attr-id="'who-' + it_index" data-class-on="one.on" data-event-click="who(it_index)"><span class="name">{{one.name}}</span></div></div></div></div>
+    <div class="grow"/>
+    <button id="large" class="secondary fixed" data-class-disabled="!any" tip-title="Large" tip="A double click on a picture does the same." tip-key="Space" data-event-click="large()"><img class="icon" src="../../Themes/Default/KitIcons/eye@2x.png"/><span data-if="!large">Show large</span><span data-if="large">Show all</span></button>
+    <button id="back" class="secondary fixed" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button>
+  </div>
+</div>
+</body>
+</rml>

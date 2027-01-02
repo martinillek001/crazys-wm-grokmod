@@ -1,4 +1,11 @@
 # After Velvet Crown 1.5 alpha
+## A new gallery
+* **The kinds of pictures** are in two lists: those she has pictures of her own for, and all, with the kinds for which the game uses another of her pictures.
+* **About the picture** is now on the right: its kind, who is in it, its file, and in words whether it fits or only stands in for another kind.
+* **Another girl:** A and D go to the girl before or after her without leaving the gallery.
+* **Large pictures** have arrows beside them. Space, Enter or a double click opens one, Space or Escape goes back to all.
+* If a girl has no pictures, the gallery says which folder is empty.
+
 ## A new page for the traits
 * **The search** finds a trait by its name or by what it changes, such as "charisma". You can also choose a kind, such as species or addictions.
 * **What a trait does** is grouped: stats, skills and their limits, what she enjoys, which guests like it, how happy they are, and jobs.

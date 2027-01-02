@@ -164,6 +164,7 @@ public:
     std::shared_ptr<sGirl> GetActiveGirl() const;
     void AddToCycleList(std::shared_ptr<sGirl> girl);
     void ResetCycleList();
+    int NumCycleGirls() const { return int(m_GirlCycleList.size()); }
     void CycleGirlsForward();
     void CycleGirlsBackward();
     bool RemoveActiveGirlFromCycle();

@@ -117,41 +117,6 @@ namespace screens {
             int m_WalkBtn_id         = -1;
     };
 
-    class cGalleryScreenBase : public cGameWindow 
-    {
-        public:
-            cGalleryScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_FilterHint_id      = -1;
-            int m_Futa_id            = -1;
-            int m_GalleryHeader_id   = -1;
-            int m_GirlImage_id       = -1;
-            int m_Grid_id            = -1;
-            int m_ImageData_id       = -1;
-            int m_ImageList_id       = -1;
-            int m_ImageName_id       = -1;
-            int m_ImageSource_id     = -1;
-            int m_NextBtn_id         = -1;
-            int m_ParticipantsLabel_id = -1;
-            int m_Participants_id    = -1;
-            int m_Pregnant_id        = -1;
-            int m_PrevBtn_id         = -1;
-            int m_TiedUp_id          = -1;
-            int m_TypeHeader_id      = -1;
-            int m_ViewBtn_id         = -1;
-            int m_ViewHint_id        = -1;
-    };
-
     class cGameSetupBase : public cInterfaceWindowXML 
     {
         public:

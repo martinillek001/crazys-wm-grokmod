@@ -17,6 +17,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `items.rml` | Your items, the shop and the items of a girl |
 | `market.rml` | The slave market |
 | `prison.rml` | The town prison |
+| `gallery.rml` | The pictures of a girl. The thumbnails are loaded a few per frame, and only those near what can be seen |
 | `traits.rml` | All traits. The kind of a trait is the `Category` of its file in `Resources/Data/Traits` |
 | `transfer.rml` | Moving girls between two buildings |
 | `girls.rml` | The girls of a building, for all kinds of buildings |

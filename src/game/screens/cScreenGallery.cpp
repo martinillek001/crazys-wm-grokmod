@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -18,575 +18,426 @@
  */
 
 #include "cScreenGallery.h"
-#include "interface/cWindowManager.h"
-#include "widgets/cImageItem.h"
-#include "widgets/cEditBox.h"
-#include "InterfaceProcesses.h"
-#include "cGangs.h"
-#include "utils/FileList.h"
-#include "character/sGirl.h"
-#include "IGame.h"
-#include <sstream>
-#include <future>
-#include "images/cImageLookup.h"
-#include "utils/algorithms.hpp"
-#include "utils/string.hpp"
+#include <algorithm>
+#include <chrono>
+#include <set>
+#include <utility>
+#include <RmlUi/Core/Element.h>
 #include "CLog.h"
+#include "IGame.h"
+#include "RmlScreenParts.h"
 #include "character/predicates.h"
-#include "cKitPainter.h"
-#include "interface/CGraphics.h"
-#include "interface/cTheme.h"
-#include "widgets/IListBox.h"
-#include "widgets/cButton.h"
+#include "character/sGirl.h"
+#include "images/cImageLookup.h"
+#include "interface/cWindowManager.h"
+#include "utils/DirPath.h"
+#include "utils/algorithms.hpp"
+#include "widgets/cImageItem.h"
 
-namespace  {
-    constexpr const EnumRange<EImageBaseType, EImageBaseType(0), EImageBaseType::NUM_TYPES> ImageTypeRange = {};
-}
-
-cScreenGallery::cScreenGallery() = default;
+using namespace screen_parts;
 
 namespace {
-    constexpr int GAP = 16;            // between thumbnails, in layout pixels
-    constexpr int TILE_WIDTH = 236;    // the width a thumbnail aims for
-    constexpr int CAPTION = 26;        // the file name under a thumbnail
-    constexpr int LOADS_PER_FRAME = 3; // thumbnails read from disk in one frame
+    constexpr int NUM_KINDS = int(EImageBaseType::NUM_TYPES);
+    constexpr int LOADS_PER_FRAME = 3;      // thumbnails read from disk in one frame
+    constexpr int MAX_THUMBNAILS = 120;     // from then on those far away are forgotten
 
-    bool still_image(const std::string& file_name) {
-        std::string ext = tolower(file_name.substr(file_name.find_last_of('.') + 1));
-        // the formats SDL_image reads as a single picture; the others are animations
-        return is_in(ext, {"jpg", "jpeg", "png", "bmp", "tga", "tiff"});
+    /// The formats that are a single picture; the others are animations.
+    bool is_still(const std::string& file)
+    {
+        return is_in(lower(file.substr(file.find_last_of('.') + 1)), {"jpg", "jpeg", "png", "bmp", "tga", "tiff"});
     }
-}
 
-void cScreenGallery::setup_callbacks()
-{
-    SetEditBoxText(m_Participants_id, "Any");
-
-    std::vector<std::string> parts(begin(get_participant_names()), end(get_participant_names()));
-    GetEditBox(m_Participants_id)->SetOptions(std::move(parts));
-
-    SortColumns(m_ImageList_id, {"Name", "Own", "All"});
-
-    SetCheckBoxCallback(m_Pregnant_id, [this](bool){ determine_images(); });
-    SetCheckBoxCallback(m_Futa_id, [this](bool){ determine_images(); });
-    SetCheckBoxCallback(m_TiedUp_id, [this](bool){ determine_images(); });
-
-    SetButtonCallback(m_PrevBtn_id, [this]() {
-        int n = count();
-        if (n > 0) select(m_CurrentImageID <= 0 ? n - 1 : m_CurrentImageID - 1);
-    });
-    SetButtonHotKey(m_PrevBtn_id, SDLK_LEFT);
-
-    SetButtonCallback(m_NextBtn_id, [this](){
-        int n = count();
-        if (n > 0) select(m_CurrentImageID + 1 >= n ? 0 : m_CurrentImageID + 1);
-    });
-    SetButtonHotKey(m_NextBtn_id, SDLK_RIGHT);
-
-    SetButtonCallback(m_ViewBtn_id, [this]() { set_large(!m_Large); });
-    SetButtonHotKey(m_ViewBtn_id, SDLK_SPACE);
-
-    SetListBoxSelectionCallback(m_ImageList_id, [this](int selection) {
-        if(selection >= 0) {
-            m_TypeChosen = true;
-            if ((EImageBaseType)selection != m_CurrentType) {
-                m_CurrentType = (EImageBaseType)selection;
-                m_CurrentImageID = 0;
-                m_FirstRow = 0;
-            }
-        }
-        if (m_CurrentImageID >= count()) m_CurrentImageID = 0;
-        update_image();
-    });
-
-    SetListBoxHotKeys(m_ImageList_id, SDLK_UP, SDLK_DOWN);
-
-    SetEditBoxCallback(m_Participants_id, [this](const std::string& value){
-        try {
-            auto id = get_participant_id(value);
-        } catch (const std::out_of_range&) {
-            SetEditBoxText(m_Participants_id, "Any");
-        }
-        determine_images();
-    });
-}
-
-int cScreenGallery::count() const
-{
-    if ((int)m_CurrentType >= (int)m_ImageFiles.size()) return 0;
-    return (int)m_ImageFiles[(int)m_CurrentType].size();
-}
-
-std::string cScreenGallery::file_of(int index) const
-{
-    if (index < 0 || index >= count() || !m_SelectedGirl) return {};
-    DirPath target = m_SelectedGirl->GetImageFolder();
-    return (target << m_ImageFiles[(int)m_CurrentType][index].first.FileName).str();
-}
-
-bool cScreenGallery::stand_in(int index) const
-{
-    if (index < 0 || index >= count() || (int)m_CurrentType >= (int)EImageBaseType::NUM_TYPES) return false;
-    return m_ImageFiles[(int)m_CurrentType][index].first.Attributes.BasicImage != m_CurrentType;
-}
-
-bool cScreenGallery::is_still(int index) const
-{
-    if (index < 0 || index >= count()) return false;
-    return still_image(m_ImageFiles[(int)m_CurrentType][index].first.FileName);
-}
-
-void cScreenGallery::select(int index)
-{
-    if (count() == 0) return;
-    m_CurrentImageID = std::max(0, std::min(index, count() - 1));
-    scroll_to(m_CurrentImageID);
-    update_image();
-}
-
-void cScreenGallery::select_type(EImageBaseType type)
-{
-    SetSelectedItemInList(m_ImageList_id, (int)type, true, true);
-}
-
-void cScreenGallery::set_large(bool large)
-{
-    m_Large = large && count() > 0;
-    update_image();
-}
-
-void cScreenGallery::update_view()
-{
-    const bool any = count() > 0;
-    HideWidget(m_GirlImage_id, !m_Large || !any);
-    DisableWidget(m_PrevBtn_id, count() < 2);
-    DisableWidget(m_NextBtn_id, count() < 2);
-    DisableWidget(m_ViewBtn_id, !any);
-    if (cButton* view = GetButton(m_ViewBtn_id)) {
-        const std::string label = m_Large ? "Show all" : "Show large";
-        if (view->GetLabel() != label) view->SetLabel(label, m_Large ? "list" : "eye", view->GetStyle());
-    }
-    EditTextItem(m_Large ? "Left and Right show the next picture, Space shows them all again."
-                         : "Arrows choose a picture, Space or a double click shows it large.", m_ViewHint_id);
-}
-
-void cScreenGallery::update_image()
-{
-    const std::string name = m_SelectedGirl ? m_SelectedGirl->FullName() : std::string();
-    int total = 0;
-    for (const auto& kind : m_ImageFiles) total += (int)kind.size();
-    EditTextItem(m_Loading ? name + " \xC2\xB7 looking for pictures" : name, m_GalleryHeader_id);
-
-    if (count() == 0) {
-        m_Large = false;
-        GetImage(m_GirlImage_id)->SetHidden(true);
-        EditTextItem(m_Loading ? "" : "No pictures of this kind", m_TypeHeader_id);
-        EditTextItem("", m_ImageName_id);
-        EditTextItem("", m_ImageSource_id);
-        EditTextItem("", m_ImageData_id);
-        update_view();
-        return;
-    }
-    const char* kind = (int)m_CurrentType < (int)EImageBaseType::NUM_TYPES
-                       ? g_Game->image_lookup().get_display_name(m_CurrentType).c_str() : "Unmatched";
-    EditTextItem(std::string(kind) + " \xC2\xB7 " + std::to_string(m_CurrentImageID + 1) + " of " +
-                 std::to_string(count()), m_TypeHeader_id);
-
-    auto& found = m_ImageFiles[(int) m_CurrentType].at(m_CurrentImageID);
-    auto& info = found.first;
-    std::stringstream info_txt;
-    info_txt << get_image_name(info.Attributes.BasicImage) << " \xC2\xB7 " << get_participant_name(info.Attributes.Participants);
-    auto print_flag = [](std::ostream& target, ETriValue v, const char* val){
-        switch (v) {
-            case ETriValue::Yes:
-                target << " \xC2\xB7 " << val;
-                return;
-            case ETriValue::Maybe:
-                target << " \xC2\xB7 " << val << '?';
-                return;
-            case ETriValue::No:
-                return;
-        }
-    };
-    print_flag(info_txt, info.Attributes.IsPregnant, "pregnant");
-    print_flag(info_txt, info.Attributes.IsFuta, "futa");
-    print_flag(info_txt, info.Attributes.IsTied, "tied up");
-    if (stand_in(m_CurrentImageID)) info_txt << " \xC2\xB7 stands in for " << kind;
-
-    EditTextItem(info.Source.empty() ? "" : "Source: " + info.Source, m_ImageSource_id);
-    EditTextItem(info_txt.str(), m_ImageData_id);
-    EditTextItem(info.FileName, m_ImageName_id);
-
-    cImageItem* image_ui = GetImage(m_GirlImage_id);
-    if (m_Large) {
-        std::string file_name = file_of(m_CurrentImageID);
-        if(is_still(m_CurrentImageID)) {
-            if(!image_ui->SetImage(file_name, true)) {
-                image_ui->SetAnimation(file_name);
-            }
-        } else {
-            image_ui->SetAnimation(file_name);
+    const char* people_label(ESexParticipants people)
+    {
+        switch(people) {
+            case ESexParticipants::SOLO:     return "Just her";
+            case ESexParticipants::LESBIAN:  return "With a woman";
+            case ESexParticipants::HETERO:   return "With a man";
+            case ESexParticipants::THREESOME_FFM:      return "Two women and a man";
+            case ESexParticipants::THREESOME_MMF:      return "Two men and a woman";
+            case ESexParticipants::GANGBANG: return "With several men";
+            case ESexParticipants::LESBIAN_GROUP: return "Several women";
+            case ESexParticipants::ORGY:     return "Several women and men";
+            case ESexParticipants::OTHER:    return "Something else";
+            case ESexParticipants::ANY:      return "Anyone";
+            case ESexParticipants::ANY_GROUP: return "Any group";
+            default:                         return "";
         }
     }
-    SetSelectedItemInList(m_ImageList_id, (int)m_CurrentType, false);
-    update_view();
+
+    std::string kind_label(int kind)
+    {
+        return kind < NUM_KINDS ? g_Game->image_lookup().get_display_name(EImageBaseType(kind)) : "Not sorted";
+    }
+
+    /// Of `kind`, or a picture that stands in for one.
+    bool is_own(const sImageRecord& record, int kind) { return kind == NUM_KINDS || int(record.Attributes.BasicImage) == kind; }
+
+    /// Whether nothing about the picture is against what is wanted. Its cost does not say that: even "anyone" has one.
+    bool fits(const sImageSpec& wanted, const sImageSpec& picture)
+    {
+        for(auto [want, is] : {std::pair{wanted.IsPregnant, picture.IsPregnant}, {wanted.IsFuta, picture.IsFuta}, {wanted.IsTied, picture.IsTied}}) {
+            if((want == ETriValue::Yes && is == ETriValue::No) || (want == ETriValue::No && is == ETriValue::Yes)) return false;
+        }
+        const auto people = picture.Participants;
+        if(wanted.Participants == ESexParticipants::ANY || people == ESexParticipants::ANY || wanted.Participants == people) return true;
+        return wanted.Participants == ESexParticipants::ANY_GROUP &&
+               is_in(people, {ESexParticipants::THREESOME_FFM, ESexParticipants::THREESOME_MMF, ESexParticipants::GANGBANG, ESexParticipants::LESBIAN_GROUP, ESexParticipants::ORGY});
+    }
+
+    std::string tile_id(int picture) { return "tile-" + std::to_string(picture); }
+}
+
+cScreenGallery::cScreenGallery() : cRmlScreen("Gallery", "gallery.rml") {}
+
+cScreenGallery::~cScreenGallery() { m_Cancel = true; }      // the future waits for the search
+
+void cScreenGallery::bind(Rml::DataModelConstructor& model)
+{
+    if(auto kind = model.RegisterStruct<sKind>()) {
+        kind.RegisterMember("id", &sKind::id);
+        kind.RegisterMember("name", &sKind::name);
+        kind.RegisterMember("own", &sKind::own);
+        kind.RegisterMember("all", &sKind::all);
+        kind.RegisterMember("chosen", &sKind::chosen);
+    }
+    model.RegisterArray<std::vector<sKind>>();
+    if(auto tile = model.RegisterStruct<sTile>()) {
+        tile.RegisterMember("picture", &sTile::picture);
+        tile.RegisterMember("name", &sTile::name);
+        tile.RegisterMember("sign", &sTile::sign);
+        tile.RegisterMember("chosen", &sTile::chosen);
+        tile.RegisterMember("stand_in", &sTile::stand_in);
+    }
+    model.RegisterArray<std::vector<sTile>>();
+    if(auto choice = model.RegisterStruct<sChoice>()) {
+        choice.RegisterMember("name", &sChoice::name);
+        choice.RegisterMember("on", &sChoice::on);
+    }
+    model.RegisterArray<std::vector<sChoice>>();
+
+    auto& v = m_View;
+    for(auto [name, value] : {std::pair{"girl", &v.girl}, {"folder", &v.folder}, {"who", &v.who}, {"title", &v.title}, {"place", &v.place}, {"empty", &v.empty},
+                              {"kind", &v.kind}, {"with", &v.with}, {"extras", &v.extras}, {"file", &v.file}, {"source", &v.source}, {"fit", &v.fit}}) {
+        model.Bind(name, value);
+    }
+    for(auto [name, value] : {std::pair{"tab", &v.tab}, {"own_kinds", &v.own_kinds}, {"all_kinds", &v.all_kinds}}) model.Bind(name, value);
+    for(auto [name, value] : {std::pair{"many_girls", &v.many_girls}, {"pregnant", &v.pregnant}, {"futa", &v.futa}, {"tied", &v.tied}, {"who_open", &v.who_open},
+                              {"any", &v.any}, {"several", &v.several}, {"large", &v.large}, {"exact", &v.exact}}) {
+        model.Bind(name, value);
+    }
+    model.Bind("kinds", &v.kinds);
+    model.Bind("people", &v.people);
+    model.Bind("tiles", &v.tiles);
+}
+
+void cScreenGallery::setup()
+{
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("tab", [this](action a) { m_View.tab = a.number(); show_kinds(); });
+    page().OnAction("kind", [this](action a) { choose_kind(a.number()); });
+    page().OnAction("choose", [this](action a) { choose(a.number()); });
+    page().OnAction("open", [this](action a) { choose(a.number()); show_large(true); });
+    page().OnAction("large", [this](action) { show_large(!m_View.large); });
+    page().OnAction("step", [this](action a) { step(a.number()); });
+    page().OnAction("other", [this](action a) { other_girl(a.number()); });
+    page().OnAction("filter", [this](action a) {
+        bool* filters[] = {&m_View.pregnant, &m_View.futa, &m_View.tied};
+        if(a.number() < 0 || a.number() > 2) return;
+        *filters[a.number()] = !*filters[a.number()];
+        search();
+    });
+    page().OnAction("people", [this](action) { m_View.who_open = !m_View.who_open; page().Refresh(); });
+    page().OnAction("who", [this](action a) {
+        m_View.who_open = false;
+        if(a.number() >= 0 && a.number() < int(ESexParticipants::COUNT)) m_People = a.number();
+        search();
+    });
+    page().OnAction("back", [this](action) { go_back(); });
+
+    on_key(SDLK_ESCAPE, [this]() {
+        if(m_View.who_open) {
+            m_View.who_open = false;
+            page().Refresh();
+        } else if(m_View.large) show_large(false);      // the thumbnails again before it leaves the gallery
+        else go_back();
+    });
+    on_key(SDLK_LEFT, [this]() { step(-1); });
+    on_key(SDLK_RIGHT, [this]() { step(1); });
+    on_key(SDLK_UP, [this]() { step_kind(-1); });
+    on_key(SDLK_DOWN, [this]() { step_kind(1); });
+    on_key(SDLK_A, [this]() { other_girl(-1); });
+    on_key(SDLK_D, [this]() { other_girl(1); });
+    on_key(SDLK_SPACE, [this]() { show_large(!m_View.large); });
+    for(auto key : {SDLK_RETURN, SDLK_KP_ENTER}) on_key(key, [this]() { show_large(true); });
 }
 
 void cScreenGallery::init(bool back)
 {
-    m_ScheduledUpdates.clear();
-    m_SelectedGirl = &active_girl();
-
-    if(!back) {
-        Focused();
-        SetCheckBox(m_Pregnant_id, m_SelectedGirl->is_pregnant());
-        SetCheckBox(m_Futa_id, is_futa(*m_SelectedGirl));
-        m_Large = false;
-        m_Thumbs.clear();
-    }
-
-    determine_images();
+    page().Blur();
+    auto& girl = active_girl();
+    const std::string folder = girl.GetImageFolder().str();
+    if(back && folder == m_Folder) return;
+    auto& v = m_View;
+    m_Folder = folder;
+    v.girl = girl.FullName();
+    v.folder = folder;
+    v.many_girls = window_manager().NumCycleGirls() > 1;
+    v.pregnant = girl.is_pregnant();
+    v.futa = is_futa(girl);
+    v.tied = v.who_open = v.large = false;
+    v.tab = 0;
+    m_People = int(ESexParticipants::ANY);
+    m_Kind = int(EImageBaseType::PROFILE);
+    m_Found.clear();
+    search();
+    show_kinds();
 }
 
-void cScreenGallery::determine_images() {
-    cImageItem* image_ui = GetImage(m_GirlImage_id);
-    image_ui->SetImage("");
-    m_ImageFiles.assign((int)EImageBaseType::NUM_TYPES + 1, {});
-    sImageSpec spec {
-        EImageBaseType::NUM_TYPES,
-        get_participant_id(GetEditBoxText(m_Participants_id)),
-        IsCheckboxOn(m_Pregnant_id) ? ETriValue::Yes : ETriValue::No,
-        IsCheckboxOn(m_Futa_id) ? ETriValue::Yes : ETriValue::No,
-        IsCheckboxOn(m_TiedUp_id) ? ETriValue::Yes : ETriValue::No
-    };
+const cScreenGallery::pictures_t& cScreenGallery::pictures() const
+{
+    static const pictures_t NONE;
+    return m_Kind < int(m_Found.size()) ? m_Found[m_Kind] : NONE;
+}
 
-    auto run_update_in_bg = [this, spec]() mutable {
-        {
-            std::lock_guard<std::mutex> lck(m_UpdateMutex);
-            m_ScheduledUpdates.emplace_back([this]() { ClearListBox(m_ImageList_id); });
-        }
-        auto& all_files = g_Game->image_lookup().lookup_files(m_SelectedGirl->GetImageFolder().str());
-        std::set<const sImageRecord*> unmatched;
-        for(auto& img : all_files) {
-            unmatched.insert(&img);
-        }
+std::string cScreenGallery::file_of(int picture) const
+{
+    DirPath path(m_Folder.c_str());
+    return (path << pictures().at(picture).record.FileName).str();
+}
 
-        for (auto img: ImageTypeRange) {
-            spec.BasicImage = img;
-            auto result = g_Game->image_lookup().find_images(m_SelectedGirl->GetImageFolder().str(), spec,
-                                                        1000);
-            // the best fitting first; equally good ones in the order of their names
-            std::sort(begin(result), end(result), [](const auto& a, const auto& b){
-                if (a.second != b.second) return a.second < b.second;
-                const std::string& fa = a.first->FileName;
-                const std::string& fb = b.first->FileName;
-                if (fa.size() != fb.size()) return fa.size() < fb.size();
-                return fa < fb;
-            });
-            int own = 0;
-            for(auto& tgt: result) {
-                unmatched.erase(tgt.first);
-                if (tgt.first->Attributes.BasicImage == img) ++own;
-            }
-            if (!result.empty()) {
-                std::vector<FormattedCellData> dataP{mk_text(g_Game->image_lookup().get_display_name(img)), mk_num(own),
-                                                     mk_num(result.size())};
-                std::lock_guard<std::mutex> lck(m_UpdateMutex);
-                m_ScheduledUpdates.emplace_back([this, img, data = std::move(dataP), res=std::move(result)]() {
-                    AddToListBox(m_ImageList_id, (int) img, std::move(data));
-                    m_ImageFiles[(int) img].clear();
-                    std::transform(begin(res), end(res), std::back_inserter(m_ImageFiles[(int) img]), [](auto&& a){
-                        return std::make_pair(*a.first, a.second);
-                    });
-                });
-            } else {
-                g_LogFile.info("gallery", "No matching images for ", get_image_name(img));
-            }
-            if(m_Cancel) {
-                return;
-            }
-        }
+int cScreenGallery::num_thumbnails() const
+{
+    return int(std::count_if(m_View.tiles.begin(), m_View.tiles.end(), [](const sTile& tile) { return !tile.picture.empty(); }));
+}
 
-        // the pictures that fit no kind
-        if(!unmatched.empty()) {
-            std::vector<std::pair<sImageRecord, int>> rest;
-            for (const auto* match : unmatched) rest.push_back({*match, 0});
-            std::vector<FormattedCellData> dataP{mk_text("Unmatched"), mk_num(rest.size()), mk_num(rest.size())};
-            std::lock_guard<std::mutex> lck(m_UpdateMutex);
-            m_ScheduledUpdates.emplace_back([this, data = std::move(dataP), rest = std::move(rest)]() {
-                m_ImageFiles[(int) EImageBaseType::NUM_TYPES] = rest;
-                AddToListBox(m_ImageList_id, (int) EImageBaseType::NUM_TYPES, std::move(data));
-            });
-        }
-        std::lock_guard<std::mutex> lck(m_UpdateMutex);
-        m_ScheduledUpdates.emplace_back([this]() { m_Loading = false; });
-    };
+sImageSpec cScreenGallery::filters() const
+{
+    const auto yes_no = [](bool yes) { return yes ? ETriValue::Yes : ETriValue::No; };
+    return {EImageBaseType::NUM_TYPES, ESexParticipants(m_People), yes_no(m_View.pregnant), yes_no(m_View.futa), yes_no(m_View.tied)};
+}
 
-    // if we have stuff currently running, cancel that
-    if(m_AsyncLoad.joinable()) {
+void cScreenGallery::search()
+{
+    if(m_Search.valid()) {
         m_Cancel = true;
-        m_AsyncLoad.join();
-    }
-    {
-        std::lock_guard<std::mutex> lck(m_UpdateMutex);
-        m_ScheduledUpdates.clear();
+        m_Search.wait();
+        m_Search = {};
     }
     m_Cancel = false;
-    m_Loading = true;
-    m_TypeChosen = false;
-    m_CurrentImageID = 0;
-    m_FirstRow = 0;
-    m_CurrentType = EImageBaseType::PROFILE;
-    update_image();
-    m_AsyncLoad = std::thread(run_update_in_bg);
-}
+    auto& v = m_View;
+    v.who = people_label(ESexParticipants(m_People));
+    v.people.clear();
+    for(int i = 0; i < int(ESexParticipants::COUNT); ++i) v.people.push_back({people_label(ESexParticipants(i)), i == m_People});
 
-void cScreenGallery::process() {
-    bool changed = false;
-    {
-        std::lock_guard<std::mutex> lck(m_UpdateMutex);
-        while (!m_ScheduledUpdates.empty()) {
-            m_ScheduledUpdates.front()();
-            m_ScheduledUpdates.pop_front();
-            changed = true;
-        }
-    }
-    if (!changed) return;
-    // until the player chooses a kind: the profile pictures, or the first kind there are pictures of. The pictures
-    // arrive kind by kind; if another kind came first, the gallery goes back to the profile pictures once they are
-    // there (it used to stay on whatever kind had arrived first).
-    if (!m_TypeChosen) {
-        auto has_pictures = [this](int kind) {
-            return kind < (int)m_ImageFiles.size() && !m_ImageFiles[kind].empty();
-        };
-        EImageBaseType wanted = m_CurrentType;
-        if (has_pictures((int)EImageBaseType::PROFILE)) {
-            wanted = EImageBaseType::PROFILE;
-        } else if (count() == 0) {
-            for (int kind = 0; kind < (int)m_ImageFiles.size(); ++kind) {
-                if (has_pictures(kind)) {
-                    wanted = (EImageBaseType)kind;
-                    break;
-                }
+    m_Search = std::async(std::launch::async, [this, wanted = filters(), folder = m_Folder]() mutable {
+        std::vector<pictures_t> found(NUM_KINDS + 1);
+        auto& lookup = g_Game->image_lookup();
+        std::set<const sImageRecord*> rest;
+        for(const auto& picture : lookup.lookup_files(folder)) rest.insert(&picture);
+        for(int kind = 0; kind < NUM_KINDS && !m_Cancel; ++kind) {
+            wanted.BasicImage = EImageBaseType(kind);
+            auto fitting = lookup.find_images(folder, wanted, 1000);
+            // the best fitting first; equally good ones in the order of their names
+            std::sort(fitting.begin(), fitting.end(), [](const auto& a, const auto& b) {
+                if(a.second != b.second) return a.second < b.second;
+                const std::string &first = a.first->FileName, &second = b.first->FileName;
+                return first.size() != second.size() ? first.size() < second.size() : first < second;
+            });
+            for(const auto& [record, cost] : fitting) {
+                rest.erase(record);
+                found[kind].push_back({*record, cost});
             }
         }
-        if (wanted != m_CurrentType) {
-            m_CurrentType = wanted;
-            m_CurrentImageID = 0;
-            m_FirstRow = 0;
+        for(const auto* record : rest) found[NUM_KINDS].push_back({*record, 0});
+        std::sort(found[NUM_KINDS].begin(), found[NUM_KINDS].end(), [](const auto& a, const auto& b) { return a.record.FileName < b.record.FileName; });
+        return found;
+    });
+}
+
+void cScreenGallery::process()
+{
+    if(m_Search.valid()) {
+        if(m_Search.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+        try {
+            m_Found = m_Search.get();
+        } catch(const std::exception& error) {
+            g_LogFile.error("gallery", "Could not look up the pictures in '", m_Folder, "': ", error.what());
+            m_Found.assign(NUM_KINDS + 1, {});
         }
+        show_kinds();
+        page().ScrollTo("#kind-" + std::to_string(m_Kind));
     }
-    update_image();
+    if(!m_View.large) load_thumbnails();
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-//  the grid
-
-SDL_Rect cScreenGallery::grid_area() const
+void cScreenGallery::show_kinds()
 {
-    auto* self = const_cast<cScreenGallery*>(this);
-    cUIWidget* grid = self->GetWidget(m_Grid_id);
-    if (!grid) return SDL_Rect{0, 0, 0, 0};
-    return SDL_Rect{grid->GetXPos(), grid->GetYPos(), grid->GetWidth(), grid->GetHeight()};
-}
-
-int cScreenGallery::columns() const
-{
-    const SDL_Rect area = grid_area();
-    const int gap = kit_px(GAP);
-    // at least four, so that small screens show more than a few
-    return std::max(4, (area.w + gap) / (kit_px(TILE_WIDTH) + gap));
-}
-
-namespace {
-    int tile_height(int tile_width) { return tile_width * 5 / 4 + kit_px(CAPTION); }
-}
-
-int cScreenGallery::visible_rows() const
-{
-    const SDL_Rect area = grid_area();
-    const int gap = kit_px(GAP);
-    const int cols = columns();
-    const int w = (area.w - (cols - 1) * gap) / cols;
-    return std::max(1, (area.h + gap) / (tile_height(w) + gap));
-}
-
-SDL_Rect cScreenGallery::tile_rect(int index) const
-{
-    const SDL_Rect area = grid_area();
-    const int gap = kit_px(GAP);
-    const int cols = columns();
-    const int w = (area.w - (cols - 1) * gap) / cols;
-    const int h = tile_height(w);
-    const int row = index / cols - m_FirstRow;
-    const int col = index % cols;
-    return SDL_Rect{area.x + col * (w + gap), area.y + row * (h + gap), w, h};
-}
-
-int cScreenGallery::tile_at(int x, int y) const
-{
-    if (m_Large) return -1;
-    const SDL_Rect area = grid_area();
-    if (x < area.x || y < area.y || x >= area.x + area.w || y >= area.y + area.h) return -1;
-    const int first = m_FirstRow * columns();
-    const int last = std::min(count(), first + visible_rows() * columns());
-    for (int i = first; i < last; ++i) {
-        SDL_Rect r = tile_rect(i);
-        if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return i;
+    auto& v = m_View;
+    std::vector<sKind> own, all;
+    for(int kind = 0; kind < int(m_Found.size()); ++kind) {
+        const auto& pictures = m_Found[kind];
+        if(pictures.empty()) continue;
+        sKind row{kind, kind_label(kind), 0, int(pictures.size()), false};
+        row.own = int(std::count_if(pictures.begin(), pictures.end(), [&](const sPicture& picture) { return is_own(picture.record, kind); }));
+        if(row.own > 0) own.push_back(row);
+        all.push_back(std::move(row));
     }
-    return -1;
+    const auto by_name = [](const sKind& a, const sKind& b) {
+        return std::pair{a.id == NUM_KINDS, lower(a.name)} < std::pair{b.id == NUM_KINDS, lower(b.name)};
+    };
+    v.own_kinds = int(own.size());
+    v.all_kinds = int(all.size());
+    v.kinds = v.tab == 0 ? std::move(own) : std::move(all);
+    std::sort(v.kinds.begin(), v.kinds.end(), by_name);
+
+    // the kind that was chosen, her profile pictures, or the first there is
+    const auto listed = [&](int kind) { return std::any_of(v.kinds.begin(), v.kinds.end(), [&](const sKind& row) { return row.id == kind; }); };
+    int kind = m_Kind;
+    if(!listed(kind)) kind = int(EImageBaseType::PROFILE);
+    if(!listed(kind) && !v.kinds.empty()) kind = v.kinds.front().id;
+    choose_kind(kind);
 }
 
-void cScreenGallery::scroll_to(int index)
+void cScreenGallery::choose_kind(int kind)
 {
-    const int cols = columns();
-    const int rows = visible_rows();
-    const int row = index / cols;
-    if (row < m_FirstRow) m_FirstRow = row;
-    if (row >= m_FirstRow + rows) m_FirstRow = row - rows + 1;
-    const int last_first = std::max(0, (count() + cols - 1) / cols - rows);
-    m_FirstRow = std::max(0, std::min(m_FirstRow, last_first));
+    auto& v = m_View;
+    m_Kind = kind;
+    m_Picture = 0;
+    for(auto& row : v.kinds) row.chosen = row.id == kind;
+    std::vector<Rml::String> old;
+    for(auto& tile : v.tiles) old.push_back(std::move(tile.picture));
+    v.tiles.clear();
+    for(const auto& picture : pictures()) {
+        sTile tile;
+        tile.name = picture.record.FileName;
+        tile.stand_in = !is_own(picture.record, kind);
+        if(!is_still(tile.name)) tile.sign = "Animation";
+        v.tiles.push_back(std::move(tile));
+    }
+    v.any = !v.tiles.empty();
+    v.several = v.tiles.size() > 1;
+    if(!v.any) v.large = false;
+    v.empty = v.any ? "" : loading() ? "Looking for her pictures." : "There are no pictures in her folder.";
+    show_picture();
+    for(const auto& name : old) page().RemovePicture(name);     // only now does the document not use them any more
+    if(auto* grid = page().find("grid")) grid->SetScrollTop(0);
 }
 
-void cScreenGallery::MouseClick(int x, int y, bool down)
+void cScreenGallery::step_kind(int direction)
 {
-    screens::cGalleryScreenBase::MouseClick(x, y, down);
-    if (!down) return;
-    int tile = tile_at(x, y);
-    if (tile < 0) return;
-    // a second click on the chosen picture shows it large
-    static Uint32 last_click = 0;
-    static int last_tile = -1;
-    const Uint32 now = SDL_GetTicks();
-    const bool twice = tile == last_tile && tile == m_CurrentImageID && now - last_click < 500;
-    last_click = now;
-    last_tile = tile;
-    select(tile);
-    if (twice) set_large(true);
+    const auto& kinds = m_View.kinds;
+    if(kinds.empty()) return;
+    const auto chosen = std::find_if(kinds.begin(), kinds.end(), [](const sKind& row) { return row.chosen; });
+    const int at = chosen == kinds.end() ? 0 : int(chosen - kinds.begin()) + direction;
+    if(at < 0 || at >= int(kinds.size())) return;
+    const int kind = kinds[at].id;
+    choose_kind(kind);
+    page().ScrollTo("#kind-" + std::to_string(kind));
 }
 
-void cScreenGallery::MouseWheel(int x, int y, bool down)
+void cScreenGallery::choose(int picture)
 {
-    const SDL_Rect area = grid_area();
-    if (!m_Large && x >= area.x && y >= area.y && x < area.x + area.w && y < area.y + area.h) {
-        const int cols = columns();
-        const int last_first = std::max(0, (count() + cols - 1) / cols - visible_rows());
-        m_FirstRow = std::max(0, std::min(m_FirstRow + (down ? 1 : -1), last_first));
+    if(picture < 0 || picture >= count()) return;
+    m_Picture = picture;
+    show_picture();
+    if(!m_View.large) page().ScrollTo("#" + tile_id(picture));
+}
+
+void cScreenGallery::step(int direction)
+{
+    if(count() > 0) choose((m_Picture + direction + count()) % count());
+}
+
+void cScreenGallery::show_large(bool large)
+{
+    if(large == m_View.large || (large && count() == 0)) return;
+    m_View.large = large;
+    show_picture();
+    if(!large) page().ScrollTo("#" + tile_id(m_Picture));
+}
+
+void cScreenGallery::other_girl(int direction)
+{
+    if(!m_View.many_girls) return;
+    if(direction < 0) cycle_girl_backward();
+    else cycle_girl_forward();
+    init(false);
+}
+
+void cScreenGallery::show_picture()
+{
+    auto& v = m_View;
+    v.title = v.any ? kind_label(m_Kind) : "Pictures";
+    v.place = v.any ? std::to_string(m_Picture + 1) + " of " + std::to_string(count()) : "";
+    for(int i = 0; i < int(v.tiles.size()); ++i) v.tiles[i].chosen = i == m_Picture;
+    if(v.any) {
+        const auto& picture = pictures().at(m_Picture);
+        const auto& about = picture.record.Attributes;
+        v.file = picture.record.FileName;
+        v.source = picture.record.Source;
+        v.kind = kind_label(int(about.BasicImage));
+        v.with = people_label(about.Participants);
+        v.extras.clear();
+        for(auto [value, word] : {std::pair{about.IsPregnant, "pregnant"}, {about.IsFuta, "futa"}, {about.IsTied, "tied up"}}) {
+            if(value == ETriValue::No) continue;
+            v.extras += (v.extras.empty() ? "" : ", ") + std::string(value == ETriValue::Maybe ? "maybe " : "") + word;
+        }
+        if(!v.extras.empty()) v.extras[0] = char(std::toupper(static_cast<unsigned char>(v.extras[0])));
+        const bool own = is_own(picture.record, m_Kind);
+        v.exact = own && fits(filters(), about);
+        if(m_Kind == NUM_KINDS) v.fit = "The game does not use this picture with these filters.";
+        else if(v.exact) v.fit = "It fits all you have chosen.";
+        else if(own) v.fit = "The kind is right, but not all you have chosen below.";
+        else v.fit = "It stands in for " + kind_label(m_Kind) + " when the game has nothing better.";
+    }
+    page().Refresh();
+
+    place_picture();
+    auto* image = GetImage(m_MainImageId);
+    HideWidget(m_MainImageId, !v.large);
+    if(!v.large) {
+        image->SetImage("");
         return;
     }
-    screens::cGalleryScreenBase::MouseWheel(x, y, down);
+    const std::string file = file_of(m_Picture);
+    if(!is_still(file) || !image->SetImage(file, true)) image->SetAnimation(file);
 }
 
-void cScreenGallery::OnKeyPress(sKeyPress keysym)
+void cScreenGallery::load_thumbnails()
 {
-    // Escape shows the grid again before it leaves the gallery
-    if (keysym.sym == SDLK_ESCAPE && m_Large) {
-        set_large(false);
-        MarkKeyHandled();
-        return;
+    auto& tiles = m_View.tiles;
+    auto* grid = page().find("grid");
+    auto* card = page().find(tile_id(0));
+    if(tiles.empty() || !grid || !card) return;
+    // all tiles have the same size
+    auto* tile = card->GetParentNode();
+    const float width = tile->GetOffsetWidth(), height = tile->GetOffsetHeight();
+    if(width < 1 || height < 1) return;
+    const int columns = std::max(1, int((grid->GetClientWidth() + 1) / width));
+    const int rows = int(grid->GetClientHeight() / height) + 2;
+    const int first = int(grid->GetScrollTop() / height) * columns;
+    const int last = std::min(int(tiles.size()), first + rows * columns);
+
+    int loads = 0;
+    for(int i = first; i < last && loads < LOADS_PER_FRAME; ++i) {
+        if(!tiles[i].picture.empty() || !tiles[i].sign.empty()) continue;
+        ++loads;
+        tiles[i].picture = page().AddPicture(file_of(i), "#" + tile_id(i) + " .frame");
+        if(tiles[i].picture.empty()) tiles[i].sign = "Cannot be shown";
     }
-    if ((keysym.sym == SDLK_RETURN || keysym.sym == SDLK_KP_ENTER) && !m_Large && count() > 0) {
-        set_large(true);
-        MarkKeyHandled();
-        return;
-    }
-    screens::cGalleryScreenBase::OnKeyPress(keysym);
+    if(loads == 0) return;
+    if(num_thumbnails() > MAX_THUMBNAILS) drop_thumbnails(first - rows * columns, last + rows * columns);
+    else page().Refresh();
 }
 
-void cScreenGallery::Draw(const CGraphics& gfx)
+void cScreenGallery::drop_thumbnails(int first, int last)
 {
-    if (cUIWidget* grid = GetWidget(m_Grid_id)) {
-        if (!grid->IsHidden()) grid->SetHidden(true);
+    std::vector<Rml::String> old;
+    for(int i = 0; i < int(m_View.tiles.size()); ++i) {
+        if(i < first || i >= last) old.push_back(std::exchange(m_View.tiles[i].picture, {}));
     }
-    screens::cGalleryScreenBase::Draw(gfx);
-    if (!m_Large) draw_grid();
-}
-
-void cScreenGallery::draw_grid()
-{
-    const SDL_Rect area = grid_area();
-    if (area.w <= 0 || count() == 0) return;
-    cKitPainter kit;
-    const int cols = columns();
-    const int first = m_FirstRow * cols;
-    const int last = std::min(count(), first + visible_rows() * cols);
-    const int pad = kit_px(8);
-    const int caption = kit_px(CAPTION);
-    cFont& font = kit.Font(EFontWeight::REGULAR, 13);
-    int loads = LOADS_PER_FRAME;
-    for (int i = first; i < last; ++i) {
-        const SDL_Rect r = tile_rect(i);
-        const bool chosen = i == m_CurrentImageID;
-        kit.Fill(r, kit_color::ROW_BG);
-        const SDL_Rect picture{r.x + pad, r.y + pad, r.w - 2 * pad, r.h - 2 * pad - caption};
-        // the thumbnail fits a fixed width; when the tiles get another size, they are read again
-        if (m_ThumbWidth != picture.w) {
-            m_Thumbs.clear();
-            m_ThumbWidth = picture.w;
-        }
-        const std::string file = file_of(i);
-        if (is_still(i)) {
-            auto found = m_Thumbs.find(file);
-            if (found == m_Thumbs.end() && loads > 0) {
-                --loads;
-                sLoadImageParams params;
-                params.KeepRatio = true;
-                params.Transparency = true;
-                params.MaxWidth = picture.w;
-                params.MaxHeight = picture.h;
-                found = m_Thumbs.emplace(file, GetGraphics().LoadImage(file, params)).first;
-            }
-            if (found != m_Thumbs.end() && found->second) {
-                const cSurface& thumb = found->second;
-                thumb.DrawSurface(picture.x + (picture.w - thumb.GetWidth()) / 2,
-                                  picture.y + (picture.h - thumb.GetHeight()) / 2);
-            } else {
-                const int icon = kit_px(28);
-                kit.Icon(found == m_Thumbs.end() ? "more" : "warning", picture.x + (picture.w - icon) / 2,
-                         picture.y + (picture.h - icon) / 2, icon, kit_color::TEXT_500);
-            }
-        } else {
-            // an animation: shown when it is opened large
-            const int icon = kit_px(32);
-            kit.Icon("eye", picture.x + (picture.w - icon) / 2, picture.y + (picture.h - icon) / 2 - kit_px(10), icon,
-                     kit_color::TEXT_300);
-            kit.DrawTextMid("Animation", font, kit_color::TEXT_300,
-                            picture.x + (picture.w - kit.Width("Animation", font)) / 2, picture.y + picture.h / 2 + kit_px(24));
-        }
-        if (stand_in(i)) {
-            cFont& badge = kit.Font(EFontWeight::SEMIBOLD, 11);
-            const std::string text = "STAND-IN";
-            const int bw = kit.Width(text, badge) + kit_px(12);
-            const SDL_Rect chip{picture.x + kit_px(4), picture.y + kit_px(4), bw, kit_px(20)};
-            kit.FillAlpha(chip, kit_color::BG_900, 210);
-            kit.DrawTextMid(text, badge, kit_color::WARN, chip.x + kit_px(6), chip.y + chip.h / 2);
-        }
-        const std::string& name = m_ImageFiles[(int)m_CurrentType][i].first.FileName;
-        kit.DrawTextMid(kit.Fit(name, font, r.w - 2 * pad), font, chosen ? kit_color::BRASS : kit_color::TEXT_300,
-                        r.x + pad, r.y + r.h - pad - caption / 2);
-        if (chosen) kit.Outline(r, kit_color::BRASS, std::max(2, kit_px(3)));
-    }
-    // more rows above or below
-    const int rows_total = (count() + cols - 1) / cols;
-    if (m_FirstRow > 0 || m_FirstRow + visible_rows() < rows_total) {
-        cFont& small = kit.Font(EFontWeight::REGULAR, 13);
-        std::string more = "Rows " + std::to_string(m_FirstRow + 1) + "-" +
-                           std::to_string(std::min(rows_total, m_FirstRow + visible_rows())) + " of " +
-                           std::to_string(rows_total) + " \xC2\xB7 scroll for more";
-        // in the theme's colour: it is on the window, not on a tile
-        const cTheme& theme = window_manager().GetTheme();
-        const sColor muted = theme.get_color("TextMutedColor", theme.get_color("TextColor", kit_color::TEXT_300));
-        kit.DrawTextRight(more, small, muted, area.x + area.w, area.y + area.h + kit_px(14));
-    }
-}
-
-cScreenGallery::~cScreenGallery() {
-    m_Cancel = true;
-    if(m_AsyncLoad.joinable()) {
-        m_AsyncLoad.join();
-    }
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cGalleryScreenBase::create() {
-    return std::make_shared<cScreenGallery>();
+    page().Refresh();
+    for(const auto& name : old) page().RemovePicture(name);
 }
