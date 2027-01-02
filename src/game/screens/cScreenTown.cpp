@@ -49,6 +49,7 @@
 #include "cRival.h"
 #include "Fear.h"
 #include "Parade.h"
+#include "TownFeasts.h"
 #include "Church.h"
 #include "Takeover.h"
 #include "RivalGirls.h"
@@ -291,7 +292,7 @@ void cScreenTown::bind(Rml::DataModelConstructor& model)
         model.Bind(name, value);
     }
     for (auto [name, value] : {std::pair{"open", &v.open}, {"left", &v.left}, {"mine", &v.mine}, {"names", &v.names}, {"can_walk", &v.can_walk},
-                               {"girl", &v.girl}}) {
+                               {"girl", &v.girl}, {"no_life", &v.no_life}}) {
         model.Bind(name, value);
     }
     model.Bind("facts", &v.facts);
@@ -301,6 +302,7 @@ void cScreenTown::bind(Rml::DataModelConstructor& model)
     model.Bind("actions", &v.actions);
     model.Bind("overlays", &v.overlays);
     model.Bind("overlay", &v.overlay);
+    model.Bind("light", &v.light);
     model.Bind("owners", &v.owners);
 }
 
@@ -324,6 +326,7 @@ void cScreenTown::setup()
     });
     page().OnAction("walk", [this](action) { walk(); });
     page().OnAction("zoom", [this](action a) { zoom(a.number()); });
+    page().OnAction("light", [this](action a) { choose_light(a.number()); });
     page().OnAction("active", [this](action) { show_active(); });
 
     // Escape closes the card first, see cTownMap::Key
@@ -342,6 +345,16 @@ void cScreenTown::zoom(int steps)
 {
     const SDL_Rect& vp = m_Map->camera().viewport();
     m_Map->camera().Step(steps, vp.x + vp.w / 2.f, vp.y + vp.h / 2.f, SDL_GetTicks());
+}
+
+void cScreenTown::choose_light(int light)
+{
+    if (m_View.no_life) return;
+    cfg.set_value("interface.living-town", light != LIGHT_OFF);
+    if (light != LIGHT_OFF) cfg.set_value("interface.town-light", light);
+    cfg.save();
+    update_viewport();
+    show();
 }
 
 void cScreenTown::show_active()
@@ -443,8 +456,15 @@ void cScreenTown::update_viewport()
     }
     // without a graphics card, the effects would be too slow
     const char* renderer = SDL_GetRendererName(window_manager().GetGraphics().GetRenderer());
-    m_Map->SetLiving(cfg.living_town() && renderer && std::string(renderer) != SDL_SOFTWARE_RENDERER);
+    m_View.no_life = !LivesAnywhere && (!renderer || std::string(renderer) == SDL_SOFTWARE_RENDERER);
+    const int light = std::clamp(cfg.town_light(), 0, 2);
+    m_View.light = cfg.living_town() && !m_View.no_life ? light : LIGHT_OFF;
+    m_Map->SetLight(ETownLight(light));
+    m_Map->SetLiving(m_View.light != LIGHT_OFF);
     m_Map->SetDate(g_Game->date().year, g_Game->date().month, g_Game->date().day);
+    std::vector<std::pair<std::string, bool>> feasts;
+    for (const auto& feast : town_feasts::this_week()) feasts.emplace_back(feast.Where, feast.Fireworks);
+    m_Map->SetFeasts(feasts);
     const CGraphics& gfx = window_manager().GetGraphics();
     // the map fills the screen below the HUD
     const int top = HasHud() ? window_manager().GetTheme().hud_height() : 0;

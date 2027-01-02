@@ -26,7 +26,9 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
+#include "cTownLife.h"
 #include "interface/KeyPress.h"
 #include <SDL3/SDL_rect.h>
 #include "interface/cFont.h"
@@ -34,8 +36,6 @@
 #include "interface/sColor.h"
 
 struct sTooltipContent;
-class cTownLife;
-struct sTownWeather;
 
 // ---------------------------------------------------------------------------------------------------------------------
 //  The layout of the map: where the buildings stand (Resources/Themes/<theme>/TownMap/town_map.xml)
@@ -359,8 +359,14 @@ public:
     /// Whether the town lives: day and night, water, smoke and the weather (see cTownLife.h). Off at first.
     void SetLiving(bool living);
     bool IsLiving() const { return m_Life != nullptr; }
+    /// Day and night take turns, or it is always day or always night. A change fades in.
+    void SetLight(ETownLight light) { m_Light = light; }
+    ETownLight Light() const { return m_Light; }
     /// The weather follows the date in the game; the time of the day runs on its own.
     void SetDate(int year, int month, int day);
+    /// What the town celebrates: a lot or a district, and whether there are fireworks (TownFeasts.h). On the first look at a week
+    /// with fireworks the evening begins, so that the player sees them.
+    void SetFeasts(const std::vector<std::pair<std::string, bool>>& feasts);
     /// Keeps the light and the weather as they are given; for tests and pictures.
     void FixWeather(const sTownWeather& weather);
     const cTownLife* Life() const { return m_Life.get(); }
@@ -396,6 +402,7 @@ private:
     cSurface& text(const std::string& text, cFont& font, const sColor& color);
     /// Sets the life up once the pictures of the map are there.
     void start_life();
+    void place_feasts();
     void draw_background(std::uint32_t now);
     /// Stage 6b: the background tiles of one level (zoom 1 or half size) that are in view.
     void tiles_in_view(bool half, int& r0, int& c0, int& r1, int& c1) const;
@@ -433,6 +440,12 @@ private:
     std::unique_ptr<sImages> m_Images;
     std::unique_ptr<cTownLife> m_Life;      ///< empty while the town does not live
     std::array<int, 3> m_Date{0, 0, 0};
+    std::vector<std::pair<std::string, bool>> m_Feasts;
+    std::array<int, 3> m_FeastDate{0, 0, 0};    ///< of the last week with fireworks
+    bool m_Evening = false;                 ///< the next frame begins in the evening
+    ETownLight m_Light = ETownLight::CHANGES;
+    sTownWeather m_ShownLight;              ///< the night and the dusk of the last frame
+    std::uint32_t m_LightTime = 0;          ///< when that was; 0 to show the next light at once
     std::uint32_t m_Morning = 0;            ///< when the first day began; 0 before
     std::unique_ptr<sTownWeather> m_FixedWeather;
     std::vector<int> m_Looks;       ///< per lot: the look whose images are loaded, -1 for none yet

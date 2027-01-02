@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## The town celebrates
+* **Lanterns in the streets and fireworks in the night** show on the town map what is celebrated this week:
+  * the New Year, in all five districts (a new game begins with it),
+  * the big tournament: lanterns at its organiser in the week of the fights, fireworks in the week after,
+  * the parade of your winner: lanterns in her district as long as it brings guests, fireworks in the first week,
+  * your feast: at your house in the week after it. The poor of the church get lanterns only.
+* **The evening begins** when you open the map for the first time in a week with fireworks. There are none while it rains.
+* **"Living town" is now on the town screen**, at the bottom left: day and night take turns (Auto), always day, always night, or off. You need not wait for the night any more. The choice is kept; "Living town" in the settings turns it on and off too.
+
 ## The famous fighters and racers are always those of the game
 * **Files:** the game reads the 24 fighters and 12 racers only from its own `Resources/Characters/Arena Stars`. Files of them in other folders are ignored.
 * **Pictures:** those of the game go first, too. Only if it has none of a woman, it takes them from `folders.arena` of `config.xml`.

@@ -49,6 +49,8 @@ struct sTownWeather {
 constexpr std::uint32_t TOWN_DAY = 10 * 60 * 1000;
 /// The light at a time (milliseconds since the morning of the first day; a day follows the other).
 void set_town_light(std::uint32_t time, sTownWeather& weather);
+/// Whether the light goes through the day or stays as the player wants it.
+enum class ETownLight { CHANGES, DAY, NIGHT };
 /// The weather of a week: always the same for the same date, with snow in the winter and rain in the other seasons.
 sTownWeather town_weather(int year, int month, int day);
 
@@ -83,6 +85,14 @@ public:
     void SetMap(const cSurface& overview, float width, float height, in_town_fn in_town);
     /// Where smoke rises, in map pixels.
     void SetChimneys(std::vector<SDL_FPoint> chimneys) { m_Chimneys = std::move(chimneys); }
+    /// A feast in the streets, in map pixels: lanterns on strings from house to house, and where rockets start in the night.
+    struct sFeast {
+        struct sString { SDL_FPoint from, to; };
+        std::vector<sString> strings;
+        std::vector<SDL_FPoint> rockets;
+    };
+    void SetFeasts(std::vector<sFeast> feasts) { m_Feasts = std::move(feasts); }
+    const std::vector<sFeast>& Feasts() const { return m_Feasts; }
     void SetWeather(const sTownWeather& weather) { m_Weather = weather; }
     const sTownWeather& weather() const { return m_Weather; }
 
@@ -127,6 +137,8 @@ private:
     /// Collects the lights of the frame, as they are seen between the buildings, and lets them shine.
     void draw_lights(const cTownCamera& camera, std::uint32_t now, float lit);
     void draw_smoke(const cTownCamera& camera, float time);
+    void draw_lanterns(const cTownCamera& camera, float time, float lit);
+    void draw_fireworks(const cTownCamera& camera, float time);
     void draw_fireflies(const cTownCamera& camera, float time);
     void draw_rain(const SDL_Rect& viewport, float time);
     void draw_snowfall(const SDL_Rect& viewport, float time);
@@ -137,6 +149,7 @@ private:
     float m_Height = 1;
     in_town_fn m_InTown;
     std::vector<SDL_FPoint> m_Chimneys;
+    std::vector<sFeast> m_Feasts;
     std::vector<SDL_FPoint> m_Water;
     std::unordered_map<const cCachedSurface*, sLayers> m_Layers;
     std::vector<sPiece> m_Pieces;
@@ -146,6 +159,7 @@ private:
 
     texture_t m_Disc;
     texture_t m_Glint;
+    texture_t m_Lamp;
     texture_t m_Drop;
     texture_t m_Cloud;
     texture_t m_Waves[2];

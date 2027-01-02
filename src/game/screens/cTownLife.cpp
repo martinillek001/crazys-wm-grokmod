@@ -211,6 +211,7 @@ cTownLife::cTownLife(SDL_Renderer* renderer) : m_Renderer(renderer) {
     m_Drop.reset(make_spot(renderer, 8, 64, [](float x, float y) {
         return smooth(1.f, 0.f, std::abs(x)) * smooth(-1.f, 0.9f, y);
     }));
+    m_Lamp.reset(make_spot(renderer, 32, 32, [](float x, float y) { return smooth(1.f, 0.72f, std::sqrt(x * x + y * y)); }));
     constexpr int SIZE = 256;
     std::vector<std::uint32_t> cloud(SIZE * SIZE);
     for (int y = 0; y < SIZE; ++y) {
@@ -524,7 +525,9 @@ void cTownLife::End(const cTownCamera& camera, std::uint32_t now) {
         }
     }
     if (lit > 0.02f) draw_lights(camera, now, lit);
+    draw_lanterns(camera, time, lit);
     draw_smoke(camera, time);
+    if (w.night > 0.35f && w.rain < 0.1f) draw_fireworks(camera, time);
     if (w.night > 0.3f && w.rain < 0.1f && w.snow <= 0) draw_fireflies(camera, time);
     if (w.rain > 0) draw_rain(vp, time);
     if (w.snowfall > 0) draw_snowfall(vp, time);
@@ -695,6 +698,122 @@ void cTownLife::draw_smoke(const cTownCamera& camera, float time) {
         }
     }
     puffs.draw(m_Renderer, m_Disc.get(), SDL_BLENDMODE_BLEND);
+}
+
+namespace {
+    /// The colours of lanterns and rockets.
+    SDL_FColor feast_color(std::uint32_t n) {
+        static const SDL_FColor colors[] = {{1.f, 0.36f, 0.22f, 1}, {1.f, 0.78f, 0.28f, 1}, {0.45f, 0.95f, 0.50f, 1}, {0.45f, 0.70f, 1.f, 1}, {0.95f, 0.50f, 1.f, 1}};
+        return colors[n % std::size(colors)];
+    }
+}
+
+void cTownLife::draw_lanterns(const cTownCamera& camera, float time, float lit) {
+    const float zoom = camera.zoom();
+    const SDL_Rect& vp = camera.viewport();
+    sSprites cords, lamps, halos;
+    // by day there is no halo that shows where it is
+    const float lamp = mix(1.05f, 0.75f, lit);
+    std::uint32_t n = 0;
+    for (const sFeast& feast : m_Feasts) {
+        for (const auto& string : feast.strings) {
+            ++n;
+            const float dx = string.to.x - string.from.x;
+            const float dy = string.to.y - string.from.y;
+            const float length = std::sqrt(dx * dx + dy * dy);
+            const SDL_FPoint middle = camera.ToScreen(string.from.x + dx / 2, string.from.y + dy / 2);
+            const float reach = length * zoom;
+            if (middle.x < (float)vp.x - reach || middle.x > (float)(vp.x + vp.w) + reach || middle.y < (float)vp.y - reach ||
+                middle.y > (float)(vp.y + vp.h) + reach) continue;
+            // seen from far there are fewer and larger ones
+            const int count = std::max(2, (int)(length / std::max(34.f, 10.f / zoom)));
+            const auto at = [&](float t) {
+                const float swing = 3.f * std::sin(time * 1.1f + (float)n) * std::sin(t * PI);
+                return camera.ToScreen(string.from.x + dx * t + swing, string.from.y + dy * t + length * 0.16f * 4 * t * (1 - t));
+            };
+            for (int i = 1; i < count; ++i) {
+                const SDL_FPoint p = at((float)i / (float)count);
+                // most of them red and gold, as paper lanterns are
+                const std::uint32_t kind = (n * 3 + (std::uint32_t)i) % 7;
+                const SDL_FColor color = feast_color(kind < 5 ? kind % 2 : kind - 3);
+                const float half = std::max(7.5f * zoom, 1.6f);
+                lamps.add(p.x, p.y + half, half * lamp, half * lamp * 1.25f, SDL_FColor{mix(color.r * 0.9f, 1.f, lit * 0.6f), mix(color.g * 0.9f, 1.f, lit * 0.45f), mix(color.b * 0.9f, 1.f, lit * 0.3f), 1});
+                const float shine = lit * (0.50f + 0.10f * std::sin(time * 3.f + (float)(n * 7 + (std::uint32_t)i)));
+                if (shine > 0.02f) halos.add(p.x, p.y + half, half * 5.f, half * 5.f, SDL_FColor{color.r, color.g, color.b, shine});
+            }
+            const int parts = std::max(6, count);
+            for (int i = 0; i < parts && zoom > 0.3f; ++i) {
+                // the cord, as a chain of small dark dots
+                for (int k = 0; k < 4; ++k) {
+                    const SDL_FPoint p = at(((float)i + (float)k / 4) / (float)parts);
+                    cords.add(p.x, p.y, 2.2f * zoom, 2.2f * zoom, SDL_FColor{0.10f, 0.07f, 0.08f, 0.8f});
+                }
+            }
+        }
+    }
+    cords.draw(m_Renderer, m_Disc.get(), SDL_BLENDMODE_BLEND);
+    halos.draw(m_Renderer, m_Disc.get(), SDL_BLENDMODE_ADD);
+    lamps.draw(m_Renderer, m_Lamp.get(), SDL_BLENDMODE_BLEND);
+}
+
+void cTownLife::draw_fireworks(const cTownCamera& camera, float time) {
+    const float dark = smooth(0.35f, 0.8f, m_Weather.night);
+    const float size = std::max(camera.zoom(), 0.3f);
+    sSprites sparks, flashes;
+    std::uint32_t place = 0;
+    for (const sFeast& feast : m_Feasts) {
+        for (const SDL_FPoint& start : feast.rockets) {
+            constexpr float PERIOD = 3.2f;
+            // one rocket after the other, each to another place and with other colours
+            const float turn = time / PERIOD + random(++place * 31);
+            const std::uint32_t shot = place * 7919u + (std::uint32_t)std::floor(turn) * 104729u;
+            if (random(shot) < 0.15f) continue;             // a pause now and then
+            const float age = fraction(turn) * PERIOD;      // in seconds
+            constexpr float RISE = 0.9f;
+            const float top_x = start.x + 420 * (random(shot + 1) - 0.5f);
+            const float top_y = start.y - 380 - 260 * random(shot + 2);
+            if (age < RISE) {
+                const float way = 1 - (1 - age / RISE) * (1 - age / RISE);
+                for (int i = 0; i < 9; ++i) {
+                    const float t = std::max(0.f, way - 0.018f * (float)i);
+                    const SDL_FPoint p = camera.ToScreen(mix(start.x, top_x, t), mix(start.y, top_y, t));
+                    const float half = (16.f - 1.3f * (float)i) * size;
+                    sparks.add(p.x, p.y, half, half, SDL_FColor{1.f, 0.80f, 0.45f, dark * (0.9f - 0.09f * (float)i)});
+                }
+                continue;
+            }
+            const float since = age - RISE;
+            const float fade = 1 - smooth(0.9f, 2.3f, since);
+            if (fade <= 0) continue;
+            const SDL_FColor first = feast_color(shot), second = feast_color(shot + 1 + (std::uint32_t)(3 * random(shot + 3)));
+            const float wide = 190 + 130 * random(shot + 4);
+            const float open = 1 - std::exp(-3.2f * since);
+            const SDL_FPoint centre = camera.ToScreen(top_x, top_y);
+            const float flash = std::exp(-5.f * since);
+            flashes.add(centre.x, centre.y, 520 * size, 520 * size, SDL_FColor{first.r, first.g, first.b, dark * (0.60f * flash + 0.14f * fade)});
+            constexpr int SPARKS = 96;
+            for (std::uint32_t i = 0; i < SPARKS; ++i) {
+                // on a ball, seen from the side
+                const float up = 1 - 2 * ((float)i + 0.5f) / SPARKS;
+                const float around = (float)i * 2.39996f;
+                const float speed = wide * (0.88f + 0.12f * random(shot + 50 + i));
+                const float flat = std::sqrt(1 - up * up) * std::cos(around);
+                const SDL_FColor& color = i % 3 ? first : second;
+                const float twinkle = since > 1.0f ? 0.55f + 0.45f * std::sin(time * 24.f + (float)i * 5) : 1.f;
+                // with a short tail
+                for (int k = 0; k < 4; ++k) {
+                    const float before = std::max(0.f, since - 0.055f * (float)k);
+                    const float out = k ? 1 - std::exp(-3.2f * before) : open;
+                    const SDL_FPoint p = camera.ToScreen(top_x + flat * speed * out, top_y - up * speed * out + 46 * before * before);
+                    const float half = (17.f - 3.f * (float)k) * size;
+                    const float white = 0.25f + 0.55f * smooth(0.35f, 0.f, since);
+                    sparks.add(p.x, p.y, half, half, SDL_FColor{mix(color.r, 1, white), mix(color.g, 1, white), mix(color.b, 1, white), dark * fade * twinkle * (1 - 0.24f * (float)k)});
+                }
+            }
+        }
+    }
+    flashes.draw(m_Renderer, m_Disc.get(), SDL_BLENDMODE_ADD);
+    sparks.draw(m_Renderer, m_Disc.get(), SDL_BLENDMODE_ADD);
 }
 
 void cTownLife::draw_fireflies(const cTownCamera& camera, float time) {

@@ -68,7 +68,10 @@ public:
     /// Stage 6b: the key of the Districts overlay: the player, each rival and nobody, in their colours.
     std::vector<sTownKeyEntry> district_key() const;
 
+    static constexpr int LIGHT_OFF = 3;
+
     // for tests
+    static inline bool LivesAnywhere = false;      ///< the effects also without a graphics card
     cTownMap& town_map() { return *m_Map; }
 
 private:
@@ -95,6 +98,8 @@ private:
         std::vector<sKeyEntry> owners;      ///< the colours of the districts while they are shown
         bool names = true;
         bool can_walk = true;
+        int light = 0;              ///< of the living town, as ETownLight; LIGHT_OFF without the effects
+        bool no_life = false;       ///< the effects need a graphics card
         bool girl = false;          ///< a script shows a woman
     };
 
@@ -110,6 +115,8 @@ private:
     void bind(Rml::DataModelConstructor& model);
     void walk();
     void zoom(int steps);
+    /// The living town: an ETownLight, or LIGHT_OFF for the plain map. The choice is kept with the settings.
+    void choose_light(int light);
     void show_active();
     /// Shows what the map has chosen.
     void show();

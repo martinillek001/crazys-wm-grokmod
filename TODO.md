@@ -178,8 +178,8 @@ Screens and pictures:
   look needs more work. The panel at the side was chosen from four designs
 * [ ] More life in the town on the map (Martin, 2 January: think about it later, nothing is decided). The living town draws lights,
   weather and smoke with the graphics card (`cTownLife`), so these could follow:
-  - feasts: lanterns, garlands and fireworks over a district, when the game has something to celebrate (the big tournament and
-    the parade of its winner, a feast in the player's house, New Year)
+  - [x] feasts: lanterns and fireworks for the New Year, the big tournament, the parade of its winner and a feast in the player's
+    house (`TownFeasts.h`, `cTownLife::SetFeasts`)
   - a fire that burns in a building or a district, with smoke and glow, after a raid, a war with a rival or a riot
   - people and carts in the streets, more of them in the districts that do well, the city guard where there is trouble
   - ships that sail in and out of the harbour, birds over the roofs, fog in the morning, lightning in a storm

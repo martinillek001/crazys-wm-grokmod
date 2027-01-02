@@ -112,7 +112,7 @@ std::vector<cSettingsPage::sSetting> cScreenSettings::read()
         number.step = 10;
         all.push_back(std::move(number));
     }
-    all.push_back({"living-town", "screen", "Living town", "Day and night, smoke, clouds, rain and snow on the town map. Turn it off if the map is slow.", EKind::SWITCH, flag(cfg.living_town())});
+    all.push_back({"living-town", "screen", "Living town", "Day and night, weather, smoke and feasts on the town map. Turn it off if the map is slow. The town screen has it too.", EKind::SWITCH, flag(cfg.living_town())});
     for(const auto& style : STYLES) {
         all.push_back({style.key, "pictures", style.name, "", EKind::SWITCH, flag(cfg.image_style() & int(style.style))});
     }

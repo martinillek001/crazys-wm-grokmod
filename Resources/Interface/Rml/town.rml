@@ -28,7 +28,7 @@ body { background-color: transparent; pointer-events: none; }
 .act button { display: block; min-width: 0; padding: 0 12dp; white-space: nowrap; } .act .key { margin: 0 0 0 9dp; } button.disabled .key { color: #7C7286; } button.primary .key { color: #F2ECE4; }
 
 #bottom { position: absolute; left: 12dp; right: 12dp; bottom: 16dp; height: 44dp; display: flex; align-items: center; }
-#bottom .side { flex: 1 1 0; } #bottom .right { display: flex; justify-content: flex-end; }
+#bottom .side { flex: 1 1 0; } #bottom .side { display: flex; align-items: center; } #bottom .right { display: flex; justify-content: flex-end; }
 #legend { flex: 0 0 auto; display: flex; align-items: center; height: 36dp; padding: 0 16dp; border-radius: 18dp; font-size: 13dp; white-space: nowrap; background-color: #14111AE0; }
 .entry { display: flex; align-items: center; margin-right: 16dp; } .swatch { flex: 0 0 auto; width: 22dp; height: 14dp; margin-right: 8dp; border: 1dp #9A8FA5; border-radius: 4dp; background-color: #14111A; }
 .swatch.mine { border-color: #D9A441; } .swatch.free { border-color: #6AA8E0; } .swatch.locked { border-color: #3D3247; background-color: #2A2333; text-align: center; } .swatch.locked img { display: block; width: 11dp; height: 11dp; margin: 2dp auto 0 auto; image-color: #B9AFC2; }
@@ -38,9 +38,12 @@ body { background-color: transparent; pointer-events: none; }
 
 #girl { position: absolute; right: 40dp; top: 116dp; width: 420dp; height: 570dp; padding: 12dp; } #picture { width: 100%; height: 100%; }
 
+#life { display: flex; align-items: center; margin-left: 12dp; } #life.off { opacity: 0.5; } #life .tabs { background-color: #14111AD0; border-radius: 8dp; } #life .tab .icon { width: 18dp; height: 18dp; margin: 0; vertical-align: -4dp; }
+#life-name { padding: 0 10dp; line-height: 32dp; font-size: 13dp; color: #B9AFC2; white-space: nowrap; }
+
 /* a low screen, such as 1366 x 768, where everything is a little larger */
 @media (max-height: 1000dp) {
-  #card { width: 372dp; max-height: 733dp; padding: 14dp 16dp; } #about-it p { line-height: 19dp; } .fact { line-height: 22dp; } #help { display: none; }
+  #card { width: 372dp; max-height: 733dp; padding: 14dp 16dp; } #about-it p { line-height: 19dp; } .fact { line-height: 22dp; } #help, #life-name { display: none; } #life { margin-left: 8dp; } #life .tab { padding: 0 9dp; }
   #girl { width: 370dp; height: 500dp; }
 }
 /* a 4:3 screen has less room: the card is below the choice of what the map shows */
@@ -54,7 +57,9 @@ body { background-color: transparent; pointer-events: none; }
 </div>
 
 <div id="bottom">
-  <div class="side"><button id="walk" class="secondary over" data-class-disabled="!can_walk" tip-title="Walk around town" data-attr-tip="can_walk ? 'Once a week. You may meet a girl who wants to work for you.' : 'You already walked around town this week. You can again next week.'" data-event-click="walk()"><img class="icon" src="../../Themes/Default/KitIcons/walk@2x.png"/>Walk around</button></div>
+  <div class="side"><button id="walk" class="secondary over" data-class-disabled="!can_walk" tip-title="Walk around town" data-attr-tip="can_walk ? 'Once a week. You may meet a girl who wants to work for you.' : 'You already walked around town this week. You can again next week.'" data-event-click="walk()"><img class="icon" src="../../Themes/Default/KitIcons/walk@2x.png"/>Walk around</button>
+    <div id="life" class="over" data-class-off="no_life"><div class="tabs"><span id="life-name">Living town</span><div id="light-0" class="tab" data-class-on="light == 0" tip-title="Living town: automatic" tip="Day and night take turns. A day on the map takes ten minutes." data-event-click="light(0)">Auto</div><div id="light-1" class="tab" data-class-on="light == 1" tip-title="Living town: always day" tip="The weather, the smoke and the feasts stay." data-event-click="light(1)"><img class="icon" src="../../Themes/Default/KitIcons/day@2x.png"/></div><div id="light-2" class="tab" data-class-on="light == 2" tip-title="Living town: always night" tip="With lit windows, and fireworks when the town celebrates." data-event-click="light(2)"><img class="icon" src="../../Themes/Default/KitIcons/night@2x.png"/></div><div id="light-3" class="tab" data-class-on="light == 3" tip-title="Living town: off" tip="The plain map: no light, weather, smoke or feasts. Good for a slow computer." data-event-click="light(3)">Off</div></div></div>
+  </div>
   <div id="legend" class="over">
     <div id="states" data-if="owners.size == 0"><div class="entry"><div class="swatch mine"/><span>Yours</span></div><div class="entry"><div class="swatch free"/><span>For sale</span></div><div class="entry"><div class="swatch locked"><img src="../../Themes/Default/KitIcons/lock@2x.png"/></div><span>Too expensive</span></div><div class="entry"><div class="swatch"/><span>Town</span></div></div>
     <div id="owners" data-if="owners.size > 0"><div data-for="owner : owners"><div class="entry"><div class="swatch" data-style-background-color="owner.color"/><span>{{owner.label}}</span></div></div></div>

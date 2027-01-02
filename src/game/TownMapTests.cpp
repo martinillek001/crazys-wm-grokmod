@@ -48,6 +48,9 @@
 #include "buildings/theatre/cTheatre.h"
 #include "BuildingLinks.h"
 #include "Recruiting.h"
+#include "Parade.h"
+#include "TownFeasts.h"
+#include "HeadlessTestGame.h"
 #include "Residence.h"
 #include "ShowFight.h"
 #include "League.h"
@@ -1934,6 +1937,7 @@ TEST_CASE("living town: night, rain and snow are drawn on the map, under the lab
 
     map.SetLiving(true);
     REQUIRE(map.IsLiving());
+    map.SetFeasts({});          // a new game begins with the New Year
     // the river was found, and nothing else
     REQUIRE(map.Life()->Water().size() > 500);
     for (const SDL_FPoint& p : map.Life()->Water()) {
@@ -2004,6 +2008,135 @@ TEST_CASE("living town: night, rain and snow are drawn on the map, under the lab
         }
     }
     CHECK(differs < off.size() / 500);
+}
+
+TEST_CASE("living town: the town celebrates with lanterns and fireworks") {
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownMap& map = ui.map();
+    map.SetLiving(true);
+    map.SetFeasts({{"district_market", true}, {"player_house", false}, {"nowhere", true}});
+    const auto& feasts = map.Life()->Feasts();
+    REQUIRE(feasts.size() == 2);
+    CHECK(feasts[0].strings.size() > 8);
+    CHECK(feasts[0].rockets.size() == 3);
+    CHECK(feasts[1].strings.size() == 4);
+    CHECK(feasts[1].rockets.empty());
+    // the evening begins with the first look at the feast, and only then
+    map.SetDate(1210, 5, 8);
+    map.SetFeasts({{"district_market", true}});
+    ui.draw();
+    CHECK(map.Life()->weather().dusk > 0.9f);
+
+    sTownWeather day, night;
+    night.night = 1;
+    for (float zoom : {0.01f, 0.55f}) {
+        map.camera().ZoomAt(zoom, 960, 500, SDL_GetTicks());
+        ui.finish_zoom();
+        if (zoom > 0.1f) map.CenterOnLot(map.layout().index_of("district_market"));
+        const std::string far = zoom > 0.1f ? "near_" : "far_";
+        for (int i = 0; i < 40; ++i) ui.draw();
+        map.FixWeather(day);
+        ui.save("feast_" + far + "day");
+        map.FixWeather(night);
+        for (int i = 0; i < 4; ++i) {
+            SDL_Delay(700);
+            ui.save("feast_" + far + "night" + std::to_string(i));
+        }
+    }
+    // without the feast nothing is left of it, and turning the town off and on keeps it
+    map.SetLiving(false);
+    map.SetLiving(true);
+    CHECK(map.Life()->Feasts().size() == 1);
+    map.SetFeasts({});
+    CHECK(map.Life()->Feasts().empty());
+}
+
+TEST_CASE("living town: day, night or no effects are chosen on the town screen") {
+    struct sKeep {
+        bool living = cfg.living_town(), anywhere = cScreenTown::LivesAnywhere;
+        int light = cfg.town_light();
+        ~sKeep() {
+            cfg.set_value("interface.living-town", living);
+            cfg.set_value("interface.town-light", light);
+            cfg.save();
+            cScreenTown::LivesAnywhere = anywhere;
+        }
+    } keep;
+    sTownUi ui;
+    if (!ui.ok) return;
+    cTownMap& map = ui.map();
+    const auto click = [&](int light) {
+        const SDL_Rect r = ui.page().area("#light-" + std::to_string(light));
+        ui.town->MouseClick(r.x + r.w / 2, r.y + r.h / 2, true);
+        ui.town->MouseClick(r.x + r.w / 2, r.y + r.h / 2, false);
+        ui.draw();
+    };
+    // without a graphics card there is nothing to choose
+    click(2);
+    CHECK_FALSE(map.IsLiving());
+    CHECK(cfg.town_light() == keep.light);
+
+    cScreenTown::LivesAnywhere = true;
+    ui.town->init(true);
+    click(1);
+    REQUIRE(map.IsLiving());
+    CHECK(cfg.town_light() == 1);
+    SDL_Delay(2100);
+    ui.draw();
+    CHECK(map.Life()->weather().night == 0);
+    CHECK(map.Life()->weather().dusk == 0);
+    // the night fades in
+    click(2);
+    CHECK(map.Life()->weather().night < 0.9f);
+    SDL_Delay(2100);
+    ui.draw();
+    CHECK(map.Life()->weather().night == 1);
+    ui.save("town_light_night");
+    // off keeps the light for the next time
+    click(3);
+    CHECK_FALSE(map.IsLiving());
+    CHECK_FALSE(cfg.living_town());
+    CHECK(cfg.town_light() == 2);
+    ui.save("town_light_off");
+    click(0);
+    CHECK(map.IsLiving());
+    CHECK(cfg.living_town());
+    CHECK(map.Light() == ETownLight::CHANGES);
+}
+
+TEST_CASE("living town: what the town celebrates") {
+    test_game::sHeadlessGame game;
+    const auto at = [](const std::string& where) {
+        for (const auto& feast : town_feasts::this_week()) if (feast.Where == where) return feast.Fireworks ? 2 : 1;
+        return 0;
+    };
+    // the year begins with fireworks everywhere, and after that it is quiet
+    while (!(g_Game->date().month == 1 && g_Game->date().day <= 7)) g_Game->NextWeek();
+    CHECK(at("district_rose") == 2);
+    CHECK(at("district_harbour") == 2);
+    g_Game->NextWeek();
+    CHECK(at("district_rose") == 0);
+
+    // the parade: fireworks in its first week
+    auto& parade = g_Game->league().parade();
+    parade.District = static_cast<int>(districts::EDistrict::MARKET);
+    parade.Week = static_cast<int>(g_Game->get_weeks_played());
+    CHECK(at("district_market") == 2);
+    parade.Week -= 1;
+    CHECK(at("district_market") == 1);
+    parade.Week -= parade::WEEKS;
+    CHECK(at("district_market") == 0);
+
+    // the tournament: lanterns in its week, fireworks in the one after it
+    auto& league = g_Game->league();
+    while (!league.cup_week()) g_Game->NextWeek();
+    static const char* places[] = {"town_hall", "district_market", "district_upper", "temple"};
+    const std::string place = places[league.organiser()];
+    CHECK(at(place) >= 1);
+    g_Game->NextWeek();
+    CHECK(league.round() == 1);
+    CHECK(at(place) == 2);
 }
 
 TEST_CASE("stage 6b measurement: a frame of the town map" * doctest::skip()) {
@@ -2116,11 +2249,12 @@ TEST_CASE("the page over the town map fits, and takes the mouse only where it is
         for (int i = 0; i < TOWN_OVERLAY_COUNT; ++i) {
             CAPTURE(i);
             ui.map().SetOverlay(ETownOverlay(i));
-            for (const char* part : {"#walk", "#legend", "#active", "#zoom-in", "#zoom-out", "#overlays .tabs"}) {
+            for (const char* part : {"#walk", "#life", "#legend", "#active", "#zoom-in", "#zoom-out", "#overlays .tabs"}) {
                 CAPTURE(part);
                 CHECK(in_view(ui.page().area(part)));
             }
-            CHECK(apart(ui.page().area("#walk"), ui.page().area("#legend")));
+            CHECK(apart(ui.page().area("#walk"), ui.page().area("#life")));
+            CHECK(apart(ui.page().area("#life"), ui.page().area("#legend")));
             CHECK(apart(ui.page().area("#legend"), ui.page().area("#active")));
             for (int lot = 0; lot < (int)ui.map().layout().lots.size(); ++lot) {
                 if (ui.map().info(lot).state == ETownLotState::HIDDEN) continue;
@@ -2129,7 +2263,7 @@ TEST_CASE("the page over the town map fits, and takes the mouse only where it is
                 REQUIRE(ui.map().IsCardOpen());
                 const SDL_Rect card = ui.card();
                 CHECK(in_view(card));
-                for (const char* part : {"#walk", "#legend", "#zoom-in", "#active", "#overlays .tabs"}) CHECK(apart(card, ui.page().area(part)));
+                for (const char* part : {"#walk", "#life", "#legend", "#zoom-in", "#active", "#overlays .tabs"}) CHECK(apart(card, ui.page().area(part)));
                 for (int n = 0; n < (int)ui.map().info(lot).actions.size(); ++n) {
                     const SDL_Rect button = ui.act(n);
                     CHECK(button.w > 0);
