@@ -303,39 +303,6 @@ void cInfoTraitsScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cItemmanagementScreenBase::cItemmanagementScreenBase() : cInterfaceWindowXML("itemmanagement_screen.xml") { };
-
-void cItemmanagementScreenBase::set_ids() {
-    m_AutoUseItems_id    = get_id("AutoUseItems");
-    m_BackBtn_id         = get_id("BackButton");
-    m_Buy10LeftBtn_id    = get_id("Buy10LeftButton");
-    m_Buy10RightBtn_id   = get_id("Buy10RightButton");
-    m_EquipLeftBtn_id    = get_id("EquipLeftButton");
-    m_EquipRightBtn_id   = get_id("EquipRightButton");
-    m_FilterHeader_id    = get_id("FilterHeader");
-    m_FilterList_id      = get_id("FilterList");
-    m_ItemDesc_id        = get_id("ItemDesc");
-    m_ItemsLeftHeader_id = get_id("ItemsLeftHeader");
-    m_ItemsLeftList_id   = get_id("ItemsLeftList");
-    m_ItemsRightHeader_id = get_id("ItemsRightHeader");
-    m_ItemsRightList_id  = get_id("ItemsRightList");
-    m_OwnersLeftHeader_id = get_id("OwnersLeftHeader");
-    m_OwnersLeftList_id  = get_id("OwnersLeftList");
-    m_OwnersRightHeader_id = get_id("OwnersRightHeader");
-    m_OwnersRightList_id = get_id("OwnersRightList");
-    m_Sell10LeftBtn_id   = get_id("Sell10LeftButton");
-    m_Sell10RightBtn_id  = get_id("Sell10RightButton");
-    m_SellAllLeftBtn_id  = get_id("SellAllLeftButton");
-    m_SellAllRightBtn_id = get_id("SellAllRightButton");
-    m_ShiftHeader_id     = get_id("ShiftHeader");
-    m_ShiftLeftBtn_id    = get_id("ShiftLeftButton");
-    m_ShiftRightBtn_id   = get_id("ShiftRightButton");
-    m_UnequipLeftBtn_id  = get_id("UnequipLeftButton");
-    m_UnequipRightBtn_id = get_id("UnequipRightButton");
-
-    setup_callbacks();
-}
-
 cKitScreenBase::cKitScreenBase() : cInterfaceWindowXML("kit_screen.xml") { };
 
 void cKitScreenBase::set_ids() {

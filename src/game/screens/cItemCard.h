@@ -23,9 +23,12 @@
 #include <string>
 #include "cGirlSheet.h"
 
+struct sAttribute;
 struct sInventoryItem;
 struct sGirl;
 
+/// The name of a stat or skill for the player: "Love" for PCLove and "Fear" for PCFear.
+std::string attribute_label(const sAttribute& attribute);
 /// The name of an item type for the player, e.g. "Small weapon".
 std::string item_type_name(int type);
 

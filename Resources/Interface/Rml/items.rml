@@ -1,0 +1,125 @@
+<rml>
+<head>
+<title>Items</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#card { width: 520dp; padding: 22dp 24dp; }
+#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
+#top h1 { font-size: 28dp; line-height: 32dp; margin-right: 20dp; }
+#top .space, #tools .space { flex: 1 1 0; } #top button { flex: 0 0 auto; }
+.dragging #sources .tab { decorator: ninepatch(key-on, key-on-in); }
+#tools { margin-top: 14dp; }
+#search { flex: 0 1 260dp; min-width: 0; margin-right: 14dp; height: 40dp; line-height: 40dp; margin-left: 14dp; font-size: 15dp; }
+.heads { margin-top: 10dp; }
+.row { height: 52dp; }
+.c-check { flex: 0 0 auto; width: 44dp; padding-left: 14dp; box-sizing: border-box; }
+.c-item { display: flex; align-items: center; flex: 0 0 auto; width: 330dp; box-sizing: border-box; padding-right: 14dp; }
+.row .c-item { drag: clone; }
+.c-item:drag { height: 52dp; padding-left: 10dp; border: 1dp #D9A441; border-radius: 8dp; background-color: #2A2233; }
+.c-item .words { flex: 1 1 0; min-width: 0; }
+.c-item .name { font-weight: 600; line-height: 20dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-item .type { font-size: 12dp; line-height: 16dp; color: #B9AFC2; white-space: nowrap; overflow: hidden; } .c-item .type .worn { color: #D9A441; font-weight: 600; }
+.heads .c-item span + .icon { margin-right: 14dp; } .heads .by-type { padding: 0; }
+.c-effects { flex: 1 1 0; min-width: 0; padding-right: 12dp; line-height: 20dp; max-height: 40dp; font-size: 14dp; overflow: hidden; }
+.c-count { flex: 0 0 auto; width: 76dp; } .c-price { flex: 0 0 auto; width: 110dp; }
+.c-count, .c-price { box-sizing: border-box; padding-right: 12dp; text-align: right; white-space: nowrap; }
+.heads .c-effects { font-size: 12dp; }
+.heads .c-count, .heads .c-price { letter-spacing: 0; }
+/* what kind of thing it is */
+.tile { flex: 0 0 auto; width: 34dp; height: 34dp; margin-right: 12dp; border: 1dp #5A5162; border-radius: 8dp; background-color: #1A1620; }
+.tile img { width: 18dp; height: 18dp; margin: 8dp; image-color: #B9AFC2; }
+.tile.clothes { border-color: #6A4A8C; background-color: #2A1F3A; } .tile.clothes img { image-color: #C9A6EE; }
+.tile.jewelry { border-color: #7A5F2C; background-color: #30271A; } .tile.jewelry img { image-color: #D9A441; }
+.tile.weapons, .tile.armor { border-color: #41688C; background-color: #1B2836; } .tile.weapons img, .tile.armor img { image-color: #6FA8DC; }
+.tile.food { border-color: #2F6E4D; background-color: #182B22; } .tile.food img { image-color: #4CBF82; }
+#nobody { padding: 40dp 0; text-align: center; }
+#foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+#foot .space { flex: 1; } #foot .hint .key { margin: 0 6dp 0 12dp; } #foot .hint .key.and { margin-right: 0; } #foot .hint .key.with { margin-left: 3dp; }
+
+.dragging #card { decorator: ninepatch(ring, ring-in), ninepatch(panel, panel-in); }
+#whom .pick { flex: 1 1 0; } #whom .pick .small { flex: 0 0 auto; margin-left: 10dp; color: #B9AFC2; }
+#whom button { flex: 0 0 auto; min-width: 0; width: 40dp; height: 44dp; line-height: 44dp; padding: 0; margin-left: 8dp; } #whom button .icon { margin-right: 0; }
+.choice .small { flex: 0 0 auto; margin-left: 10dp; color: #B9AFC2; }
+#about { margin-top: 8dp; }
+#card h2 { margin: 14dp 0 8dp 0; }
+#worn { max-height: 76dp; overflow-y: auto; } #worn .chip { cursor: pointer; } #worn .chip:hover { border-color: #D9A441; }
+.chip.worn { color: #E8C27A; border-color: #7A5F2C; background-color: #3A2E1A; }
+#what { border-top: 1dp #3A3145; margin: 12dp -12dp 10dp 0; padding: 12dp 12dp 0 0; overflow-y: auto; }
+#what .title { font-size: 22dp; line-height: 28dp; font-weight: 600; margin-bottom: 6dp; }
+.facts { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.pair { display: flex; } .fact { box-sizing: border-box; width: 48%; line-height: 24dp; } .facts.wide .fact { width: 100%; }
+.fact .label { flex: 1 1 0; color: #B9AFC2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fact .value { flex: 0 0 auto; margin-left: 10dp; font-weight: 600; }
+#what .text { line-height: 20dp; white-space: pre-line; } #what .note { margin-top: 4dp; }
+#empty { margin-top: 20dp; text-align: center; line-height: 24dp; }
+#deeds { display: flex; flex-wrap: wrap; margin: 0 -8dp -8dp 0; }
+#deeds .deed { flex: 1 1 auto; margin: 0 8dp 8dp 0; } #deeds button { display: block; padding: 0 12dp; white-space: nowrap; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel { padding: 16dp 20dp; }
+  #card { width: 420dp; padding: 16dp 20dp; }
+  #tools { margin-top: 10dp; }
+  .row { height: 48dp; } .heads .head, .heads .c-effects { font-size: 11dp; }
+  .c-check { width: 34dp; padding-left: 8dp; } .c-item { width: 270dp; } .c-effects { font-size: 13dp; line-height: 18dp; max-height: 36dp; }
+  .c-price { width: 90dp; } .c-count { width: 66dp; }
+  #card h2 { margin: 8dp 0 5dp 0; } #worn { max-height: 50dp; }
+  #what { margin-top: 8dp; padding-top: 8dp; } #what .title { font-size: 20dp; line-height: 24dp; } .fact { line-height: 21dp; }
+  .rare { display: none; }
+}
+/* a 4:3 screen has less room */
+@media (max-aspect-ratio: 3/2) {
+  .panel { padding: 14dp; }
+  #card { width: 350dp; padding: 14dp; }
+  .tab { padding: 0 8dp; } #tools .tab { font-size: 14dp; } #tools .tab .count { margin-left: 4dp; }
+  #top h1 { font-size: 24dp; margin-right: 12dp; } #top .mark { display: none; }
+  .c-item { width: 230dp; } .c-count { width: 58dp; } .c-price { width: 80dp; }
+  .often { display: none; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen" data-class-dragging="dragging">
+  <div id="list" class="panel grow">
+    <div id="top" class="line fixed"><img class="mark" src="../../Themes/Default/KitIcons/items@2x.png"/><h1>Items</h1>
+      <div id="sources" class="tabs"><div data-for="one : sources"><div class="tab" data-attr-id="'source-' + it_index" data-class-on="source == it_index" data-event-click="source(it_index)" data-event-dragdrop="drop(it_index)">{{one.label}}<span class="count">{{one.count}}</span></div></div></div>
+      <input id="search" type="text" maxlength="40" placeholder="Name, type or effect" data-value="search" data-event-change="filter()"/><span class="space"/>
+      <button id="back" class="secondary slim" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button></div>
+    <div id="tools" class="line fixed"><div id="groups" class="tabs"><div data-for="one : groups"><div class="tab" data-attr-id="'group-' + it_index" data-class-on="group == it_index" data-event-click="group(it_index)">{{one.label}}<span class="count">{{one.count}}</span></div></div></div></div>
+    <div class="heads fixed"><div class="c-check"><div id="all" class="check" tip-title="Choose all" data-class-on="num_chosen > 0 && num_chosen == rows.size" data-event-click="all()"/></div><div class="c-item"><div class="cell head sorts by-name" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')"><span>Item</span><img class="icon" data-if="sort == 'name' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><span style="width: 20dp;"/><div class="cell head sorts by-type" data-class-sorted="sort == 'type'" data-event-click="sort_by('type')"><span>Type</span><img class="icon" data-if="sort == 'type' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'type' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div><div class="c-effects head">Effects</div><div class="cell head sorts c-count" data-class-sorted="sort == 'count'" data-event-click="sort_by('count')"><span>Number</span><img class="icon" data-if="sort == 'count' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'count' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="cell head sorts c-price" data-class-sorted="sort == 'price'" data-event-click="sort_by('price')"><span>{{price_head}}</span><img class="icon" data-if="sort == 'price' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'price' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div>
+    <div class="rows" id="rows">
+      <div class="item" data-for="row : rows"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)">
+        <div class="c-check"><div class="check" data-class-on="row.chosen" data-event-click="toggle(row.id)"/></div>
+        <div class="c-item" data-event-dragstart="drag(row.id)" data-event-dragend="dragged()"><div data-attr-class="'tile ' + row.tile"><img data-attr-src="row.icon"/></div><div class="words"><p class="name" data-style-color="row.color">{{row.name}}</p><p class="type">{{row.type}}<span class="worn" data-if="row.worn != ''"> · {{row.worn}}</span></p></div></div>
+        <div class="c-effects"><span>{{row.good}}</span><span class="text-bad">{{row.bad}}</span></div>
+        <div class="c-count">{{row.count}}</div><div class="c-price">{{row.price}}</div>
+      </div></div>
+      <div id="nobody" class="muted" data-if="rows.size == 0">{{nobody}}</div>
+    </div>
+    <div id="foot" class="line fixed"><span class="muted">{{num_chosen}} selected</span><span class="space"/><span class="hint"><span class="often">Drag an item to the girl or to a tab</span><span class="key and">1</span><span class="key with and">2</span><span class="key with">3</span>whose items<span class="key and">R</span><span class="key with">F</span>kind<span class="key and">A</span><span class="key with">D</span>girl<span class="rare"><span class="key">Shift</span>select more</span></span></div>
+  </div>
+
+  <div id="card" class="panel fixed" data-event-dragdrop="drop(2)">
+    <div class="fixed" data-if="has_girl">
+      <div id="whom" class="line"><div id="girl" class="pick" data-class-open="girls_open" data-event-click="girls()"><span class="name">{{girl}}</span><span class="small">{{girl_place}}</span><img class="icon" style="margin: 0 0 0 10dp;" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/>
+        <div class="choices" data-if="girls_open"><div data-for="one : girls"><div class="choice" data-attr-id="'girl-' + it_index" data-class-on="one.on" data-event-click="girl(it_index)"><span class="name">{{one.name}}</span><span class="small">{{one.place}}</span></div></div></div></div>
+        <button id="previous" class="secondary" tip-title="Previous girl" tip-key="A" data-event-click="step_girl(-1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-left@2x.png"/></button><button id="next" class="secondary" tip-title="Next girl" tip-key="D" data-event-click="step_girl(1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-right@2x.png"/></button></div>
+      <p id="about" class="muted small">{{girl_about}}</p>
+      <h2><span>She wears</span><span class="rule"/></h2>
+      <div id="worn"><span class="muted small" data-if="worn.size == 0">None of your items.</span><span data-for="one : worn"><span class="chip" data-attr-id="'worn-' + it_index" data-attr-tip-title="one.type" tip="Click to see it among her items." data-event-click="worn(it_index)">{{one.name}}</span></span></div>
+    </div>
+    <div id="nogirl" class="fixed muted small" data-if="!has_girl">You have no girls yet. As soon as you have one, you can give her items here.</div>
+    <div id="what" class="grow">
+      <div id="empty" class="muted" data-if="num_chosen == 0">Choose an item to see what it does.</div>
+      <div data-if="num_chosen > 0"><p class="title" data-style-color="color">{{name}}</p><div><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip" data-attr-tip-title="chip.text">{{chip.text}}</span></span></div></div>
+      <div><div data-for="part : sections"><div class="part" data-attr-id="'part-' + it_index">
+        <h2 data-if="part.title != ''"><span>{{part.title}}</span><span class="rule"/></h2>
+        <div class="facts" data-class-wide="part.wide" data-if="part.facts.size > 0"><div class="fact" data-for="fact : part.facts"><div class="pair" data-attr-tip="fact.tip" data-attr-tip-title="fact.label"><span class="label">{{fact.label}}</span><span data-attr-class="'value ' + fact.tone">{{fact.value}}</span></div></div></div>
+        <p class="text" data-if="part.text != ''">{{part.text}}</p><p class="note muted small" data-if="part.note != ''">{{part.note}}</p></div></div></div>
+    </div>
+    <div id="deeds" class="fixed"><div class="deed" data-for="one : deeds"><button data-attr-id="'deed-' + one.deed" data-class-primary="one.primary" data-class-secondary="!one.primary" data-class-disabled="one.why_not != ''" data-attr-tip="one.why_not" data-attr-tip-title="one.label" data-attr-tip-key="one.key" data-event-click="act(one.deed)"><img class="icon" data-attr-src="one.icon"/>{{one.label}}</button></div></div>
+  </div>
+</div>
+<div class="away" data-if="girls_open" data-event-click="girls()"/>
+</body>
+</rml>

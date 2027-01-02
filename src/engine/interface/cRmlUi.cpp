@@ -129,7 +129,8 @@ namespace {
                 picture->second.source = source;
                 image = std::move(picture->second.image);
             } else {
-                image = load_rgba(source);
+                // what is dragged is drawn in a document without a folder, so "../../Themes" becomes "Themes" there
+                image = load_rgba(source.rfind("Themes/", 0) == 0 ? "./Resources/" + source : source);
             }
             if(!image) return {};
             // RmlUi works with colours that are multiplied with their alpha

@@ -87,6 +87,8 @@ public:
     // equipment
     int num_equipped(const sInventoryItem* item) const;
     int num_equipped_of_type(int type) const;
+    /// What is worn, in the order in which it was put on.
+    std::vector<const sInventoryItem*> equipped_items() const;
 
     bool add_to_equipment(const sInventoryItem* item, ICharacter& target);
     bool remove_from_equipment(const sInventoryItem* item);

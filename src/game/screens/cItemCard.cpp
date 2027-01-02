@@ -120,6 +120,10 @@ namespace {
     }
 }
 
+std::string attribute_label(const sAttribute& attribute) {
+    return attribute.Name.rfind("PC", 0) == 0 ? attribute.Name.substr(2) : attribute.Name;
+}
+
 std::string item_type_name(int type) {
     switch (type) {
         case sInventoryItem::Ring:        return "Ring";
@@ -228,7 +232,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
         row.value = std::to_string(now) + ARROW + std::to_string(after);
         std::string why = from_item != 0 ? signed_number(from_item) + " from the item" : std::string{};
         if (!sources.empty()) why += (why.empty() ? "" : ", ") + sources;
-        row.tooltip = info.Name + ": " + why + (after != now + from_item + from_traits ?
+        row.tooltip = attribute_label(info) + ": " + why + (after != now + from_item + from_traits ?
                       ". " + std::to_string(after) + " is as far as it goes." : ".");
     };
     for (const auto& effect : item.m_Effects) {
@@ -240,7 +244,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
             case sEffect::Skill: {
                 const bool is_stat = effect.m_Affects == sEffect::Stat;
                 const sAttribute& info = is_stat ? get_all_stats()[effect.m_EffectID] : get_all_skills()[effect.m_EffectID];
-                row.label = info.Name;
+                row.label = attribute_label(info);
                 const bool neutral = is_stat && neutral_stat((STATS)effect.m_EffectID);
                 const bool bad = is_stat && rising_is_bad((STATS)effect.m_EffectID);
                 row.tone = tone_of(delta, neutral, bad);
@@ -261,7 +265,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
                         row.tone = tone_of(delta + from_traits, neutral, bad);
                     } else {
                         row.value = signed_number(delta) + "  \xC2\xB7  now " + std::to_string(now);
-                        row.tooltip = "The item adds " + signed_number(delta) + " " + info.Name + ".";
+                        row.tooltip = "The item adds " + signed_number(delta) + " " + attribute_label(info) + ".";
                         if (std::any_of(item.m_Effects.begin(), item.m_Effects.end(),
                                         [](const sEffect& e) { return e.m_Affects == sEffect::Trait; })) {
                             row.tooltip += " The traits it gives may add more.";
@@ -311,7 +315,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
             if (stat_shown[stat] || traits.stats[stat] == 0) continue;
             const sAttribute& info = get_all_stats()[stat];
             sSheetRow row;
-            row.label = info.Name;
+            row.label = attribute_label(info);
             preview_row(row, info, girl->get_stat((STATS)stat), 0, traits.stats[stat], traits.stat_sources[stat]);
             row.tone = tone_of(traits.stats[stat], neutral_stat((STATS)stat), rising_is_bad((STATS)stat));
             effects.rows.push_back(std::move(row));
@@ -320,7 +324,7 @@ sGirlSheet build_item_card(const sItemCardContext& context) {
             if (skill_shown[skill] || traits.skills[skill] == 0) continue;
             const sAttribute& info = get_all_skills()[skill];
             sSheetRow row;
-            row.label = info.Name;
+            row.label = attribute_label(info);
             preview_row(row, info, girl->get_skill(skill), 0, traits.skills[skill], traits.skill_sources[skill]);
             row.tone = tone_of(traits.skills[skill], false, false);
             effects.rows.push_back(std::move(row));

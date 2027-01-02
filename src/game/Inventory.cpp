@@ -216,6 +216,13 @@ int Inventory::num_equipped_of_type(int type) const
     return std::count_if(begin(m_EquippedItems), end(m_EquippedItems), [type](auto& item){ return item.item->m_Type == type; });
 }
 
+std::vector<const sInventoryItem*> Inventory::equipped_items() const
+{
+    std::vector<const sInventoryItem*> items;
+    for(const auto& record : m_EquippedItems) items.push_back(record.item);
+    return items;
+}
+
 bool Inventory::add_to_equipment(const sInventoryItem* item, ICharacter& target)
 {
     auto found = m_ItemCounts.find(item);

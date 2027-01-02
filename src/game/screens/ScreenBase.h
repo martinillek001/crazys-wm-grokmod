@@ -414,48 +414,6 @@ namespace screens {
             int m_TraitsList_id      = -1;
     };
 
-    class cItemmanagementScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cItemmanagementScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_AutoUseItems_id    = -1;
-            int m_BackBtn_id         = -1;
-            int m_Buy10LeftBtn_id    = -1;
-            int m_Buy10RightBtn_id   = -1;
-            int m_EquipLeftBtn_id    = -1;
-            int m_EquipRightBtn_id   = -1;
-            int m_FilterHeader_id    = -1;
-            int m_FilterList_id      = -1;
-            int m_ItemDesc_id        = -1;
-            int m_ItemsLeftHeader_id = -1;
-            int m_ItemsLeftList_id   = -1;
-            int m_ItemsRightHeader_id = -1;
-            int m_ItemsRightList_id  = -1;
-            int m_OwnersLeftHeader_id = -1;
-            int m_OwnersLeftList_id  = -1;
-            int m_OwnersRightHeader_id = -1;
-            int m_OwnersRightList_id = -1;
-            int m_Sell10LeftBtn_id   = -1;
-            int m_Sell10RightBtn_id  = -1;
-            int m_SellAllLeftBtn_id  = -1;
-            int m_SellAllRightBtn_id = -1;
-            int m_ShiftHeader_id     = -1;
-            int m_ShiftLeftBtn_id    = -1;
-            int m_ShiftRightBtn_id   = -1;
-            int m_UnequipLeftBtn_id  = -1;
-            int m_UnequipRightBtn_id = -1;
-    };
-
     class cKitScreenBase : public cInterfaceWindowXML 
     {
         public:

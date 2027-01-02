@@ -309,7 +309,7 @@ TEST_CASE("buttons of the new interface in the XML screens") {
     CHECK(next_week->GetStyle() == EButtonStyle::PRIMARY);
     ui.save("buttons_office");
 
-    for (const char* file : {"main_menu.xml", "itemmanagement_screen.xml",
+    for (const char* file : {"main_menu.xml",
                              "girl_details_screen.xml", "TransferGirls.xml"}) {
         auto other = std::make_shared<cPlainScreen>(file);
         window_manager().add_window(other);
@@ -374,7 +374,7 @@ TEST_CASE("buttons at the default window size") {
     // 1366x768: the screens are scaled to 71 %, the kit to 87.5 % so that text stays readable
     sUi ui(1366, 768);
     if (!ui.ok) return;
-    for (const char* file : {"player_office_screen.xml", "itemmanagement_screen.xml", "girl_details_screen.xml"}) {
+    for (const char* file : {"player_office_screen.xml", "TransferGirls.xml", "girl_details_screen.xml"}) {
         auto screen = std::make_shared<cPlainScreen>(file);
         window_manager().add_window(screen);
         window_manager().PopAll();

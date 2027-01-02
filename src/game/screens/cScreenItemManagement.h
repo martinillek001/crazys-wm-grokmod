@@ -1,146 +1,136 @@
 /*
-* Copyright 2009, 2010, The Pink Petal Development Team.
-* The Pink Petal Devloment Team are defined as the game's coders
-* who meet on http://pinkpetal.org     // old site: http://pinkpetal .co.cc
-*
-* This program is free software: you can redistribute it and/or modify
-* it under the terms of the GNU General Public License as published by
-* the Free Software Foundation, either version 3 of the License, or
-* (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*/
+ * Copyright 2019-2026, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #pragma once
 
 #include <memory>
-#include <SDL3/SDL_rect.h>
-#include "cGameWindow.h"
-#include "cItemTransfer.h"
+#include <set>
+#include <string>
+#include <vector>
+#include "RmlScreenParts.h"
+#include "cRmlScreen.h"
 
 struct sInventoryItem;
-class IListBox;
-class cGirlSheetView;
-class cRowDrag;
+struct sGirlSheet;
+namespace item_transfer { class IItemHolder; }
 
-struct sItemTransferSide {
-    int sell10_id;
-    int sellall_id;
-    int buy10_id;
-    int shift_id;
-    IListBox* owners_list;
-    int items_id;
-    int equip_id;
-    int unequip_id;
-    int detail_id;      // `J` Added for .06.02.39
-    int header_id;      // the heading over the items: whose they are
-
-    std::vector<const sInventoryItem*> items;
-    std::vector<int> counts;    // how many of each item the owner has
-    int selected_owner = -1;
-    int selected_item = -2;
-
-    /// What was selected the last time, so that it can be restored when the screen is opened again. Owners are
-    /// remembered by the girl (their position in the list changes when girls come and go), items by the item.
-    std::shared_ptr<sGirl> selected_girl;
-    bool         owner_is_girl = false;
-    const sInventoryItem* selected_item_ptr = nullptr;
-    int owners_scroll = 0;
-    int items_scroll = 0;
-};
-
-class IInventoryProvider {
-    // everything to which an inventory item can be transferred
-public:
-    virtual ~IInventoryProvider() = default;
-    virtual FormattedCellData get_data(int filter, const std::string& column) const = 0;
-    virtual std::string get_details() const { return "-"; }
-    virtual void enumerate_items(const std::function<void(const sInventoryItem *, int)> &callback) const = 0;
-
-    /// The girl whose inventory this is, or nullptr if it is not a girl's inventory.
-    virtual std::shared_ptr<sGirl> girl() const { return nullptr; }
-
-    /// the part that moves items around.
-    virtual item_transfer::IItemHolder& holder() = 0;
-    virtual bool equippable(const sInventoryItem *item, bool equip) const = 0;
-};
-
-class cScreenItemManagement : public cGameWindow
+/// Items: yours, those of the shop or those of a girl in a table, and at the right the girl and what the item does to her.
+class cScreenItemManagement : public cRmlScreen
 {
 public:
-    enum Side {
-        Left = 0,
-        Right = 1
-    };
-private:
-    int desc_id;        // Item Description text: the card of the selected item goes there
-    int filter_id;        // Filter list
-    int autouse_id;        // Autouse items checkbox
+    /// Whose items the table shows.
+    enum ESource { YOU, SHOP, HER };
 
-    void load_ids(sItemTransferSide& target, Side side);
-    void init_side(sItemTransferSide& target, int owner, int item);
-
-    void remember_selection(sItemTransferSide& side);
-    int find_owner(const sItemTransferSide& side) const;
-    void restore_item_selection(sItemTransferSide& side);
-
-    sItemTransferSide m_LeftData;
-    sItemTransferSide m_RightData;
-
-    void set_ids() override;
-
-    std::vector<std::unique_ptr<IInventoryProvider>> m_OwnerList;
-
-    void AddGirlsFromBuilding(cBuilding * brothel);
-
-    /// The card of the item selected last, on the side where it was selected.
-    std::unique_ptr<cGirlSheetView> m_Card;
-    Side m_CardSide = Left;
-    const sInventoryItem* m_CardItem = nullptr;
-    void update_card();
-
-    /// An item dragged from the items of one side to the other side, which moves it there (like the Move button).
-    std::unique_ptr<cRowDrag> m_Drag;
-    /// Where the items of a side can be dropped: its owners and its items.
-    SDL_Rect drop_area(Side side) const;
-    bool drop_on(Side to, int x, int y) const;
-    void draw_drag();
-public:
     cScreenItemManagement();
     ~cScreenItemManagement() override;
 
     void init(bool back) override;
-    void process() override {};
-    void update_button_states(Side side);
-    void update_equip_buttons(const sItemTransferSide& data);
-
-    void attempt_transfer(Side transfer_from, int num = 1);
-    void refresh_item_list(Side which_list);
-
-    void change_equip(Side, bool equip);
-
-    void on_select_filter(int selection);
-    void on_select_item(Side side, int selected);
-
-    void sync_owner_selection(const sItemTransferSide& side);
-
-    void update_details(const sItemTransferSide& target);
-
-    void Draw(const CGraphics& gfx) override;
-    void MouseClick(int x, int y, bool down) override;
-    void MouseWheel(int x, int y, bool down) override;
-    void UpdateWindow(int x, int y) override;
-    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+    /// Opens with the shop the next time, for the way from the town.
+    static void show_shop_next() { s_ShowShop = true; }
 
     // for tests
-    cGirlSheetView& card() { return *m_Card; }
-    const sItemTransferSide& side(Side which) const { return which == Left ? m_LeftData : m_RightData; }
-    int filter_list_id() const { return filter_id; }
-    int owner_index(const std::shared_ptr<sGirl>& girl) const;
-    bool dragging() const;
+    ESource source() const { return m_Source; }
+    const std::shared_ptr<sGirl>& girl() const { return m_Girl; }
+    const std::set<const sInventoryItem*>& chosen() const { return m_Chosen; }
+    void show(ESource source);
+    void choose_girl(const std::shared_ptr<sGirl>& girl);
+
+private:
+    using sChip = screen_parts::sChip;
+    struct sRow {
+        int id = 0;                         ///< its place in m_Items
+        Rml::String name, color, type, icon, tile, good, bad, count, worn, price;
+        bool chosen = false;
+    };
+    /// An item of the chosen owner, with what the order needs.
+    struct sItem {
+        const sInventoryItem* item = nullptr;
+        int count = 0, worn = 0, group = 0, price = 0;
+        sRow row;
+    };
+    struct sTab { Rml::String label; int count = 0; };
+    struct sOwner { Rml::String name, place; bool on = false; };
+    struct sWorn { Rml::String name, type; };
+    struct sFact { Rml::String label, value, tone, tip; };
+    /// A group of lines about the item, see build_item_card.
+    struct sSection {
+        Rml::String title, text, note;
+        bool wide = false;
+        std::vector<sFact> facts;
+    };
+    enum EDeed { WEAR, TAKE_OFF, GIVE, BUY, BUY_10, TAKE_BACK, SELL, SELL_10, SELL_ALL };
+    struct sDeed {
+        int deed = WEAR;
+        Rml::String label, icon, key, why_not;
+        bool primary = false;
+    };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        int source = 0, group = 0, num_chosen = 0;
+        Rml::String search, sort, nobody, price_head;
+        bool down = false;
+        std::vector<sTab> sources, groups;
+        std::vector<sRow> rows;
+
+        bool has_girl = false, girls_open = false, dragging = false;
+        Rml::String girl, girl_place, girl_about;
+        std::vector<sOwner> girls;
+        std::vector<sWorn> worn;
+
+        Rml::String name, color;
+        std::vector<sChip> chips;
+        std::vector<sSection> sections;
+        std::vector<sDeed> deeds;
+    };
+
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
+    /// Looks at everything again and shows it.
+    void refresh();
+    void read_items();
+    void fill_rows();
+    void fill_girl();
+    void fill_card();
+    void fill_deeds();
+    void add_deed(EDeed deed, std::string label, const char* icon, const char* key, std::string why_not = "");
+    std::vector<const sItem*> chosen_items() const;
+
+    void click_row(const cRmlPage::sAction& action);
+    void choose(int id, bool add = false);
+    void step(int direction);
+    void step_girl(int direction);
+    /// Something was dragged to one of the tabs, or to the girl.
+    void drop(ESource to);
+    void press(const char* key);
+    void act(EDeed deed);
+    /// Moves up to `number` of each chosen item, and says why if it is fewer. With `wear` she puts it on, or uses it up.
+    void move(ESource to, int number, bool wear = false);
+    std::unique_ptr<item_transfer::IItemHolder> holder(ESource source) const;
+
+    static bool s_ShowShop;
+
+    sView m_View;
+    ESource m_Source = YOU;
+    std::vector<sItem> m_Items;
+    std::set<const sInventoryItem*> m_Chosen;
+    const sInventoryItem* m_Cursor = nullptr;       ///< where the arrow keys go on from
+    int m_Place = 0;                                ///< and its place in the table, in case it is gone
+    std::shared_ptr<sGirl> m_Girl;
+    std::vector<std::shared_ptr<sGirl>> m_Girls;
 };
