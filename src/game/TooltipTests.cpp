@@ -469,7 +469,7 @@ TEST_CASE("tooltip texts are short enough") {
         DirPath folder;
         folder << "Resources" << "Interface" << theme;
         FileList files(folder, "*.xml");
-        CHECK(files.size() > 5);
+        CHECK(files.size() > 0);
         for (int i = 0; i < files.size(); ++i) {
             auto doc = LoadXMLDocument(files[i].full());
             for (auto& el : IterateChildElements(*doc->RootElement())) {

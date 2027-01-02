@@ -21,6 +21,7 @@
 #include <cctype>
 #include <functional>
 #include <map>
+#include <RmlUi/Core/Element.h>
 #include "buildings/cBuildingManager.h"
 #include "buildings/cDungeon.h"
 #include "cGangs.h"
@@ -31,24 +32,19 @@
 #include "IGame.h"
 #include "Factions.h"
 #include "images/cImageLookup.h"
-#include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
 #include "jobs/cJobManager.h"
-#include "widgets/cButton.h"
 #include "widgets/cImageItem.h"
 #include "cHud.h"
+#include "RmlScreenParts.h"
+
+using screen_parts::icon_file;
 
 std::string get_objective();    // the text of the objective, as the office shows it
 
 namespace {
     int summarysortorder = 0;    // the order girls get sorted in the summary lists
-
-    const sColor TEXT_100{0xF2, 0xEC, 0xE4};
-    const sColor BRASS{0xD9, 0xA4, 0x41};
-    const sColor GAIN{0x4C, 0xBF, 0x82};
-    const sColor LOSS{0xEF, 0x6B, 0x6F};
-    const sColor WARN{0xEE, 0x8A, 0x3C};
 
 struct EventRating {
     double ordering;
@@ -179,6 +175,15 @@ EventRating studio_rating_default(const sGirl& g)
         std::size_t end = text.find_last_not_of(" \t\r\n");
         return text.substr(start, end - start + 1);
     }
+
+    /// The first line of a report.
+    std::string first_line(const std::string& text) {
+        std::string line = text.substr(0, text.find_first_of("\r\n"));
+        std::replace(line.begin(), line.end(), '\t', ' ');
+        return trimmed(line);
+    }
+
+    const char* const DOT = " \xC2\xB7 ";
 
     /// A report of the feed: one event of the game, with what the screen needs to show it.
     struct sPage {
@@ -361,35 +366,121 @@ EventRating studio_rating_default(const sGirl& g)
         return day + " / " + night;
     }
 
-    std::string plural(int count, const char* one, const char* many) {
-        return std::to_string(count) + " " + (count == 1 ? one : many);
-    }
+    std::string plural(int count, const char* one, const char* many) { return screen_parts::count(count, one, many); }
 }
 
-cScreenTurnSummary::cScreenTurnSummary() = default;
-cScreenTurnSummary::~cScreenTurnSummary() = default;
+cScreenTurnSummary::cScreenTurnSummary() : cRmlScreen("Turn Summary", "summary.rml") {}
 
-void cScreenTurnSummary::setup_callbacks()
+void cScreenTurnSummary::bind(Rml::DataModelConstructor& model)
 {
-    m_Feed = std::make_unique<cSummaryFeed>();
-    m_Feed->SetCallbacks([this](int entry, int report) { on_select(entry, report); },
-                         [this](int entry) { go_to(entry); });
+    if (auto number = model.RegisterStruct<sNumber>()) {
+        number.RegisterMember("label", &sNumber::label);
+        number.RegisterMember("value", &sNumber::value);
+        number.RegisterMember("tone", &sNumber::tone);
+        number.RegisterMember("tip", &sNumber::tip);
+    }
+    model.RegisterArray<std::vector<sNumber>>();
+    if (auto line = model.RegisterStruct<sFilterLine>()) {
+        line.RegisterMember("head", &sFilterLine::head);
+        line.RegisterMember("text", &sFilterLine::text);
+        line.RegisterMember("icon", &sFilterLine::icon);
+        line.RegisterMember("key", &sFilterLine::key);
+        line.RegisterMember("tip", &sFilterLine::tip);
+        line.RegisterMember("count", &sFilterLine::count);
+        line.RegisterMember("on", &sFilterLine::on);
+    }
+    model.RegisterArray<std::vector<sFilterLine>>();
+    if (auto row = model.RegisterStruct<sRow>()) {
+        row.RegisterMember("id", &sRow::id);
+        row.RegisterMember("title", &sRow::title);
+        row.RegisterMember("tag", &sRow::tag);
+        row.RegisterMember("text", &sRow::text);
+        row.RegisterMember("reports", &sRow::reports);
+        row.RegisterMember("go", &sRow::go);
+        row.RegisterMember("icon", &sRow::icon);
+        row.RegisterMember("tone", &sRow::tone);
+        row.RegisterMember("chosen", &sRow::chosen);
+    }
+    model.RegisterArray<std::vector<sRow>>();
+    if (auto rows = model.RegisterStruct<sRows>()) {
+        rows.RegisterMember("title", &sRows::title);
+        rows.RegisterMember("icon", &sRows::icon);
+        rows.RegisterMember("sort", &sRows::sort);
+        rows.RegisterMember("important", &sRows::important);
+        rows.RegisterMember("rows", &sRows::rows);
+    }
+    model.RegisterArray<std::vector<sRows>>();
+    if (auto tab = model.RegisterStruct<sTab>()) {
+        tab.RegisterMember("text", &sTab::text);
+        tab.RegisterMember("count", &sTab::count);
+        tab.RegisterMember("tone", &sTab::tone);
+        tab.RegisterMember("on", &sTab::on);
+    }
+    model.RegisterArray<std::vector<sTab>>();
+    if (auto button = model.RegisterStruct<sButton>()) {
+        button.RegisterMember("label", &sButton::label);
+        button.RegisterMember("icon", &sButton::icon);
+        button.RegisterMember("tip", &sButton::tip);
+    }
 
-    SetButtonCallback(m_OpenBtn_id, [this]() { go_to(m_Feed->Selected()); });
-    SetButtonHotKey(m_OpenBtn_id, SDLK_SPACE);
-    SetButtonCallback(m_PlaceBtn_id, [this]() { go_to_place(m_Feed->Selected()); });
-    SetButtonCallback(m_FightBtn_id, [this]() { show_fight(); });
+    auto& v = m_View;
+    for (auto [name, value] : {std::pair{"heading", &v.heading}, {"note", &v.note}, {"none", &v.none}, {"none_tip", &v.none_tip}, {"kicker", &v.kicker},
+                               {"tone", &v.tone}, {"title", &v.title}, {"tag", &v.tag}, {"text", &v.text}, {"picture_note", &v.picture_note},
+                               {"full_title", &v.full_title}, {"page", &v.page}, {"page_name", &v.page_name}, {"page_tone", &v.page_tone}}) {
+        model.Bind(name, value);
+    }
+    for (auto [name, value] : {std::pair{"any", &v.any}, {"important", &v.important}, {"picture", &v.picture}, {"full", &v.full}, {"fight", &v.fight},
+                               {"first", &v.first}, {"last", &v.last}}) {
+        model.Bind(name, value);
+    }
+    model.Bind("numbers", &v.numbers);
+    model.Bind("filters", &v.filters);
+    model.Bind("groups", &v.groups);
+    model.Bind("tabs", &v.tabs);
+    model.Bind("open", &v.open);
+    model.Bind("place", &v.place);
+}
 
-    // sorts the girls of a clinic by treatment, and those of a theatre by job
-    AddKeyCallback(SDLK_O, [this]() {
-        summarysortorder = summarysortorder == 0 ? 1 : 0;
-        rebuild(false);
+void cScreenTurnSummary::setup()
+{
+    m_Feed.OnChange([this](bool chosen) { show(chosen); });
+
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("filter", [this](action a) {
+        const auto filters = m_Feed.Filters();
+        if (a.number() >= 0 && a.number() < (int)filters.size()) m_Feed.SetFilter(filters[a.number()]);
     });
+    page().OnAction("choose", [this](action a) { if (a.number() != m_Feed.Selected()) m_Feed.Select(a.number()); });
+    page().OnAction("go", [this](action a) {
+        if (a.number() != m_Feed.Selected()) m_Feed.Select(a.number());
+        go_to(a.number());
+    });
+    page().OnAction("sort", [this](action) { toggle_sort(); });
+    page().OnAction("step", [this](action a) { m_Feed.Step(a.number()); });
+    page().OnAction("tab", [this](action a) { m_Feed.SelectTab(a.number()); });
+    page().OnAction("page", [this](action a) { m_Feed.StepPage(a.number()); });
+    page().OnAction("full", [this](action a) { m_Feed.SetFullscreen(a.number() == 1); });
+    page().OnAction("open", [this](action) { go_to(m_Feed.Selected()); });
+    page().OnAction("place", [this](action) { go_to_place(m_Feed.Selected()); });
+    page().OnAction("fight", [this](action) { show_fight(); });
+    page().OnAction("back", [this](action) { go_back(); });
+
+    on_key(SDLK_SPACE, [this]() { go_to(m_Feed.Selected()); });
+    on_key(SDLK_O, [this]() { toggle_sort(); });
+    for (auto key : {SDLK_ESCAPE, SDLK_RETURN, SDLK_KP_ENTER}) on_key(key, [this]() { go_back(); });
+}
+
+/// Sorts the girls of a clinic by treatment, and those of a theatre by job.
+void cScreenTurnSummary::toggle_sort()
+{
+    summarysortorder = summarysortorder == 0 ? 1 : 0;
+    rebuild(false);
 }
 
 void cScreenTurnSummary::init(bool back)
 {
-    Focused();
+    page().Blur();
     const int week = (int)g_Game->get_weeks_played();
     // coming back from a girl or a building keeps the filter and the selection
     rebuild(!back || week != m_Week);
@@ -397,30 +488,32 @@ void cScreenTurnSummary::init(bool back)
 
 void cScreenTurnSummary::process()
 {
-    if (!m_Feed) return;
     // the screen opens before the week is played, so that the week's messages show above it; read the new events
     if ((int)g_Game->get_weeks_played() != m_Week) rebuild(true);
-    update_area();
-    place_widgets();
 }
 
-void cScreenTurnSummary::update_area()
+void cScreenTurnSummary::Draw(const CGraphics& gfx)
 {
-    const CGraphics& gfx = window_manager().GetGraphics();
-    const int top = HasHud() ? window_manager().GetTheme().hud_height() : 0;
-    SDL_Rect area{0, top, gfx.GetWidth(), gfx.GetHeight() - top};
-    const SDL_Rect& now = m_Feed->Area();
-    if (area.x != now.x || area.y != now.y || area.w != now.w || area.h != now.h) {
-        m_Feed->SetArea(area);
-        m_ImagePlaced = {0, 0, 0, 0};
+    // a question of the week lies above the summary, so process() is not called yet: show the new week behind it
+    if ((int)g_Game->get_weeks_played() != m_Week) rebuild(true);
+    cRmlScreen::Draw(gfx);
+}
+
+void cScreenTurnSummary::OnKeyPress(sKeyPress keysym)
+{
+    // the feed first: e.g. Escape closes the picture before it leaves the screen
+    if (page().HandleKey(keysym) || m_Feed.Key(keysym)) {
+        MarkKeyHandled();
+        return;
     }
+    cRmlScreen::OnKeyPress(keysym);
 }
 
 void cScreenTurnSummary::rebuild(bool reset)
 {
-    update_area();
     m_Week = (int)g_Game->get_weeks_played();
     m_Subjects.clear();
+    m_ScrolledTo = -1;
     std::vector<sFeedSection> sections;
     std::vector<sFeedEntry> entries;
     auto add = [&](sFeedEntry entry, sSubject subject) {
@@ -512,7 +605,6 @@ void cScreenTurnSummary::rebuild(bool reset)
         entry.title = gang->name();
         entry.key = make_key(3, gang, 0);
         sSubject subject;
-        subject.gang = g;
         add_pages(pages_by_type(events, false), entry, subject.images, subject.fights);
         add(std::move(entry), std::move(subject));
     }
@@ -575,141 +667,227 @@ void cScreenTurnSummary::rebuild(bool reset)
 
     // the numbers of the week
     const int attention = (int)std::count_if(entries.begin(), entries.end(), [](const sFeedEntry& e) { return e.important(); });
-    std::vector<sFeedStat> stats;
-    stats.push_back(sFeedStat{"Building profit", (profit > 0 ? "+" : "") + format_hud_gold(profit),
-                              profit > 0 ? GAIN : (profit < 0 ? LOSS : TEXT_100),
-                              "The gold your buildings earned last week, minus what they cost. Taxes, gangs, shopping "
-                              "and goods still in your store are not in it."});
+    auto& v = m_View;
+    v.numbers.clear();
+    v.numbers.push_back({"Building profit", (profit > 0 ? "+" : "") + format_hud_gold(profit),
+                         profit > 0 ? "text-good" : profit < 0 ? "text-bad" : "",
+                         "The gold your buildings earned last week, minus what they cost. Taxes, gangs, shopping "
+                         "and goods still in your store are not in it."});
     if (goods > 0) {
-        stats.push_back(sFeedStat{"Goods made", format_hud_gold(goods), TEXT_100,
-                                  "What the goods your buildings made for your store last week are worth. They are gold "
-                                  "only when they are sold."});
+        v.numbers.push_back({"Goods made", format_hud_gold(goods), "",
+                             "What the goods your buildings made for your store last week are worth. They are gold "
+                             "only when they are sold."});
     }
-    stats.push_back(sFeedStat{"Customers", format_hud_gold(customers), TEXT_100,
-                              "Customers who came to your buildings last week."});
-    stats.push_back(sFeedStat{"Need attention", std::to_string(attention), attention > 0 ? WARN : GAIN,
-                              "Entries with a warning or a danger. They come first in the list."});
+    v.numbers.push_back({"Customers", format_hud_gold(customers), "", "Customers who came to your buildings last week."});
+    v.numbers.push_back({"Need attention", std::to_string(attention), attention > 0 ? "text-warn" : "text-good",
+                         "Entries with a warning or a danger. They come first in the list."});
     if (sObjective* objective = g_Game->get_objective()) {
-        std::string value = objective->m_Limit > 0 ? plural(objective->m_Limit, "week left", "weeks left") : "In progress";
-        stats.push_back(sFeedStat{"Objective", value, BRASS, get_objective()});
+        v.numbers.push_back({"Objective", objective->m_Limit > 0 ? plural(objective->m_Limit, "week left", "weeks left") : "In progress",
+                             "brass", get_objective()});
     }
 
-    std::string heading = m_Week > 0 ? "Week " + std::to_string(m_Week) + " Summary" : "Week Summary";
-    std::string note = plural((int)entries.size(), "entry", "entries");
-    if (attention > 0) note += " \xC2\xB7 " + std::to_string(attention) + " need attention";
-    m_Feed->SetContent(std::move(heading), std::move(note), std::move(stats), std::move(sections), std::move(entries),
-                       reset);
+    v.heading = m_Week > 0 ? "Week " + std::to_string(m_Week) + " Summary" : "Week Summary";
+    v.note = plural((int)entries.size(), "entry", "entries");
+    m_Feed.SetContent(std::move(sections), std::move(entries), reset);
 }
 
-void cScreenTurnSummary::on_select(int entry, int report)
+void cScreenTurnSummary::show(bool chosen)
 {
-    m_ImageFile.clear();
-    m_ImagePlaced = {0, 0, 0, 0};
-    m_Feed->SetPictureNote("");
-    const bool valid = entry >= 0 && entry < (int)m_Subjects.size() && entry < (int)m_Feed->entries().size();
+    show_list();
+    show_entry();
+    if (chosen) {
+        m_ImageFile.clear();
+        if (m_Feed.HasPicture()) {
+            const int id = m_Feed.Selected();
+            const sSubject& subject = m_Subjects[id];
+            if (subject.girl) m_ImageFile = pick_image(subject, m_Feed.entries()[id].key, m_Feed.SelectedReport());
+            else if (subject.building) m_ImageFile = window_manager().GetTheme().get_image("Backdrops", subject.building->background_image());
+        }
+        m_View.picture_note = m_ImageFile.empty() ? "No picture for this report" : "";
+    }
+    page().Refresh();
+    if (chosen) {
+        if (auto* text = page().find("report")) text->SetScrollTop(0);
+    }
+    // another report of the same entry does not move the list
+    if (!chosen || m_Feed.Selected() != m_ScrolledTo) {
+        m_ScrolledTo = m_Feed.Selected();
+        const auto& visible = m_Feed.Visible();
+        auto* list = page().find("feed");
+        if (list && (visible.empty() || m_ScrolledTo == visible.front())) list->SetScrollTop(0);    // with its heading
+        else page().ScrollTo("#entry-" + std::to_string(m_ScrolledTo));
+    }
+    show_picture(chosen);
+}
 
-    std::string open_label;
-    std::string open_icon;
-    std::string open_text;
-    std::string place_label;
-    std::string place_icon;
-    std::string place_text;
-    bool fight = false;
-    if (valid) {
-        const sSubject& subject = m_Subjects[entry];
-        const sFeedEntry& item = m_Feed->entries()[entry];
-        if (report >= 0 && report < (int)item.reports.size()) {
-            if (item.reports[report].picture) {
-                if (subject.girl) {
-                    m_ImageFile = pick_image(subject, item.key, report);
-                } else if (subject.building) {
-                    m_ImageFile = window_manager().GetTheme().get_image("Backdrops", subject.building->background_image());
-                }
-                if (m_ImageFile.empty()) m_Feed->SetPictureNote("No picture for this report");
+void cScreenTurnSummary::show_list()
+{
+    auto& v = m_View;
+    const auto& entries = m_Feed.entries();
+    const auto& sections = m_Feed.sections();
+
+    v.filters.clear();
+    int previous = -1;
+    for (const auto& filter : m_Feed.Filters()) {
+        sFilterLine line;
+        switch (filter.type) {
+            case sFeedFilter::IMPORTANT:
+                line.text = "Important";
+                line.icon = "warning";
+                line.key = "I";
+                line.tip = "Warnings and dangers: what needs you this week.";
+                break;
+            case sFeedFilter::ALL:
+                line.text = "All events";
+                line.icon = "list";
+                line.key = "0";
+                line.tip = "Everything that happened this week, what needs you first.";
+                break;
+            case sFeedFilter::KIND:
+                line.text = feed_kind_name((EFeedKind)filter.value);
+                line.icon = feed_kind_icon((EFeedKind)filter.value);
+                line.key = std::to_string(filter.value + 1);
+                line.tip = "Press the key again to see all events.";
+                break;
+            case sFeedFilter::SECTION:
+                line.text = sections[filter.value].title;
+                line.icon = sections[filter.value].icon;
+                line.tip = "The building's own reports and those of the girls who work there.";
+                break;
+        }
+        const int part = filter.type == sFeedFilter::KIND ? 1 : filter.type == sFeedFilter::SECTION ? 2 : 0;
+        if (part != previous) line.head = part == 0 ? "Show" : part == 1 ? "By type" : "By building";
+        previous = part;
+        line.icon = icon_file(line.icon);
+        line.count = m_Feed.Count(filter);
+        line.on = filter == m_Feed.filter();
+        v.filters.push_back(std::move(line));
+    }
+
+    v.groups.clear();
+    for (const auto& group : m_Feed.Groups()) {
+        sRows rows;
+        rows.important = group.section < 0;
+        rows.title = rows.important ? "Needs attention" : sections[group.section].title;
+        rows.icon = icon_file(rows.important ? "warning" : sections[group.section].icon);
+        // only these two can be sorted in another way
+        if (!rows.important && group.entries.size() > 1 && group.section < g_Game->buildings().num_buildings()) {
+            const auto type = g_Game->buildings().get_building(group.section).type();
+            if (type == BuildingType::CLINIC) rows.sort = summarysortorder == 1 ? "By treatment" : "By news";
+            if (type == BuildingType::THEATRE) rows.sort = summarysortorder == 1 ? "By job" : "By news";
+        }
+        for (int id : group.entries) {
+            const sFeedEntry& entry = entries[id];
+            sRow row;
+            row.id = id;
+            row.title = entry.title;
+            row.tag = entry.tag;
+            if (rows.important && sections[entry.section].title != entry.title) {
+                row.tag = sections[entry.section].title + (entry.tag.empty() ? "" : DOT + entry.tag);
             }
-            fight = report < (int)subject.fights.size() && subject.fights[report] != nullptr;
+            row.icon = icon_file(feed_kind_icon(entry.kind));
+            if (!entry.reports.empty()) {
+                const sFeedReport& report = entry.reports[entry.lead()];
+                const std::string line = first_line(report.text);
+                row.text = report.label + (line.empty() ? "" : DOT + line);
+                if (!report.icon.empty()) row.icon = icon_file(report.icon);
+            }
+            if (entry.reports.size() > 1) row.reports = std::to_string(entry.reports.size()) + " reports";
+            if (entry.can_go) row.go = entry.go_label;
+            row.tone = feed_tone_class(entry.tone());
+            row.chosen = id == m_Feed.Selected();
+            rows.rows.push_back(std::move(row));
         }
-        switch (item.kind) {
-            case EFeedKind::BUILDING:
-                open_label = "Go to " + subject.building->name();
-                open_icon = "map-pin";
-                open_text = "Manage the building: its girls, rooms and money.";
-                break;
-            case EFeedKind::GIRL:
-                open_label = "Open " + subject.girl->FirstName();
-                open_icon = "girls";
-                open_text = "Her details: stats, skills, traits and jobs.";
-                place_label = "Go to " + subject.building->name();
-                place_icon = "map-pin";
-                place_text = "The building where she works.";
-                break;
-            case EFeedKind::DUNGEON:
-                open_label = "Open " + subject.girl->FirstName();
-                open_icon = "girls";
-                open_text = "Her details: stats, skills and traits.";
-                place_label = "Open the dungeon";
-                place_icon = "dungeon";
-                place_text = "Everyone you keep in the dungeon.";
-                break;
-            case EFeedKind::GANG:
-                open_label = "Open gangs";
-                open_icon = "gangs";
-                open_text = "Your gangs, their members and missions.";
-                break;
-            case EFeedKind::RIVAL:
-            case EFeedKind::TOWN:
-                break;
-        }
+        v.groups.push_back(std::move(rows));
     }
-
-    auto set_button = [this](int id, const std::string& label, const std::string& icon, const std::string& text) {
-        if (id < 0) return;
-        HideWidget(id, label.empty());
-        if (label.empty()) return;
-        if (cButton* button = GetButton(id)) button->SetLabel(label, icon, EButtonStyle::SECONDARY);
-        SetWidgetTooltip(id, label, text);
-    };
-    set_button(m_OpenBtn_id, open_label, open_icon, open_text);
-    set_button(m_PlaceBtn_id, place_label, place_icon, place_text);
-    HideWidget(m_FightBtn_id, !fight);
-    place_widgets();
+    v.none.clear();
+    v.none_tip.clear();
+    if (v.groups.empty()) {
+        v.none = entries.empty() ? "Nothing to report yet" : "Nothing here this week";
+        v.none_tip = entries.empty() ? "What happens in a week shows up here after Next Week." : "Choose another filter on the left.";
+    }
 }
 
-void cScreenTurnSummary::place_widgets()
+void cScreenTurnSummary::show_entry()
 {
-    if (!m_Feed) return;
-    const cTheme& theme = window_manager().GetTheme();
+    auto& v = m_View;
+    const int id = m_Feed.Selected();
+    v.any = id >= 0;
+    v.picture = m_Feed.HasPicture();
+    v.full = m_Feed.IsFullscreen();
+    v.fight = false;
+    v.tabs.clear();
+    v.page.clear();
+    v.page_name.clear();
+    v.open = v.place = {};
+    if (!v.any) return;
 
-    // the picture, loaded at the size of its place
-    if (cImageItem* image = GetImage(m_EventImage_id)) {
-        const SDL_Rect r = m_Feed->ImageRect();
-        const bool show = r.w > 0 && r.h > 0 && !m_ImageFile.empty();
-        HideWidget(m_EventImage_id, !show);
-        const bool moved = r.x != m_ImagePlaced.x || r.y != m_ImagePlaced.y || r.w != m_ImagePlaced.w || r.h != m_ImagePlaced.h;
-        if (show && moved) {
-            image->SetPosition(r.x, r.y, r.w, r.h);
-            PrepareImage(m_EventImage_id, m_ImageFile);
-            m_ImagePlaced = r;
+    const sFeedEntry& entry = m_Feed.entries()[id];
+    const sSubject& subject = m_Subjects[id];
+    const int number = m_Feed.SelectedReport();
+    const std::string& section = m_Feed.sections()[entry.section].title;
+    v.important = entry.important();
+    v.tone = feed_tone_class(entry.tone());
+    v.kicker = (v.important ? std::string("Important") + DOT : "") + section;
+    v.title = entry.title;
+    v.tag = entry.tag;
+    v.full_title = entry.title;
+    v.text.clear();
+    if (number < (int)entry.reports.size()) {
+        const sFeedReport& report = entry.reports[number];
+        v.text = report.text;
+        v.fight = subject.fights[number] != nullptr;
+        const int current = entry.tab_of(number);
+        for (int t = 0; t < entry.num_tabs(); ++t) {
+            const auto [first, last] = entry.tab_range(t);
+            v.tabs.push_back({entry.tab_label(t), last > first ? std::to_string(last - first + 1) : "",
+                              feed_tone_class(entry.tab_tone(t)), t == current});
+        }
+        v.full_title += DOT + entry.tab_label(current);
+        const auto [first, last] = entry.tab_range(current);
+        if (last > first) {
+            v.page = std::to_string(number - first + 1) + " of " + std::to_string(last - first + 1);
+            v.page_name = report.sublabel.empty() ? report.label : report.sublabel;
+            v.page_tone = report.tone >= EFeedTone::WARNING ? feed_tone_class(report.tone) : "";
+            v.first = number == first;
+            v.last = number == last;
+            if (!report.sublabel.empty()) v.full_title += DOT + report.sublabel;
+            v.full_title += DOT + v.page;
         }
     }
 
-    // the buttons share their row
-    const SDL_Rect row = m_Feed->ButtonRow();
-    std::vector<int> shown;
-    for (int id : {m_OpenBtn_id, m_PlaceBtn_id, m_FightBtn_id}) {
-        cUIWidget* widget = id >= 0 ? GetWidget(id) : nullptr;
-        if (widget && !widget->IsHidden()) shown.push_back(id);
+    switch (entry.kind) {
+        case EFeedKind::BUILDING:
+            v.open = {"Go to " + subject.building->name(), icon_file("map-pin"), "Manage the building: its girls, rooms and money."};
+            break;
+        case EFeedKind::GIRL:
+            v.open = {"Open " + subject.girl->FirstName(), icon_file("girls"), "Her details: stats, skills, traits and jobs."};
+            v.place = {"Go to " + subject.building->name(), icon_file("map-pin"), "The building where she works."};
+            break;
+        case EFeedKind::DUNGEON:
+            v.open = {"Open " + subject.girl->FirstName(), icon_file("girls"), "Her details: stats, skills and traits."};
+            v.place = {"Open the dungeon", icon_file("dungeon"), "Everyone you keep in the dungeon."};
+            break;
+        case EFeedKind::GANG:
+            v.open = {"Open gangs", icon_file("gangs"), "Your gangs, their members and missions."};
+            break;
+        case EFeedKind::RIVAL:
+        case EFeedKind::TOWN:
+            break;
     }
-    if (!shown.empty() && row.w > 0) {
-        const int gap = theme.ui_px(12);
-        const int n = (int)shown.size();
-        const int w = (row.w - gap * (n - 1)) / n;
-        for (int i = 0; i < n; ++i) GetWidget(shown[i])->SetPosition(row.x + i * (w + gap), row.y, w, row.h);
-    }
-    const SDL_Rect cont = m_Feed->ContinueRect();
-    if (cUIWidget* button = m_ContinueBtn_id >= 0 ? GetWidget(m_ContinueBtn_id) : nullptr) {
-        if (cont.w > 0) button->SetPosition(cont.x, cont.y, cont.w, cont.h);
-    }
+}
+
+void cScreenTurnSummary::show_picture(bool chosen)
+{
+    // loaded at the size of its place
+    const SDL_Rect place = page().area(m_Feed.IsFullscreen() ? "#whole" : "#picture");
+    const bool shown = !m_ImageFile.empty() && place.w > 0 && place.h > 0;
+    HideWidget(m_MainImageId, !shown);
+    if (!shown) return;
+    cImageItem* image = GetImage(m_MainImageId);
+    if (!chosen && image->GetXPos() == place.x && image->GetYPos() == place.y && image->GetWidth() == place.w && image->GetHeight() == place.h) return;
+    image->Place(place.x, place.y, place.w, place.h);
+    PrepareImage(m_MainImageId, m_ImageFile);
 }
 
 std::string cScreenTurnSummary::pick_image(const sSubject& subject, std::uint64_t key, int report)
@@ -739,8 +917,8 @@ std::string cScreenTurnSummary::pick_image(const sSubject& subject, std::uint64_
 
 void cScreenTurnSummary::go_to(int entry)
 {
-    if (!m_Feed || entry < 0 || entry >= (int)m_Subjects.size()) return;
-    const sFeedEntry& item = m_Feed->entries()[entry];
+    if (entry < 0 || entry >= (int)m_Subjects.size()) return;
+    const sFeedEntry& item = m_Feed.entries()[entry];
     if (!item.can_go) return;
     // a copy: opening another screen may read the events again
     const sSubject subject = m_Subjects[entry];
@@ -771,9 +949,9 @@ void cScreenTurnSummary::go_to(int entry)
 
 void cScreenTurnSummary::go_to_place(int entry)
 {
-    if (!m_Feed || entry < 0 || entry >= (int)m_Subjects.size()) return;
+    if (entry < 0 || entry >= (int)m_Subjects.size()) return;
     const sSubject subject = m_Subjects[entry];
-    switch (m_Feed->entries()[entry].kind) {
+    switch (m_Feed.entries()[entry].kind) {
         case EFeedKind::GIRL:
             set_active_building(subject.building);
             push_window("Building Management");
@@ -788,115 +966,12 @@ void cScreenTurnSummary::go_to_place(int entry)
 
 void cScreenTurnSummary::show_fight()
 {
-    const int entry = m_Feed ? m_Feed->Selected() : -1;
+    const int entry = m_Feed.Selected();
     if (entry < 0 || entry >= (int)m_Subjects.size()) return;
-    const int report = m_Feed->SelectedReport();
+    const int report = m_Feed.SelectedReport();
     const auto& fights = m_Subjects[entry].fights;
     if (report < 0 || report >= (int)fights.size() || !fights[report]) return;
     // keep it alive while the messages are pushed
     std::shared_ptr<const CombatReport> fight = fights[report];
     for (const auto& round : fight->rounds) push_message(round, 0);
-}
-
-bool cScreenTurnSummary::widget_at(int x, int y) const
-{
-    for (const auto& widget : m_Widgets) {
-        if (widget->get_id() == m_EventImage_id || widget->IsHidden()) continue;
-        if (widget->IsOver(x, y)) return true;
-    }
-    return false;
-}
-
-void cScreenTurnSummary::Draw(const CGraphics& gfx)
-{
-    if (!m_Feed) {
-        cTurnSummaryBase::Draw(gfx);
-        return;
-    }
-    // a question of the week lies above the summary, so process() is not called yet: show the new week behind it
-    if ((int)g_Game->get_weeks_played() != m_Week) rebuild(true);
-    place_widgets();
-    m_Feed->Draw();
-    if (m_Feed->IsFullscreen()) {
-        // only the picture, over a dark screen
-        m_Feed->DrawBackdrop();
-        cImageItem* image = GetImage(m_EventImage_id);
-        if (image && !image->IsHidden()) {
-            const SDL_Rect box = m_Feed->ImageRect();
-            if (image->m_Image && box.w > 0 && box.h > 0) {
-                // a still picture grows to fill the screen, up to a point
-                const int w = image->m_Image.GetWidth();
-                const int h = image->m_Image.GetHeight();
-                const float scale = std::min({(float)box.w / (float)w, (float)box.h / (float)h, 2.5f});
-                const int dw = (int)((float)w * scale);
-                const int dh = (int)((float)h * scale);
-                image->m_Image.DrawScaled(box.x + (box.w - dw) / 2, box.y + (box.h - dh) / 2, dw, dh);
-            } else {
-                image->Draw(gfx);
-            }
-        }
-        m_Feed->DrawOverlay();
-        return;
-    }
-    for (auto& widget : m_Widgets) widget->Draw(gfx);
-    m_Feed->DrawOverlay();
-}
-
-void cScreenTurnSummary::MouseClick(int x, int y, bool down)
-{
-    if (!m_Feed) {
-        cTurnSummaryBase::MouseClick(x, y, down);
-        return;
-    }
-    const std::uint32_t now = SDL_GetTicks();
-    if (down) {
-        if (m_Feed->IsFullscreen()) {
-            m_ClickOnWidget = false;
-            m_Feed->MouseDown(x, y, now);
-            return;
-        }
-        m_ClickOnWidget = widget_at(x, y);
-        if (m_ClickOnWidget || !m_Feed->MouseDown(x, y, now)) cTurnSummaryBase::MouseClick(x, y, down);
-        return;
-    }
-    if (m_ClickOnWidget) {
-        m_ClickOnWidget = false;
-        cTurnSummaryBase::MouseClick(x, y, down);
-        return;
-    }
-    if (!m_Feed->MouseUp(x, y, now)) cTurnSummaryBase::MouseClick(x, y, down);
-}
-
-void cScreenTurnSummary::MouseWheel(int x, int y, bool down)
-{
-    if (m_Feed && (m_Feed->IsFullscreen() || !widget_at(x, y)) && m_Feed->Wheel(x, y, down)) return;
-    cTurnSummaryBase::MouseWheel(x, y, down);
-}
-
-void cScreenTurnSummary::UpdateWindow(int x, int y)
-{
-    cTurnSummaryBase::UpdateWindow(x, y);
-    if (!m_Feed) return;
-    if (!m_Feed->IsFullscreen() && widget_at(x, y)) m_Feed->MouseMove(-1, -1);
-    else m_Feed->MouseMove(x, y);
-}
-
-void cScreenTurnSummary::OnKeyPress(sKeyPress keysym)
-{
-    // the feed first: e.g. Escape closes the picture before it leaves the screen
-    if (m_Feed && m_Feed->Key(keysym)) {
-        MarkKeyHandled();
-        return;
-    }
-    cTurnSummaryBase::OnKeyPress(keysym);
-}
-
-bool cScreenTurnSummary::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
-{
-    if (!m_Feed || widget_at(x, y)) return false;
-    return m_Feed->TooltipAt(x, y, key, content);
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cTurnSummaryBase::create() {
-    return std::make_shared<cScreenTurnSummary>();
 }

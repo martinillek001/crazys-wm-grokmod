@@ -1,0 +1,105 @@
+<rml>
+<head>
+<title>Week Summary</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#left { width: 260dp; padding: 18dp 14dp; } #lines { overflow-y: auto; }
+#lines h2 { height: 30dp; padding: 0 10dp; } #lines h2.more { margin-top: 12dp; }
+.filter { display: flex; align-items: center; height: 36dp; padding: 0 12dp 0 10dp; cursor: pointer; color: #D8CFDF; }
+.filter .icon { flex: 0 0 auto; width: 18dp; height: 18dp; margin-right: 12dp; image-color: #B9AFC2; } .filter .name { flex: 1 1 0; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter .count { flex: 0 0 auto; margin-left: 8dp; color: #B9AFC2; } .filter.none .name, .filter.none .count { color: #7C7286; }
+.filter:hover { decorator: ninepatch(row-hover, row-hover-in); } .filter.on, .filter.on:hover { color: #F2ECE4; decorator: ninepatch(row, row-in); } .filter.on .icon { image-color: #D9A441; }
+.keys { height: 26dp; white-space: nowrap; } .keys .key { margin: 0 6dp 0 0; } .keys .key.and { margin-right: 3dp; } .keys .words { margin-right: 16dp; }
+
+#top h1 { font-size: 28dp; line-height: 34dp; } #note { flex: 1 1 0; min-width: 0; margin-left: 14dp; white-space: nowrap; }
+#numbers { display: flex; margin: 12dp 0 6dp 0; padding: 10dp 0; border: 1dp #3A3145; border-radius: 8dp; background-color: #14111A80; }
+.number { flex: 1 1 0; min-width: 0; padding: 0 8dp 0 18dp; white-space: nowrap; } .number .label { font-size: 13dp; line-height: 18dp; color: #B9AFC2; } .number .value { font-size: 21dp; line-height: 27dp; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+#feed { margin-right: -12dp; padding-right: 12dp; } #feed scrollbarvertical { margin-left: 4dp; }
+.part { height: 38dp; } .part .icon { flex: 0 0 auto; width: 16dp; height: 16dp; image-color: #D9A441; } .part .link { margin-left: 12dp; letter-spacing: 0; text-transform: none; font-size: 13dp; } .part.important { color: #EF6B6F; } .part.important .icon { image-color: #EF6B6F; }
+.entry { position: relative; display: flex; align-items: center; height: 62dp; box-sizing: border-box; margin-bottom: 8dp; padding: 0 10dp 0 14dp; border: 1dp #3A3145; border-left: 3dp #6FA8DC; border-radius: 6dp; background-color: #14111A70; cursor: pointer; }
+.entry:hover { background-color: #2A233480; } .entry.chosen { background-color: #332A3D; border-top-color: #D9A441; border-right-color: #D9A441; border-bottom-color: #D9A441; }
+.entry .sign { flex: 0 0 auto; margin-right: 14dp; image-color: #6FA8DC; }
+.entry.danger { border-left-color: #EF6B6F; } .entry.warning { border-left-color: #EE8A3C; } .entry.gain { border-left-color: #4CBF82; }
+.entry.danger .sign { image-color: #EF6B6F; } .entry.warning .sign { image-color: #EE8A3C; } .entry.gain .sign { image-color: #4CBF82; }
+.entry .words { flex: 1 1 0; min-width: 0; } .entry p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .entry .who { line-height: 22dp; } .entry .who .tag { margin-left: 9dp; font-size: 13dp; color: #B9AFC2; } .entry .what { font-size: 14dp; line-height: 19dp; color: #D8CFDF; }
+.entry .reports { flex: 0 0 auto; margin-left: 12dp; font-size: 13dp; color: #B9AFC2; white-space: nowrap; }
+.go { flex: 0 0 auto; min-width: 58dp; margin-left: 10dp; text-align: right; line-height: 40dp; white-space: nowrap; }
+.go .icon { width: 14dp; height: 14dp; margin: 0 0 0 4dp; vertical-align: -2dp; image-color: #D9A441; }
+#none { padding: 60dp 0; text-align: center; } #none p { line-height: 24dp; }
+
+#right { width: 620dp; }
+#kicker { height: 24dp; } #kicker h2 { flex: 1 1 0; min-width: 0; white-space: nowrap; } #kicker .danger { color: #EF6B6F; } #kicker .warning { color: #EE8A3C; } #kicker .icon { flex: 0 0 auto; width: 16dp; height: 16dp; } #kicker .danger .icon { image-color: #EF6B6F; } #kicker .warning .icon { image-color: #EE8A3C; }
+button.arrow { flex: 0 0 auto; min-width: 0; width: 32dp; height: 32dp; line-height: 32dp; padding: 0; margin-left: 6dp; } button.arrow .icon { width: 16dp; height: 16dp; margin: 0; vertical-align: -3dp; }
+#title { font-size: 26dp; line-height: 32dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #tag { line-height: 20dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#parts { display: flex; flex-wrap: wrap; margin: 10dp 0 0 0; } .tabs.loose { height: auto; padding: 0; decorator: none; } .tabs.loose .tab { display: flex; align-items: center; margin: 0 8dp 8dp 0; decorator: ninepatch(key, key-in); } .tabs.loose .tab:hover { decorator: ninepatch(tab-hover, tab-hover-in); } .tabs.loose .tab.on { decorator: ninepatch(tab-on, tab-on-in); }
+.dot { flex: 0 0 auto; width: 8dp; height: 8dp; margin-right: 9dp; border-radius: 4dp; background-color: #6FA8DC; } .dot.danger { background-color: #EF6B6F; } .dot.warning { background-color: #EE8A3C; } .dot.gain { background-color: #4CBF82; }
+#pages { height: 34dp; margin-bottom: 8dp; } #pages #before { margin-left: 0; } #page { width: 76dp; text-align: center; } #pages #after { margin-left: 0; } #page-name { flex: 1 1 0; min-width: 0; margin-left: 14dp; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #page-name.warning { color: #EE8A3C; } #page-name.danger { color: #EF6B6F; }
+#frame { position: relative; flex: 1 1 0; min-height: 0; margin-top: 4dp; box-sizing: border-box; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; cursor: pointer; } #frame:hover { border-color: #D9A441; }
+#picture { position: absolute; top: 5dp; right: 5dp; bottom: 5dp; left: 5dp; } #no-picture { position: absolute; top: 50%; left: 0; right: 0; margin-top: -10dp; text-align: center; }
+#report { overflow-y: auto; margin: 14dp -12dp 0 0; padding-right: 12dp; line-height: 23dp; white-space: pre-line; } #report.under { flex: 0 0 auto; height: 184dp; } #report.alone { flex: 1 1 0; }
+#doing { display: flex; margin-top: 14dp; } #doing .one { flex: 1 1 0; min-width: 0; } #doing .one + .one { margin-left: 10dp; } #doing button { display: flex; align-items: center; justify-content: center; padding: 0 10dp; } #doing .icon { flex: 0 0 auto; } #doing .label { flex: 0 1 auto; min-width: 0; line-height: 40dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#foot { margin-top: 14dp; padding-top: 14dp; border-top: 1dp #3A3145; } #foot .keys { flex: 1 1 0; } #foot button { min-width: 150dp; }
+#nobody { padding-top: 200dp; text-align: center; }
+
+#full { position: absolute; top: 56dp; right: 0; bottom: 0; left: 0; z-index: 30; background-color: #14111AF4; cursor: pointer; } #full h1 { margin-top: 14dp; text-align: center; font-size: 26dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#whole { position: absolute; top: 64dp; right: 24dp; bottom: 58dp; left: 24dp; } #how { position: absolute; right: 0; bottom: 18dp; left: 0; text-align: center; } #how .key { margin: 0 6dp 0 16dp; } #how .key.with { margin-left: 0; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel + .panel { margin-left: 12dp; } #left { width: 212dp; padding: 12dp 10dp; } .filter { height: 32dp; } #lines h2 { height: 26dp; } #lines h2.more { margin-top: 6dp; }
+  #middle { padding: 14dp 18dp; } #right { width: 510dp; padding: 14dp 18dp; } .entry { height: 56dp; margin-bottom: 6dp; } .number { padding-left: 14dp; } .number .value { font-size: 18dp; line-height: 23dp; }
+  #report.under { height: 138dp; margin-top: 10dp; } #report { line-height: 21dp; } #doing, #foot { margin-top: 10dp; } #foot { padding-top: 10dp; } .part { height: 34dp; }
+}
+/* a 4:3 screen has less room */
+@media (max-aspect-ratio: 3/2) {
+  #left { width: 176dp; } .filter .icon { margin-right: 8dp; } #middle { padding: 12dp 14dp; } #right { width: 400dp; padding: 12dp 14dp; } #top h1 { font-size: 23dp; }
+  .entry .reports, .entry .who .tag, #top .keys { display: none; } .number { padding: 0 4dp 0 10dp; } .number .label { font-size: 12dp; } .number .value { font-size: 16dp; } .go { min-width: 46dp; } #foot .words { margin-right: 10dp; } #foot button { min-width: 120dp; } #doing button { font-size: 14dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="left" class="panel fixed">
+    <div id="lines" class="grow"><div data-for="line, i : filters">
+      <h2 data-if="line.head != ''" data-class-more="i > 0"><span>{{line.head}}</span><span class="rule"/></h2>
+      <div class="filter" data-attr-id="'filter-' + i" data-class-on="line.on" data-class-none="line.count == 0" data-attr-tip-title="line.text" data-attr-tip="line.tip" data-attr-tip-key="line.key" data-event-click="filter(i)"><img class="icon" data-attr-src="line.icon"/><span class="name">{{line.text}}</span><span class="count">{{line.count}}</span></div>
+    </div></div>
+    <div class="keys hint line fixed" style="margin: 10dp 0 0 10dp;"><span class="key and">Q</span><span class="key">E</span><span class="words">filter</span></div>
+  </div>
+
+  <div id="middle" class="panel grow">
+    <div id="top" class="line fixed"><h1 id="heading">{{heading}}</h1><span id="note" class="muted">{{note}}</span><div class="keys hint line"><span class="key and">↑</span><span class="key">↓</span><span>entry</span></div></div>
+    <div id="numbers" class="fixed"><div class="number" data-for="number : numbers" data-attr-tip-title="number.label" data-attr-tip="number.tip"><p class="label">{{number.label}}</p><p data-attr-class="'value ' + number.tone">{{number.value}}</p></div></div>
+    <div id="none" data-if="none != ''"><p><strong>{{none}}</strong></p><p class="muted">{{none_tip}}</p></div>
+    <div id="feed" class="rows"><div data-for="group, g : groups">
+      <h2 data-attr-class="group.important ? 'part important' : 'part'"><img class="icon" data-attr-src="group.icon"/><span>{{group.title}}</span><span class="rule"/><span data-attr-id="'sort-' + g" class="link" data-if="group.sort != ''" tip-title="Order of the girls" tip="What needs you first, or by treatment in a clinic and by job in a theatre." tip-key="O" data-event-click="sort()">{{group.sort}}</span></h2>
+      <div data-for="row : group.rows"><div data-attr-id="'entry-' + row.id" data-attr-class="'entry ' + row.tone + (row.chosen ? ' chosen' : '')" data-event-click="choose(row.id)" data-event-dblclick="go(row.id)">
+        <img class="icon sign" data-attr-src="row.icon"/><div class="words"><p class="who"><strong>{{row.title}}</strong><span class="tag">{{row.tag}}</span></p><p class="what">{{row.text}}</p></div>
+        <span class="reports">{{row.reports}}</span><span class="go link" data-if="row.go != ''" data-attr-id="'go-' + row.id" data-event-click="go(row.id)">{{row.go}}<img class="icon" src="../../Themes/Default/KitIcons/chevron-right@2x.png"/></span>
+      </div></div>
+    </div></div>
+  </div>
+
+  <div id="right" class="panel fixed">
+    <p id="nobody" class="muted grow" data-if="!any">Choose an entry to read it.</p>
+    <div id="kicker" class="line fixed" data-if="any"><h2 data-attr-class="important ? tone : ''"><img class="icon" data-if="important" src="../../Themes/Default/KitIcons/warning@2x.png"/><span>{{kicker}}</span></h2>
+      <button id="up" class="secondary arrow" tip-title="Previous entry" tip-key="↑" data-event-click="step(-1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/></button><button id="down" class="secondary arrow" tip-title="Next entry" tip-key="↓" data-event-click="step(1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></button></div>
+    <h1 id="title" class="fixed" data-if="any">{{title}}</h1>
+    <p id="tag" class="muted fixed" data-if="any &amp;&amp; tag != ''">{{tag}}</p>
+    <div id="parts" class="tabs loose fixed" data-if="any"><div data-for="tab, t : tabs"><div class="tab" data-attr-id="'tab-' + t" data-class-on="tab.on" data-event-click="tab(t)"><div data-attr-class="'dot ' + tab.tone"/><span>{{tab.text}}</span><span class="count" data-if="tab.count != ''">{{tab.count}}</span></div></div></div>
+    <div id="pages" class="line fixed" data-if="any &amp;&amp; page != ''"><button id="before" class="secondary arrow" data-class-disabled="first" tip-title="Previous report" tip="The reports of this tab, one by one." tip-key="A" data-event-click="page(-1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-left@2x.png"/></button><span id="page">{{page}}</span><button id="after" class="secondary arrow" data-class-disabled="last" tip-title="Next report" tip="The reports of this tab, one by one." tip-key="D" data-event-click="page(1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-right@2x.png"/></button><span id="page-name" data-attr-class="page_tone">{{page_name}}</span></div>
+    <div id="frame" data-if="any &amp;&amp; picture" tip-title="See the picture on the whole screen" tip="Click again or press Esc to come back." tip-key="F" data-event-click="full(1)"><div id="picture"/><p id="no-picture" class="muted">{{picture_note}}</p></div>
+    <div id="report" data-if="any" data-attr-class="picture ? 'under' : 'alone'">{{text}}</div>
+    <div id="doing" class="fixed" data-if="any &amp;&amp; (open.label != '' || fight)">
+      <div class="one" data-if="open.label != ''"><button id="open" class="secondary" data-attr-tip-title="open.label" data-attr-tip="open.tip" tip-key="Space" data-event-click="open()"><img class="icon" data-attr-src="open.icon"/><span class="label">{{open.label}}</span></button></div>
+      <div class="one" data-if="place.label != ''"><button id="place" class="secondary" data-attr-tip-title="place.label" data-attr-tip="place.tip" data-event-click="place()"><img class="icon" data-attr-src="place.icon"/><span class="label">{{place.label}}</span></button></div>
+      <div class="one" data-if="fight"><button id="fight" class="secondary" tip-title="See the fight" tip="Every round of the fight, one message after the other." data-event-click="fight()"><img class="icon" src="../../Themes/Default/KitIcons/bolt@2x.png"/><span class="label">See the fight</span></button></div>
+    </div>
+    <div id="foot" class="line fixed"><div class="keys hint line"><span data-if="tabs.size > 1 || page != ''"><span class="key and">A</span><span class="key">D</span><span class="words">report</span></span><span data-if="picture"><span class="key">F</span><span class="words">whole screen</span></span></div>
+      <button id="continue" class="primary" tip-title="Continue" tip="Back to where you were. Escape does the same." tip-key="Enter" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/check@2x.png"/>Continue</button></div>
+  </div>
+</div>
+<div id="full" data-if="full" data-event-click="full(0)"><h1>{{full_title}}</h1><div id="whole"/><p id="how" class="hint">Click anywhere or press<span class="key">Esc</span>to close<span class="key">A</span><span class="key with">D</span>another report</p></div>
+</body>
+</rml>

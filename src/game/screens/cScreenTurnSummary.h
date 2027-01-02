@@ -20,7 +20,9 @@
 
 #include <deque>
 #include <memory>
-#include "ScreenBase.h"
+#include <string>
+#include <vector>
+#include "cRmlScreen.h"
 #include "cEvents.h"
 #include "cSummaryFeed.h"
 #include "images/sImageSpec.h"
@@ -30,38 +32,23 @@ class cBuilding;
 /*!
  * \brief The week summary: everything that happened in the last week, as one feed.
  * \details What needs the player's attention (warnings and dangers) comes first, then the reports of each building
- * with its girls, the gangs, the dungeon and the rivals. Filters on the left narrow it down; the selected entry is
- * shown in full on the right, with its picture and buttons that open the girl, the building or the gangs. The events
- * are the same as before; only the way they are shown changed.
+ * with its girls, the gangs, the dungeon, the rivals and the town. Filters on the left narrow it down; the selected
+ * entry is shown in full on the right, with its picture and buttons that open the girl, the building or the gangs.
  */
-class cScreenTurnSummary : public screens::cTurnSummaryBase
+class cScreenTurnSummary : public cRmlScreen
 {
 public:
     cScreenTurnSummary();
-    ~cScreenTurnSummary() override;
 
     void init(bool back) override;
     void process() override;
-
     void Draw(const CGraphics& gfx) override;
-    void MouseClick(int x, int y, bool down) override;
-    void MouseWheel(int x, int y, bool down) override;
-    void UpdateWindow(int x, int y) override;
     void OnKeyPress(sKeyPress keysym) override;
-    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
     /// Reads the events of the week again. With `reset`, the filter and the selection start over.
     void rebuild(bool reset);
-    /// Opens what an entry is about: the girl, the building or the gangs.
-    void go_to(int entry);
 
-    // for tests
-    cSummaryFeed& feed() { return *m_Feed; }
-    int open_button() const { return m_OpenBtn_id; }
-    int place_button() const { return m_PlaceBtn_id; }
-    int fight_button() const { return m_FightBtn_id; }
-    int continue_button() const { return m_ContinueBtn_id; }
-    int image_widget() const { return m_EventImage_id; }
+    cSummaryFeed& feed() { return m_Feed; }
     /// The kind of picture a report asks for; null if there is none.
     const sImageSpec* report_image(int entry, int report) const {
         if (entry < 0 || entry >= (int)m_Subjects.size()) return nullptr;
@@ -74,16 +61,49 @@ private:
     struct sSubject {
         cBuilding* building = nullptr;
         std::shared_ptr<sGirl> girl;
-        int gang = -1;
         std::vector<sImageSpec> images;                             ///< one per report
         std::vector<std::shared_ptr<const CombatReport>> fights;    ///< one per report; null if it was no fight
     };
+    struct sNumber { Rml::String label, value, tone, tip; };
+    struct sFilterLine { Rml::String head, text, icon, key, tip; int count = 0; bool on = false; };
+    struct sRow { int id = 0; Rml::String title, tag, text, reports, go, icon, tone; bool chosen = false; };
+    struct sRows { Rml::String title, icon, sort; bool important = false; std::vector<sRow> rows; };
+    struct sTab { Rml::String text, count, tone; bool on = false; };
+    struct sButton { Rml::String label, icon, tip; };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        Rml::String heading, note, none, none_tip;
+        std::vector<sNumber> numbers;
+        std::vector<sFilterLine> filters;
+        std::vector<sRows> groups;
+
+        bool any = false, important = false, picture = false, full = false, fight = false;
+        Rml::String kicker, tone, title, tag, text, picture_note, full_title;
+        std::vector<sTab> tabs;
+        Rml::String page, page_name, page_tone;     ///< "2 of 7" and what this one is; empty if there is only one
+        bool first = false, last = false;
+        sButton open, place;
+    };
+
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
+    void show(bool chosen);
+    void show_list();
+    void show_entry();
+    void show_picture(bool chosen);
+    void toggle_sort();
+    /// Opens what an entry is about: the girl, the building or the gangs.
+    void go_to(int entry);
+    void go_to_place(int entry);
+    void show_fight();
+    std::string pick_image(const sSubject& subject, std::uint64_t key, int report);
+
     std::vector<sSubject> m_Subjects;
-    std::unique_ptr<cSummaryFeed> m_Feed;
+    cSummaryFeed m_Feed;
+    sView m_View;
     int m_Week = -1;
-    SDL_Rect m_ImagePlaced{0, 0, 0, 0};
+    int m_ScrolledTo = -1;      ///< the entry that the list was scrolled to last
     std::string m_ImageFile;
-    bool m_ClickOnWidget = false;
 
     // Tracking recently presented images
     struct sRecent {
@@ -93,13 +113,4 @@ private:
         std::string Image;
     };
     std::deque<sRecent> m_RecentImages;
-
-    void setup_callbacks() override;
-    void update_area();
-    void on_select(int entry, int report);
-    void place_widgets();
-    void go_to_place(int entry);
-    void show_fight();
-    std::string pick_image(const sSubject& subject, std::uint64_t key, int report);
-    bool widget_at(int x, int y) const;
 };

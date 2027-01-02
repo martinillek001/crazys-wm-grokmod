@@ -8,28 +8,6 @@
 
 namespace screens {
 
-    class cTurnSummaryBase : public cGameWindow 
-    {
-        public:
-            cTurnSummaryBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_ContinueBtn_id     = -1;
-            int m_EventImage_id      = -1;
-            int m_FightBtn_id        = -1;
-            int m_OpenBtn_id         = -1;
-            int m_PlaceBtn_id        = -1;
-    };
-
     class cKitScreenBase : public cInterfaceWindowXML 
     {
         public:

@@ -48,6 +48,7 @@
 #include "screens/cScreenGallery.h"
 #include "screens/cScreenGirls.h"
 #include "screens/cScreenTown.h"
+#include "screens/cScreenTurnSummary.h"
 
 template<class T, class... Args>
 T* load_window(const char* name, bool nonav /* = false*/, Args&&... args);
@@ -98,7 +99,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenGangs>("Gangs");
     load_window<cScreenItemManagement>("Item Management");
     load_window<cScreenTransfer>("Transfer Screen");
-    load_window_easy<cTurnSummaryBase>(false);
+    load_window<cScreenTurnSummary>("Turn Summary");
     load_window<cScreenGallery>("Gallery");
 
     load_window<cScreenGirls>("Girl Management");
