@@ -72,9 +72,6 @@ namespace {
         return found == NAMES.end() ? words_of(key) : found->second;
     }
 
-    /// No job looks at these modifiers, so they change nothing.
-    const std::set<std::string> NO_JOB = {"cooking", "communityservice", "housecook", "jousting", "peepshow", "research", "sleazywaitress"};
-
     std::string signed_number(int value) { return (value > 0 ? "+" : "\xE2\x88\x92") + std::to_string(std::abs(value)); }
 }
 
@@ -216,9 +213,7 @@ void cScreenInfoTraits::read_traits()
             if(starts_with(key, "fetish:")) add(guests, words_of(key.substr(7)), value);
             else if(key == "sex:*") add(sex, "Any guest", value);
             else if(starts_with(key, "sex:")) add(sex, words_of(key.substr(4)), value);
-            else if(starts_with(key, "work.")) {
-                if(NO_JOB.count(key.substr(5)) == 0) add(jobs, job_label(key.substr(5)), value);
-            }
+            else if(starts_with(key, "work.")) add(jobs, job_label(key.substr(5)), value);
             else if(starts_with(key, "tag:")) trait.tags.push_back(words_of(key.substr(4)));
             else if(exact != 0) trait.hidden = true;
         }
