@@ -30,54 +30,6 @@ namespace screens {
             int m_PlaceBtn_id        = -1;
     };
 
-    class cGirlDetailsScreenBase : public cGameWindow 
-    {
-        public:
-            cGirlDetailsScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_AccomSlider_id     = -1;
-            int m_AccomValue_id      = -1;
-            int m_ArenaBtn_id        = -1;
-            int m_BackBtn_id         = -1;
-            int m_DayBtn_id          = -1;
-            int m_ForcedWorkToggle_id = -1;
-            int m_GalleryBtn_id      = -1;
-            int m_GirlDescription_id = -1;
-            int m_GirlImage_id       = -1;
-            int m_GirlName_id        = -1;
-            int m_HousePercSlider_id = -1;
-            int m_HousePercValue_id  = -1;
-            int m_InteractBtn_id     = -1;
-            int m_InteractCount_id   = -1;
-            int m_InventoryBtn_id    = -1;
-            int m_JobHeader_id       = -1;
-            int m_JobList_id         = -1;
-            int m_JobTypeHeader_id   = -1;
-            int m_JobTypeList_id     = -1;
-            int m_MoreBtn_id         = -1;
-            int m_NextBtn_id         = -1;
-            int m_NightBtn_id        = -1;
-            int m_PrevBtn_id         = -1;
-            int m_ReleaseDungeonBtn_id = -1;
-            int m_SendDungeonBtn_id  = -1;
-            int m_TakeGoldBtn_id     = -1;
-            int m_TraitDescription_id = -1;
-            int m_TraitHeader_id     = -1;
-            int m_TraitInfoBtn_id    = -1;
-            int m_TraitList_id       = -1;
-            int m_TreatmentBtn_id    = -1;
-            int m_UseAntiPregToggle_id = -1;
-    };
-
     class cKitScreenBase : public cInterfaceWindowXML 
     {
         public:

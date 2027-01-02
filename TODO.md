@@ -163,7 +163,8 @@ Screens and pictures:
   - [x] the main menu and the menu during a game
   - [x] the office
   - [x] the town
-  - [ ] the details of a girl, the summary of the week
+  - [x] the details of a girl
+  - [ ] the summary of the week
   - [ ] the theatre programme, the league with the kit and the stable, the girls of the rivals
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have

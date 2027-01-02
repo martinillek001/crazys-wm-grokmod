@@ -132,12 +132,12 @@ and cut at its column. The scrollbar (`cScrollBar`) is a thin track with a thumb
 
 ## The girl's details
 
-The long text on the left of the girl's details is a sheet (`cGirlSheet`) with three tabs: **Overview** (status
+At the left of the girl's details (`Rml/girl.rml`) is a sheet (`cGirlSheet`) with three tabs: **Overview** (status
 chips, level, condition bars, facts, skills and sex skills as bars with her cap), **Stats** (stats as bars, home and
 money, family, fetish categories, likes and dislikes, training, traits in progress) and **Job ratings** (a letter per
 job, her building first). It shows the same facts as the three pages of the old text. S turns the pages, Shift+S
 opens the job ratings, the wheel scrolls a page, and the mouse over a line explains it where there is more to say.
-The sheet goes where the XML puts `GirlDescription`; `MoreButton` stays in the XML but is hidden.
+The rival's girls show the same sheet, drawn by `cGirlSheetView`.
 
 ## Gangs
 

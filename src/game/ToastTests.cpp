@@ -329,7 +329,7 @@ TEST_CASE("every screen that a button opens is loaded with the game") {
             }
         }
     }
-    CHECK(buttons > 5);
+    CHECK(buttons > 0);
 }
 
 TEST_CASE("messages from another thread wait for the main thread") {

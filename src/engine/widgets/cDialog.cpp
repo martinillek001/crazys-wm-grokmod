@@ -42,6 +42,7 @@ namespace {
 
     // the largest height of a window at the side: below the HUD, with the same margin as at the side
     constexpr int SIDE_TOP = 88;
+    constexpr int SIDE_W = 532;         // from the edge of the screen to the end of #box, see talk.rml
     constexpr int SIDE_MARGIN = 32;
     // a list of answers is never smaller than this
     constexpr int MIN_OPTIONS_H = 150;
@@ -262,14 +263,17 @@ void cDialog::Fit() {
 
 bool cDialog::IsLeft() const {
     if(m_View) return m_View->left;
-    // a picture at the right of the screen behind stays visible, such as that of a prisoner
+    // at the side where it covers less of the picture of the screen behind, such as that of a prisoner
+    const int side = m_Manager.GetTheme().ui_px(SIDE_W);
+    int left = 0, right = 0;
     const auto screen = m_Manager.GetWindow(false);
     for(int i = 0; screen && i < int(screen->NumWidgets()); ++i) {
         const auto picture = dynamic_cast<const cImageItem*>(screen->GetWidget(i));
         if(!picture || picture->IsHidden() || picture->GetHeight() < GetHeight() / 6) continue;
-        if(picture->GetXPos() > GetWidth() * 3 / 5) return true;
+        left = std::max(left, std::min(picture->GetWidth(), side - picture->GetXPos()));
+        right = std::max(right, std::min(picture->GetWidth(), picture->GetXPos() + picture->GetWidth() - (GetWidth() - side)));
     }
-    return false;
+    return left < right;
 }
 
 int cDialog::marked() const { return m_View ? m_View->marked : -1; }

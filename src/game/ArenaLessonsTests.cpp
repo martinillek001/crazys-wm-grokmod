@@ -817,16 +817,18 @@ TEST_CASE("Arena lessons: the player chooses the second style on the sheet of th
         auto girl = fighter(arena, "Mira", SWORD, 70, 70);
         window_manager().ResetCycleList();
         window_manager().AddToCycleList(girl);
-        ui.open(std::make_shared<cScreenGirlDetails>(), arena);
+        auto details = std::make_shared<cScreenGirlDetails>();
+        ui.open(details, arena);
+        test_game::cPageProbe page(details->page());
         hire(arena, "Dora", JOB_DOCTORE, JOB_DOCTORE);
         ui.screen->init(false);
-        ui.click("ArenaButton");
+        page.click("#arena");
         ui.choose(1);
         ui.save("second_weapons");
         ui.choose(1);                                       // ironclad, net, berserker
         CHECK(girl->m_Gladiator.Second == NET);
         add<sSchool>(BuildingType::SCHOOL, "Lore");
-        ui.click("ArenaButton");
+        page.click("#arena");
         ui.choose(1);
         ui.save("second_all");
         ui.choose(3);
@@ -842,7 +844,7 @@ TEST_CASE("Arena lessons: the player chooses the second style on the sheet of th
         girl->m_Gladiator.Second = NO_STYLE;
         girl->m_Gladiator.Experience = 40;
         ui.screen->init(false);
-        ui.click("ArenaButton");
+        page.click("#arena");
         ui.save("second_novice");
         ui.choose(1);
         CHECK(girl->m_Gladiator.Second == NO_STYLE);

@@ -18,45 +18,6 @@ void cTurnSummaryBase::set_ids() {
     setup_callbacks();
 }
 
-cGirlDetailsScreenBase::cGirlDetailsScreenBase() : cGameWindow("girl_details_screen.xml") { };
-
-void cGirlDetailsScreenBase::set_ids() {
-    m_AccomSlider_id     = get_id("AccomSlider");
-    m_AccomValue_id      = get_id("AccomValue");
-    m_ArenaBtn_id        = get_id("ArenaButton");
-    m_BackBtn_id         = get_id("BackButton");
-    m_DayBtn_id          = get_id("DayButton");
-    m_ForcedWorkToggle_id = get_id("ForcedWorkToggle");
-    m_GalleryBtn_id      = get_id("GalleryButton");
-    m_GirlDescription_id = get_id("GirlDescription");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_GirlName_id        = get_id("GirlName");
-    m_HousePercSlider_id = get_id("HousePercSlider");
-    m_HousePercValue_id  = get_id("HousePercValue");
-    m_InteractBtn_id     = get_id("InteractButton");
-    m_InteractCount_id   = get_id("InteractCount");
-    m_InventoryBtn_id    = get_id("InventoryButton");
-    m_JobHeader_id       = get_id("JobHeader");
-    m_JobList_id         = get_id("JobList");
-    m_JobTypeHeader_id   = get_id("JobTypeHeader");
-    m_JobTypeList_id     = get_id("JobTypeList");
-    m_MoreBtn_id         = get_id("MoreButton");
-    m_NextBtn_id         = get_id("NextButton");
-    m_NightBtn_id        = get_id("NightButton");
-    m_PrevBtn_id         = get_id("PrevButton");
-    m_ReleaseDungeonBtn_id = get_id("ReleaseDungeonButton");
-    m_SendDungeonBtn_id  = get_id("SendDungeonButton");
-    m_TakeGoldBtn_id     = get_id("TakeGoldButton");
-    m_TraitDescription_id = get_id("TraitDescription");
-    m_TraitHeader_id     = get_id("TraitHeader");
-    m_TraitInfoBtn_id    = get_id("TraitInfoBtn");
-    m_TraitList_id       = get_id("TraitList");
-    m_TreatmentBtn_id    = get_id("TreatmentButton");
-    m_UseAntiPregToggle_id = get_id("UseAntiPregToggle");
-
-    setup_callbacks();
-}
-
 cKitScreenBase::cKitScreenBase() : cInterfaceWindowXML("kit_screen.xml") { };
 
 void cKitScreenBase::set_ids() {
