@@ -32,6 +32,9 @@
 #include "character/sGirl.h"
 #include "interface/cRmlUi.h"
 #include "screens/cScreenInfoTraits.h"
+#include "cGirls.h"
+#include <filesystem>
+#include <tinyxml2.h>
 #include "traits/ITraitSpec.h"
 #include "traits/ITraitsManager.h"
 
@@ -184,4 +187,40 @@ TEST_CASE("traits screen: it opens and steps fast enough") {
     const double steps = ms([&] { for (int i = 0; i < 20; ++i) { ui.press(SDLK_DOWN); window_manager().UpdateCurrent(); } }) / 20;
     MESSAGE("open: " << opened << " ms, one step: " << steps << " ms");
     CHECK(steps < 200);
+}
+
+TEST_CASE("trait modifiers: each names a trait that exists") {
+    test_game::sScreens ui(1920, 1080);
+    REQUIRE(ui.ok);
+    std::set<std::string> names;
+    for (const auto& name : g_Game->traits().get_all_traits()) names.insert(name);
+    int checked = 0;
+    for (const auto& file : std::filesystem::directory_iterator("Resources/Data/Traits")) {
+        if (file.path().extension() != ".xml") continue;
+        tinyxml2::XMLDocument doc;
+        REQUIRE(doc.LoadFile(file.path().string().c_str()) == tinyxml2::XML_SUCCESS);
+        if (std::string(doc.RootElement()->Value()) != "TraitMods") continue;
+        for (auto* mod = doc.RootElement()->FirstChildElement("Modifier"); mod; mod = mod->NextSiblingElement("Modifier")) {
+            for (auto* el = mod->FirstChildElement("Trait"); el; el = el->NextSiblingElement("Trait")) {
+                CAPTURE(mod->Attribute("Name"));
+                CAPTURE(el->Attribute("Name"));
+                CHECK(names.count(el->Attribute("Name")) == 1);
+                ++checked;
+            }
+        }
+    }
+    CHECK(checked > 500);
+}
+
+TEST_CASE("trait modifiers: halves count for the room a girl prefers") {
+    test_game::sScreens ui(1920, 1080);
+    REQUIRE(ui.ok);
+    sGirl girl(false);
+    girl.set_stat(STAT_LEVEL, 0);
+    const int before = cGirls::PreferredAccom(girl);    // 2.5
+    CHECK(before == 2);
+    girl.gain_trait("Elegant");                         // +0.5
+    CHECK(girl.get_exact_trait_modifier("pref-accommodation") == doctest::Approx(0.5));
+    CHECK(girl.get_trait_modifier("pref-accommodation") == 0);
+    CHECK(cGirls::PreferredAccom(girl) == 3);
 }

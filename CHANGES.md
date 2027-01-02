@@ -6,6 +6,8 @@
 * **Excludes** lists the traits that cannot go with it, and a click opens them.
 * If you come from a girl, the page begins with her traits.
 * The explanation of how traits work opens with a button.
+* **Fixed:** some effects of Waitress, Alcoholic and Fast Orgasms never counted, because the data had their names wrong. A waitress is now better at cleaning, stagehand work and waiting tables in a sleazy bar.
+* **Fixed:** halves now count in how good a room a girl expects. An elegant girl wants half a level more, as the data always said.
 
 ## New settings for your buildings
 * **The list** of your buildings is at the left, so you can go from one to the next without leaving the settings.

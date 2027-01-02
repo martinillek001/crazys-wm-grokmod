@@ -53,9 +53,10 @@ namespace traits {
         const std::array<int, NUM_ACTIVITIES>& enjoy_effects() const override { return m_EnjoymentEffect; }
 
         int get_modifier(const char* name) const override;
+        double get_exact_modifier(const char* name) const override;
         int get_modifier_bonus(const char* name) const override;
 
-        const id_lookup_t<int>& get_all_modifiers() const override;
+        const id_lookup_t<double>& get_all_modifiers() const override;
 
     private:
         const ITraitSpec* id_to_spec(sTraitID id) const;
@@ -123,8 +124,8 @@ namespace traits {
         std::array<int, NUM_SKILLS> m_SkillEffect;
         std::array<int, NUM_SKILLS> m_SkillCapEffect;
         std::array<int, NUM_ACTIVITIES> m_EnjoymentEffect;
-        id_lookup_t<int> m_Modifiers;
-        id_lookup_t<int> m_ModifierBonuses;     // only the positive effects
+        id_lookup_t<double> m_Modifiers;
+        id_lookup_t<double> m_ModifierBonuses;     // only the positive effects
 
         /// Adds the trait to the list, or wakes it if it sleeps there. Returns whether anything changed.
         static bool insert_trait(std::vector<PermanentTrait>& list, const ITraitSpec* trait, bool active);

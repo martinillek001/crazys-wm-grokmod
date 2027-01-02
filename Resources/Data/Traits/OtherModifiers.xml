@@ -191,7 +191,7 @@
     <Modifier Name="sex.eagerness">
         <Trait Name="Succubus" Value="5" />
         <Trait Name="Nymphomaniac" Value="4" />
-        <Trait Name="Fast Orgasm" Value="3" />
+        <Trait Name="Fast Orgasms" Value="3" />
         <Trait Name="Whore" Value="2" />
         <Trait Name="Aggressive" Value="1" />
         <Trait Name="Open Minded" Value="1" />
@@ -223,7 +223,7 @@
         <Trait Name="Exhibitionist" Value="33" />
         <Trait Name="Slut" Value="33" />
         <Trait Name="Whore" Value="20" />
-        <Trait Name="Fast Orgasm" Value="10" />
+        <Trait Name="Fast Orgasms" Value="10" />
         <Trait Name="Optimist" Value="5" />
         <Trait Name="Pessimist" Value="-5" />
         <Trait Name="Noble" Value="-10" />
@@ -400,7 +400,7 @@
         <Trait Name="Farmers Daughter" Value="1" />    <!-- she is used to dirty surroundings so her immune system is a little stronger -->
         <Trait Name="Homeless" Value="1" />    <!-- she is used to dirty surroundings so her immune system is a little stronger -->
         <Trait Name="Maid" Value="1" />    <!-- she is used to dirty surroundings so her immune system is a little stronger -->
-        <Trait Name="ClubWaitress" Value="1" />    <!-- she is used to dirty surroundings so her immune system is a little stronger -->
+        <Trait Name="Waitress" Value="1" />    <!-- she is used to dirty surroundings so her immune system is a little stronger -->
         <Trait Name="Porn Star" Value="1" />    <!-- she is used to dirty surroundings so her immune system is a little stronger -->
         <Trait Name="Whore" Value="1" />    <!-- she is used to dirty surroundings so her immune system is a little stronger -->
         <Trait Name="Slitherer" Value="1" />    <!-- more of her body touches the ground so her immune system is a little stronger -->

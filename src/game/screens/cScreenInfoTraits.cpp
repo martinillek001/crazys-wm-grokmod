@@ -206,15 +206,16 @@ void cScreenInfoTraits::read_traits()
             add(caps, words_of(get_skill_name(skill)), collection->skill_cap_effects()[skill]);
         }
         for(auto activity : ActivityRange) add(enjoys, words_of(get_activity_name(activity)), collection->enjoy_effects()[int(activity)]);
-        std::vector<std::pair<std::string, int>> modifiers(collection->get_all_modifiers().begin(), collection->get_all_modifiers().end());
+        std::vector<std::pair<std::string, double>> modifiers(collection->get_all_modifiers().begin(), collection->get_all_modifiers().end());
         std::sort(modifiers.begin(), modifiers.end());
-        for(const auto& [key, value] : modifiers) {
+        for(const auto& [key, exact] : modifiers) {
+            const int value = (int)exact;
             if(starts_with(key, "fetish:")) add(guests, words_of(key.substr(7)), value);
             else if(key == "sex:*") add(sex, "Any guest", value);
             else if(starts_with(key, "sex:")) add(sex, words_of(key.substr(4)), value);
             else if(starts_with(key, "work.")) add(jobs, job_label(key.substr(5)), value);
             else if(starts_with(key, "tag:")) trait.tags.push_back(words_of(key.substr(4)));
-            else if(value != 0) trait.hidden = true;
+            else if(exact != 0) trait.hidden = true;
         }
         std::string words = name + " " + trait.spec->category();
         for(auto* group : {&stats, &skills, &caps, &enjoys, &guests, &sex, &jobs}) {

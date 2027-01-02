@@ -96,7 +96,10 @@ bool cTraitsManager::load_modifier(const tinyxml2::XMLElement& element, std::str
     bool has_modifiers = false;
     for (auto& el : IterateChildElements(element, "Trait")) {
         const char* trait_name = GetStringAttribute(el, "Name");
-        int value = GetIntAttribute(el, "Value");
+        double value = 0;
+        if (el.QueryDoubleAttribute("Value", &value) != tinyxml2::XML_SUCCESS) {
+            throw std::runtime_error("No number as the 'Value' of trait '" + std::string(trait_name) + "' in modifier '" + name + "'");
+        }
         auto trait = m_Traits.find(trait_name);
         if (trait != m_Traits.end()) {
             trait->second->add_modifier(name, value);

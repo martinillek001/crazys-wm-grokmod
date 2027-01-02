@@ -20,7 +20,7 @@ namespace traits {
 
         unsigned target;
         std::string modifier;
-        int value;
+        double value;       // whole, except for modifiers such as "pref-accommodation"
 
         static TraitEffect from_xml(const tinyxml2::XMLElement& el);
     };
@@ -61,7 +61,7 @@ namespace traits {
 
         void add_exclude(std::string c);
 
-        void add_modifier(std::string mod, int value);
+        void add_modifier(std::string mod, double value);
 
     private:
         std::string m_Name;                // the name and unique ID of the trait
