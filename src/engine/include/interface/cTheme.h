@@ -33,10 +33,7 @@ enum class EFontWeight {
 class cTheme {
 public:
     const std::string& directory() const;
-    /// Where screens are looked up that the theme's own directory does not have yet. Empty if there is no fallback.
-    const std::string& fallback_directory() const;
-    /// The path of a screen file (such as "rival_girls_screen.xml"): in the theme's directory if it is there, otherwise in
-    /// the fallback directory. A theme can so replace the old screens one at a time.
+    /// The path of a file with the widgets of a window (cInterfaceWindowXML), in the theme's directory.
     std::string screen_file(const std::string& file) const;
     const std::string& image_dir() const;
     int base_width() const;
@@ -57,7 +54,7 @@ public:
     int ui_px(int layout_px) const;
 
     void load(std::string source);
-    /// Also picks the layouts: a theme with 4:3 layouts uses them on windows that are closer to 4:3 than to 16:9.
+    /// Also picks the size of the layout: another one on windows that are closer to 4:3 than to 16:9.
     void set_screen_size(int width, int height);
 
     /// Height of the HUD bar at the top of the game screens: 56 kit layout pixels.
@@ -85,9 +82,6 @@ public:
 
 private:
     std::string m_Directory;
-    std::string m_FallbackDirectory;
-    std::string m_Fallback169;
-    std::string m_Fallback43;           ///< the 4:3 layouts, empty if the theme has none
     int m_Width169 = 1920;
     int m_Height169 = 1080;
     int m_Width43 = 1024;

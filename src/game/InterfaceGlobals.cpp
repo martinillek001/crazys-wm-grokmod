@@ -37,11 +37,11 @@
 #include "xml/util.h"
 #include "sConfig.h"
 #include "interface/cTheme.h"
-#include "screens/ScreenBase.h"
 #include "screens/cScreenPlayerOffice.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
 #include "screens/cScreenPrison.h"
+#include "screens/cScreenRivalGirls.h"
 #include "screens/cScreenSlaveMarket.h"
 #include "screens/cScreenTransfer.h"
 #include "screens/cScreenGangs.h"
@@ -63,18 +63,6 @@ T* load_window(const char* name)
   return load_window<T>(name, false);
 }
 
-template<class T>
-void load_window_easy(bool nonav)
-{
-    g_LogFile.log(ELogLevel::DEBUG, "Loading Window '", typeid(T).name(), '\'');
-    auto window = T::create();
-    if (!nonav) {
-        register_global_nav_keys(*window);
-        window->SetHasHud(true);
-    }
-    window_manager().add_window(std::move(window));
-}
-
 namespace {
     /// Game screens get the HUD bar; dialogs and the game rules of a new game do not.
     bool shows_hud(const char* name) {
@@ -84,7 +72,6 @@ namespace {
 
 void LoadInterface(const cConfig& cfg)
 {
-    using namespace screens;
     std::stringstream ss;
     std::string image; std::string text; std::string file;
     std::ifstream incol;
@@ -113,7 +100,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenSlaveMarket>("Slave Market");
     load_window<cScreenBuildingSetup>("Building Setup");
     load_window<cScreenPrison>("Prison");
-    load_window_easy<screens::cRivalGirlsScreenBase>(false);
+    load_window<cScreenRivalGirls>("Rival Girls");
     load_window<cScreenPlayerOffice>("Player's Office");
     load_window<cScreenRepertoire>("Repertoire");
     load_window<cScreenLeague>("League");

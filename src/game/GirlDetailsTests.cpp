@@ -12,7 +12,7 @@
 #include <vector>
 #include <SDL3/SDL.h>
 #include "ReadScreen.h"
-#include "PageProbe.h"
+#include "ScreenTestGame.h"
 #include <cmath>
 #include <RmlUi/Core/Context.h>
 #include "interface/cRmlUi.h"
@@ -40,6 +40,7 @@
 #include "cGangs.h"
 #include "cGangManager.hpp"
 #include "Poaching.h"
+#include "RivalGirls.h"
 #include "character/cGirlPool.h"
 #include "cGold.h"
 #include "Establishment.h"
@@ -580,7 +581,8 @@ TEST_CASE("girl details: H and J move the share of the house by one percent") {
 }
 
 TEST_CASE("rival girls: the screen of a rival's girls fits a 16:9 and a 4:3 window") {
-    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1024, 768}}) {
+    const test_game::sNames names;
+    for (auto size : {std::pair<int, int>{1920, 1080}, std::pair<int, int>{1366, 768}, std::pair<int, int>{1024, 768}}) {
         CAPTURE(size.first);
         sDetailsUi ui(size.first, size.second);
         if (!ui.ok) return;
@@ -595,48 +597,70 @@ TEST_CASE("rival girls: the screen of a rival's girls fits a 16:9 and a 4:3 wind
         window_manager().UpdateCurrent();
         REQUIRE(ui.top() == "Rival Girls");
 
-        auto* list = screen->GetListBox(screen->list_id());
-        REQUIRE(list);
-        CHECK(list->NumItems() == rival.num_girls());
-        // the first girl is selected: her picture and her sheet show
-        CHECK(screen->sheet_girl() == rival.m_Girls.get_girl(0));
-        cUIWidget* picture = screen->GetWidget(screen->image_id());
-        REQUIRE(picture);
-        CHECK_FALSE(picture->IsHidden());
+        test_game::cPageProbe page(screen->page());
+        CHECK(page.text("#top h1") == rival.m_BrothelName);
+        CHECK(page.text("#about").find("Salon") != std::string::npos);
+        for (int i = 0; i < rival.num_girls(); ++i) CHECK(page.area("#row-" + std::to_string(i)).h > 0);
+        // the first girl is chosen: her picture and her sheet show
+        const sGirl* first = rival.m_Girls.get_girl(0);
+        CHECK(screen->girl() == first);
+        CHECK(page.has_class("#row-0", "chosen"));
+        CHECK(page.text("#sheet .title") == first->FullName());
 
-        // the list, the picture, the sheet, the Back button and (stage 5c) the text of the deal, the To, Buy, Offer and
-        // Gang buttons sit side by side, inside the window
+        // the list, the picture, the sheet, and what he can do about her are side by side, inside the window
         ui.draw();
-        std::vector<SDL_Rect> parts{screen->sheet().Area()};
-        if (cUIWidget* deal = screen->GetWidget(screen->deal_id())) {
-            parts.push_back(SDL_Rect{deal->GetXPos(), deal->GetYPos(), deal->GetWidth(), deal->GetHeight()});
-        }
-        for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
-            cUIWidget* w = screen->GetWidget(i);
-            if (!w || w->IsHidden()) continue;
-            if (!dynamic_cast<cButton*>(w) && !dynamic_cast<cListBox*>(w) && !dynamic_cast<cImageItem*>(w)) continue;
-            parts.push_back(SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
-        }
-        CHECK(parts.size() == 9);
-        for (std::size_t a = 0; a < parts.size(); ++a) {
-            const SDL_Rect& r = parts[a];
-            INFO("part " << a);
+        const char* deal = first->is_slave() ? "#buy" : "#court";
+        CHECK_FALSE(page.shown(first->is_slave() ? "#court" : "#buy"));
+        std::vector<SDL_Rect> parts;
+        for (const char* what : {"#rows", "#picture", "#pages", "#parts", "#back", "#facts", "#target", "#words", deal, "#gang"}) {
+            CAPTURE(what);
+            const SDL_Rect r = page.area(what);
             CHECK(r.w > 0);
+            CHECK(r.h > 20);
             CHECK(r.x >= 0);
-            CHECK(r.y >= 0);
+            CHECK(r.y >= window_manager().GetTheme().hud_height());
             CHECK(r.x + r.w <= size.first);
             CHECK(r.y + r.h <= size.second);
-            for (std::size_t b = a + 1; b < parts.size(); ++b) CHECK_FALSE(overlap(r, parts[b]));
+            for (const auto& other : parts) CHECK_FALSE(overlap(r, other));
+            parts.push_back(r);
         }
-        ui.save(size.first == 1920 ? "rival_girls_1080p" : "rival_girls_4_3", false);
+
+        // the keys: the next girl, the pages of her sheet
+        ui.press(SDLK_D);
+        CHECK(screen->girl() == rival.m_Girls.get_girl(1));
+        ui.press(SDLK_UP);
+        CHECK(screen->girl() == first);
+        ui.press(SDLK_S);
+        CHECK(page.has_class("#page-1", "on"));
+        ui.press(SDLK_S);
+        ui.press(SDLK_S);
+        CHECK(page.has_class("#page-0", "on"));
+
+        // the heads sort: who earns the most, and the cheapest; who has no price comes last. The same girl stays chosen.
+        const auto top_row = [&]() { return page.text("#rows .row .name"); };
+        page.click("#sort-earns");
+        int most = 0;
+        for (int i = 0; i < rival.num_girls(); ++i) most = std::max(most, rival_girls::weekly_income(*rival.m_Girls.get_girl(i), rival.m_Class));
+        CHECK(page.text("#rows .row .c-earns") == std::to_string(most));
+        CHECK(screen->girl() == first);
+        page.click("#sort-name");
+        std::string alphabetical = first->FullName();
+        for (int i = 0; i < rival.num_girls(); ++i) alphabetical = std::min(alphabetical, rival.m_Girls.get_girl(i)->FullName());
+        CHECK(top_row() == alphabetical);
+        CHECK(screen->girl() == first);
+        ui.save(size.first == 1920 ? "rival_girls_1080p" : size.first == 1366 ? "rival_girls_768" : "rival_girls_4_3");
     }
 }
 
 TEST_CASE("rival girls: the player buys a slave from the screen, and sees why not") {
+    const test_game::sNames names;
     sDetailsUi ui;
     if (!ui.ok) return;
     cRival& rival = g_Game->rivals().CreateRival(establishment::EClass::TOWNHOUSE, "brothel_2", 20000, 0, 12, 5);
     rival.m_Character = diplomacy::ECharacter::CAUTIOUS;
+    cBuilding& second = g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
+    second.m_NumRooms = 20;
+    second.set_name("The Second House");
     // a house sells a girl only if half of its rooms stay taken
     rival.m_Rooms = 20;
     // two slaves and a free girl for what follows, whatever the dice made of its girls
@@ -659,29 +683,22 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     }
     REQUIRE(slave >= 0);
     REQUIRE(free_girl >= 0);
-    cUIWidget* buy = screen->GetWidget(screen->buy_id());
-    cUIWidget* offer = screen->GetWidget(screen->offer_id());
-    cUIWidget* deal = screen->GetWidget(screen->deal_id());
-    REQUIRE(buy);
-    REQUIRE(offer);
-    REQUIRE(deal);
+    test_game::cPageProbe page(screen->page());
 
     // a free girl: no price, an offer
-    screen->selection_change(free_girl);
-    CHECK(buy->IsDisabled());
-    CHECK_FALSE(offer->IsDisabled());
+    screen->choose(free_girl);
+    CHECK_FALSE(page.shown("#buy"));
+    CHECK_FALSE(page.disabled("#court"));
 
     // a gang for her: the question says how many guards stand before her and what taking her costs
-    cUIWidget* gang_button = screen->GetWidget(screen->gang_id());
-    REQUIRE(gang_button);
-    CHECK(gang_button->IsDisabled());                       // no gang to send
+    CHECK(page.tip("#gang") == "You have no gang to send.");
+    CHECK(page.disabled("#gang"));                       // no gang to send
     auto men = std::make_unique<sGang>("Night Owls");
     men->m_Num = 12;
     g_Game->gang_manager().AddGang(std::move(men));
-    screen->selection_change(free_girl);
-    CHECK_FALSE(gang_button->IsDisabled());
-    ui.draw();
-    ui.click(gang_button->GetXPos() + gang_button->GetWidth() / 2, gang_button->GetYPos() + gang_button->GetHeight() / 2);
+    screen->choose(free_girl);
+    CHECK_FALSE(page.disabled("#gang"));
+    page.click("#gang");
     CHECK(ui.top() == "ModalWindow");
     ui.save("rival_girls_gang_question", false);
     ui.press(SDLK_UP);                                      // the last answer: "Cancel"
@@ -691,8 +708,8 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     sGang& owls = *g_Game->gang_manager().GetPlayerGangs().front();
     CHECK(owls.m_MissionID != MISS_CAPTURE_RIVAL_GIRL);
     // the girl he looked at stays selected, so the next question is about her again
-    CHECK(screen->sheet_girl() == rival.m_Girls.get_girl(free_girl));
-    ui.click(gang_button->GetXPos() + gang_button->GetWidth() / 2, gang_button->GetYPos() + gang_button->GetHeight() / 2);
+    CHECK(screen->girl() == rival.m_Girls.get_girl(free_girl));
+    page.click("#gang");
     REQUIRE(ui.top() == "ModalWindow");
     ui.press(SDLK_UP);                                      // "Cancel" again
     ui.press(SDLK_RETURN);
@@ -703,7 +720,7 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     rival.m_BoughtBack.push_back(rival.m_Girls.get_girl(free_girl)->GetID());
     CHECK(screen->gang_question().find(" and the town guard counts it as a kidnapping. It bought her back from you "
                                        "once: it will not offer gold for her again.") != std::string::npos);
-    ui.click(gang_button->GetXPos() + gang_button->GetWidth() / 2, gang_button->GetYPos() + gang_button->GetHeight() / 2);
+    page.click("#gang");
     REQUIRE(ui.top() == "ModalWindow");
     ui.save("rival_girls_gang_question_bought_back", false);
     ui.press(SDLK_DOWN);                                    // the first answer: the gang
@@ -711,26 +728,35 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     CHECK(owls.m_MissionID == MISS_CAPTURE_RIVAL_GIRL);
     CHECK(owls.m_TargetGirl == rival.m_Girls.get_girl(free_girl)->GetID());
     while (ui.top() != "Rival Girls") window_manager().Pop();
-    CHECK(screen->sheet_girl() == rival.m_Girls.get_girl(free_girl));
+    CHECK(screen->girl() == rival.m_Girls.get_girl(free_girl));
+    CHECK(page.text("#sent") == "Night Owls goes for her this week.");
     g_Game->gang_manager().SetMission(owls, MISS_GUARDING);
 
     // a slave: the price, and Buy
-    screen->selection_change(slave);
+    screen->choose(slave);
     sGirl* girl = rival.m_Girls.get_girl(slave);
     const std::uint64_t id = girl->GetID();
     const int price = poaching::sale_price(rival, *girl);
     REQUIRE(price > 0);
     g_Game->gold().misc_credit((double)price);
-    screen->selection_change(slave);
-    CHECK_FALSE(buy->IsDisabled());
-    CHECK(offer->IsDisabled());
+    screen->choose(slave);
+    CHECK_FALSE(page.disabled("#buy"));
+    CHECK_FALSE(page.shown("#court"));
+    CHECK(page.text("#words") == screen->deal_text());
+    // she can go to another building than the one in use
+    page.click("#target");
+    CHECK(page.shown("#place-1"));
+    page.click("#place-1");
+    CHECK_FALSE(page.shown("#place-1"));
+    CHECK(page.text("#target .name") == "The Second House");
     // the text says how the price comes about and what the purchase costs him with the rival
     CHECK(screen->deal_text().find(rival.m_Name + " asks " + std::to_string(price) + " gold for her: the market price of ") == 0);
     CHECK(screen->deal_text().find("Its attitude falls by ") != std::string::npos);
-    ui.save("rival_girls_price", false);
-    ui.click(buy->GetXPos() + buy->GetWidth() / 2, buy->GetYPos() + buy->GetHeight() / 2);
+    ui.save("rival_girls_price");
+    page.click("#buy");
     CHECK(rival.m_Girls.find_by_id(id) == nullptr);
-    CHECK(ui.brothel->girls().find_by_id(id) != nullptr);
+    CHECK(second.girls().find_by_id(id) != nullptr);
+    CHECK(window_manager().GetActiveBuilding() == ui.brothel);
 
     // it sells him no second girl for 26 weeks: the screen says so, and what she would cost
     int next = -1;
@@ -739,18 +765,18 @@ TEST_CASE("rival girls: the player buys a slave from the screen, and sees why no
     }
     REQUIRE(next >= 0);
     g_Game->gold().misc_credit(100000.0);
-    screen->selection_change(next);
-    CHECK(buy->IsDisabled());
+    screen->choose(next);
+    CHECK(page.disabled("#buy"));
     const int asks = poaching::asking_price(rival, *rival.m_Girls.get_girl(next));
     CHECK(asks > 0);
     CHECK(screen->deal_text() == rival.m_Name + " sells you one girl in 26 weeks: the next one in 26 weeks. It would ask " +
                               std::to_string(asks) + " gold for her today.");
-    ui.save("rival_girls_pause", false);
+    ui.save("rival_girls_pause");
 
     // a hostile rival sells nothing, and the screen says so
     rival.m_Attitude.change(-60, "test");
-    screen->selection_change(next);
-    CHECK(buy->IsDisabled());
+    screen->choose(next);
+    CHECK(page.disabled("#buy"));
     CHECK(screen->deal_text().find("is hostile and sells you nothing") != std::string::npos);
 }
 
@@ -770,26 +796,22 @@ TEST_CASE("rival girls: the player courts a free girl from the screen") {
     window_manager().push("Rival Girls");
     window_manager().UpdateCurrent();
     REQUIRE(ui.top() == "Rival Girls");
-    cUIWidget* court = screen->GetWidget(screen->offer_id());
-    REQUIRE(court);
-    auto click_court = [&]() {
-        ui.draw();
-        ui.click(court->GetXPos() + court->GetWidth() / 2, court->GetYPos() + court->GetHeight() / 2);
-    };
+    test_game::cPageProbe page(screen->page());
+    auto click_court = [&]() { page.click("#court"); };
 
     // a slave is bought, not courted
-    screen->selection_change(0);
-    CHECK(court->IsDisabled());
+    screen->choose(0);
+    CHECK_FALSE(page.shown("#court"));
 
     // a free girl: the screen says what she asks, before he decides
-    screen->selection_change(1);
+    screen->choose(1);
     sGirl* girl = rival.m_Girls.get_girl(1);
     const std::string name = girl->FullName();
     const int asks = g_Game->rivals().court_asks(rival, *girl);
     REQUIRE(asks > 0);
-    CHECK_FALSE(court->IsDisabled());
+    CHECK_FALSE(page.disabled("#court"));
     CHECK(screen->deal_text().find("She leaves " + rival.m_BrothelName + " for " + std::to_string(asks) + " gold, given in 3 weekly gifts") == 0);
-    ui.save("rival_girls_court_text", false);
+    ui.save("rival_girls_court_text");
 
     // the question says it again, and Cancel starts nothing
     const long gold_before = (long)g_Game->gold().ival();
@@ -801,7 +823,7 @@ TEST_CASE("rival girls: the player courts a free girl from the screen") {
     window_manager().UpdateCurrent();
     CHECK(ui.top() == "Rival Girls");
     CHECK(rival.m_CourtGirl == 0);
-    CHECK(screen->sheet_girl() == girl);
+    CHECK(screen->girl() == girl);
 
     // "Court her": the courtship begins, and no gold is given yet
     click_court();
@@ -812,18 +834,18 @@ TEST_CASE("rival girls: the player courts a free girl from the screen") {
     CHECK(rival.m_CourtAsks == asks);
     CHECK((long)g_Game->gold().ival() == gold_before);
     while (ui.top() != "Rival Girls") window_manager().Pop();
-    CHECK(screen->sheet_girl() == girl);
+    CHECK(screen->girl() == girl);
     CHECK(screen->deal_text().find("You court her: 0 of " + std::to_string(asks) + " gold given. She comes to you in 3 weeks") == 0);
-    ui.save("rival_girls_courted", false);
+    ui.save("rival_girls_courted");
 
     // one girl of a house at a time: the other free girl cannot be courted, and the screen says why
-    screen->selection_change(2);
-    CHECK(court->IsDisabled());
+    screen->choose(2);
+    CHECK(page.disabled("#court"));
     CHECK(screen->deal_text().find("You court " + name + " of this house now: one girl at a time.") != std::string::npos);
 
     // the girl he courts: the button gives her up, which costs nothing before the first gift
-    screen->selection_change(1);
-    CHECK_FALSE(court->IsDisabled());
+    screen->choose(1);
+    CHECK_FALSE(page.disabled("#court"));
     click_court();
     REQUIRE(ui.top() == "ModalWindow");
     ui.save("rival_girls_give_up_question", false);
@@ -838,8 +860,8 @@ TEST_CASE("rival girls: the player courts a free girl from the screen") {
     CHECK(rival.m_CourtGirl == 0);
     CHECK(rival.m_Attitude.tenths() == 0);
     while (ui.top() != "Rival Girls") window_manager().Pop();
-    screen->selection_change(2);
-    CHECK_FALSE(court->IsDisabled());
+    screen->choose(2);
+    CHECK_FALSE(page.disabled("#court"));
 }
 
 TEST_CASE("girl details: a patron's girl shows her patron, his mood and his pay") {

@@ -99,46 +99,11 @@ sConfigData::sConfigData(const char *a_filename) : cSimpleKeyValue("Entry", "Key
     validate();
 }
 
-namespace {
-    /// The value of an entry of a theme file, or `fallback` if the file or the entry is missing.
-    std::string theme_entry(const std::string& theme, const std::string& entry, std::string fallback) {
-        try {
-            auto doc = LoadXMLDocument((DirPath() << "Resources" << "Interface" << theme + ".xml").c_str());
-            for(auto& el : IterateChildElements(*doc->RootElement(), "Entry")) {
-                const char* key = el.Attribute("Key");
-                const char* value = el.Attribute("Value");
-                if(key && value && entry == key) {
-                    fallback = value;
-                }
-            }
-        } catch(std::runtime_error&) {
-            // no theme file
-        }
-        return fallback;
-    }
-
-    bool has_screens(const std::string& directory) {
-        if(directory.empty() || directory.find("..") != std::string::npos) {
-            return false;
-        }
-        return (DirPath() << "Resources" << "Interface" << directory << "rival_girls_screen.xml").exists();
-    }
-}
-
 bool is_theme_available(const std::string& theme) {
     if(theme.empty() || theme.find('/') != std::string::npos || theme.find('\\') != std::string::npos) {
         return false;
     }
-    if(!(DirPath() << "Resources" << "Interface" << theme + ".xml").exists()) {
-        return false;
-    }
-    // The theme file says in which directory the screens are. If it does not say, the theme loader uses its
-    // default. A theme may take the screens it does not have yet from a fallback directory.
-    std::string directory = theme_entry(theme, "directory", "Screens-16-9");
-    if(directory.empty() || directory.find("..") != std::string::npos) {
-        return false;
-    }
-    return has_screens(directory) || has_screens(theme_entry(theme, "fallback-directory", ""));
+    return (DirPath() << "Resources" << "Interface" << theme + ".xml").exists();
 }
 
 std::string fallback_theme() {

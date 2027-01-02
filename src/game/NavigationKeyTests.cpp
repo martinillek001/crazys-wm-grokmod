@@ -64,7 +64,7 @@ TEST_CASE("Escape goes back one screen") {
     sUi ui;
     if (!ui.ok) return;
     auto office = add_screen(test_game::PLAIN_OFFICE);
-    auto girls = add_screen("rival_girls_screen.xml");
+    auto girls = add_screen(test_game::PLAIN_GIRLS);
     auto setup = add_screen(test_game::PLAIN_TOWN);
     window_manager().PopAll();
     window_manager().push(office->name());

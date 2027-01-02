@@ -167,7 +167,9 @@ Screens and pictures:
   - [x] the summary of the week
   - [x] the theatre programme
   - [x] the league with the kit and the stable
-  - [ ] the girls of the rivals
+  - [x] the girls of the rivals. It was the last one; the folders `Screens-16-9` and `Screens-4-3` and their generator are gone
+  - [ ] what is left of the old windows in the code: `cInterfaceWindowXML` reads files that only tests still have, and some of the
+    old widgets (`cListBox`, `cSlider` and others) may have no use any more
 * [x] Interactions with a girl need a way back (1 January). "Interact" has to be carried through once it is
   clicked: `BrothelInteractChoice`, `DungeonInteractChoice`, `RewardGirl` and `PunishGirl` in `DefaultInteract.lua` have
   no Cancel, and neither may some of the scripts behind them. Cancel before anything has happened must not cost the

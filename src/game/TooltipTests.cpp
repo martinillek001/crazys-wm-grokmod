@@ -7,6 +7,9 @@
  */
 
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <regex>
 #include <memory>
 #include <string>
 #include <vector>
@@ -23,7 +26,6 @@
 #include "interface/cTooltip.h"
 #include "widgets/cButton.h"
 #include "utils/DirPath.h"
-#include "utils/FileList.h"
 #include "xml/util.h"
 #include <tinyxml2.h>
 
@@ -430,7 +432,7 @@ TEST_CASE("tooltips in the screen files") {
     }
 
     SUBCASE("a shortcut that the screen handles is read too") {
-        auto screen = std::make_shared<cPlainScreen>("rival_girls_screen.xml");
+        auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_GIRLS);
         screen->load(&window_manager());
         auto buy = screen->GetWidget(screen->get_id("BuyButton"));
         REQUIRE(buy);
@@ -465,25 +467,21 @@ TEST_CASE("a tooltip over a real screen") {
 
 TEST_CASE("tooltip texts are short enough") {
     // a title must fit on one line of a tooltip, the text on about four
-    for (const char* theme : {"Screens-16-9", "Screens-4-3"}) {
-        DirPath folder;
-        folder << "Resources" << "Interface" << theme;
-        FileList files(folder, "*.xml");
-        CHECK(files.size() > 0);
-        for (int i = 0; i < files.size(); ++i) {
-            auto doc = LoadXMLDocument(files[i].full());
-            for (auto& el : IterateChildElements(*doc->RootElement())) {
-                const char* title = el.Attribute("Tooltip");
-                const char* body = el.Attribute("TooltipText");
-                CAPTURE(files[i].full());
-                if (title) {
-                    CHECK(std::string(title).size() <= 34);
-                    CHECK_FALSE(std::string(title).empty());
-                }
-                if (body) {
-                    CHECK(std::string(body).size() <= 180);
-                }
+    static const std::regex title("tip-title=\"([^\"]*)\""), text("[ \n]tip=\"([^\"]*)\"");
+    int found = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path("Resources") / "Interface" / "Rml")) {
+        if (entry.path().extension() != ".rml") continue;
+        CAPTURE(entry.path().string());
+        std::ifstream file(entry.path());
+        const std::string page{std::istreambuf_iterator<char>(file), {}};
+        for (const auto& [what, most] : {std::pair{&title, 34}, {&text, 180}}) {
+            for (std::sregex_iterator it(page.begin(), page.end(), *what), end; it != end; ++it) {
+                CAPTURE((*it)[1].str());
+                CHECK((*it)[1].length() > 0);
+                CHECK((*it)[1].length() <= most);
+                ++found;
             }
         }
     }
+    CHECK(found > 50);
 }

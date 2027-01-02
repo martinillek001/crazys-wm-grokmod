@@ -15,75 +15,95 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
-#include "ScreenBase.h"
+#include <vector>
+#include "RmlGirlSheet.h"
+#include "cRmlScreen.h"
 
-class cBuilding;
-class cGirlSheetView;
 class cRival;
-class sGirl;
 
 /*!
- * \brief Stage 5b: the girls of a rival's house, opened from its card on the town map.
- * \details A list of its girls (her grade as a whore, slave or free, how happy she is, what she earns the rival a
- * week and what it asks for her), the picture of the selected girl and her sheet, as in the prison.
- *
- * Stage 5c: the player takes her (Poaching.h). Buy pays the rival's price for a slave; Offer tempts a free girl with
- * gold and a smaller share of her earnings; Gang sends one of his gangs to break in for her. A girl he buys or lures
- * goes to the building on the "To" button (the active building).
+ * \brief The girls of a rival's house, opened from its card on the town map and from the league of the arena.
+ * \details All its girls (her grade as a whore, slave or free, how happy she is, what she earns the house a week and what
+ * it asks for her), the picture and the sheet of the chosen one, and how the player takes her (Poaching.h): he buys a
+ * slave at the rival's price, courts a free girl with gifts and a smaller share of her earnings, or sends one of his
+ * gangs to break in for her. A girl he buys or courts goes to the building he chooses.
  */
-class cScreenRivalGirls : public screens::cRivalGirlsScreenBase
+class cScreenRivalGirls : public cRmlScreen
 {
 public:
     cScreenRivalGirls();
-    ~cScreenRivalGirls() override;
 
     /// The rival whose girls the screen shows next: the one on this lot of the map.
     static void show(const std::string& lot);
 
     void init(bool back) override;
+    sGirl* get_image_girl() override { return m_Girl.get(); }
 
-    void Draw(const CGraphics& gfx) override;
-    void MouseClick(int x, int y, bool down) override;
-    void MouseWheel(int x, int y, bool down) override;
-    void UpdateWindow(int x, int y) override;
-    void OnKeyPress(sKeyPress keysym) override;
-    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
+    /// Shows the girl at this place of the house.
+    void choose(int place);
 
     // for tests
-    cGirlSheetView& sheet() { return *m_Sheet; }
-    int list_id() const { return m_GirlList_id; }
-    int image_id() const { return m_GirlImage_id; }
-    int deal_id() const { return m_DealText_id; }
-    int buy_id() const { return m_BuyBtn_id; }
-    int offer_id() const { return m_OfferBtn_id; }
-    int gang_id() const { return m_GangBtn_id; }
-    int target_id() const { return m_TargetBtn_id; }
-    const sGirl* sheet_girl() const { return m_SheetGirl; }
-    void selection_change(int selection);
-    /// the text under the picture: her price, her chance, or why not
+    const sGirl* girl() const { return m_Girl.get(); }
+    /// What the rival asks, her chance, or why the player cannot have her.
     std::string deal_text() const;
-    /// the question of the Gang button about the selected girl: her guards, and what taking her costs
+    /// The question of the gang button about her: her guards, and what taking her costs.
     std::string gang_question() const;
-    void buy();
-    void offer();
-    void send_gang();
-    /// the player begins to court the selected free girl, after he saw what she asks
-    void begin_courting();
 
 private:
-    void setup_callbacks() override;
+    using sChip = screen_parts::sChip;
+    struct sRow {
+        int id = 0;                 ///< her place in the house
+        Rml::String name, letter, price;
+        int grade = 0, happy = 0, earns = 0, cost = 0;
+        std::vector<sChip> chips;
+        bool chosen = false;
+        std::uint64_t girl = 0;
+    };
+    struct sTab { Rml::String label; };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        Rml::String house, about, sort;
+        bool down = false;
+        std::vector<sRow> rows;
+
+        bool has_girl = false;
+        Rml::String name;
+        int page = 0;
+        std::vector<sTab> pages;
+        std::vector<screen_parts::sSection> sections;
+
+        Rml::String title, target, target_icon, target_free, target_tone, words, sent;
+        Rml::String buy, buy_not, buy_tip, court, court_not, court_tip, gang_not, gang_tip;
+        std::vector<screen_parts::sFact> facts;
+        std::vector<screen_parts::sPlace> places;
+        bool slave = false, blocked = false;
+        bool open = false;          ///< the list of places
+    };
+
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
     cRival* rival() const;
-    sGirl* selected() const;
-    void update_details();
-    void update_actions();
-    /// the building that a girl the player buys or lures goes to
-    cBuilding* target() const;
+    /// Looks at the house again and shows it.
+    void refresh();
+    void fill_rows();
+    void fill_sheet();
+    void fill_deal();
+    void step(int direction);
+    void show_page(int page);
+
+    void buy();
+    /// Asks whether to court her, or to give up the one he courts.
+    void court();
+    void begin_courting();
+    void send_gang();
 
     static std::string s_Lot;
-    int m_Selection = -1;
-    /// the selected girl's sheet, in place of the detail text
-    std::unique_ptr<cGirlSheetView> m_Sheet;
-    const sGirl* m_SheetGirl = nullptr;
+    sView m_View;
+    std::uint64_t m_Chosen = 0;
+    int m_Place = 0;                        ///< the place of the chosen girl in the table, in case she is gone
+    std::shared_ptr<sGirl> m_Girl;
+    cBuilding* m_Target = nullptr;          ///< where a girl goes whom the player buys or courts
 };

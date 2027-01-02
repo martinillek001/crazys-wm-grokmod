@@ -1043,9 +1043,9 @@ TEST_CASE("Transfers: the screen of the league shows what a woman wants and make
             CAPTURE(slave);
             if (woman.is_slave() != slave) slave ? woman.set_status(STATUS_SLAVE) : woman.remove_status(STATUS_SLAVE);
             girls->init(false);
-            girls->selection_change(place);
-            CHECK(ui.text("DealText").find("gold league") != std::string::npos);
-            ui.check_texts({"DealText"});
+            girls->choose(place);
+            CHECK(ui.page().text("#words").find("gold league") != std::string::npos);
+            ui.inside({"#words", slave ? "#buy" : "#court", "#gang"});
             ui.save(slave ? "transfers_rival_slave" : "transfers_rival_free");
         }
     }
