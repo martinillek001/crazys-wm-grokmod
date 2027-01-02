@@ -25,6 +25,7 @@
 #include "screens/cScreenMainMenu.h"
 #include "screens/cScreenLoadGame.hpp"
 #include "screens/cScreenBuilding.h"
+#include "screens/cScreenBuildingSetup.h"
 #include "screens/cScreenGameConfig.h"
 #include <tinyxml2.h>
 #include "CLog.h"
@@ -98,7 +99,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenDungeon>("Dungeon");
     load_window_easy<screens::cTownScreenBase>(false);
     load_window<cScreenSlaveMarket>("Slave Market");
-    load_window_easy<screens::cBuildingSetupScreenBase>(false);
+    load_window<cScreenBuildingSetup>("Building Setup");
     load_window<cScreenPrison>("Prison");
     load_window_easy<screens::cRivalGirlsScreenBase>(false);
     load_window_easy<screens::cPlayerOfficeScreenBase>(false);

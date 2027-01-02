@@ -1,0 +1,107 @@
+<rml>
+<head>
+<title>Building setup</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="buildings.rcss"/>
+<style>
+#setup { padding: 20dp; }
+#name { margin-bottom: 14dp; } #name h1 { font-size: 30dp; line-height: 36dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cards { display: flex; overflow-y: auto; margin-right: -12dp; padding-right: 12dp; }
+.column { flex: 1 1 0; min-width: 0; } .column + .column { margin-left: 16dp; }
+.card { margin-bottom: 14dp; padding: 14dp 16dp; }
+.card .title { font-size: 17dp; line-height: 24dp; } .card .title .icon { width: 20dp; height: 20dp; margin-right: 10dp; image-color: #D9A441; }
+.card .about { margin-top: 8dp; line-height: 20dp; font-size: 14dp; white-space: pre-line; color: #D8CFDF; }
+.thing { margin-top: 10dp; } .words { flex: 1 1 0; min-width: 0; } .words .name { font-weight: 600; line-height: 20dp; }
+.thing button { flex: 0 0 auto; min-width: 92dp; margin-left: 14dp; } .thing .coin { width: 14dp; height: 14dp; margin-right: 6dp; vertical-align: -2dp; } .thing button .coin { image-color: #D9A441; }
+.thing .chip { flex: 0 0 auto; margin: 0 0 0 14dp; }
+.option { display: flex; margin-top: 10dp; cursor: pointer; tab-index: auto; } .option .check { margin: 1dp 12dp 0 0; tab-index: none; } .option.choose { margin-top: 8dp; }
+.option:hover .name, .option:focus-visible .name { color: #F0C368; } .option.disabled { cursor: arrow; } .option.disabled .name { color: #7C7286; }
+.dot { flex: 0 0 auto; width: 16dp; height: 16dp; margin: 1dp 14dp 0 1dp; border: 1dp #6B6175; border-radius: 9dp; background-color: #0E0B12; }
+.dot div { width: 8dp; height: 8dp; margin: 4dp; border-radius: 4dp; } .option.on .dot { border-color: #D9A441; } .option.on .dot div { background-color: #D9A441; }
+.slide { height: 28dp; } .slide .label { flex: 0 0 auto; width: 130dp; color: #B9AFC2; } .slide .value { flex: 0 0 auto; width: 52dp; text-align: right; font-weight: 600; }
+.slide input { flex: 1 1 0; min-width: 0; height: 20dp; line-height: 20dp; padding: 0; cursor: pointer; decorator: none; tab-index: auto; }
+input slidertrack { height: 6dp; margin-top: 7dp; border-radius: 3dp; background-color: #0E0B12; border: 1dp #3A3145; }
+input sliderbar { width: 16dp; height: 16dp; margin-top: 2dp; border-radius: 8dp; background-color: #F2ECE4; }
+input sliderbar:hover, input sliderbar:active, input:focus-visible sliderbar { background-color: #D9A441; }
+input sliderarrowdec, input sliderarrowinc { width: 0; height: 0; }
+#advert-slide { margin-top: 8dp; } #rest-slides { margin-top: 10dp; }
+
+#offers-panel { width: 320dp; padding: 20dp; }
+#offers-panel h2 { margin-bottom: 8dp; } #offers-panel p { line-height: 19dp; }
+#offers { flex: 1 1 0; overflow-y: auto; margin-top: 8dp; }
+.offer { display: flex; align-items: center; height: 36dp; cursor: pointer; tab-index: auto; } .offer .check { margin-right: 12dp; tab-index: none; } .offer .label { flex: 1 1 0; }
+.offer:hover .label, .offer:focus-visible .label { color: #F0C368; } .offer .label.off { color: #7C7286; } .offer .icon { image-color: #EE8A3C; }
+#refused { margin-top: 8dp; } #legend .icon { image-color: #EE8A3C; margin-right: 8dp; } #legend { margin: 10dp 0; }
+#back { display: block; height: 42dp; line-height: 42dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel + .panel { margin-left: 12dp; }
+  #setup { padding: 16dp; } #offers-panel { width: 250dp; padding: 16dp; } #name h1 { font-size: 26dp; line-height: 30dp; }
+  .card { padding: 12dp 14dp; margin-bottom: 12dp; } .column + .column { margin-left: 12dp; } .slide .label { width: 110dp; }
+}
+@media (max-aspect-ratio: 3/2) {
+  #setup { padding: 12dp; } #offers-panel { width: 210dp; padding: 12dp; } .card { padding: 10dp; }
+  #list { width: 220dp; } .row .icon.need { display: none; }
+  .thing button { min-width: 74dp; margin-left: 8dp; padding: 0 8dp; } .slide .label { width: 84dp; } .slide .value { width: 44dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="list" class="panel fixed">
+    <div id="top" class="line fixed"><img class="mark" src="../../Themes/Default/KitIcons/buildings@2x.png"/><div><h1>Buildings</h1><p class="muted small">{{about}}</p></div></div>
+    <div class="rows" id="rows">
+      <div class="item" data-for="row : rows"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)" data-event-dblclick="manage(row.id)">
+        <img class="kind" data-attr-src="row.icon"/><div class="words"><p class="name">{{row.name}}</p><p class="about">{{row.about}}</p></div>
+        <img class="icon need" data-if="row.warning" tip="It needs your attention." src="../../Themes/Default/KitIcons/warning@2x.png"/><div class="profit"><span data-attr-class="row.tone">{{row.profit}}</span></div>
+      </div></div>
+    </div>
+    <div class="foot line fixed"><span class="space"/><span class="hint"><span class="key and">A</span><span class="key with">D</span>building<span class="key">Esc</span>back</span></div>
+  </div>
+
+  <div id="setup" class="panel grow">
+    <div id="name" class="fixed"><h1>{{name}}</h1><p class="muted">{{kind}} settings</p></div>
+    <div id="cards" class="grow">
+      <div class="column"><div class="card box" data-for="card : left"><div data-attr-id="'card-' + card.id">
+        <div class="title line"><img class="icon" data-attr-src="card.icon"/><strong>{{card.title}}</strong></div>
+        <p class="about" data-if="card.text != ''">{{card.text}}</p>
+        <div data-for="line : card.things"><div class="thing line"><div class="words"><p class="name">{{line.label}}</p><p class="small muted" data-if="line.text != ''">{{line.text}}</p></div>
+          <button data-attr-id="line.id" class="secondary slim" data-if="line.button != ''" data-class-disabled="line.disabled" data-event-click="run(line.id)"><img class="icon coin" data-if="line.icon != ''" data-attr-src="line.icon"/><span>{{line.button}}</span></button>
+          <span class="chip info here" data-if="line.on" data-attr-id="line.id + '-here'">Yours</span></div></div>
+        <div data-for="line : card.choices"><div data-attr-id="line.id" class="option choose" data-class-on="line.on" data-class-disabled="line.disabled" data-event-click="run(line.id)"><div class="dot"><div/></div><div class="words"><p class="name">{{line.label}}</p><p class="small muted" data-if="line.text != ''">{{line.text}}</p></div></div></div>
+        <div data-for="line : card.switches"><div data-attr-id="line.id" class="option" data-class-on="line.on" data-event-click="run(line.id)"><div class="check" data-class-on="line.on"/><div class="words"><p class="name">{{line.label}}</p><p class="small muted">{{line.text}}</p></div></div></div>
+      </div></div></div>
+      <div class="column">
+        <div id="card-advert" class="card box" data-if="advertises"><div class="title line"><img class="icon" src="../../Themes/Default/KitIcons/fame@2x.png"/><strong>{{posters}}</strong></div>
+          <div id="advert-slide" class="slide line" data-if="can_advertise" tip-title="Advertising budget" tip="Gold spent each week. In a brothel or an arena it makes the guests richer, in a casino it brings more of them. The first gold does the most."><input id="advert" type="range" min="0" max="2000" step="50" data-attr-value="advert" data-event-change="advertise(ev.value)"/></div>
+          <p id="advert-text" class="about" data-if="can_advertise">{{advert_text}}</p><p id="advert-result" class="about" data-if="advert_result != ''">{{advert_result}}</p></div>
+        <div id="card-rest" class="card box"><div class="title line"><img class="icon" src="../../Themes/Default/KitIcons/tiredness@2x.png"/><strong>Rest</strong></div>
+          <div id="rests" class="option" data-event-click="rests()"><div class="check" data-class-on="rests"/><div class="words"><p class="name">Tired girls take time off</p><p class="small muted">By day and by night, until they have rested. Treatments such as surgery are not interrupted.</p></div></div>
+          <div id="rest-slides" data-if="rests"><div class="slide line"><span class="label">Rest at</span><input id="rest-from" type="range" min="5" max="100" step="5" data-attr-value="rest_from" data-event-change="rest_from(ev.value)"/><span class="value">{{rest_from}}%</span></div>
+          <div class="slide line"><span class="label">Work at</span><input id="rest-to" type="range" min="0" max="95" step="5" data-attr-value="rest_to" data-event-change="rest_to(ev.value)"/><span class="value">{{rest_to}}%</span></div></div></div>
+        <div class="card box" data-for="card : right"><div data-attr-id="'card-' + card.id">
+        <div class="title line"><img class="icon" data-attr-src="card.icon"/><strong>{{card.title}}</strong></div>
+        <p class="about" data-if="card.text != ''">{{card.text}}</p>
+        <div data-for="line : card.things"><div class="thing line"><div class="words"><p class="name">{{line.label}}</p><p class="small muted" data-if="line.text != ''">{{line.text}}</p></div>
+          <button data-attr-id="line.id" class="secondary slim" data-if="line.button != ''" data-class-disabled="line.disabled" data-event-click="run(line.id)"><img class="icon coin" data-if="line.icon != ''" data-attr-src="line.icon"/><span>{{line.button}}</span></button>
+          <span class="chip info here" data-if="line.on" data-attr-id="line.id + '-here'">Yours</span></div></div>
+        <div data-for="line : card.choices"><div data-attr-id="line.id" class="option choose" data-class-on="line.on" data-class-disabled="line.disabled" data-event-click="run(line.id)"><div class="dot"><div/></div><div class="words"><p class="name">{{line.label}}</p><p class="small muted" data-if="line.text != ''">{{line.text}}</p></div></div></div>
+        <div data-for="line : card.switches"><div data-attr-id="line.id" class="option" data-class-on="line.on" data-event-click="run(line.id)"><div class="check" data-class-on="line.on"/><div class="words"><p class="name">{{line.label}}</p><p class="small muted">{{line.text}}</p></div></div></div>
+      </div></div></div>
+    </div>
+  </div>
+
+  <div id="offers-panel" class="panel fixed">
+    <h2 class="fixed"><span>What the girls offer</span><span class="rule"/></h2>
+    <p class="small muted fixed">Girls in this building do what is ticked. {{offered}} of {{offers.size}} are ticked.</p>
+    <p id="refused" class="small text-warn fixed" data-if="refused != ''">{{refused}}</p>
+    <div id="offers"><div data-for="offer : offers"><div class="offer" data-attr-id="'offer-' + offer.id" data-event-click="offer(offer.id)"><div class="check" data-class-on="offer.on"/><span class="label" data-class-off="!offer.on">{{offer.label}}</span><img class="icon" data-if="offer.pregnancy" src="../../Themes/Default/KitIcons/pregnancy@2x.png"/></div></div></div>
+    <div id="legend" class="line fixed small muted"><img class="icon" src="../../Themes/Default/KitIcons/pregnancy@2x.png"/><span>can make a girl pregnant, if no potion protects her</span></div>
+    <button id="offer-all" class="secondary fixed slim" data-class-disabled="offered == offers.size" data-event-click="offer_all()">Allow all</button>
+    <button id="back" class="secondary fixed" tip-title="Back" tip-key="Esc" data-event-click="back()" style="margin-top: 8dp;"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button>
+  </div>
+</div>
+</body>
+</rml>

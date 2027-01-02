@@ -19,6 +19,7 @@
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "ScreenTestGame.h"
+#include "PageProbe.h"
 #include <memory>
 #include <string>
 #include <utility>
@@ -346,30 +347,30 @@ TEST_CASE("Arena admirers: the setup of the arena") {
         auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{30, "The Pit", BuildingType::ARENA});
         auto& casino = g_Game->buildings().AddBuilding(BrothelCreationData{30, "The Dice", BuildingType::CASINO});
         hire(casino, "Dora", JOB_DEALER);
-        ui.open(std::make_shared<cScreenBuildingSetup>(), arena);
+        auto setup = std::make_shared<cScreenBuildingSetup>();
+        ui.open(setup, arena);
+        test_game::cPageProbe page(setup->page());
         CHECK(admirers::question(arena).find("None of your fighters here is in these leagues yet.") != std::string::npos);
         auto runa = fighter(arena, "Wilhelmina", gladiators::IRONCLAD, league::GOLD, 80);
         fighter(arena, "Hippolyta", gladiators::FIRE, league::SILVER, 70);
         fighter(arena, "Clementina", gladiators::NET, league::SILVER, 60);
         fighter(arena, "Philomena", gladiators::SWORD, league::SILVER, 60);
-        CHECK_FALSE(ui.widget("AdmirersButton")->IsHidden());
         for (const char* name : {"Ada", "Bela", "Cora", "Dana", "Edda", "Fina"}) fighter(arena, name, gladiators::WARD, league::SILVER, 50);
         CHECK(admirers::question(arena).find("\nAnd 2 more.") != std::string::npos);
-        ui.click("AdmirersButton");
+        setup->init(false);
+        CHECK(page.text("#card-admirers .about").find("And 2 more.") != std::string::npos);
         ui.save("admirers_question");
-        ui.choose(admirers::ALL);
+        page.click("#admirers-" + std::to_string(admirers::ALL));
         CHECK(arena::of(arena)->Admirers == admirers::ALL);
-        CHECK(ui.widget("AdmirersButton")->GetTooltipBody().find("Now: all of them.") != std::string::npos);
-        CHECK(ui.widget("AdmirersButton")->GetTooltipBody().size() <= 180);
-        ui.check_texts({"ClassInfo", "EquipmentInfo"});
+        CHECK(page.has_class("#admirers-" + std::to_string(admirers::ALL), "on"));
+        CHECK_FALSE(page.has_class("#admirers-" + std::to_string(admirers::NOBODY), "on"));
         ui.save("admirers_all");
         CHECK(test_game::sheet(*runa, "Admirers") == "8");
-        ui.click("AdmirersButton");
-        ui.choose(admirers::ALL_BUT_BEST);
+        page.click("#admirers-" + std::to_string(admirers::ALL_BUT_BEST));
         CHECK(arena::of(arena)->Admirers == admirers::ALL_BUT_BEST);
         ui.save("admirers_not_best");
         window_manager().SetActiveBuilding(&casino);
         ui.screen->init(false);
-        CHECK(ui.widget("AdmirersButton")->IsHidden());
+        CHECK(!page.shown("#card-admirers"));
     }
 }

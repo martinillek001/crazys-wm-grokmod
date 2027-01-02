@@ -19,6 +19,7 @@
 #include "doctest.h"
 #include "HeadlessTestGame.h"
 #include "ScreenTestGame.h"
+#include "PageProbe.h"
 #include "ScriptedUI.h"
 #include <algorithm>
 #include <memory>
@@ -547,16 +548,13 @@ TEST_CASE("Arena house: the setup of the house") {
         g_Dice.seed(23);
         g_Game->gold().misc_credit(500000);
         auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{30, "The Pit", BuildingType::ARENA});
-        const auto texts = {"ClassInfo", "EquipmentInfo", "ResidenceInfo", "MassToggle", "GrandFeastToggle"};
 
-        ui.open(std::make_shared<cScreenBuildingSetup>(), house());
-        CHECK_FALSE(ui.widget("ShowFightButton")->IsHidden());
-        CHECK(ui.text("ResidenceInfo").find("three of the five positions") != std::string::npos);
-        ui.check_texts({"ClassInfo", "EquipmentInfo", "ResidenceInfo"});
+        auto setup = std::make_shared<cScreenBuildingSetup>();
+        ui.open(setup, house());
+        test_game::cPageProbe page(setup->page());
+        CHECK(page.text("#card-residence .about").find("three of the five positions") != std::string::npos);
         ui.save("house_setup");
-        ui.click("ShowFightButton");
-        ui.save("house_show_nobody");
-        ui.choose(show::BEST);
+        page.click("#show-1");
         CHECK(the_feasts().show() == show::BEST);
 
         hire(arena, "Wilhelmina", JOB_FIGHTARENAGIRLS, 90);
@@ -566,20 +564,17 @@ TEST_CASE("Arena house: the setup of the house") {
         the_feasts().grand(true);
         ui.screen->init(false);
         CHECK(show::text(show::BEST).find("Wilhelmina Hale and Hippolyta Hale fight for your guests (+") == 0);
-        ui.check_texts(texts);
+        CHECK(page.text("#show-1").find("Wilhelmina Hale and Hippolyta Hale") != std::string::npos);
         ui.save("house_residence");
-        ui.click("ShowFightButton");
-        ui.save("house_show");
-        ui.choose(show::NOVICES);
+        page.click("#show-2");
         CHECK(the_feasts().show() == show::NOVICES);
-        ui.click("ShowFightButton");
-        ui.choose(show::NOBODY);
+        page.click("#show-0");
         CHECK(the_feasts().show() == show::NOBODY);
 
-        // the other buildings have no such button
+        // the other buildings have no such card
         window_manager().SetActiveBuilding(&arena);
         ui.screen->init(false);
-        CHECK(ui.widget("ShowFightButton")->IsHidden());
+        CHECK_FALSE(page.shown("#card-show"));
         ui.save("house_arena");
     }
 }

@@ -10,6 +10,7 @@
 #include <sstream>
 #include <tinyxml2.h>
 #include "doctest.h"
+#include "screens/cScreenBuildingSetup.h"
 #include "IGame.h"
 #include "cGameSettings.h"
 #include "character/cCustomers.h"
@@ -468,45 +469,26 @@ TEST_CASE("the inspection in the office can end in a pregnancy") {
 }
 
 TEST_CASE("the setup of a building marks the acts that can make a girl pregnant") {
-    // the box of each act, and what customers do in the game
-    static const std::pair<const char*, SKILLS> ACTS[] = {
-            {"ProhibitNormalToggle", SKILL_NORMALSEX}, {"ProhibitBeastToggle", SKILL_BEASTIALITY},
-            {"ProhibitOralToggle", SKILL_ORALSEX}, {"ProhibitLesbianToggle", SKILL_LESBIAN},
-            {"ProhibitBDSMToggle", SKILL_BDSM}, {"ProhibitTittyToggle", SKILL_TITTYSEX},
-            {"ProhibitGroupToggle", SKILL_GROUP}, {"ProhibitAnalToggle", SKILL_ANAL},
-            {"ProhibitHandJobToggle", SKILL_HANDJOB}, {"ProhibitStripToggle", SKILL_STRIP},
-            {"ProhibitFootJobToggle", SKILL_FOOTJOB}};
     test_game::sHeadlessGame game;
     certain_pregnancy();
     auto girl = willing_girl();
     game.brothel->add_girl(girl);
-    for (const char* layout : {"Screens-16-9", "Screens-4-3"}) {
-        CAPTURE(layout);
-        tinyxml2::XMLDocument doc;
-        REQUIRE(doc.LoadFile((std::string("Resources/Interface/") + layout + "/building_setup_screen.xml").c_str()) ==
-                tinyxml2::XML_SUCCESS);
-        for (auto [box, skill] : ACTS) {
-            CAPTURE(box);
-            const tinyxml2::XMLElement* found = nullptr;
-            for (auto* el = doc.RootElement()->FirstChildElement("Checkbox"); el; el = el->NextSiblingElement("Checkbox")) {
-                if (el->Attribute("Name", box)) found = el;
-            }
-            REQUIRE(found);
-            const bool marked = std::string(found->Attribute("Text")).find("(preg.)") != std::string::npos;
-            bool pregnant = false;
-            for (int i = 0; i < 200 && !pregnant; ++i) {
-                girl->clear_pregnancy();
-                girl->m_PregCooldown = 0;
-                girl->set_stat(STAT_HEALTH, 100);
-                sCustomer customer = g_Game->GetCustomer(*game.brothel);
-                std::string message;
-                SKILLS act = skill;
-                cGirls::GirlFucks(girl.get(), false, &customer, false, message, act, false);
-                pregnant = girl->is_pregnant();
-                girl->GetEvents().Clear();
-            }
-            CHECK(marked == pregnant);
+    CHECK(cScreenBuildingSetup::offers().size() == 11);
+    for (const auto& offer : cScreenBuildingSetup::offers()) {
+        CAPTURE(offer.Name);
+        bool pregnant = false;
+        for (int i = 0; i < 200 && !pregnant; ++i) {
+            girl->clear_pregnancy();
+            girl->m_PregCooldown = 0;
+            girl->set_stat(STAT_HEALTH, 100);
+            sCustomer customer = g_Game->GetCustomer(*game.brothel);
+            std::string message;
+            SKILLS act = offer.Skill;
+            cGirls::GirlFucks(girl.get(), false, &customer, false, message, act, false);
+            pregnant = girl->is_pregnant();
+            girl->GetEvents().Clear();
         }
+        CHECK(offer.Pregnancy == pregnant);
     }
 }
 

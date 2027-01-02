@@ -64,7 +64,7 @@ TEST_CASE("Escape goes back one screen") {
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
     auto girls = add_screen("rival_girls_screen.xml");
-    auto setup = add_screen("building_setup_screen.xml");
+    auto setup = add_screen("town_screen.xml");
     window_manager().PopAll();
     window_manager().push(office->name());
     window_manager().push(girls->name());
@@ -80,7 +80,7 @@ TEST_CASE("Escape goes back one screen") {
 TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
     sUi ui;
     if (!ui.ok) return;
-    for (const char* file : {"building_setup_screen.xml", "TurnSummary.xml", "LoadMenu.xml",
+    for (const char* file : {"TurnSummary.xml", "LoadMenu.xml",
                              "settings.xml"}) {
         CAPTURE(file);
         auto screen = add_screen(file);

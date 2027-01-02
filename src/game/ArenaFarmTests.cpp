@@ -602,19 +602,20 @@ TEST_CASE("Arena farm: the setup of the farm and the dungeon") {
         g_Game->gold().misc_credit(500000);
         auto& arena = g_Game->buildings().AddBuilding(BrothelCreationData{30, "The Pit", BuildingType::ARENA});
         auto& farm = g_Game->buildings().AddBuilding(BrothelCreationData{30, "Green Hill", BuildingType::FARM});
-        ui.open(std::make_shared<cScreenBuildingSetup>(), farm);
-        CHECK(ui.text("EquipmentInfo") == "You have no fighters in an arena who could eat it.");
+        auto setup = std::make_shared<cScreenBuildingSetup>();
+        ui.open(setup, farm);
+        test_game::cPageProbe settings(setup->page());
+        CHECK(settings.text("#card-hearty-food .about") == "You have no fighters in an arena who could eat it.");
         for (const char* name : {"Wilhelmina", "Hippolyta", "Mira"}) hire(arena, name, JOB_FIGHTARENAGIRLS, 70);
         ui.screen->init(false);
-        CHECK_FALSE(ui.widget("HeartyFoodToggle")->IsHidden());
-        CHECK(ui.text("EquipmentInfo").find("It costs 240 units more for each fighter, worth 24 gold at the market: 720 for all 3.") == 0);
-        ui.check_texts({"ClassInfo", "EquipmentInfo", "HeartyFoodToggle", "AutoSellToggle"});
-        ui.click("HeartyFoodToggle");
+        CHECK(settings.shown("#auto-sell"));
+        CHECK(settings.text("#card-hearty-food .about").find("It costs 240 units more for each fighter, worth 24 gold at the market: 720 for all 3.") == 0);
+        settings.click("#hearty");
         CHECK(farm.feeds_fighters());
         ui.save("farm_setup");
         window_manager().SetActiveBuilding(&arena);
         ui.screen->init(false);
-        CHECK(ui.widget("HeartyFoodToggle")->IsHidden());
+        CHECK_FALSE(settings.shown("#hearty"));
 
         auto prisoner = woman(60, "Sable");
         g_Game->dungeon().AddGirl(prisoner, DUNGEON_GIRLCAPTURED);

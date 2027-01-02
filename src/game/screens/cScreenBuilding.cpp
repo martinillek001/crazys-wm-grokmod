@@ -106,22 +106,54 @@ void register_building_links(Rml::DataModelConstructor& model)
     model.RegisterArray<std::vector<sBuildingLink>>();
 }
 
+std::vector<sBuildingRow> building_rows(const cBuilding& chosen)
+{
+    auto& buildings = g_Game->buildings();
+    std::vector<sBuildingRow> rows;
+    for(int i = 0; i < buildings.num_buildings(); ++i) {
+        const auto& building = buildings.get_building(i);
+        sBuildingRow row;
+        row.id = i;
+        row.name = building.name();
+        row.icon = icon_file(hud_building_icon(building.type()));
+        row.about = count(building.num_girls(), "girl", "girls") + DOT + count(building.num_rooms(), "room", "rooms");
+        row.profit = signed_gold(building.week_profit());
+        row.tone = gain_tone(building.week_profit());
+        row.warning = lacks_something(building);
+        row.chosen = &building == &chosen;
+        rows.push_back(std::move(row));
+    }
+    return rows;
+}
+
+std::string buildings_text()
+{
+    int girls = 0;
+    for(const auto& building : g_Game->buildings().buildings()) girls += building->num_girls();
+    return count(g_Game->buildings().num_buildings(), "building", "buildings") + DOT + count(girls, "girl", "girls");
+}
+
+void register_building_rows(Rml::DataModelConstructor& model)
+{
+    if(auto row = model.RegisterStruct<sBuildingRow>()) {
+        row.RegisterMember("id", &sBuildingRow::id);
+        row.RegisterMember("name", &sBuildingRow::name);
+        row.RegisterMember("icon", &sBuildingRow::icon);
+        row.RegisterMember("about", &sBuildingRow::about);
+        row.RegisterMember("profit", &sBuildingRow::profit);
+        row.RegisterMember("tone", &sBuildingRow::tone);
+        row.RegisterMember("warning", &sBuildingRow::warning);
+        row.RegisterMember("chosen", &sBuildingRow::chosen);
+    }
+    model.RegisterArray<std::vector<sBuildingRow>>();
+}
+
 cScreenBuilding::cScreenBuilding() : cRmlScreen("Building Management", "building.rml") {}
 
 void cScreenBuilding::bind(Rml::DataModelConstructor& model)
 {
     register_building_links(model);
-    if(auto row = model.RegisterStruct<sRow>()) {
-        row.RegisterMember("id", &sRow::id);
-        row.RegisterMember("name", &sRow::name);
-        row.RegisterMember("icon", &sRow::icon);
-        row.RegisterMember("about", &sRow::about);
-        row.RegisterMember("profit", &sRow::profit);
-        row.RegisterMember("tone", &sRow::tone);
-        row.RegisterMember("warning", &sRow::warning);
-        row.RegisterMember("chosen", &sRow::chosen);
-    }
-    model.RegisterArray<std::vector<sRow>>();
+    register_building_rows(model);
     if(auto fact = model.RegisterStruct<sFact>()) {
         fact.RegisterMember("label", &sFact::label);
         fact.RegisterMember("value", &sFact::value);
@@ -200,25 +232,9 @@ void cScreenBuilding::init(bool back)
 void cScreenBuilding::refresh()
 {
     auto& v = m_View;
-    auto& buildings = g_Game->buildings();
     const cBuilding& active = active_building();
-    v.rows.clear();
-    int girls = 0;
-    for(int i = 0; i < buildings.num_buildings(); ++i) {
-        const auto& building = buildings.get_building(i);
-        sRow row;
-        row.id = i;
-        row.name = building.name();
-        row.icon = icon_file(hud_building_icon(building.type()));
-        row.about = count(building.num_girls(), "girl", "girls") + DOT + count(building.num_rooms(), "room", "rooms");
-        row.profit = signed_gold(building.week_profit());
-        row.tone = gain_tone(building.week_profit());
-        row.warning = lacks_something(building);
-        row.chosen = &building == &active;
-        girls += building.num_girls();
-        v.rows.push_back(std::move(row));
-    }
-    v.about = count(buildings.num_buildings(), "building", "buildings") + DOT + count(girls, "girl", "girls");
+    v.rows = building_rows(active);
+    v.about = buildings_text();
 
     v.name = active.name();
     v.kind = get_building_type_name(active.type());

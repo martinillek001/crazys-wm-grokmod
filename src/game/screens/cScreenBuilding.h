@@ -33,6 +33,18 @@ std::vector<sBuildingLink> building_links(BuildingType type);
 /// Makes it known to a document, and lists of it.
 void register_building_links(Rml::DataModelConstructor& model);
 
+/// A line of the list of the player's buildings.
+struct sBuildingRow {
+    int id = 0;                 ///< the place of the building in the player's list
+    Rml::String name, icon, about, profit, tone;
+    bool warning = false;       ///< it lacks something
+    bool chosen = false;
+};
+std::vector<sBuildingRow> building_rows(const cBuilding& chosen);
+/// "5 buildings · 12 girls"
+std::string buildings_text();
+void register_building_rows(Rml::DataModelConstructor& model);
+
 /// All buildings of the player, and how the active one is doing: its last week, who works there and what it lacks.
 class cScreenBuilding : public cRmlScreen
 {
@@ -41,12 +53,6 @@ public:
     void init(bool back) override;
 
 private:
-    struct sRow {
-        int id = 0;                 ///< the place of the building in the player's list
-        Rml::String name, icon, about, profit, tone;
-        bool warning = false;       ///< it lacks something
-        bool chosen = false;
-    };
     struct sFact { Rml::String label, value, tone, tip; };
     /// A job, and who does it.
     struct sJob { Rml::String name, day, night, who, tip; };
@@ -55,7 +61,7 @@ private:
     /// What the document shows; the names are the same there.
     struct sView {
         Rml::String about;
-        std::vector<sRow> rows;
+        std::vector<sBuildingRow> rows;
 
         Rml::String name, kind, picture, closed;
         std::vector<sFact> week, state, you;
