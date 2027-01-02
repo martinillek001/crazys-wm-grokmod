@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -19,325 +19,455 @@
 
 #include "cScreenGangs.h"
 #include <algorithm>
-#include <cctype>
-#include "interface/cWindowManager.h"
-#include "interface/CGraphics.h"
-#include "widgets/IListBox.h"
-#include "cGold.h"
-#include "cTariff.h"
-#include "InterfaceProcesses.h"
-#include "cGangs.h"
-#include "cGangManager.hpp"
-#include "IGame.h"
+#include <utility>
 #include "CLog.h"
-#include "cKitPainter.h"
-#include "cMissionPicker.h"
+#include "IGame.h"
 #include "TournamentWeek.h"
-#include <vector>
+#include "cGangManager.hpp"
+#include "cGangs.h"
+#include "cMissionPicker.h"
+#include "cTariff.h"
+#include "interface/cWindowManager.h"
 
-static std::stringstream ss;
+using namespace screen_parts;
 
 namespace {
-    const char* const MISSION_COLUMN = "Mission";
-    const char* const DOT = "  \u00B7  ";
+    constexpr const char* DOT = " \xC2\xB7 ";
+    constexpr int FEW_MEN = 6;
+    constexpr int MOST_NETS = 60;
+    constexpr int MOST_POTIONS = 200;
+    enum ESupply { POTIONS, NETS };
+
+    struct sColumn { const char* label; const char* brief; const char* name; int (sGang::* value)() const; };
+    constexpr sColumn COLUMNS[] = {
+        {"Combat", "Comb.", "Combat", &sGang::combat},
+        {"Magic", "Mag.", "Magic", &sGang::magic},
+        {"Intel.", "Int.", "Intelligence", &sGang::intelligence},
+        {"Agility", "Agi.", "Agility", &sGang::agility},
+        {"Tough", "Tough", "Constitution", &sGang::constitution},
+        {"Strength", "Str.", "Strength", &sGang::strength},
+        {"Service", "Serv.", "Service", &sGang::service},
+        {"Charisma", "Char.", "Charisma", &sGang::charisma},
+    };
+
+    std::string mission_text(const sGang& gang) {
+        return gang.m_MissionID == MISS_CAPTURE_RIVAL_GIRL && !gang.m_TargetName.empty() ? "Taking " + gang.m_TargetName :
+               gang_mission_choice_name(gang.m_MissionID);
+    }
+
+    /// Training and service can be done by a few men.
+    bool needs_men(int mission) { return mission != MISS_SERVICE && mission != MISS_TRAINING; }
+
+    cGangManager& manager() { return g_Game->gang_manager(); }
 }
 
-cScreenGangs::cScreenGangs() : m_Picker(std::make_unique<cMissionPicker>()) {}
+cScreenGangs::cScreenGangs() : cRmlScreen("Gangs", "gangs.rml"), m_Picker(std::make_unique<cMissionPicker>()) {}
 cScreenGangs::~cScreenGangs() = default;
 
-void cScreenGangs::setup_callbacks()
+void cScreenGangs::bind(Rml::DataModelConstructor& model)
 {
-    //Set the default sort order for columns, so listboxes know the order in which data will be sent
-    std::vector<std::string> RecruitColumns{ "GangName", "Number", "Weapons", "Combat", "Magic", "Intelligence", "Agility", "Constitution", "Charisma", "Strength", "Service" };
-    SortColumns(m_RecruitList_id, RecruitColumns);
+    register_parts(model);
+    if(auto number = model.RegisterStruct<sNumber>()) {
+        number.RegisterMember("value", &sNumber::value);
+        number.RegisterMember("best", &sNumber::best);
+    }
+    model.RegisterArray<std::vector<sNumber>>();
+    if(auto row = model.RegisterStruct<sRow>()) {
+        row.RegisterMember("id", &sRow::id);
+        row.RegisterMember("name", &sRow::name);
+        row.RegisterMember("mission", &sRow::mission);
+        row.RegisterMember("men", &sRow::men);
+        row.RegisterMember("weapons", &sRow::weapons);
+        row.RegisterMember("chips", &sRow::chips);
+        row.RegisterMember("numbers", &sRow::numbers);
+        row.RegisterMember("chosen", &sRow::chosen);
+    }
+    model.RegisterArray<std::vector<sRow>>();
+    if(auto head = model.RegisterStruct<sHead>()) {
+        head.RegisterMember("id", &sHead::id);
+        head.RegisterMember("label", &sHead::label);
+        head.RegisterMember("brief", &sHead::brief);
+        head.RegisterMember("tip", &sHead::tip);
+    }
+    model.RegisterArray<std::vector<sHead>>();
+    if(auto supply = model.RegisterStruct<sSupply>()) {
+        supply.RegisterMember("name", &sSupply::name);
+        supply.RegisterMember("icon", &sSupply::icon);
+        supply.RegisterMember("about", &sSupply::about);
+        supply.RegisterMember("tip", &sSupply::tip);
+        supply.RegisterMember("keep", &sSupply::keep);
+        supply.RegisterMember("have", &sSupply::have);
+        supply.RegisterMember("most", &sSupply::most);
+        supply.RegisterMember("kept", &sSupply::kept);
+        supply.RegisterMember("can_keep", &sSupply::can_keep);
+        supply.RegisterMember("buy_not", &sSupply::buy_not);
+    }
+    model.RegisterArray<std::vector<sSupply>>();
 
-    std::vector<std::string> GangColumns{ "GangName", "Number", "Mission", "Weapons", "Combat", "Magic", "Intelligence", "Agility", "Constitution", "Charisma", "Strength", "Service" };
-    SortColumns(m_GangList_id, GangColumns);
+    auto& v = m_View;
+    for(auto [name, value] : {std::pair{"about", &v.about}, {"sort", &v.sort}, {"hire_hint", &v.hire_hint}, {"hire_not", &v.hire_not},
+                              {"heist", &v.heist}, {"name", &v.name}, {"mission", &v.mission}, {"cost", &v.cost}, {"text", &v.text},
+                              {"note", &v.note}, {"weapons", &v.weapons}, {"upgrade", &v.upgrade}, {"upgrade_not", &v.upgrade_not}}) {
+        model.Bind(name, value);
+    }
+    for(auto [name, value] : {std::pair{"num_chosen", &v.num_chosen}, {"most_men", &v.most_men}, {"girls", &v.girls}, {"items", &v.items},
+                              {"beasts", &v.beasts}}) {
+        model.Bind(name, value);
+    }
+    model.Bind("down", &v.down);
+    model.Bind("heads", &v.heads);
+    model.Bind("gangs", &v.gangs);
+    model.Bind("recruits", &v.recruits);
+    model.Bind("supplies", &v.supplies);
+    model.Bind("chips", &v.chips);
+}
 
-    // the mission of a gang is picked in its row; the old mission list stays hidden for the W and S keys
-    HideWidget(m_MissionList_id, true);
-    HideWidget(m_FireArrow_id, true);
-    HideWidget(m_HireArrow_id, true);
-    HideWidget(m_Gold_id, true);
-    HideWidget(m_LootBar_id, true);
-    if (IListBox* table = GetListBox(m_GangList_id)) {
-        table->SetActiveColumn(MISSION_COLUMN);
-        table->SetCellClickCallback([this](int row, const std::string& column) {
-            if (column == MISSION_COLUMN) open_mission_picker(row);
-        });
+void cScreenGangs::setup()
+{
+    for(const auto& column : COLUMNS) {
+        m_View.heads.push_back({"number" + std::to_string(m_View.heads.size()), column.label, column.brief, column.name});
     }
 
-    // set button callbacks
-    SetButtonCallback(m_GangFireBtn_id, [this](){
-        int selection = GetLastSelectedItemFromList(m_GangList_id);
-        if (selection != -1)
-        {
-            g_Game->gang_manager().FireGang(selection);
-            init(false);
-        };
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("back", [this](action) { go_back(); });
+    page().OnAction("sort_by", [this](action a) {
+        // the first click shows the best, or the smallest gang
+        const std::string by = a.text();
+        m_View.down = m_View.sort == by ? !m_View.down : by != "name" && by != "mission" && by != "men";
+        m_View.sort = by;
+        refresh();
     });
-
-    SetButtonCallback(m_GangHireBtn_id, [this]() {
-        hire_recruitable();
+    page().OnAction("choose", [this](action a) { click_row(a); });
+    page().OnAction("toggle", [this](action a) { choose(a.number(), true); });
+    page().OnAction("all", [this](action) {
+        const bool all = m_View.num_chosen == manager().GetNumGangs();
+        m_Chosen.clear();
+        if(!all) for(const auto& gang : manager().GetPlayerGangs()) m_Chosen.insert(gang.get());
+        refresh();
     });
-
-    SetButtonCallback(m_HeistBtn_id, [this]() { plan_heist(); });
-
-    SetButtonCallback(m_WeaponUpBtn_id, [this]() {
-        ForAllSelectedItems(m_GangList_id, [&](int selection) {
-            sGang* gang = g_Game->gang_manager().GetGang(selection);
-            if(gang) g_Game->gang_manager().UpgradeWeapons(*gang);
-        });
-        init(false);
+    page().OnAction("mission", [this](action a) {
+        // the mission of a gang that is not chosen changes for it only
+        const sGang* gang = manager().GetGang(a.number());
+        if(!gang) return;
+        if(!m_Chosen.count(gang)) choose(a.number());
+        open_mission_picker("#gang-" + std::to_string(a.number()) + " .mission");
     });
+    page().OnAction("chosen_mission", [this](action) { open_mission_picker("#mission"); });
+    page().OnAction("nothing", [](action) {});
+    page().OnAction("recruit", [this](action a) { m_Recruit = a.number(); refresh(); });
+    page().OnAction("hire", [this](action a) { hire(a.number()); });
+    page().OnAction("fire", [this](action) { fire(); });
+    page().OnAction("upgrade", [this](action) { upgrade(); });
+    page().OnAction("buy", [this](action a) { buy(a.number(), a.number(1)); });
+    page().OnAction("keep", [this](action a) { keep(a.number()); });
+    page().OnAction("loot", [this](action a) { share_loot(a.number() == 0, a.number(1)); });
+    page().OnAction("heist", [this](action) { plan_heist(); });
 
-    SetButtonCallback(m_BuyNetsBtn_id,    [this]() { buy_nets(1);});
-    SetButtonCallback(m_BuyNetsBtn10_id,  [this]() { buy_nets(10);});
-    SetButtonCallback(m_BuyNetsBtn20_id,  [this]() { buy_nets(20);});
-    SetButtonCallback(m_BuyHealPotBtn_id,   [this]() { buy_potions(1);});
-    SetButtonCallback(m_BuyHealPotBtn10_id, [this]() { buy_potions(10);});
-    SetButtonCallback(m_BuyHealPotBtn20_id, [this]() { buy_potions(20);});
-
-    SetListBoxSelectionCallback(m_MissionList_id, [this](int sel) { on_select_mission(sel); });
-    SetListBoxHotKeys(m_MissionList_id, SDLK_W, SDLK_S);
-    SetListBoxSelectionCallback(m_GangList_id, [this](int sel) { on_select_gang(sel); });
-    SetListBoxHotKeys(m_GangList_id, SDLK_A, SDLK_D);
-    SetListBoxSelectionCallback(m_RecruitList_id, [this](int sel) {
-        update_recruit_btn();
-    });
-    SetListBoxDoubleClickCallback(m_RecruitList_id, [this](int sel) {hire_recruitable(); });
-    SetListBoxHotKeys(m_RecruitList_id, SDLK_Q, SDLK_E);
-
-    AddKeyCallback(SDLK_SPACE, [this](){ hire_recruitable(); });
-    // Enter: the mission list of the selected gang
-    AddKeyCallback(SDLK_RETURN, [this]() {
-        int selection = GetLastSelectedItemFromList(m_GangList_id);
-        if (selection >= 0) open_mission_picker(selection);
-    });
-
-    SetCheckBoxCallback(m_AutoBuyNetsToggle_id, [this](bool on) {
-        int nets = g_Game->gang_manager().GetNets();
-        g_Game->gang_manager().KeepNetStocked(on ? nets : 0);
-    });
-
-    SetCheckBoxCallback(m_AutoBuyHealToggle_id, [this](bool on) {
-        int potions = g_Game->gang_manager().GetHealingPotions();
-        g_Game->gang_manager().KeepHealStocked(on ? potions : 0);
-    });
-
-    SetSliderCallback(m_GirlsPercSlider_id, [this](int value) {
-        int s1 = value;
-        int s2 = SliderValue(m_ItemsPercSlider_id);
-        if (s2 < s1)
-        {
-            s2 = s1;
-            SliderRange(m_ItemsPercSlider_id, 0, 100, s2, 1);
-        }
-        update_sliders();
-    });
-
-    SetSliderCallback(m_ItemsPercSlider_id, [this](int value) {
-        int s1 = value;
-        int s2 = SliderValue(m_GirlsPercSlider_id);
-        if (s1 < s2)
-        {
-            s2 = s1;
-            SliderRange(m_GirlsPercSlider_id, 0, 100, s2, 1);
-        }
-        update_sliders();
+    on_key(SDLK_ESCAPE, [this]() { go_back(); });
+    for(auto key : {SDLK_UP, SDLK_A}) on_key(key, [this]() { step(-1); });
+    for(auto key : {SDLK_DOWN, SDLK_D}) on_key(key, [this]() { step(1); });
+    on_key(SDLK_Q, [this]() { step_recruit(-1); });
+    on_key(SDLK_E, [this]() { step_recruit(1); });
+    on_key(SDLK_W, [this]() { step_mission(-1); });
+    on_key(SDLK_S, [this]() { step_mission(1); });
+    on_key(SDLK_SPACE, [this]() { hire(m_Recruit); });
+    for(auto key : {SDLK_RETURN, SDLK_KP_ENTER}) on_key(key, [this]() {
+        if(m_Cursor < 0) return;
+        const std::string row = "#gang-" + std::to_string(m_Cursor);
+        page().ScrollTo(row);
+        open_mission_picker(row + " .mission");
     });
 }
 
-std::vector<int> cScreenGangs::selected_gangs()
-{
-    std::vector<int> rows;
-    ForAllSelectedItems(m_GangList_id, [&](int sel) { if (sel >= 0) rows.push_back(sel); });
-    return rows;
-}
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the screen shows
+// ---------------------------------------------------------------------------------------------------------------------
 
-void cScreenGangs::init(bool back)
+void cScreenGangs::init(bool)
 {
-    Focused();
     m_Picker->Close();
-
-    auto& gangs = g_Game->gang_manager();
-    std::vector<int> selected = selected_gangs();
-    int last = GetLastSelectedItemFromList(m_GangList_id);
-
-    // hidden: it keeps the W and S keys of the old mission list working
-    ClearListBox(m_MissionList_id);
-    for (int mission = 0; mission < GANG_MISSION_CHOICES; ++mission) {
-        AddToListBox(m_MissionList_id, mission, gang_mission_choice_name(mission));
-    }
-
-    SliderRange(m_GirlsPercSlider_id, 0, 100, gangs.Gang_Gets_Girls(), 1);
-    SliderRange(m_ItemsPercSlider_id, 0, 100, gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items(), 1);
-    show_loot_shares();     // only shows them: the shares change when the player moves a handle
-
-    SetCheckBox(m_AutoBuyNetsToggle_id, (gangs.GetNetRestock() > 0));
-    SetCheckBox(m_AutoBuyHealToggle_id, (gangs.GetHealingRestock() > 0));
-
-    int nets = gangs.GetNets();
-    ss.str(""); ss << "Nets: " << nets << " of 60" << DOT << g_Game->tariff().nets_price(1) << " gold each";
-    EditTextItem(ss.str(), m_NetDescription_id);
-    DisableWidget(m_BuyNetsBtn_id, nets >= 60);
-    DisableWidget(m_BuyNetsBtn10_id, nets >= 60);
-    DisableWidget(m_BuyNetsBtn20_id, nets >= 60);
-    DisableWidget(m_AutoBuyNetsToggle_id, nets < 1);
-
-    int potions = gangs.GetHealingPotions();
-    ss.str(""); ss << "Healing potions: " << potions << " of 200" << DOT << g_Game->tariff().healing_price(1) << " gold each";
-    EditTextItem(ss.str(), m_HealPotDescription_id);
-    DisableWidget(m_BuyHealPotBtn_id, potions >= 200);
-    DisableWidget(m_BuyHealPotBtn10_id, potions >= 200);
-    DisableWidget(m_BuyHealPotBtn20_id, potions >= 200);
-    DisableWidget(m_AutoBuyHealToggle_id, potions < 1);
-
-    update_cost_and_gold();
-    EditTextItem(gangs.heist().status(), m_HeistStatus_id);
-
-    ClearListBox(m_GangList_id);
-    int num = 0;
-
-    // loop through the gangs, populating the list box
-    g_LogFile.log(ELogLevel::DEBUG, "Setting gang mission descriptions\n");
-    for(auto& gang : gangs.GetPlayerGangs())
-    {
-        std::vector<FormattedCellData> Data(12);
-
-        Data[0]  = mk_text(gang->name());
-        Data[1]  = mk_num(gang->m_Num);
-        Data[2]  = mk_text(gang->m_MissionID == MISS_CAPTURE_RIVAL_GIRL && !gang->m_TargetName.empty()
-                           ? "Taking " + gang->m_TargetName : gang_mission_choice_name(gang->m_MissionID));
-        Data[3]  = mk_num(gang->weapon_level());
-        Data[4]  = mk_percent(gang->m_Skills[SKILL_COMBAT]);
-        Data[5]  = mk_percent(gang->m_Skills[SKILL_MAGIC]);
-        Data[6]  = mk_percent(gang->m_Stats[STAT_INTELLIGENCE]);
-        Data[7]  = mk_percent(gang->m_Stats[STAT_AGILITY]);
-        Data[8]  = mk_percent(gang->m_Stats[STAT_CONSTITUTION]);
-        Data[9]  = mk_percent(gang->m_Stats[STAT_CHARISMA]);
-        Data[10] = mk_percent(gang->m_Stats[STAT_STRENGTH]);
-        Data[11] = mk_percent(gang->m_Skills[SKILL_SERVICE]);
-
-        // gangs that are low on numbers stand out
-        int color = (gang->m_Num < 6 ? COLOR_WARNING : COLOR_NEUTRAL);
-        if (gang->m_Num < 6 && (gang->m_MissionID == MISS_SERVICE || gang->m_MissionID == MISS_TRAINING)) color = COLOR_ATTENTION;
-        AddToListBox(m_GangList_id, num++, std::move(Data), color);
-    }
-
-    ClearListBox(m_RecruitList_id);
-    num = 0;
-
-    g_LogFile.log(ELogLevel::DEBUG, "Setting recruitable gang info\n");
-    for (auto& current : gangs.GetHireableGangs())
-    {
-        std::vector<FormattedCellData> Data(11);
-        Data[0] = mk_text(current->name());
-        Data[1] = mk_num(current->m_Num);
-        Data[2] = mk_num(current->weapon_level());
-        Data[3] = mk_percent(current->combat());
-        Data[4] = mk_percent(current->magic());
-        Data[5] = mk_percent(current->intelligence());
-        Data[6] = mk_percent(current->agility());
-        Data[7] = mk_percent(current->constitution());
-        Data[8] = mk_percent(current->charisma());
-        Data[9] = mk_percent(current->strength());
-        Data[10] = mk_percent(current->service());
-
-        int color = current->m_Num < 6 ? COLOR_WARNING : COLOR_NEUTRAL;
-        AddToListBox(m_RecruitList_id, num++, std::move(Data), color);
-    }
-
-    // select the same gangs again; the last one selected gets the event, which fills in its mission
-    const int count = GetListBoxSize(m_GangList_id);
-    selected.erase(std::remove_if(selected.begin(), selected.end(), [&](int row) { return row >= count; }), selected.end());
-    if (last >= count) last = count - 1;
-    if (selected.empty() && last >= 0) selected.push_back(last);
-    if (selected.empty() && count > 0) selected.push_back(0);
-    if (!selected.empty() && std::find(selected.begin(), selected.end(), last) == selected.end()) last = selected.back();
-    bool first = true;
-    for (int row : selected) {
-        if (row == last) continue;
-        SetSelectedItemInList(m_GangList_id, row, false, first);
-        first = false;
-    }
-    if (last >= 0) SetSelectedItemInList(m_GangList_id, last, true, first);
-    if (count == 0) {
-        EditTextItem("No gangs", m_TxtMissions_id);
-        EditTextItem("Hire a gang from the list below. Gangs guard your buildings, take over businesses (you need "
-                     "them to buy new buildings), steal, kidnap girls and explore the catacombs.", m_MissionDescription_id);
-        update_wpn_info();
-    }
-
-    ss.str(""); ss << "Your gangs" << DOT << gangs.GetNumGangs() << " of " << gangs.GetMaxNumGangs();
-    EditTextItem(ss.str(), m_TxtControlledGangs_id);
-
-    if (m_HireHint_id >= 0) {
-        int room = gangs.GetMaxNumGangs() - gangs.GetNumGangs();
-        ss.str("");
-        if (gangs.GetNumHireableGangs() <= 0) ss << "No gangs for hire this week.";
-        else if (room <= 0) ss << "You have as many gangs as you can keep. Each brothel you own adds room for one more.";
-        else ss << "Room for " << room << " more" << DOT << "hiring is free" << DOT << "Space or a double-click hires the selected gang";
-        EditTextItem(ss.str(), m_HireHint_id);
-    }
-
-    update_recruit_btn();
-    DisableWidget(m_GangFireBtn_id, (gangs.GetNumGangs() <= 0) || (GetLastSelectedItemFromList(m_GangList_id) == -1));
+    page().Blur();
+    refresh();
 }
 
-void cScreenGangs::update_sliders()
+cScreenGangs::sRow cScreenGangs::read_gang(const sGang& gang, int id) const
 {
-    int s1 = SliderValue(m_GirlsPercSlider_id);
-    int s2 = SliderValue(m_ItemsPercSlider_id);
-    g_Game->gang_manager().SetLootShares(s1, s2 - s1);
-    show_loot_shares();
+    sRow row;
+    row.id = id;
+    row.name = gang.name();
+    row.men = gang.m_Num;
+    row.weapons = gang.weapon_level();
+    for(const auto& column : COLUMNS) row.numbers.push_back({(gang.*column.value)()});
+    return row;
 }
 
-void cScreenGangs::show_loot_shares()
+void cScreenGangs::refresh()
 {
-    auto& gangs = g_Game->gang_manager();
-    ss.str(""); ss << "Girls " << gangs.Gang_Gets_Girls() << "%";
-    EditTextItem(ss.str(), m_GangGetsGirls_id);
-    ss.str(""); ss << "Items " << gangs.Gang_Gets_Items() << "%";
-    EditTextItem(ss.str(), m_GangGetsItems_id);
-    ss.str(""); ss << "Beasts " << gangs.Gang_Gets_Beast() << "%";
-    EditTextItem(ss.str(), m_GangGetsBeast_id);
+    fill_rows();
+    fill_card();
+    fill_supplies();
+    page().Refresh();
 }
 
-void cScreenGangs::on_select_gang(int selection)
+void cScreenGangs::fill_rows()
 {
-    if (selection != -1)
-    {
-        sGang* gang = g_Game->gang_manager().GetGang(selection);
-        if (gang) {
-            SetSelectedItemInList(m_MissionList_id, gang->m_MissionID, false);
-            set_mission_desc(gang->m_MissionID);        // set the long description for the mission
+    auto& v = m_View;
+    auto& gangs = manager().GetPlayerGangs();
+    auto& recruits = manager().GetHireableGangs();
+
+    // those who are gone are not chosen any more
+    std::set<const sGang*> here;
+    for(const auto& gang : gangs) if(m_Chosen.count(gang.get())) here.insert(gang.get());
+    const bool lost = here.size() < m_Chosen.size();
+    m_Chosen = std::move(here);
+    const int last = int(gangs.size()) - 1;
+    m_Cursor = std::min(m_Cursor, last);
+    if(m_Chosen.empty() && last >= 0 && (lost || m_Cursor < 0)) {
+        m_Cursor = std::max(m_Cursor, 0);
+        m_Chosen = {gangs[m_Cursor].get()};
+    }
+    m_Recruit = std::min(m_Recruit, int(recruits.size()) - 1);
+    if(m_Recruit < 0 && !recruits.empty()) m_Recruit = 0;
+
+    v.gangs.clear();
+    v.recruits.clear();
+    int men = 0;
+    for(const auto& gang : gangs) {
+        sRow row = read_gang(*gang, int(v.gangs.size()));
+        row.mission = mission_text(*gang);
+        row.chosen = m_Chosen.count(gang.get()) > 0;
+        if(row.men < FEW_MEN) {
+            if(needs_men(gang->m_MissionID)) row.chips.push_back({"Few men", "bad", "Fewer than 6 men. Send them to recruit."});
+            else row.chips.push_back({"Few men", "warn", "Fewer than 6 men. Training and service can be done by a few."});
         }
+        men += row.men;
+        v.gangs.push_back(row);
+    }
+    for(const auto& gang : recruits) {
+        sRow row = read_gang(*gang, int(v.recruits.size()));
+        row.chosen = row.id == m_Recruit;
+        if(row.men < FEW_MEN) row.chips.push_back({"Few men", "bad", "Fewer than 6 men."});
+        v.recruits.push_back(row);
     }
 
-    update_wpn_info();
-    DisableWidget(m_GangFireBtn_id, GetLastSelectedItemFromList(m_GangList_id) == -1);
-}
+    // the best of all, so that those for hire can be compared with yours
+    for(std::size_t i = 0; i < std::size(COLUMNS); ++i) {
+        int best = 1;
+        for(auto* rows : {&v.gangs, &v.recruits}) for(const auto& row : *rows) best = std::max(best, row.numbers[i].value);
+        for(auto* rows : {&v.gangs, &v.recruits}) for(auto& row : *rows) row.numbers[i].best = row.numbers[i].value == best;
+    }
 
-void cScreenGangs::on_select_mission(int mission_id)
-{
-    // -1 most likely means that nothing is selected in the missions list
-    if (mission_id == -1) return;
-    set_mission(selected_gangs(), mission_id);
-}
-
-void cScreenGangs::set_mission(const std::vector<int>& rows, int mission)
-{
-    for (int row : rows) {
-        sGang* gang = g_Game->gang_manager().GetGang(row);
-        if (gang == nullptr)
-        {
-            g_LogFile.log(ELogLevel::ERROR, "No gang for index ", row);
-            continue;
+    auto sort_by = [&](auto value) {
+        for(auto* rows : {&v.gangs, &v.recruits}) {
+            std::stable_sort(rows->begin(), rows->end(), [&](const sRow& a, const sRow& b) { return v.down ? value(b) < value(a) : value(a) < value(b); });
         }
-        g_Game->gang_manager().SetMission(*gang, mission);
+    };
+    if(v.sort == "name") sort_by([](const sRow& row) { return lower(row.name); });
+    else if(v.sort == "mission") sort_by([](const sRow& row) { return row.mission; });
+    else if(v.sort == "men") sort_by([](const sRow& row) { return row.men; });
+    else if(v.sort == "weapons") sort_by([](const sRow& row) { return row.weapons; });
+    else if(v.sort.rfind("number", 0) == 0) sort_by([column = v.sort.back() - '0'](const sRow& row) { return row.numbers[column].value; });
+
+    v.num_chosen = int(m_Chosen.size());
+    v.most_men = sGang::max_members();
+    const int number = manager().GetNumGangs(), most = manager().GetMaxNumGangs();
+    v.about = std::to_string(number) + " of " + count(most, "gang", "gangs") + DOT + count(men, "man", "men") + DOT + "missions cost " +
+              std::to_string(manager().WeeklyMissionCost()) + " gold a week" + DOT + "you control " +
+              count(manager().GetNumBusinessExtorted(), "business", "businesses");
+    v.hire_not = number >= most ? "You have as many gangs as you can keep. Each brothel you own adds room for one more." : "";
+    v.hire_hint = recruits.empty() ? "No gangs for hire this week." : !v.hire_not.empty() ? std::string(v.hire_not) :
+                  "Hiring is free. You have room for " + std::to_string(most - number) + " more.";
+    v.heist = manager().heist().status();
+}
+
+void cScreenGangs::fill_card()
+{
+    auto& v = m_View;
+    for(auto* text : {&v.name, &v.mission, &v.cost, &v.text, &v.note, &v.weapons, &v.upgrade, &v.upgrade_not}) text->clear();
+    v.chips.clear();
+    std::vector<const sGang*> gangs;
+    std::set<int> missions;
+    int weekly = 0, upgrades = 0, men = 0;
+    for(const int id : chosen()) {
+        const sGang* gang = manager().GetGang(id);
+        gangs.push_back(gang);
+        missions.insert(gang->m_MissionID);
+        weekly += g_Game->tariff().goon_mission_cost(gang->m_MissionID);
+        upgrades += cGangManager::WeaponUpgradeCost(*gang);
+        men += gang->m_Num;
     }
-    init(false);
+    if(gangs.empty()) return;
+    const bool one = gangs.size() == 1;
+    const sGang& first = *gangs.front();
+    v.name = one ? first.name() : std::to_string(gangs.size()) + " gangs";
+    v.chips.push_back({one ? std::to_string(men) + " of " + std::to_string(sGang::max_members()) + " men" : count(men, "man", "men"),
+                       one && men < FEW_MEN ? needs_men(first.m_MissionID) ? "bad" : "warn" : "", ""});
+    v.cost = std::to_string(weekly) + " gold a week";
+    if(missions.size() == 1) {
+        v.mission = mission_text(first);
+        v.text = gang_mission_description(first.m_MissionID);
+        v.note = gang_mission_notes(first.m_MissionID);
+    } else {
+        v.mission = std::to_string(missions.size()) + " different missions";
+        v.text = "Click the mission to send all of them on the same one.";
+    }
+    v.weapons = one ? "Level " + std::to_string(first.weapon_level()) + " of " + std::to_string(sGang::MAX_WEAPON_LEVEL) :
+                upgrades > 0 ? "One level more for all" : "The best there are";
+    v.upgrade = upgrades > 0 ? "Upgrade" + std::string(DOT) + std::to_string(upgrades) + " gold" : "Upgrade";
+    if(upgrades == 0) v.upgrade_not = one ? "They have the best weapons there are." : "They all have the best weapons there are.";
+}
+
+void cScreenGangs::fill_supplies()
+{
+    auto& v = m_View;
+    auto& gangs = manager();
+    auto supply = [](const char* name, const char* icon, int have, int most, int price, int target, const char* tip) {
+        sSupply result{name, icon_file(icon), std::to_string(price) + " gold each", tip};
+        result.have = have;
+        result.most = most;
+        result.kept = target > 0;
+        // what was used up can still be turned off
+        result.can_keep = have > 0 || target > 0;
+        result.keep = "Buy back up to " + std::to_string(target > 0 ? target : have) + " every week";
+        if(have == 0) result.keep = target > 0 ? result.keep : "Buy back every week";
+        if(have >= most) result.buy_not = "You cannot keep more than " + std::to_string(most) + ".";
+        return result;
+    };
+    v.supplies = {supply("Healing potions", "heal", gangs.GetHealingPotions(), MOST_POTIONS, g_Game->tariff().healing_price(1),
+                         gangs.GetHealingRestock(), "Gangs use them to heal their men after fights."),
+                  supply("Nets", "chain", gangs.GetNets(), MOST_NETS, g_Game->tariff().nets_price(1), gangs.GetNetRestock(),
+                         "Gangs use nets to catch girls when kidnapping, recapturing runaways or exploring the catacombs.")};
+    v.girls = gangs.Gang_Gets_Girls();
+    v.items = gangs.Gang_Gets_Items();
+    v.beasts = gangs.Gang_Gets_Beast();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  Who is chosen
+// ---------------------------------------------------------------------------------------------------------------------
+
+std::vector<int> cScreenGangs::chosen() const
+{
+    std::vector<int> ids;
+    const auto& gangs = manager().GetPlayerGangs();
+    for(int i = 0; i < int(gangs.size()); ++i) if(m_Chosen.count(gangs[i].get())) ids.push_back(i);
+    return ids;
+}
+
+void cScreenGangs::choose(int id, bool add)
+{
+    const sGang* gang = manager().GetGang(id);
+    if(!gang) return;
+    if(!add) m_Chosen = {gang};
+    else if(!m_Chosen.erase(gang)) m_Chosen.insert(gang);
+    m_Cursor = id;
+    refresh();
+}
+
+void cScreenGangs::click_row(const cRmlPage::sAction& action)
+{
+    const auto& rows = m_View.gangs;
+    auto row_of = [&](int id) { return std::find_if(rows.begin(), rows.end(), [&](const sRow& row) { return row.id == id; }); };
+    const auto from = row_of(m_Cursor), to = row_of(action.number());
+    if(action.shift && from != rows.end() && to != rows.end()) {
+        for(auto row = std::min(from, to); row <= std::max(from, to); ++row) m_Chosen.insert(manager().GetGang(row->id));
+        m_Cursor = action.number();
+        refresh();
+    } else {
+        choose(action.number(), action.ctrl);
+    }
+}
+
+void cScreenGangs::step(int direction)
+{
+    const auto& rows = m_View.gangs;
+    if(rows.empty()) return;
+    const auto now = std::find_if(rows.begin(), rows.end(), [&](const sRow& row) { return row.id == m_Cursor; });
+    const int next = rows[std::clamp(int(now - rows.begin()) + direction, 0, int(rows.size()) - 1)].id;
+    if(!window_manager().IsShiftHeld()) m_Chosen.clear();
+    m_Chosen.insert(manager().GetGang(next));
+    m_Cursor = next;
+    refresh();
+    page().ScrollTo("#gang-" + std::to_string(next));
+}
+
+void cScreenGangs::step_recruit(int direction)
+{
+    const auto& rows = m_View.recruits;
+    if(rows.empty()) return;
+    const auto now = std::find_if(rows.begin(), rows.end(), [&](const sRow& row) { return row.id == m_Recruit; });
+    m_Recruit = rows[std::clamp(int(now - rows.begin()) + direction, 0, int(rows.size()) - 1)].id;
+    refresh();
+    page().ScrollTo("#recruit-" + std::to_string(m_Recruit));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What can be done
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenGangs::hire(int id)
+{
+    if(id < 0 || manager().HireGangs({id}) == 0) return;
+    // the new one waits for its mission
+    m_Cursor = manager().GetNumGangs() - 1;
+    m_Chosen = {manager().GetGang(m_Cursor)};
+    refresh();
+    page().ScrollTo("#gang-" + std::to_string(m_Cursor));
+}
+
+void cScreenGangs::fire()
+{
+    const auto ids = chosen();
+    if(ids.empty()) return;
+    const bool one = ids.size() == 1;
+    std::string question = one ? "Fire " + manager().GetGang(ids.front())->name() + "?\n" : "Fire " + std::to_string(ids.size()) + " gangs?\n";
+    question += one ? "You can hire them again as long as they are among the gangs for hire. If the list is full, they leave for good." :
+                      "You can hire them again as long as they are among the gangs for hire. Those who do not fit in the list leave for good.";
+    input_confirm([this, ids]() {
+        // from the last, so that the places of the others stay the same
+        for(auto id = ids.rbegin(); id != ids.rend(); ++id) manager().FireGang(*id);
+        refresh();
+    }, question, "Fire", true);
+}
+
+void cScreenGangs::upgrade()
+{
+    for(const int id : chosen()) manager().UpgradeWeapons(*manager().GetGang(id));
+    refresh();
+}
+
+void cScreenGangs::buy(int supply, int amount)
+{
+    auto& gangs = manager();
+    // the number to buy back up to only grows here: with a few used up, one more must not lower it
+    if(supply == POTIONS) {
+        gangs.BuyHealingPotions(amount, false);
+        if(gangs.GetHealingRestock() > 0) gangs.KeepHealStocked(std::max(gangs.GetHealingRestock(), gangs.GetHealingPotions()));
+    } else if(supply == NETS) {
+        gangs.BuyNets(amount, false);
+        if(gangs.GetNetRestock() > 0) gangs.KeepNetStocked(std::max(gangs.GetNetRestock(), gangs.GetNets()));
+    }
+    refresh();
+}
+
+void cScreenGangs::keep(int supply)
+{
+    auto& gangs = manager();
+    if(supply == POTIONS) gangs.KeepHealStocked(gangs.GetHealingRestock() > 0 ? 0 : gangs.GetHealingPotions());
+    else if(supply == NETS) gangs.KeepNetStocked(gangs.GetNetRestock() > 0 ? 0 : gangs.GetNets());
+    refresh();
+}
+
+void cScreenGangs::share_loot(bool girls, int percent)
+{
+    auto& gangs = manager();
+    // showing a value asks for it too
+    if(percent == (girls ? gangs.Gang_Gets_Girls() : gangs.Gang_Gets_Items())) return;
+    percent = std::clamp(percent, 0, 100);
+    if(girls) gangs.SetLootShares(percent, gangs.Gang_Gets_Items());
+    else gangs.SetLootShares(std::min(gangs.Gang_Gets_Girls(), 100 - percent), percent);
+    refresh();
 }
 
 void cScreenGangs::plan_heist()
@@ -373,174 +503,75 @@ void cScreenGangs::plan_heist()
         const int first = static_cast<int>(orders.size());
         if (choice >= 0 && choice < first) plan.when(orders[choice]);
         else if (choice >= first && choice < first + heist::NUM_TARGETS) plan.target(choice - first);
-        init(false);
+        refresh();
     });
 }
 
-void cScreenGangs::open_mission_picker(int row)
+void cScreenGangs::open_mission_picker(const std::string& anchor)
 {
-    std::vector<int> rows = selected_gangs();
-    // a click on a gang that is not selected works on that gang only
-    if (std::find(rows.begin(), rows.end(), row) == rows.end()) rows = {row};
-    std::vector<const sGang*> chosen;
-    for (int r : rows) {
-        if (const sGang* gang = g_Game->gang_manager().GetGang(r)) chosen.push_back(gang);
-    }
-    if (chosen.empty()) return;
-
-    IListBox* table = GetListBox(m_GangList_id);
-    SDL_Rect anchor = table->GetCellRect(row, MISSION_COLUMN);
-    if (anchor.w == 0) anchor = SDL_Rect{table->GetXPos(), table->GetYPos(), table->GetWidth(), 0};
-    m_Picker->Open(std::move(chosen), anchor, [this, rows](int mission) { set_mission(rows, mission); });
+    std::vector<const sGang*> gangs;
+    for(const int id : chosen()) gangs.push_back(manager().GetGang(id));
+    if(gangs.empty()) return;
+    const SDL_Rect cell = page().area(anchor);
+    m_Picker->Open(std::move(gangs), cell.w > 0 ? cell : page().area("#rows"), [this](int mission) { set_mission(mission); });
 }
 
-void cScreenGangs::update_cost_and_gold()
+void cScreenGangs::step_mission(int steps)
 {
-    ss.str(""); ss << "Missions cost " << g_Game->gang_manager().WeeklyMissionCost() << " gold a week" << DOT
-                   << "you control " << g_Game->gang_manager().GetNumBusinessExtorted() << " businesses";
-    EditTextItem(ss.str(), m_TotalCost_id);
+    const sGang* gang = manager().GetGang(m_Cursor);
+    if(!gang) return;
+    set_mission(std::clamp(gang->m_MissionID + steps, 0, GANG_MISSION_CHOICES - 1));
 }
 
-int cScreenGangs::set_mission_desc(int mid)
+void cScreenGangs::set_mission(int mission)
 {
-    int price = g_Game->tariff().goon_mission_cost(mid);
-    EditTextItem(gang_mission_choice_name(mid), m_TxtMissions_id);
-    ss.str("");
-    ss << price << " gold a week for each gang.\n\n" << gang_mission_description(mid);
-    std::string notes = gang_mission_notes(mid);
-    if (!notes.empty()) ss << "\n\n" << notes;
-    ss << "\n\nTo change it, click the mission in the table, or press Enter, W or S.";
-    EditTextItem(ss.str(), m_MissionDescription_id);
-    return price;
-}
-
-void cScreenGangs::hire_recruitable()
-{
-    std::vector<int> selected;
-    ForAllSelectedItems(m_RecruitList_id, [&](int sel_recruit) {
-        if (sel_recruit != -1) selected.push_back(sel_recruit);
-    });
-    g_Game->gang_manager().HireGangs(std::move(selected));
-
-    init(false);
-}
-
-void cScreenGangs::buy_potions(int buypots)
-{
-    g_Game->gang_manager().BuyHealingPotions(buypots, IsCheckboxOn(m_AutoBuyHealToggle_id));
-    init(false);
-}
-
-void cScreenGangs::buy_nets(int buynets)
-{
-    g_Game->gang_manager().BuyNets(buynets, IsCheckboxOn(m_AutoBuyNetsToggle_id));
-    init(false);
-}
-
-void cScreenGangs::update_wpn_info() {
-    int count = 0;
-    int level = 0;
-    int wpn_cost = 0;
-    ForAllSelectedItems(m_GangList_id, [&](int selection) {
-        sGang* gang = g_Game->gang_manager().GetGang(selection);
-        if(gang) {
-            ++count;
-            level = gang->weapon_level();
-            wpn_cost += cGangManager::WeaponUpgradeCost(*gang);
-        }
-    });
-
-    ss.str("");
-    if (count == 0) {
-        ss << "Select a gang to upgrade its weapons.";
-    } else if (count == 1) {
-        ss << "Weapons level " << level << " of " << sGang::MAX_WEAPON_LEVEL;
-        if (wpn_cost > 0) ss << DOT << "the next level costs " << wpn_cost << " gold";
-        else ss << DOT << "the best there are";
-    } else {
-        ss << count << " gangs selected";
-        if (wpn_cost > 0) ss << DOT << "better weapons for all of them cost " << wpn_cost << " gold";
-        else ss << DOT << "they have the best weapons there are";
-    }
-    DisableWidget(m_WeaponUpBtn_id, wpn_cost == 0);
-    EditTextItem(ss.str(), m_WeaponDescription_id);
-}
-
-void cScreenGangs::update_recruit_btn() {
-    int sel_recruit = GetLastSelectedItemFromList(m_RecruitList_id);
-    DisableWidget(m_GangHireBtn_id, (g_Game->gang_manager().GetNumHireableGangs() <= 0) ||
-                               (g_Game->gang_manager().GetNumGangs() >= g_Game->gang_manager().GetMaxNumGangs()) ||
-                               (sel_recruit == -1));
+    for(const int id : chosen()) manager().SetMission(*manager().GetGang(id), mission);
+    refresh();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-//  drawing and input: the mission list and the catacomb loot bar
+//  The open mission list
 // ---------------------------------------------------------------------------------------------------------------------
-
-void cScreenGangs::draw_loot_bar()
-{
-    if (m_LootBar_id < 0) return;
-    const cUIWidget* bar = GetWidget(m_LootBar_id);
-    if (!bar) return;
-    CGraphics& gfx = window_manager().GetGraphics();
-    const SDL_Rect r{bar->GetXPos(), bar->GetYPos(), bar->GetWidth(), bar->GetHeight()};
-    if (r.w <= 0 || r.h <= 0) return;
-    auto& gangs = g_Game->gang_manager();
-    gfx.FillRect(r, kit_color::TRACK);
-    const int girls = r.w * gangs.Gang_Gets_Girls() / 100;
-    const int items = r.w * (gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items()) / 100 - girls;
-    gfx.FillRect(SDL_Rect{r.x, r.y, girls, r.h}, kit_color::BRASS);
-    gfx.FillRect(SDL_Rect{r.x + girls, r.y, items, r.h}, kit_color::INFO);
-    gfx.FillRect(SDL_Rect{r.x + girls + items, r.y, r.w - girls - items, r.h}, kit_color::GAIN);
-    // thin gaps between the parts
-    const int gap = std::max(1, kit_px(2));
-    if (girls > 0 && girls < r.w) gfx.FillRect(SDL_Rect{r.x + girls - gap / 2, r.y, gap, r.h}, kit_color::BG_900);
-    if (girls + items > 0 && girls + items < r.w) {
-        gfx.FillRect(SDL_Rect{r.x + girls + items - gap / 2, r.y, gap, r.h}, kit_color::BG_900);
-    }
-}
 
 void cScreenGangs::Draw(const CGraphics& gfx)
 {
-    cGangsScreenBase::Draw(gfx);
-    draw_loot_bar();
+    cRmlScreen::Draw(gfx);
     m_Picker->Draw();
 }
 
 void cScreenGangs::MouseClick(int x, int y, bool down)
 {
-    if (m_Picker->IsOpen() && m_Picker->HandleClick(x, y, down)) return;
-    cGangsScreenBase::MouseClick(x, y, down);
+    if(m_Picker->IsOpen() && m_Picker->HandleClick(x, y, down)) return;
+    cRmlScreen::MouseClick(x, y, down);
 }
 
 void cScreenGangs::MouseWheel(int x, int y, bool down)
 {
-    // the list stays where it is while the mission list is open over it
-    if (m_Picker->IsOpen()) return;
-    cGangsScreenBase::MouseWheel(x, y, down);
+    // the table stays where it is below the list
+    if(!m_Picker->IsOpen()) cRmlScreen::MouseWheel(x, y, down);
 }
 
 void cScreenGangs::UpdateWindow(int x, int y)
 {
-    if (m_Picker->IsOpen()) {
-        m_Picker->HandleMouseMove(x, y);
-        return;
-    }
-    cGangsScreenBase::UpdateWindow(x, y);
+    if(m_Picker->IsOpen()) m_Picker->HandleMouseMove(x, y);
+    else cRmlScreen::UpdateWindow(x, y);
 }
 
-void cScreenGangs::OnKeyPress(sKeyPress keysym)
+void cScreenGangs::OnKeyPress(sKeyPress key)
 {
-    // the open mission list takes all keys
-    if (m_Picker->IsOpen()) {
-        m_Picker->HandleKey(keysym);
-        MarkKeyHandled();
+    if(!m_Picker->IsOpen()) {
+        cRmlScreen::OnKeyPress(key);
         return;
     }
-    cGangsScreenBase::OnKeyPress(keysym);
+    m_Picker->HandleKey(key);
+    MarkKeyHandled();
 }
 
-std::shared_ptr<cInterfaceWindow> screens::cGangsScreenBase::create() {
-    return std::make_shared<cScreenGangs>();
-}
+void cScreenGangs::TextInput(const char* text) { if(!m_Picker->IsOpen()) cRmlScreen::TextInput(text); }
 
+bool cScreenGangs::OnTabKey(bool backwards) { return m_Picker->IsOpen() || cRmlScreen::OnTabKey(backwards); }
+
+bool cScreenGangs::GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const
+{
+    return !m_Picker->IsOpen() && cRmlScreen::GetCustomTooltip(x, y, key, content);
+}

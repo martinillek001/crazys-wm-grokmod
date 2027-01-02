@@ -10,6 +10,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `talk.rml` | Messages, the stories of the scripts, and choices. At the right, so that the screen behind stays visible, or at the left if the screen has a picture at the right |
 | `input.rml` | Amounts, names and confirmations, in the middle of the screen |
 | `dungeon.rml` | The dungeon |
+| `gangs.rml` | The gangs |
 | `girls.rml` | The girls of a building, for all kinds of buildings |
 | `screen.rcss` | What the screens have in common: panels, tables, bars, tabs, small labels, lists to choose from |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |

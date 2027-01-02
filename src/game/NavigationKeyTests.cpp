@@ -63,16 +63,16 @@ TEST_CASE("Escape goes back one screen") {
     sUi ui;
     if (!ui.ok) return;
     auto office = add_screen("player_office_screen.xml");
-    auto gangs = add_screen("gangs_screen.xml");
+    auto transfer = add_screen("TransferGirls.xml");
     auto setup = add_screen("building_setup_screen.xml");
     window_manager().PopAll();
     window_manager().push(office->name());
-    window_manager().push(gangs->name());
+    window_manager().push(transfer->name());
     window_manager().push(setup->name());
     REQUIRE(window_manager().GetWindow() == setup.get());
 
     press(SDLK_ESCAPE);
-    CHECK(window_manager().GetWindow() == gangs.get());
+    CHECK(window_manager().GetWindow() == transfer.get());
     press(SDLK_ESCAPE);
     CHECK(window_manager().GetWindow() == office.get());
 }
@@ -80,7 +80,7 @@ TEST_CASE("Escape goes back one screen") {
 TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
     sUi ui;
     if (!ui.ok) return;
-    for (const char* file : {"gangs_screen.xml", "building_setup_screen.xml", "TurnSummary.xml", "LoadMenu.xml",
+    for (const char* file : {"building_setup_screen.xml", "TurnSummary.xml", "LoadMenu.xml",
                              "settings.xml"}) {
         CAPTURE(file);
         auto screen = add_screen(file);

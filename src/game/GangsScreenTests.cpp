@@ -1,195 +1,115 @@
 /*
- * Tests for the gangs screen: the mission of a gang is picked in its row from a list with costs and descriptions,
- * for one gang or all the selected ones, by mouse or by keys; the old keys still work, and nothing on the screen
- * overlaps. Drawing uses SDL's "dummy" video driver, so it needs neither a display nor a graphics card. If the video
- * cannot be initialized, the tests do nothing. If the environment variable WM_UI_SHOTS is set to a folder,
- * screenshots are written there.
+ * Copyright 2019-2026, The Pink Petal Development Team.
+ * The Pink Petal Development Team are defined as the game's coders
+ * who meet on http://pinkpetal.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+
+// The gangs screen: the mission of a gang is picked in its row from a list with costs and descriptions, for one gang or
+// all the chosen ones, by mouse or by keys; hiring and firing, the supplies, the catacomb loot and the planned heist.
+
+#include "doctest.h"
 #include <algorithm>
-#include <cstdlib>
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
-#include <SDL3/SDL.h>
-#include "ReadScreen.h"
-#include "doctest.h"
+#include "PageProbe.h"
+#include "ScreenTestGame.h"
 #include "IGame.h"
 #include "buildings/cBuildingManager.h"
-#include "buildings/brothel/cBrothel.h"
-#include "cGangs.h"
 #include "cGangManager.hpp"
+#include "cGangs.h"
 #include "cGold.h"
 #include "cTariff.h"
-#include "interface/CGraphics.h"
-#include "interface/cTheme.h"
-#include "interface/cWindowManager.h"
-#include "screens/cHud.h"
+#include "interface/cRmlUi.h"
 #include "screens/cMissionPicker.h"
 #include "screens/cScreenGangs.h"
-#include "widgets/cButton.h"
-#include "widgets/cCheckBox.h"
-#include "widgets/cListBox.h"
-#include "widgets/cSlider.h"
-#include "widgets/cTextItem.h"
-
-extern std::unique_ptr<IGame> g_Game;
 
 namespace {
     class cEmptyScreen : public cInterfaceWindow {
     public:
-        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) {}
+        explicit cEmptyScreen(std::string name) : cInterfaceWindow(std::move(name)) { SetHasHud(true); }
         void process() override {}
     };
 
-    struct sSilentSink : public IMessageSink {
-        void message(const std::string& text, int) override { messages.push_back(text); }
-        void error(const std::string&) override {}
-        std::vector<std::string> messages;
-    };
-
-    /// A game with a brothel and three of your own gangs, with the gangs screen on top.
-    struct sGangsUi {
-        explicit sGangsUi(int width = 1920, int height = 1080, const char* theme_name = "Default") : width(width), height(height) {
-            previous = std::move(g_Game);
-            g_Game = IGame::CreateGame();
-            sink = std::make_shared<sSilentSink>();
-            g_Game->set_message_sink(sink);
-            g_Game->NewGame([](std::string) {});
-            brothel = &g_Game->buildings().AddBuilding(std::unique_ptr<cBuilding>(new sBrothel()));
-            brothel->set_name("The Golden Rose");
-            auto& gangs = g_Game->gang_manager();
+    /// A game with three gangs of your own and more for hire.
+    struct sGangsUi : test_game::sScreens {
+        explicit sGangsUi(int width = 1920, int height = 1080) : sScreens(width, height) {
+            if (!ok) return;
+            cRmlUi::set_animated(false);
+            g_Game->gold().misc_credit(20000);
+            auto& gangs = manager();
             while (gangs.GetNumHireableGangs() < 6) gangs.AddNewGang();
             gangs.HireGangs({0, 1, 2});
-            for (auto& gang : gangs.GetPlayerGangs()) gang->m_MissionID = MISS_GUARDING;
+            for (auto& gang : gangs.GetPlayerGangs()) {
+                gang->m_MissionID = MISS_GUARDING;
+                gang->m_Num = 9;
+            }
+            for (auto& gang : gangs.GetHireableGangs()) gang->m_Num = 8;
             gangs.GetGang(1)->m_MissionID = MISS_PETYTHEFT;
-            g_Game->gold().cheat();
             gangs.BuyHealingPotions(12, false);
             gangs.BuyNets(8, false);
+            window_manager().SetActiveBuilding(game.brothel);
+            window_manager().add_window(std::make_shared<cEmptyScreen>("Player's Office"));
+            screen = std::make_shared<cScreenGangs>();
+            screen->SetHasHud(true);
+            window_manager().add_window(screen);
+        }
 
-            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", width, height, false)) return;
-            auto theme = std::make_unique<cTheme>();
-            theme->load(theme_name);
-            gfx.SetTheme(*theme);
-            InitInterface(&gfx, std::move(theme));
-            window_manager().SetActiveBuilding(brothel);
-            window_manager().SetHud(std::make_shared<cHud>());
-            for (const char* name : {"Player's Office"}) {
-                auto empty = std::make_shared<cEmptyScreen>(name);
-                empty->SetHasHud(true);
-                window_manager().add_window(empty);
-            }
-            auto made = std::make_shared<cScreenGangs>();
-            made->SetHasHud(true);
-            screen = made.get();
-            window_manager().add_window(made);
+        static cGangManager& manager() { return g_Game->gang_manager(); }
+        test_game::cPageProbe see() {
             window_manager().PopAll();
             window_manager().push("Player's Office");
             window_manager().push("Gangs");
             window_manager().UpdateCurrent();
-            ok = true;
+            return test_game::cPageProbe(screen->page());
         }
-        ~sGangsUi() {
-            if (ok) ShutdownInterface();
-            g_Game = std::move(previous);
-        }
-
         std::string top() { return window_manager().GetWindow()->name(); }
         cMissionPicker& picker() { return screen->mission_picker(); }
-        cListBox& table() { return *dynamic_cast<cListBox*>(screen->GetWidget(screen->gang_list_id())); }
-        int mission(int gang) { return g_Game->gang_manager().GetGang(gang)->m_MissionID; }
-        std::vector<int> selected() {
-            std::vector<int> rows;
-            screen->ForAllSelectedItems(screen->gang_list_id(), [&](int row) { rows.push_back(row); });
-            std::sort(rows.begin(), rows.end());
-            return rows;
-        }
+        int mission(int gang) { return manager().GetGang(gang)->m_MissionID; }
         int find_row(int mission) {
             const auto& rows = picker().Rows();
-            for (int i = 0; i < (int)rows.size(); ++i) {
-                if (!rows[i].heading && rows[i].mission == mission) return i;
-            }
+            for (int i = 0; i < (int)rows.size(); ++i) if (!rows[i].heading && rows[i].mission == mission) return i;
             return -1;
         }
-        void click_mission_cell(int gang) {
-            SDL_Rect cell = table().GetCellRect(gang, "Mission");
-            REQUIRE(cell.w > 0);
-            click(cell.x + cell.w / 2, cell.y + cell.h / 2);
-        }
-        void click_row(int row) {
-            SDL_Rect r = picker().RowRect(row);
-            REQUIRE(r.w > 0);
-            click(r.x + r.w / 2, r.y + r.h / 2);
-        }
-        void move(int x, int y) { window_manager().UpdateMouseMovement(x, y); }
-        void click(int x, int y, Uint16 mod = SDL_KMOD_NONE) {
-            move(x, y);
-            if (mod & SDL_KMOD_CTRL) hold(SDLK_LCTRL, true);
+        void click_at(const SDL_Rect& at) {
+            REQUIRE(at.w > 0);
+            const int x = at.x + at.w / 2, y = at.y + at.h / 2;
+            window_manager().UpdateMouseMovement(x, y);
             window_manager().OnMouseClick(x, y, true);
             window_manager().OnMouseClick(x, y, false);
-            if (mod & SDL_KMOD_CTRL) hold(SDLK_LCTRL, false);
             window_manager().UpdateCurrent();
         }
+        void pick(int mission) { click_at(picker().RowRect(find_row(mission))); }
         void hold(SDL_Keycode key, bool down) {
-            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE};
-            window_manager().OnKeyEvent(sym, down);
+            window_manager().OnKeyEvent(sKeyPress{SDL_GetScancodeFromKey(key, nullptr), key, SDL_KMOD_NONE}, down);
         }
-        void press(SDL_Keycode key, Uint16 mod = SDL_KMOD_NONE) {
-            sKeyPress sym{SDL_GetScancodeFromKey(key, nullptr), key, mod};
-            window_manager().OnKeyEvent(sym, true);
-            window_manager().OnKeyEvent(sym, false);
-            window_manager().UpdateCurrent();
-        }
-        void draw() {
-            SDL_Renderer* renderer = gfx.GetRenderer();
-            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
-            SDL_RenderClear(renderer);
-            window_manager().Draw();
-        }
-        void save(const std::string& name) {
-            draw();
-            const char* folder = std::getenv("WM_UI_SHOTS");
-            if (!folder) return;
-            SDL_Surface* shot = read_screen(gfx.GetRenderer());
-            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + ".bmp").c_str());
-            SDL_DestroySurface(shot);
-        }
-        /// The visible widgets the player reads or uses, as shown.
-        std::vector<std::pair<std::string, SDL_Rect>> widgets() {
-            std::vector<std::pair<std::string, SDL_Rect>> found;
-            for (int i = 0; i < (int)screen->NumWidgets(); ++i) {
-                cUIWidget* w = screen->GetWidget(i);
-                if (!w || w->IsHidden()) continue;
-                std::string kind;
-                if (dynamic_cast<cButton*>(w)) kind = "button";
-                else if (dynamic_cast<cSlider*>(w)) kind = "slider";
-                else if (dynamic_cast<cCheckBox*>(w)) kind = "checkbox";
-                else if (dynamic_cast<cListBox*>(w)) kind = "list";
-                else if (dynamic_cast<cTextItem*>(w)) kind = "text";
-                else continue;
-                found.emplace_back(kind + " " + std::to_string(i),
-                                   SDL_Rect{w->GetXPos(), w->GetYPos(), w->GetWidth(), w->GetHeight()});
-            }
-            return found;
+        void confirm() {
+            REQUIRE(top() == "ModalWindow");
+            press(SDLK_TAB);
+            press(SDLK_RETURN);
+            for (int i = 0; i < 2; ++i) window_manager().UpdateCurrent();
         }
 
-        int width;
-        int height;
-        std::unique_ptr<IGame> previous;
-        std::shared_ptr<sSilentSink> sink;
-        cBuilding* brothel = nullptr;
-        CGraphics gfx;
-        bool ok = false;
-        cScreenGangs* screen = nullptr;
+        std::shared_ptr<cScreenGangs> screen;
     };
 
-    bool overlap(const SDL_Rect& a, const SDL_Rect& b) {
-        return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-    }
-    bool inside(const SDL_Rect& outer, const SDL_Rect& r) {
-        return r.x >= outer.x && r.y >= outer.y && r.x + r.w <= outer.x + outer.w && r.y + r.h <= outer.y + outer.h;
+    using ids = std::vector<int>;
+
+    bool inside(const SDL_Rect& a, const SDL_Rect& b) {
+        return a.w > 0 && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
     }
 }
 
@@ -225,24 +145,58 @@ TEST_CASE("gangs: the mission list offers every mission once, grouped, with its 
     CHECK(gang_mission_notes(MISS_GUARDING).empty());
 }
 
-TEST_CASE("gangs: with an arena the list has two orders more and still fits on a small screen") {
-    for (const auto& [width, height] : {std::pair{1024, 768}, std::pair{1366, 768}, std::pair{1920, 1080}}) {
+TEST_CASE("gangs: the table and the card fit the screen") {
+    for (auto [width, height] : {std::pair{1920, 1080}, std::pair{1366, 768}, std::pair{1024, 768}}) {
         CAPTURE(width);
         sGangsUi ui(width, height);
         if (!ui.ok) return;
+        ui.manager().GetGang(2)->m_Num = 4;
+        ui.manager().GetGang(0)->m_MissionID = MISS_CATACOMBS;     // the longest text
+        auto page = ui.see();
+        ui.save("gangs");
+        CHECK(page.text("#gang-0 .c-name .name") == ui.manager().GetGang(0)->name());
+        CHECK(page.text("#gang-1 .mission") == "Petty theft");
+        CHECK(page.text("#gang-2 .chips") == "Few men");
+        CHECK(page.text("#who .title") == ui.manager().GetGang(0)->name());
+        CHECK(page.text("#mission .name") == "Catacombs");
+        CHECK(page.text(".about").rfind("3 of 8 gangs", 0) == 0);
+
+        const SDL_Rect card = page.area("#card"), list = page.area("#list");
+        CHECK(list.x + list.w <= card.x);
+        CHECK(card.x + card.w <= width);
+        for (const char* part : {"#mission", "#upgrade", "#fire", "#supply-0", "#supply-0 .b20", "#supply-0 .keep", "#supply-1 .keep", "#split",
+                                 "#loot-girls", "#loot-items", "#loot-beasts"}) {
+            CAPTURE(part);
+            CHECK(inside(page.area(part), card));
+        }
+        // what is below is not covered by what is above
+        CHECK(page.area("#who").y + page.area("#who").h <= page.area("#upgrade").y);
+        CHECK(page.area("#who").h > height / 7);
+        for (const char* part : {"#back", "#gang-0", "#gang-0 .numbers", "#recruit-0", "#plan", "#foot"}) {
+            CAPTURE(part);
+            CHECK(inside(page.area(part), list));
+        }
+        for (auto [head, cell] : {std::pair{".heads .c-mission", "#gang-0 .c-mission"}, std::pair{".heads .numbers", "#gang-0 .numbers"},
+                                  std::pair{".heads .numbers", "#recruit-0 .numbers"}}) {
+            CHECK(std::abs(page.area(head).x - page.area(cell).x) <= 2);
+        }
+        CHECK(page.area("#gang-0 .c-name .name").w > width / 14);
+        for (int i = 0; i < 8; ++i) {
+            const std::string head = ".heads .numbers .s-number:nth-child(" + std::to_string(i + 1) + ") .head";
+            CAPTURE(i);
+            if (page.shown(head)) CHECK(inside(page.area(head), list));
+        }
+
+        // the list has two orders more with an arena, and still fits
         g_Game->buildings().AddBuilding(BrothelCreationData{30, "The Pit", BuildingType::ARENA});
-        ui.click_mission_cell(0);
+        page.click("#gang-0 .mission");
         REQUIRE(ui.picker().IsOpen());
-        const SDL_Rect list = ui.picker().Rect();
-        CHECK(inside(SDL_Rect{0, 0, width, height}, list));
-        for (int row = 0; row < static_cast<int>(ui.picker().Rows().size()); ++row) CHECK(inside(list, ui.picker().RowRect(row)));
-        const int scouts = ui.find_row(MISS_SCOUT);
-        REQUIRE(scouts > 0);
-        REQUIRE(ui.find_row(MISS_ESCORT) == scouts - 1);
-        const SDL_Rect row = ui.picker().RowRect(scouts);
-        ui.move(row.x + row.w / 2, row.y + row.h / 2);
-        ui.save("gangs_arena_" + std::to_string(width));
-        ui.click_row(scouts);
+        const SDL_Rect open = ui.picker().Rect();
+        CHECK(inside(open, SDL_Rect{0, window_manager().GetTheme().hud_height(), width, height}));
+        for (int row = 0; row < static_cast<int>(ui.picker().Rows().size()); ++row) CHECK(inside(ui.picker().RowRect(row), open));
+        REQUIRE(ui.find_row(MISS_ESCORT) == ui.find_row(MISS_SCOUT) - 1);
+        ui.save("gangs_picker");
+        ui.pick(MISS_SCOUT);
         CHECK_FALSE(ui.picker().IsOpen());
         CHECK(ui.mission(0) == MISS_SCOUT);
     }
@@ -251,62 +205,81 @@ TEST_CASE("gangs: with an arena the list has two orders more and still fits on a
 TEST_CASE("gangs: a click on a gang's mission opens the list, and a click in it sets the mission") {
     sGangsUi ui;
     if (!ui.ok) return;
-    REQUIRE(ui.top() == "Gangs");
-    REQUIRE(ui.table().NumItems() == 3);
-    CHECK(ui.screen->mission_picker().IsOpen() == false);
-
-    ui.click_mission_cell(1);
+    auto page = ui.see();
+    CHECK(ui.screen->chosen() == ids{0});
+    page.click("#gang-1 .mission");
     REQUIRE(ui.picker().IsOpen());
-    CHECK(ui.selected() == std::vector<int>{1});
-    // it starts on her current mission, and fits on the screen below the HUD
-    int current = ui.find_row(MISS_PETYTHEFT);
-    CHECK(ui.picker().Highlighted() == current);
-    CHECK(ui.picker().Rows()[current].current);
-    SDL_Rect rect = ui.picker().Rect();
-    CHECK(inside(SDL_Rect{0, kit_theme().hud_height(), ui.width, ui.height - kit_theme().hud_height()}, rect));
-    ui.save("gangs_picker");
-
-    ui.click_row(ui.find_row(MISS_CATACOMBS));
+    CHECK(ui.screen->chosen() == ids{1});
+    // it starts on its mission
+    CHECK(ui.picker().Highlighted() == ui.find_row(MISS_PETYTHEFT));
+    CHECK(ui.picker().Rows()[ui.picker().Highlighted()].current);
+    ui.pick(MISS_CATACOMBS);
     CHECK_FALSE(ui.picker().IsOpen());
-    CHECK(ui.mission(1) == MISS_CATACOMBS);
     CHECK(ui.mission(0) == MISS_GUARDING);
+    CHECK(ui.mission(1) == MISS_CATACOMBS);
     CHECK(ui.mission(2) == MISS_GUARDING);
-    CHECK(ui.selected() == std::vector<int>{1});
+    CHECK(page.text("#gang-1 .mission") == "Catacombs");
+    CHECK(ui.screen->chosen() == ids{1});
 
     // a click outside closes it and changes nothing
-    ui.click_mission_cell(0);
+    page.click("#gang-0 .mission");
     REQUIRE(ui.picker().IsOpen());
-    ui.click(ui.width - 20, ui.height - 20);
+    ui.click_at(SDL_Rect{ui.width - 20, ui.height - 20, 10, 10});
     CHECK_FALSE(ui.picker().IsOpen());
     CHECK(ui.mission(0) == MISS_GUARDING);
 }
 
-TEST_CASE("gangs: the mission of all the selected gangs at once") {
+TEST_CASE("gangs: one mission for several gangs") {
     sGangsUi ui;
     if (!ui.ok) return;
-    ui.click_mission_cell(0);
+    auto page = ui.see();
+    page.click("#gang-0 .mission");
     ui.press(SDLK_ESCAPE);
     CHECK_FALSE(ui.picker().IsOpen());
     CHECK(ui.top() == "Gangs");     // Escape closed the list, not the screen
 
-    // Ctrl+click adds gang 2 to the selection; its mission cell then opens the list for both
-    SDL_Rect name = ui.table().GetCellRect(2, "GangName");
-    ui.click(name.x + 10, name.y + name.h / 2, SDL_KMOD_CTRL);
-    REQUIRE(ui.selected() == (std::vector<int>{0, 2}));
-    ui.click_mission_cell(2);
+    ui.hold(SDLK_LCTRL, true);
+    page.click("#gang-2 .c-name");
+    ui.hold(SDLK_LCTRL, false);
+    REQUIRE(ui.screen->chosen() == ids{0, 2});
+    CHECK(page.text("#who .title") == "2 gangs");
+    page.click("#gang-2 .mission");
     REQUIRE(ui.picker().IsOpen());
     CHECK(ui.picker().Rows()[ui.find_row(MISS_GUARDING)].current);
-    ui.click_row(ui.find_row(MISS_TRAINING));
+    ui.pick(MISS_TRAINING);
     CHECK(ui.mission(0) == MISS_TRAINING);
     CHECK(ui.mission(1) == MISS_PETYTHEFT);
     CHECK(ui.mission(2) == MISS_TRAINING);
-    CHECK(ui.selected() == (std::vector<int>{0, 2}));     // the selection stays
+    CHECK(ui.screen->chosen() == ids{0, 2});     // they stay chosen
+
+    page.click("#all");
+    CHECK(ui.screen->chosen() == ids{0, 1, 2});
+    CHECK(page.text("#mission .name") == "2 different missions");
+    page.click("#mission");
+    ui.pick(MISS_RECRUIT);
+    for (int i = 0; i < 3; ++i) CHECK(ui.mission(i) == MISS_RECRUIT);
+
+    // better weapons for all of them
+    const int before = g_Game->gold().ival();
+    int cost = 0;
+    for (int i = 0; i < 3; ++i) {
+        ui.manager().GetGang(i)->set_weapon_level(i + 1);
+        cost += cGangManager::WeaponUpgradeCost(*ui.manager().GetGang(i));
+    }
+    ui.screen->init(false);
+    page.click("#upgrade");
+    CHECK(before - g_Game->gold().ival() == cost);
+    CHECK(ui.manager().GetGang(0)->weapon_level() == 2);
+    CHECK(ui.manager().GetGang(1)->weapon_level() == 3);
+    CHECK_FALSE(page.disabled("#upgrade"));
+    page.click("#gang-2 .c-name");
+    CHECK(page.disabled("#upgrade"));
 }
 
-TEST_CASE("gangs: keys open the list, move in it and choose; W and S still step the mission") {
+TEST_CASE("gangs: keys open the list, move in it and choose; W and S step the mission") {
     sGangsUi ui;
     if (!ui.ok) return;
-    REQUIRE(ui.selected() == std::vector<int>{0});
+    auto page = ui.see();
     ui.press(SDLK_RETURN);
     REQUIRE(ui.picker().IsOpen());
     CHECK(ui.picker().Highlighted() == ui.find_row(MISS_GUARDING));
@@ -315,71 +288,202 @@ TEST_CASE("gangs: keys open the list, move in it and choose; W and S still step 
     ui.press(SDLK_RETURN);
     CHECK_FALSE(ui.picker().IsOpen());
     CHECK(ui.mission(0) == MISS_SPYGIRLS);
-
-    // the old mission list is hidden, but its keys work as before: the next mission by number
     ui.press(SDLK_S);
     CHECK(ui.mission(0) == MISS_SPYGIRLS + 1);
     ui.press(SDLK_W);
     CHECK(ui.mission(0) == MISS_SPYGIRLS);
+
+    ui.press(SDLK_DOWN);
+    CHECK(ui.screen->chosen() == ids{1});
+    ui.press(SDLK_A);
+    CHECK(ui.screen->chosen() == ids{0});
+    ui.press(SDLK_ESCAPE);
+    CHECK(ui.top() == "Player's Office");
 }
 
-TEST_CASE("gangs: the tables, actions and the right column do not overlap") {
-    struct sSize { int w; int h; const char* theme; };
-    for (auto [w, h, theme] : {sSize{1920, 1080, "Default"}, sSize{1366, 768, "Default"}, sSize{1024, 768, "Default"},
-                               sSize{1024, 768, "Default"}}) {
-        sGangsUi ui(w, h, theme);
-        if (!ui.ok) return;
-        INFO(w << "x" << h << " " << theme);
-        auto found = ui.widgets();
-        CHECK(found.size() > 20);
-        for (size_t a = 0; a < found.size(); ++a) {
-            for (size_t b = a + 1; b < found.size(); ++b) {
-                INFO(found[a].first << " and " << found[b].first);
-                CHECK_FALSE(overlap(found[a].second, found[b].second));
-            }
-            INFO(found[a].first);
-            CHECK(inside(SDL_Rect{0, kit_theme().hud_height(), w, h - kit_theme().hud_height()}, found[a].second));
-        }
-        // firing needs a selected gang, and the first one is selected
-        auto* fire = ui.screen->GetWidget(ui.screen->fire_button_id());
-        CHECK_FALSE(fire->IsDisabled());
-        ui.save(std::string("gangs_") + std::to_string(w) + "x" + std::to_string(h) + "_" + theme);
-    }
-}
-
-TEST_CASE("gangs: opening the screen leaves the catacomb loot shares as they are") {
+TEST_CASE("gangs: hire and fire") {
     sGangsUi ui;
     if (!ui.ok) return;
-    auto& gangs = g_Game->gang_manager();
-    // a new game starts with a third of each
-    CHECK(gangs.Gang_Gets_Girls() == 33);
-    CHECK(gangs.Gang_Gets_Items() == 34);
-    CHECK(gangs.Gang_Gets_Beast() == 33);
+    auto page = ui.see();
+    auto& recruits = ui.manager().GetHireableGangs();
+    const std::string second = recruits[1]->name(), first = recruits[0]->name();
+    page.click("#recruit-1 button");
+    REQUIRE(ui.manager().GetNumGangs() == 4);
+    CHECK(ui.manager().GetGang(3)->name() == second);
+    CHECK(ui.screen->chosen() == ids{3});
+    ui.press(SDLK_Q);
+    ui.press(SDLK_SPACE);
+    REQUIRE(ui.manager().GetNumGangs() == 5);
+    CHECK(ui.manager().GetGang(4)->name() == first);
+    page.click("#recruit-0 .c-name", 2);
+    CHECK(ui.manager().GetNumGangs() == 6);
+
+    // no room
+    while (ui.manager().GetNumGangs() < ui.manager().GetMaxNumGangs()) {
+        ui.manager().AddNewGang();
+        ui.manager().HireGangs({0});
+    }
+    ui.manager().AddNewGang();
+    ui.screen->init(false);
+    CHECK(page.disabled("#recruit-0 button"));
+    CHECK(page.text("#hire-hint").find("as many gangs as you can keep") != std::string::npos);
+    const int most = ui.manager().GetNumGangs();
+    page.click("#recruit-0 button");
+    ui.press(SDLK_SPACE);
+    CHECK(ui.manager().GetNumGangs() == most);
+
+    // firing asks first
+    const std::string stays = ui.manager().GetGang(1)->name();
+    page.click("#gang-0 .c-name");
+    page.click("#gang-2 .check");
+    page.click("#fire");
+    ui.save("gangs_fire");
+    ui.press(SDLK_ESCAPE);
+    window_manager().UpdateCurrent();
+    CHECK(ui.manager().GetNumGangs() == most);
+    page.click("#fire");
+    ui.confirm();
+    CHECK(ui.manager().GetNumGangs() == most - 2);
+    CHECK(ui.manager().GetGang(0)->name() == stays);
+    CHECK(ui.screen->chosen().size() == 1);
+
+    ui.manager().GetPlayerGangs().clear();
+    ui.manager().GetHireableGangs().clear();
+    ui.screen->init(false);
+    CHECK(page.shown("#nobody"));
+    CHECK(page.shown("#empty"));
+    CHECK(page.text("#hire-hint") == "No gangs for hire this week.");
+    for (auto key : {SDLK_UP, SDLK_DOWN, SDLK_Q, SDLK_E, SDLK_W, SDLK_S, SDLK_SPACE, SDLK_RETURN}) ui.press(key);
+    CHECK(ui.top() == "Gangs");
+}
+
+TEST_CASE("gangs: the order is the same for yours and those for hire") {
+    sGangsUi ui;
+    if (!ui.ok) return;
+    auto& gangs = ui.manager();
+    for (int i = 0; i < 3; ++i) {
+        gangs.GetGang(i)->m_Skills[SKILL_COMBAT] = 20 + 10 * i;
+        gangs.GetHireableGangs()[i]->m_Skills[SKILL_COMBAT] = 30 + 20 * i;
+    }
+    auto page = ui.see();
+    auto above = [&](const char* a, const char* b) { return page.area(a).y < page.area(b).y; };
+    page.click(".heads .numbers .head");
+    CHECK(above("#gang-2", "#gang-1"));
+    CHECK(above("#gang-1", "#gang-0"));
+    CHECK(above("#gang-0", "#recruit-2"));
+    CHECK(above("#recruit-2", "#recruit-0"));
+    CHECK(page.has_class("#recruit-2 .number", "best"));
+    CHECK_FALSE(page.has_class("#gang-2 .number", "best"));
+    page.click(".heads .numbers .head");
+    CHECK(above("#gang-0", "#gang-1"));
+    // the arrow keys follow the order that is shown
+    page.click(".heads .numbers .head");
+    page.click("#gang-2 .c-name");
+    ui.press(SDLK_DOWN);
+    CHECK(ui.screen->chosen() == ids{1});
+}
+
+TEST_CASE("gangs: supplies") {
+    sGangsUi ui;
+    if (!ui.ok) return;
+    auto page = ui.see();
+    auto& gangs = ui.manager();
+    const int gold = g_Game->gold().ival();
+    page.click("#supply-0 .b10");
+    CHECK(gangs.GetHealingPotions() == 22);
+    CHECK(gold - g_Game->gold().ival() == g_Game->tariff().healing_price(10));
+    page.click("#supply-1 .b1");
+    CHECK(gangs.GetNets() == 9);
+    CHECK(page.text("#supply-1 .have") == "9");
+
+    page.click("#supply-1 .keep");
+    CHECK(gangs.GetNetRestock() == 9);
+    CHECK(page.text("#supply-1 .keep") == "Buy back up to 9 every week");
+    page.click("#supply-1 .b10");
+    CHECK(gangs.GetNetRestock() == 19);
+    // a few are used up: one more does not lower the number to buy back up to
+    gangs.BuyNets(-15, false);
+    REQUIRE(gangs.GetNets() == 4);
+    page.click("#supply-1 .b1");
+    CHECK(gangs.GetNetRestock() == 19);
+    // it can be turned off when all are used up
+    gangs.BuyNets(-5, false);
+    ui.screen->init(false);
+    page.click("#supply-1 .keep");
+    CHECK(gangs.GetNetRestock() == 0);
+    CHECK(page.disabled("#supply-1 .keep"));
+
+    for (int i = 0; i < 3; ++i) page.click("#supply-1 .b20");
+    CHECK(gangs.GetNets() == 60);
+    CHECK(page.disabled("#supply-1 .b1"));
+}
+
+TEST_CASE("gangs: the catacomb loot") {
+    sGangsUi ui;
+    if (!ui.ok) return;
+    auto& gangs = ui.manager();
+    auto page = ui.see();
+    auto shares = [&]() { return ids{gangs.Gang_Gets_Girls(), gangs.Gang_Gets_Items(), gangs.Gang_Gets_Beast()}; };
+    // looking changes nothing; a new game starts with a third of each
+    CHECK(shares() == ids{33, 34, 33});
     gangs.SetLootShares(30, 50);
     ui.screen->init(false);
-    ui.screen->init(false);
-    CHECK(gangs.Gang_Gets_Girls() == 30);
+    window_manager().UpdateCurrent();
+    CHECK(shares() == ids{30, 50, 20});
+    CHECK(page.text("#loot-beasts") == "20 %");
+
+    auto drag = [&](const char* slider, int from, int to) {
+        const SDL_Rect at = page.area(slider);
+        const int y = at.y + at.h / 2, bar = at.h * 4 / 5;
+        auto x = [&](int percent) { return at.x + bar / 2 + (at.w - bar) * percent / 100; };
+        window_manager().UpdateMouseMovement(x(from), y);
+        window_manager().OnMouseClick(x(from), y, true);
+        window_manager().Draw();
+        window_manager().UpdateMouseMovement(x(from) + 1, y);
+        for (int i = 1; i <= 4; ++i) {
+            window_manager().UpdateMouseMovement(x(from + (to - from) * i / 4), y);
+            window_manager().UpdateCurrent();
+            window_manager().Draw();
+        }
+        // it follows while the button is down
+        CHECK(std::abs((slider == std::string("#loot-girls") ? gangs.Gang_Gets_Girls() : gangs.Gang_Gets_Items()) - to) <= 1);
+        window_manager().OnMouseClick(x(to), y, false);
+        window_manager().UpdateCurrent();
+    };
+    // more girls take from the beasts first
+    drag("#loot-girls", 30, 45);
+    CHECK(std::abs(gangs.Gang_Gets_Girls() - 45) <= 1);
     CHECK(gangs.Gang_Gets_Items() == 50);
-    CHECK(gangs.Gang_Gets_Beast() == 20);
+    // and then from the items
+    drag("#loot-girls", 45, 80);
+    CHECK(std::abs(gangs.Gang_Gets_Girls() - 80) <= 1);
+    CHECK(gangs.Gang_Gets_Beast() == 0);
+    drag("#loot-items", 20, 60);
+    CHECK(std::abs(gangs.Gang_Gets_Items() - 60) <= 1);
+    CHECK(gangs.Gang_Gets_Girls() + gangs.Gang_Gets_Items() + gangs.Gang_Gets_Beast() == 100);
+    // the arrow keys move the slider that was used last; the others still go through the gangs
+    const int items = gangs.Gang_Gets_Items();
+    ui.press(SDLK_LEFT);
+    CHECK(gangs.Gang_Gets_Items() == items - 1);
+    ui.press(SDLK_DOWN);
+    CHECK(ui.screen->chosen() == ids{1});
     ui.save("gangs_loot");
 }
 
 TEST_CASE("gangs: the plan of a heist: the target and the order to strike") {
-    sGangsUi ui(1024, 768, "Default");
+    sGangsUi ui(1024, 768);
     if (!ui.ok) return;
-    auto& plan = g_Game->gang_manager().heist();
-    g_Game->gang_manager().GetGang(0)->m_MissionID = MISS_HEIST;
-    ui.screen->init(false);
+    auto& plan = ui.manager().heist();
+    ui.manager().GetGang(0)->m_MissionID = MISS_HEIST;
+    auto page = ui.see();
     CHECK(gang_mission_notes(MISS_HEIST).find("merchant") != std::string::npos);
+    CHECK(page.text("#heist .words") == plan.status());
     ui.save("gangs_heist");
     auto pick = [&](int option) {
-        auto* button = ui.screen->GetWidget(ui.screen->heist_button_id());
-        ui.click(button->GetXPos() + button->GetWidth() / 2, button->GetYPos() + button->GetHeight() / 2);
+        page.click("#plan");
         REQUIRE(ui.top() != "Gangs");
         if (option == 0) ui.save("gangs_heist_plan");
-        for (int i = 0; i <= option; ++i) ui.press(SDLK_DOWN);     // nothing is chosen at first
-        ui.press(SDLK_RETURN);
-        window_manager().UpdateCurrent();
+        ui.choose(option);
         CHECK(ui.top() == "Gangs");
     };
     pick(0);
@@ -387,6 +491,7 @@ TEST_CASE("gangs: the plan of a heist: the target and the order to strike") {
     // the first two are the orders they do not have, then the targets
     pick(4);
     CHECK(plan.target() == 2);
+    CHECK(page.text("#heist .words") == plan.status());
     pick(6);
     CHECK(plan.target() == 2);
     CHECK(plan.strike_when_ready());

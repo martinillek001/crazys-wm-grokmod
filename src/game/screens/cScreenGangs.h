@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023, The Pink Petal Development Team.
+ * Copyright 2019-2026, The Pink Petal Development Team.
  * The Pink Petal Development Team are defined as the game's coders
  * who meet on http://pinkpetal.org
  *
@@ -20,12 +20,17 @@
 #pragma once
 
 #include <memory>
+#include <set>
+#include <string>
 #include <vector>
-#include "ScreenBase.h"
+#include "RmlScreenParts.h"
+#include "cRmlScreen.h"
 
 class cMissionPicker;
+struct sGang;
 
-class cScreenGangs : public screens::cGangsScreenBase
+/// Your gangs and those for hire in one table, and at the right the chosen ones, the supplies and the catacomb loot.
+class cScreenGangs : public cRmlScreen
 {
 public:
     cScreenGangs();
@@ -33,48 +38,83 @@ public:
 
     void init(bool back) override;
 
-    int set_mission_desc(int mid);
-
-    void buy_nets(int buynets);
-
-    void buy_potions(int buypots);
-
-    void on_select_mission(int missing_id);
-
-    void on_select_gang(int selection);
-
-    void update_sliders();
-    void show_loot_shares();
-    void update_wpn_info();
-    void update_recruit_btn();
-    void update_cost_and_gold();
-
+    // the open mission list is above the page, and takes the mouse and the keys
     void Draw(const CGraphics& gfx) override;
     void MouseClick(int x, int y, bool down) override;
     void MouseWheel(int x, int y, bool down) override;
     void UpdateWindow(int x, int y) override;
-    void OnKeyPress(sKeyPress keysym) override;
+    void OnKeyPress(sKeyPress key) override;
+    void TextInput(const char* text) override;
+    bool OnTabKey(bool backwards) override;
+    bool GetCustomTooltip(int x, int y, const void*& key, sTooltipContent& content) const override;
 
-    /// Asks for the target of the planned heist and when to strike.
-    void plan_heist();
-    /// Opens the mission list from the mission cell of a gang's row.
-    void open_mission_picker(int row);
-
-    // for tests
     cMissionPicker& mission_picker() { return *m_Picker; }
-    int gang_list_id() const { return m_GangList_id; }
-    int recruit_list_id() const { return m_RecruitList_id; }
-    int hire_button_id() const { return m_GangHireBtn_id; }
-    int fire_button_id() const { return m_GangFireBtn_id; }
-    int heist_button_id() const { return m_HeistBtn_id; }
-    int weapons_button_id() const { return m_WeaponUpBtn_id; }
+    /// The places of the chosen gangs among yours.
+    std::vector<int> chosen() const;
 
 private:
-    void setup_callbacks() override;
-    void hire_recruitable();
-    std::vector<int> selected_gangs();
-    void set_mission(const std::vector<int>& gangs, int mission);
-    void draw_loot_bar();
+    using sChip = screen_parts::sChip;
+    struct sNumber { int value = 0; bool best = false; };
+    struct sRow {
+        int id = 0;                             ///< its place among your gangs, or among those for hire
+        Rml::String name, mission;
+        int men = 0, weapons = 0;
+        std::vector<sChip> chips;
+        std::vector<sNumber> numbers;
+        bool chosen = false;
+    };
+    struct sHead { Rml::String id, label, brief, tip; };
+    /// Something that all gangs share.
+    struct sSupply {
+        Rml::String name, icon, about, tip, keep;
+        int have = 0, most = 0;
+        bool kept = false, can_keep = false;
+        Rml::String buy_not;
+    };
+    /// What the document shows; the names are the same there.
+    struct sView {
+        Rml::String about, sort, hire_hint, hire_not, heist;
+        bool down = false;
+        int num_chosen = 0, most_men = 0;
+        std::vector<sHead> heads;
+        std::vector<sRow> gangs, recruits;
+        std::vector<sSupply> supplies;
+        int girls = 0, items = 0, beasts = 0;
 
+        Rml::String name, mission, cost, text, note, weapons, upgrade, upgrade_not;
+        std::vector<sChip> chips;
+    };
+
+    void setup() override;
+    void bind(Rml::DataModelConstructor& model);
+    /// Looks at everything again and shows it.
+    void refresh();
+    void fill_rows();
+    void fill_card();
+    void fill_supplies();
+    sRow read_gang(const sGang& gang, int id) const;
+
+    void choose(int id, bool add = false);
+    void click_row(const cRmlPage::sAction& action);
+    void step(int direction);
+    void step_recruit(int direction);
+    void hire(int id);
+    void fire();
+    void upgrade();
+    void buy(int supply, int amount);
+    void keep(int supply);
+    void share_loot(bool girls, int percent);
+    /// Asks for the target of the planned heist and when to strike.
+    void plan_heist();
+    /// Opens the mission list at an element of the document, for the chosen gangs.
+    void open_mission_picker(const std::string& anchor);
+    /// W and S: the previous or next mission, by number.
+    void step_mission(int steps);
+    void set_mission(int mission);
+
+    sView m_View;
     std::unique_ptr<cMissionPicker> m_Picker;
+    std::set<const sGang*> m_Chosen;
+    int m_Cursor = -1;                          ///< where the arrow keys go on from
+    int m_Recruit = -1;                         ///< the one for hire that Space hires
 };

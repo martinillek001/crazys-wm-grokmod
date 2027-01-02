@@ -429,11 +429,11 @@ TEST_CASE("tooltips in the screen files") {
     }
 
     SUBCASE("a shortcut that the screen handles is read too") {
-        auto screen = std::make_shared<cPlainScreen>("gangs_screen.xml");
+        auto screen = std::make_shared<cPlainScreen>("rival_girls_screen.xml");
         screen->load(&window_manager());
-        auto hire = screen->GetWidget(screen->get_id("GangHireButton"));
-        REQUIRE(hire);
-        CHECK(hire->GetShortcutName() == "Space");
+        auto buy = screen->GetWidget(screen->get_id("BuyButton"));
+        REQUIRE(buy);
+        CHECK(buy->GetShortcutName() == "B");
     }
 }
 

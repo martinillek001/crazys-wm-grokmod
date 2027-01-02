@@ -231,51 +231,6 @@ void cGameSetupBase::set_ids() {
     setup_callbacks();
 }
 
-cGangsScreenBase::cGangsScreenBase() : cInterfaceWindowXML("gangs_screen.xml") { };
-
-void cGangsScreenBase::set_ids() {
-    m_AutoBuyHealToggle_id = get_id("AutoBuyHealToggle");
-    m_AutoBuyNetsToggle_id = get_id("AutoBuyNetsToggle");
-    m_BackBtn_id         = get_id("BackButton");
-    m_BuyHealPotBtn10_id = get_id("BuyHealPotButton10");
-    m_BuyHealPotBtn20_id = get_id("BuyHealPotButton20");
-    m_BuyHealPotBtn_id   = get_id("BuyHealPotButton");
-    m_BuyNetsBtn10_id    = get_id("BuyNetsButton10");
-    m_BuyNetsBtn20_id    = get_id("BuyNetsButton20");
-    m_BuyNetsBtn_id      = get_id("BuyNetsButton");
-    m_Catacombs_id       = get_id("Catacombs");
-    m_FireArrow_id       = get_id("FireArrow");
-    m_GangFireBtn_id     = get_id("GangFireButton");
-    m_GangGetsBeast_id   = get_id("GangGetsBeast");
-    m_GangGetsGirls_id   = get_id("GangGetsGirls");
-    m_GangGetsItems_id   = get_id("GangGetsItems");
-    m_GangHireBtn_id     = get_id("GangHireButton");
-    m_GangLegend_id      = get_id("GangLegend");
-    m_GangList_id        = get_id("GangList");
-    m_GirlsPercSlider_id = get_id("GirlsPercSlider");
-    m_Gold_id            = get_id("Gold");
-    m_HealPotDescription_id = get_id("HealPotDescription");
-    m_HeistBtn_id        = get_id("HeistButton");
-    m_HeistStatus_id     = get_id("HeistStatus");
-    m_HireArrow_id       = get_id("HireArrow");
-    m_HireHeader_id      = get_id("HireHeader");
-    m_HireHint_id        = get_id("HireHint");
-    m_ItemsPercSlider_id = get_id("ItemsPercSlider");
-    m_LootBar_id         = get_id("LootBar");
-    m_MissionDescription_id = get_id("MissionDescription");
-    m_MissionList_id     = get_id("MissionList");
-    m_NetDescription_id  = get_id("NetDescription");
-    m_RecruitList_id     = get_id("RecruitList");
-    m_SuppliesHeader_id  = get_id("SuppliesHeader");
-    m_TotalCost_id       = get_id("TotalCost");
-    m_TxtControlledGangs_id = get_id("txtControlledGangs");
-    m_TxtMissions_id     = get_id("txtMissions");
-    m_WeaponDescription_id = get_id("WeaponDescription");
-    m_WeaponUpBtn_id     = get_id("WeaponUpButton");
-
-    setup_callbacks();
-}
-
 cGirlDetailsScreenBase::cGirlDetailsScreenBase() : cGameWindow("girl_details_screen.xml") { };
 
 void cGirlDetailsScreenBase::set_ids() {

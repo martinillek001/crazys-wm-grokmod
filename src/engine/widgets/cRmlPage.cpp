@@ -32,6 +32,12 @@
 namespace {
     bool is_enter(const sKeyPress& key) { return key.sym == SDLK_RETURN || key.sym == SDLK_KP_ENTER; }
 
+    /// A slider or a part of it: a click gives the focus to its handle.
+    bool is_slider(Rml::Element* element) {
+        if(element && element->GetTagName() != "input") element = element->GetParentNode();
+        return element && element->GetAttribute<Rml::String>("type", "") == "range";
+    }
+
     bool is_disabled(Rml::Element* element) {
         for(; element; element = element->GetParentNode()) {
             if(element->IsClassSet("disabled")) return true;
@@ -71,9 +77,12 @@ void cRmlPage::Open() {
 }
 
 void cRmlPage::Refresh() {
+    // a field or a slider that shows another value now says that it has changed, but that was not the player
+    const auto waiting = m_Waiting.size();
     Open();
     m_Model.DirtyAllVariables();
     m_Context->Update();
+    m_Waiting.erase(m_Waiting.begin() + std::ptrdiff_t(waiting), m_Waiting.end());
 }
 
 void cRmlPage::Blur() {
@@ -84,7 +93,7 @@ void cRmlPage::Blur() {
 
 void cRmlPage::Settle() {
     const auto focus = m_Context->GetFocusElement();
-    const bool typing = focus && focus->GetTagName() == "input";
+    const bool typing = focus && focus->GetTagName() == "input" && !is_slider(focus);
     if(typing != m_Typing) {
         m_Typing = typing;
         if(typing) m_Manager.EnableTextInput();
@@ -113,6 +122,11 @@ bool cRmlPage::HandleKey(const sKeyPress& key) {
         return id != Rml::Input::KI_UNKNOWN || (key.sym >= SDLK_SPACE && key.sym < SDLK_DELETE);
     }
     const auto focus = m_Context->GetFocusElement();
+    if(is_slider(focus) && (key.sym == SDLK_LEFT || key.sym == SDLK_RIGHT)) {
+        m_Context->ProcessKeyDown(key.sym == SDLK_LEFT ? Rml::Input::KI_LEFT : Rml::Input::KI_RIGHT, 0);
+        Settle();
+        return true;
+    }
     // the document has the focus when the page opens; the key is for the screen then
     if(!(is_enter(key) || is_space) || !focus || focus == m_Document || !focus->IsPseudoClassSet("focus-visible")) return false;
     focus->Click();
@@ -178,6 +192,8 @@ void cRmlPage::HandleMouseMove(bool over, int x, int y) {
     if(!m_Document || IsHidden()) return;
     if(over) m_Context->ProcessMouseMove(x, y, 0);
     else m_Context->ProcessMouseLeave();
+    // a slider that is dragged
+    if(!m_Waiting.empty()) Settle();
 }
 
 bool cRmlPage::HandleClick(int x, int y, bool press) {

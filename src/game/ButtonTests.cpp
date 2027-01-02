@@ -310,7 +310,7 @@ TEST_CASE("buttons of the new interface in the XML screens") {
     ui.save("buttons_office");
 
     for (const char* file : {"main_menu.xml", "itemmanagement_screen.xml",
-                             "girl_details_screen.xml", "gangs_screen.xml"}) {
+                             "girl_details_screen.xml", "TransferGirls.xml"}) {
         auto other = std::make_shared<cPlainScreen>(file);
         window_manager().add_window(other);
         window_manager().PopAll();

@@ -315,60 +315,6 @@ namespace screens {
             int m_SettingsList_id    = -1;
     };
 
-    class cGangsScreenBase : public cInterfaceWindowXML 
-    {
-        public:
-            cGangsScreenBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_AutoBuyHealToggle_id = -1;
-            int m_AutoBuyNetsToggle_id = -1;
-            int m_BackBtn_id         = -1;
-            int m_BuyHealPotBtn10_id = -1;
-            int m_BuyHealPotBtn20_id = -1;
-            int m_BuyHealPotBtn_id   = -1;
-            int m_BuyNetsBtn10_id    = -1;
-            int m_BuyNetsBtn20_id    = -1;
-            int m_BuyNetsBtn_id      = -1;
-            int m_Catacombs_id       = -1;
-            int m_FireArrow_id       = -1;
-            int m_GangFireBtn_id     = -1;
-            int m_GangGetsBeast_id   = -1;
-            int m_GangGetsGirls_id   = -1;
-            int m_GangGetsItems_id   = -1;
-            int m_GangHireBtn_id     = -1;
-            int m_GangLegend_id      = -1;
-            int m_GangList_id        = -1;
-            int m_GirlsPercSlider_id = -1;
-            int m_Gold_id            = -1;
-            int m_HealPotDescription_id = -1;
-            int m_HeistBtn_id        = -1;
-            int m_HeistStatus_id     = -1;
-            int m_HireArrow_id       = -1;
-            int m_HireHeader_id      = -1;
-            int m_HireHint_id        = -1;
-            int m_ItemsPercSlider_id = -1;
-            int m_LootBar_id         = -1;
-            int m_MissionDescription_id = -1;
-            int m_MissionList_id     = -1;
-            int m_NetDescription_id  = -1;
-            int m_RecruitList_id     = -1;
-            int m_SuppliesHeader_id  = -1;
-            int m_TotalCost_id       = -1;
-            int m_TxtControlledGangs_id = -1;
-            int m_TxtMissions_id     = -1;
-            int m_WeaponDescription_id = -1;
-            int m_WeaponUpBtn_id     = -1;
-    };
-
     class cGirlDetailsScreenBase : public cGameWindow 
     {
         public:
