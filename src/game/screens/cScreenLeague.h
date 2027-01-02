@@ -46,6 +46,8 @@ public:
 
     int tab() const { return m_Tab; }
     bool races() const { return m_Races; }
+    /// The file of her picture, empty if she has none.
+    const std::string& picture() const { return m_Picture; }
     /// The ID of the chosen woman in the league of the fights or in the races.
     int chosen() const { return m_Races ? m_Racer : m_Woman; }
 
@@ -73,7 +75,7 @@ private:
         std::vector<Rml::String> result_heads;
         std::vector<sResult> results;
 
-        bool has_woman = false, own_woman = false;
+        bool has_woman = false, own_woman = false, has_picture = false;
         Rml::String name, kind;
         std::vector<screen_parts::sChip> chips, form;
         std::vector<sFact> facts;
@@ -102,6 +104,7 @@ private:
     void show_cup();
     void show_fame();
     void show_woman();
+    void show_picture();
     void add_row(sRow row, const sKeys& keys);
     void sort_rows();
 
@@ -133,6 +136,7 @@ private:
     int m_Racer = 0;            ///< her ID in the races
     int m_Tab = 0;
     int m_Woman = 0;            ///< her ID in the league
+    std::string m_Picture;
     std::vector<sKeys> m_Keys;  ///< of the rows, by which they are sorted
     sView m_View;
 };

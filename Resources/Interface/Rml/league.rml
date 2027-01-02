@@ -22,6 +22,9 @@
   .c-first { flex: 0 0 auto; width: 110dp; color: #B9AFC2; } .heads .cell { flex: 1 1 0; min-width: 0; padding-right: 10dp; }
   #legend { margin-top: 10dp; } #legend .icon { flex: 0 0 auto; width: 16dp; height: 16dp; margin-right: 8dp; image-color: #D9A441; }
 
+  #top { display: flex; margin-bottom: 8dp; } #who { flex: 1 1 0; min-width: 0; }
+  #frame { position: relative; flex: 0 0 auto; width: 190dp; height: 250dp; box-sizing: border-box; margin-right: 16dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; }
+  #picture { position: absolute; top: 5dp; right: 5dp; bottom: 5dp; left: 5dp; }
   #woman { width: 500dp; padding: 20dp; } #name { font-family: heading; font-size: 25dp; line-height: 31dp; } #kind { margin: 2dp 0 8dp 0; line-height: 20dp; }
   #words { overflow-y: auto; margin-right: -12dp; padding-right: 12dp; } #words h2 { margin: 14dp 0 5dp 0; } .part p { line-height: 20dp; white-space: pre-line; }
   .fact { display: flex; line-height: 24dp; } .fact .label { width: 84dp; margin: 0; } .fact .value { flex: 0 0 auto; font-weight: 600; } .fact .more { flex: 1 1 0; min-width: 0; margin-left: 10dp; color: #B9AFC2; }
@@ -33,14 +36,14 @@
   @media (max-height: 1000dp) {
     .panel + .panel { margin-left: 12dp; } #mine { width: 330dp; padding: 16dp; } #mine h1 { font-size: 23dp; line-height: 28dp; } #mine h2 { margin: 10dp 0 4dp 0; } #season { margin-top: 8dp; line-height: 17dp; } #own-rows .row { height: 66dp; padding: 0 8dp; } #own-rows .face { margin-right: 9dp; }
     #tables { padding: 12dp 14dp; } #tables .row { height: 36dp; } #tables .row, #tables .heads { padding-left: 8dp; } #heading { margin-top: 10dp; font-size: 19dp; line-height: 24dp; } .tab { font-size: 14dp; }
-    .c-place { width: 60dp; } .c-style { width: 98dp; } .row .c-style { font-size: 14dp; } .c-strength { width: 72dp; } .c-record { width: 76dp; } .c-points { width: 58dp; } .c-owner { width: 86dp; } .c-first { width: 92dp; } .result { min-height: 36dp; }
-    #woman { width: 430dp; padding: 16dp; } #name { font-size: 21dp; line-height: 27dp; } #words h2 { margin: 10dp 0 4dp 0; } .fact { line-height: 22dp; } .acts { margin-top: 8dp; } .acts button + button { margin-left: 8dp; }
+    .c-place { width: 60dp; } .c-style { width: 108dp; } .row .c-style { font-size: 14dp; } .c-strength { width: 72dp; } .c-record { width: 76dp; } .c-points { width: 58dp; } .c-owner { width: 86dp; } .c-first { width: 92dp; } .result { min-height: 36dp; }
+    #woman { width: 430dp; padding: 16dp; } #frame { width: 145dp; height: 190dp; margin-right: 12dp; } #name { font-size: 21dp; line-height: 27dp; } #words h2 { margin: 10dp 0 4dp 0; } .fact { line-height: 22dp; } .acts { margin-top: 8dp; } .acts button + button { margin-left: 8dp; }
   }
   /* a 4:3 screen has less room for the tables */
   @media (max-aspect-ratio: 3/2) {
     .panel + .panel { margin-left: 10dp; } #mine { width: 250dp; padding: 12dp; } #own-rows .row { padding: 0 4dp 0 9dp; } #own-rows .face { display: none; } #below button { font-size: 14dp; } #below .icon { display: none; }
     #tables { padding: 10dp; } #tables .row, #tables .heads { padding-left: 6dp; } #tables .head { font-size: 11dp; } #tabs .tab { font-size: 12dp; padding: 0; } .row .c-name { font-size: 14dp; } .c-style, .c-record { display: none; } .c-place { width: 54dp; } .c-strength { width: 62dp; } .c-points { width: 50dp; } .c-owner { width: 78dp; font-size: 14dp; } .c-first { width: 78dp; font-size: 13dp; } .result .cell { font-size: 14dp; padding-right: 6dp; }
-    #woman { width: 350dp; padding: 12dp; } .acts button { font-size: 14dp; } .fact .label, #form .label { width: 72dp; }
+    #woman { width: 350dp; padding: 12dp; } #frame { width: 120dp; height: 160dp; margin-right: 10dp; } #kind { font-size: 14dp; line-height: 18dp; } .acts button { font-size: 14dp; } .fact .label, #form .label { width: 72dp; }
   }
   </style>
 </head>
@@ -76,9 +79,11 @@
   </div>
 
   <div id="woman" class="panel fixed" data-if="has_woman">
-    <p id="name" class="fixed">{{name}}</p>
-    <p id="kind" class="muted fixed">{{kind}}</p>
-    <div class="fixed"><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip-title="chip.text" data-attr-tip="chip.tip">{{chip.text}}</span></span></div>
+    <div id="top" class="fixed"><div id="frame" data-if="has_picture"><div id="picture"/></div><div id="who">
+      <p id="name">{{name}}</p>
+      <p id="kind" class="muted">{{kind}}</p>
+      <div><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip-title="chip.text" data-attr-tip="chip.tip">{{chip.text}}</span></span></div>
+    </div></div>
     <div id="words" class="grow">
       <div id="facts"><div data-for="fact : facts"><div class="fact"><span class="label">{{fact.label}}</span><span class="value">{{fact.value}}</span><span class="more">{{fact.more}}</span></div></div></div>
       <div id="form" data-if="form.size > 0"><span class="label">Last</span><div data-for="mark : form"><div data-attr-class="'mark ' + mark.tone" data-attr-tip="mark.tip">{{mark.text}}</div></div></div>

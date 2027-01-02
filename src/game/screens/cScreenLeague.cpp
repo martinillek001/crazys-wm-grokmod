@@ -134,7 +134,7 @@ void cScreenLeague::bind(Rml::DataModelConstructor& model) {
                                {"peace_not", &v.peace_not}, {"retire_not", &v.retire_not}, {"retire_tip", &v.retire_tip}}) {
         model.Bind(name, value);
     }
-    for (auto [name, value] : {std::pair{"races", &v.races}, {"down", &v.down}, {"stars", &v.stars}, {"has_woman", &v.has_woman}, {"own_woman", &v.own_woman}}) model.Bind(name, value);
+    for (auto [name, value] : {std::pair{"races", &v.races}, {"down", &v.down}, {"stars", &v.stars}, {"has_woman", &v.has_woman}, {"own_woman", &v.own_woman}, {"has_picture", &v.has_picture}}) model.Bind(name, value);
     model.Bind("shown", &v.shown);
     model.Bind("effort", &v.effort);
     model.Bind("own", &v.own);
@@ -283,7 +283,18 @@ void cScreenLeague::refresh() {
     v.facts.clear();
     v.parts.clear();
     m_Races ? show_racer() : show_woman();
+    const auto* her = v.has_woman ? woman() : nullptr;
+    m_Picture = her ? transfers::portrait(*her) : "";
+    v.has_picture = !m_Picture.empty();
     page().Refresh();
+    show_picture();
+}
+
+void cScreenLeague::show_picture() {
+    place_picture();            // hides it if the page has no place for it
+    if (m_Picture.empty()) return;
+    UpdateImage(m_Picture);
+    HideWidget(m_MainImageId, false);
 }
 
 void cScreenLeague::show_tabs() {
