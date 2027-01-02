@@ -30,6 +30,7 @@ set(SCREENS_SRC
         screens/cScreenRepertoire.cpp
         screens/cScreenLeague.cpp
         screens/cScreenLeagueRaces.cpp
+        screens/cGearScreen.cpp
         screens/cScreenKit.cpp
         screens/cScreenStable.cpp
         screens/cScreenNewGame.cpp

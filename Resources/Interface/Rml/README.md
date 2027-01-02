@@ -19,6 +19,8 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `girl.rml` | The details of a girl: her sheet, her picture, her work, her living, her traits and the buttons. `cScreenGirlDetails::refresh` fills it in; the list of jobs above it is `cJobPicker`, which it shares with `girls.rml` (`cJobListScreen`) |
 | `summary.rml` | The week summary: filters, the events of the week in groups, and the chosen one with its picture. What is shown and chosen is in `cSummaryFeed`; `cScreenTurnSummary` reads the events and shows them. `#full` is the picture on the whole screen |
 | `repertoire.rml` | The programme of a theatre: the hall and its patrons, the plays on the stage, in rehearsal and on offer, and below them the cast or the offer. `cScreenRepertoire::refresh` fills it in |
+| `league.rml` | The league of the arena and the chariot races: the women of the player, the tables, and the chosen woman. `cScreenLeague::refresh` fills it in; the races are in `cScreenLeagueRaces.cpp` |
+| `gear.rml` | What the women of the arena need: the kit of the fighters (`cScreenKit`) and the stables of the racers (`cScreenStable`). `cGearScreen` has what both share |
 | `items.rml` | Your items, the shop and the items of a girl |
 | `market.rml` | The slave market |
 | `prison.rml` | The town prison |

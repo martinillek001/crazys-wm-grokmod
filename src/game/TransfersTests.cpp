@@ -902,16 +902,15 @@ namespace {
         void woman(int id) {
             const auto* her = the_league().find(id);
             REQUIRE(her);
-            const char* tabs[] = {"GoldButton", "SilverButton", "BronzeButton", "QualificationButton"};
-            if (!ui.widget(tabs[her->League])->IsDisabled()) ui.click(tabs[her->League]);
-            ui.screen->SetSelectedItemInList(ui.screen->get_id("TableList"), id);
-            window_manager().UpdateCurrent();
+            auto page = ui.page();
+            page.click("#tab-" + std::to_string(her->League));
+            page.click("#woman-" + std::to_string(id));
         }
     };
 }
 
 TEST_CASE("Transfers: the screen of the league shows what a woman wants and makes the offer") {
-    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
         CAPTURE(size.first);
         test_game::sScreens ui(size.first, size.second);
         if (!ui.ok) return;
@@ -928,24 +927,24 @@ TEST_CASE("Transfers: the screen of the league shows what a woman wants and make
         g_Game->player().disposition(200);
         ui.open(std::make_shared<cScreenLeague>(), building);
         sShown shown{ui};
-        const auto buttons = {"OfferButton", "ScoutButton", "RetireButton", "ContractButton", "PeaceButton", "WomanHeading", "WomanTxt"};
+        auto page = ui.page();
 
         // the longest texts are those of the stars, with everything that a scout knows
         for (const auto& star : league::stars()) {
             CAPTURE(star.Fighter.Name);
             const int id = named(star.Fighter.Name).Id;
             shown.woman(id);
-            CHECK(ui.text("WomanTxt").find("She wants ") != std::string::npos);
-            CHECK(ui.widget("RetireButton")->IsHidden());
-            CHECK(ui.widget("ContractButton")->IsHidden());
-            CHECK(ui.widget("PeaceButton")->IsHidden());
-            CHECK_FALSE(ui.widget("OfferButton")->IsHidden());
-            ui.check_texts(buttons);
+            CHECK(page.text("#words").find("She wants ") != std::string::npos);
+            CHECK_FALSE(page.shown("#retire"));
+            CHECK_FALSE(page.shown("#contract"));
+            CHECK_FALSE(page.shown("#peace"));
+            CHECK(page.shown("#offer"));
+            ui.inside({"#offer", "#scout", "#words"});
             if (star.Fighter.Name == "Mei Terumi") ui.save("transfers_unknown");
-            ui.click("ScoutButton");
-            CHECK(ui.text("WomanTxt").find("She can not stand ") != std::string::npos);
-            CHECK(ui.widget("ScoutButton")->IsDisabled());
-            ui.check_texts(buttons);
+            page.click("#scout");
+            CHECK(page.text("#words").find("She can not stand ") != std::string::npos);
+            CHECK(page.disabled("#scout"));
+            ui.inside({"#offer", "#scout", "#words"});
             if (star.Fighter.Name == "Mei Terumi") ui.save("transfers_slave");
             if (star.Fighter.Name == "Yennefer of Vengerberg") ui.save("transfers_free");
         }
@@ -953,7 +952,7 @@ TEST_CASE("Transfers: the screen of the league shows what a woman wants and make
         // a free one: half of what she earns helps, the other promise is not offered
         const int yennefer = named("Yennefer of Vengerberg").Id;
         shown.woman(yennefer);
-        ui.click("OfferButton");
+        page.click("#offer");
         ui.save("transfers_offer");
         ui.choose(2);                                               // not now
         CHECK(the_league().owner(*the_league().find(yennefer)) == EOwner::FREE);
@@ -962,7 +961,7 @@ TEST_CASE("Transfers: the screen of the league shows what a woman wants and make
             forget_offers(yennefer);
             ui.screen->init(false);
             shown.woman(yennefer);
-            ui.click("OfferButton");
+            page.click("#offer");
             ui.choose(1);
             if (tries == 0) ui.save("transfers_answer");
             ui.read_message();
@@ -971,57 +970,57 @@ TEST_CASE("Transfers: the screen of the league shows what a woman wants and make
         REQUIRE(the_league().owner(hers) == EOwner::PLAYER);
         CHECK(the_league().girl(hers)->house() == 50);
         shown.woman(yennefer);
-        CHECK(ui.text("WomanTxt").find("Her contract ends in 26 weeks.") != std::string::npos);
-        CHECK(ui.widget("OfferButton")->IsHidden());
-        CHECK_FALSE(ui.widget("PeaceButton")->IsDisabled());        // Triss is her rival
-        ui.check_texts(buttons);
+        CHECK(page.text("#words").find("Her contract ends in 26 weeks.") != std::string::npos);
+        CHECK_FALSE(page.shown("#offer"));
+        CHECK_FALSE(page.disabled("#peace"));        // Triss is her rival
+        ui.inside({"#contract", "#peace", "#retire", "#words"});
         ui.save("transfers_own");
 
         // the contracts: only the switch, for she has one
         CHECK(market().Keeps);
-        ui.click("ContractButton");
+        page.click("#contract");
         ui.save("transfers_contract");
         ui.choose(0);
         CHECK_FALSE(market().Keeps);
         shown.woman(the_league().find(*runa)->Id);
-        ui.click("ContractButton");
+        page.click("#contract");
         ui.choose(0);
         ui.read_message();
         CHECK(market().contracted(*runa));
 
         shown.woman(yennefer);
-        ui.click("PeaceButton");
+        page.click("#peace");
         ui.save("transfers_peace");
         ui.choose(0);
         ui.read_message();
         CHECK(the_league().rival(*the_league().find(yennefer)) == nullptr);
-        CHECK(ui.widget("PeaceButton")->IsDisabled());
+        CHECK(page.disabled("#peace"));
 
         // a slave is bought
         forget_offers();
         ui.screen->init(false);
         const int triss = named("Triss Merigold").Id;
         shown.woman(triss);
-        ui.click("OfferButton");
+        page.click("#offer");
         ui.choose(1);
         CHECK(the_league().owner(*the_league().find(triss)) == EOwner::TOWN);
-        ui.click("OfferButton");
+        page.click("#offer");
         ui.save("transfers_buy");
         ui.choose(0);
         ui.read_message();
         CHECK(the_league().owner(*the_league().find(triss)) == EOwner::PLAYER);
         shown.woman(triss);
-        CHECK(ui.widget("ContractButton")->IsDisabled());           // she is a slave
-        ui.check_texts(buttons);
+        CHECK(page.disabled("#contract"));           // she is a slave
+        ui.inside({"#contract", "#peace", "#retire", "#words"});
 
         // a woman of a rival: the button leads to his house
         const sFighter* foreign = nullptr;
         for (const auto& [id, fighter] : the_league().fighters()) if (the_league().owner(fighter) == EOwner::RIVAL) foreign = &fighter;
         REQUIRE(foreign);
         shown.woman(foreign->Id);
-        CHECK_FALSE(ui.widget("OfferButton")->IsDisabled());
-        CHECK(ui.text("WomanTxt").find("belongs to the house of") != std::string::npos);
-        ui.check_texts(buttons);
+        CHECK_FALSE(page.disabled("#offer"));
+        CHECK(page.text("#kind").find("belongs to the house of") != std::string::npos);
+        ui.inside({"#offer", "#scout", "#words"});
         ui.save("transfers_rival");
         // the texts of his house fit, too: free or a slave, in the gold league
         cRival* house = nullptr;

@@ -43,9 +43,8 @@
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
 #include "interface/cWindowManager.h"
-#include "widgets/cTextItem.h"
-#include "screens/cHud.h"
 #include "screens/cScreenLeague.h"
+#include "ScreenTestGame.h"
 
 extern cRng g_Dice;
 extern cNameList g_GirlNameList, g_BoysNameList, g_SurnameList;
@@ -536,129 +535,81 @@ TEST_CASE("League: a woman whom the player did not take at the try-outs tries it
 // ---------------------------------------------------------------------------------------------------------------------
 //  The screen
 // ---------------------------------------------------------------------------------------------------------------------
-namespace {
-    /// An arena with five fighters in the 9th round of the second season, and the league on top.
-    struct sLeagueUi {
-        sLeagueUi(int width, int height) : width(width), height(height) {
-            g_Dice.seed(63);
-            arena = &new_arena();
-            const char* names[] = {"Ilse", "Maren", "Odile", "Rosa", "Sabine"};
-            for (int i = 0; i < 5; ++i) {
-                girls.push_back(fighter(58 + 9 * i, names[i], 15 * i + 20));
-                arena->add_girl(girls.back());
-            }
-            for (int week = 0; week < league::SEASON_WEEKS + 8; ++week) {
-                for (auto& girl : girls) refresh(*girl, false);
-                g_Game->NextWeek();
-            }
-            for (auto& girl : girls) refresh(*girl, false);
-
-            SDL_setenv_unsafe("SDL_VIDEODRIVER", "dummy", 1);
-            SDL_setenv_unsafe("SDL_AUDIODRIVER", "dummy", 1);
-            if (!gfx.InitGraphics("test", width, height, false)) return;
-            auto theme = std::make_unique<cTheme>();
-            theme->load("Default");
-            gfx.SetTheme(*theme);
-            InitInterface(&gfx, std::move(theme));
-            window_manager().SetActiveBuilding(arena);
-            window_manager().SetHud(std::make_shared<cHud>());
-            auto made = std::make_shared<cScreenLeague>();
-            made->SetHasHud(true);
-            screen = made.get();
-            window_manager().add_window(made);
-            window_manager().PopAll();
-            window_manager().push(made->name());
-            window_manager().UpdateCurrent();
-            ok = true;
-        }
-        ~sLeagueUi() {
-            if (ok) ShutdownInterface();
-        }
-
-        cUIWidget* widget(const std::string& name) { return screen->GetWidget(screen->get_id(name)); }
-        std::string text(const std::string& name) { return dynamic_cast<cTextItem*>(widget(name))->GetText(); }
-        void click(const std::string& name) {
-            auto* w = widget(name);
-            REQUIRE(w);
-            const int x = w->GetXPos() + w->GetWidth() / 2, y = w->GetYPos() + w->GetHeight() / 2;
-            window_manager().UpdateMouseMovement(x, y);
-            window_manager().OnMouseClick(x, y, true);
-            window_manager().OnMouseClick(x, y, false);
-        }
-        void save(const std::string& name) {
-            const char* folder = std::getenv("WM_UI_SHOTS");
-            window_manager().UpdateCurrent();
-            if (!folder) return;
-            SDL_Renderer* renderer = gfx.GetRenderer();
-            SDL_SetRenderDrawColor(renderer, 20, 17, 26, 255);
-            SDL_RenderClear(renderer);
-            window_manager().Draw();
-            SDL_Surface* shot = read_screen(renderer);
-            SDL_SaveBMP(shot, (std::string(folder) + "/" + name + "_" + std::to_string(width) + ".bmp").c_str());
-            SDL_DestroySurface(shot);
-        }
-
-        const sNames names_of_the_game;
-        test_game::sHeadlessGame game;
-        int width;
-        int height;
-        CGraphics gfx;
-        bool ok = false;
-        cBuilding* arena = nullptr;
-        std::vector<std::shared_ptr<sGirl>> girls;
-        cScreenLeague* screen = nullptr;
-    };
-}
-
 TEST_CASE("League: the screen shows the girls of the player, the tables and the tournament") {
-    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
-        sLeagueUi ui(size.first, size.second);
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
+        CAPTURE(size.first);
+        test_game::sScreens ui(size.first, size.second);
         if (!ui.ok) return;
-        for (const char* name : {"SeasonTxt", "OwnList", "WomanTxt", "GoldButton", "TournamentButton", "TableTxt", "TableList",
-                                 "CupList", "BackButton"}) {
-            auto* w = ui.widget(name);
-            REQUIRE_MESSAGE(w, name);
-            CHECK_MESSAGE(w->GetXPos() + w->GetWidth() <= size.first, name);
-            CHECK_MESSAGE(w->GetYPos() + w->GetHeight() <= size.second, name);
+        // five fighters in the 9th round of the second season
+        g_Dice.seed(63);
+        auto& arena = new_arena();
+        std::vector<std::shared_ptr<sGirl>> girls;
+        const char* names[] = {"Ilse", "Maren", "Odile", "Rosa", "Sabine"};
+        for (int i = 0; i < 5; ++i) {
+            girls.push_back(fighter(58 + 9 * i, names[i], 15 * i + 20));
+            arena.add_girl(girls.back());
         }
-        CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("OwnList")) == 5);
-        CHECK(ui.text("OwnHeading") == "Your Fighters (5)");
-        CHECK(ui.text("SeasonTxt").find("Season 2, round 9 of 12") != std::string::npos);
-        CHECK(ui.text("SeasonTxt").find("the guild of the merchants comes in 4 weeks") != std::string::npos);
-        CHECK(ui.text("SeasonTxt").find("The fight of the last week: ") != std::string::npos);
+        for (int week = 0; week < league::SEASON_WEEKS + 8; ++week) {
+            for (auto& girl : girls) refresh(*girl, false);
+            g_Game->NextWeek();
+        }
+        for (auto& girl : girls) refresh(*girl, false);
+        auto screen = std::make_shared<cScreenLeague>();
+        ui.open(screen, arena);
+        auto page = ui.page();
+        ui.inside({"#season", "#own-rows", "#back", "#kit", "#tab-0", "#tab-6", "#about", "#table-heads", "#table-rows", "#woman", "#contract", "#peace", "#retire"});
+        CHECK_FALSE(page.shown("#stables"));
+        CHECK_FALSE(page.shown("#effort"));
+        CHECK(page.text("#own-title") == "Your fighters (5)");
+        for (const auto& girl : girls) CHECK(page.shown("#own-" + std::to_string(the_league().find(*girl)->Id)));
+        CHECK(page.text("#season").find("Season 2, round 9 of 12") != std::string::npos);
+        CHECK(page.text("#season").find("the guild of the merchants comes in 4 weeks") != std::string::npos);
+        CHECK(page.text("#season").find("The fight of the last week: ") != std::string::npos);
         ui.save("league_own");
 
-        const auto table = ui.screen->get_id("TableList");
-        ui.click("GoldButton");
-        CHECK(ui.text("TableHeading") == "The Gold League (24)");
-        CHECK(ui.screen->GetListBoxSize(table) == 24);
-        const auto* star = the_league().table(league::GOLD)[1];
+        page.click("#tab-0");
+        CHECK(page.text("#heading") == "The gold league (24)");
+        const auto gold = the_league().table(league::GOLD);
+        for (const auto* woman : gold) CHECK(page.shown("#woman-" + std::to_string(woman->Id)));
+        const auto* star = gold[1];
         while (star->Kind != league::EKind::STAR) star = the_league().find(star->Id + 1);
-        ui.screen->SetSelectedItemInList(table, star->Id);
-        CHECK(ui.text("WomanHeading") == star->Name);
-        CHECK(ui.text("WomanTxt").find(the_league().story(*star)) != std::string::npos);
+        page.click("#woman-" + std::to_string(star->Id));
+        CHECK(page.text("#name") == star->Name);
+        CHECK(page.text("#words").find(the_league().story(*star)) != std::string::npos);
+        ui.inside({"#offer", "#scout"});
+        CHECK_FALSE(page.shown("#contract"));
         ui.save("league_gold");
 
-        ui.click("QualificationButton");
-        CHECK(ui.text("TableHeading").find("The Qualification") == 0);
+        // the strongest first, then the weakest; the keys go through the table as it stands
+        page.click("#table-heads .c-strength");
+        const auto weaker = [&](const auto* a, const auto* b) { return the_league().strength(*a) < the_league().strength(*b); };
+        const auto [weakest, strongest] = std::minmax_element(gold.begin(), gold.end(), weaker);
+        for (int i = 0; i < 30; ++i) ui.press(SDLK_UP);
+        CHECK(std::lround(the_league().strength(*the_league().find(screen->chosen()))) == std::lround(the_league().strength(**strongest)));
+        page.click("#table-heads .c-strength");
+        for (int i = 0; i < 30; ++i) ui.press(SDLK_UP);
+        CHECK(std::lround(the_league().strength(*the_league().find(screen->chosen()))) == std::lround(the_league().strength(**weakest)));
+
+        page.click("#tab-3");
+        CHECK(page.text("#heading").find("The qualification") == 0);
         ui.save("league_qualification");
-        ui.click("YearButton");
-        CHECK(ui.text("TableHeading") == "The Ranking of the Year");
+        ui.press(SDLK_5);
+        CHECK(page.text("#heading") == "The ranking of the year");
         ui.save("league_year");
-        CHECK(ui.widget("CupList")->IsHidden());
-        ui.click("TournamentButton");
-        CHECK(ui.widget("TableList")->IsHidden());
-        CHECK_FALSE(ui.widget("CupList")->IsHidden());
-        CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("CupList")) == 15);
-        CHECK(ui.text("TableTxt").find("the city hall") != std::string::npos);
+        CHECK_FALSE(page.shown("#results"));
+        page.click("#tab-5");
+        CHECK_FALSE(page.shown("#table-rows"));
+        CHECK(page.shown("#result-14"));
+        CHECK_FALSE(page.shown("#result-15"));
+        CHECK(page.text("#about").find("the city hall") != std::string::npos);
         ui.save("league_tournament");
 
         // a click on a girl of the player shows where she stands
-        const auto* her = the_league().find(*ui.girls[0]);
+        const auto* her = the_league().find(*girls[0]);
         REQUIRE(her);
-        ui.screen->SetSelectedItemInList(ui.screen->get_id("OwnList"), her->Id);
-        CHECK(ui.text("WomanHeading") == "Ilse Hale");
-        CHECK_FALSE(ui.widget("TableList")->IsHidden());
-        CHECK(ui.screen->GetSelectedItemFromList(table) == her->Id);
+        page.click("#own-" + std::to_string(her->Id));
+        CHECK(page.text("#name") == "Ilse Hale");
+        CHECK(screen->tab() == her->League);
+        CHECK(page.has_class("#woman-" + std::to_string(her->Id), "chosen"));
     }
 }

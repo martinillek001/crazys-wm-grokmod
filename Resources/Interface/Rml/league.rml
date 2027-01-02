@@ -1,0 +1,97 @@
+<rml>
+<head>
+  <title>League</title>
+  <link type="text/rcss" href="kit.rcss"/>
+  <link type="text/rcss" href="screen.rcss"/>
+  <style>
+  #mine { width: 430dp; padding: 20dp; } #mine h1 { font-size: 27dp; line-height: 34dp; } #mine h2 { margin: 16dp 0 8dp 0; }
+  #switch { margin-top: 10dp; } #switch .tab, #effort .tab { flex: 1 1 0; padding: 0 4dp; text-align: center; }
+  #season { margin-top: 12dp; white-space: pre-line; line-height: 18dp; }
+  #own-rows { margin-right: -10dp; padding-right: 10dp; overflow-y: auto; } #own-rows .row { height: 74dp; padding: 0 12dp; } #own-rows .face { margin-right: 12dp; }
+  .who { flex: 1 1 0; min-width: 0; } .who p, .c-name .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .who .name { font-weight: 600; line-height: 21dp; }
+  .chance { flex: 0 0 auto; margin-left: 10dp; font-weight: 600; }
+  #below { display: flex; margin-top: 12dp; } #below button { flex: 1 1 0; padding: 0; } #below button + button { margin-left: 10dp; }
+
+  #tables { padding: 16dp 20dp; } .slot { flex: 1 1 0; } #tabs .tab { padding: 0 2dp; text-align: center; } #heading { margin-top: 14dp; font-family: heading; font-size: 21dp; line-height: 27dp; }
+  #about { margin: 2dp 0 6dp 0; } #tables .row { height: 40dp; } #tables .row, #tables .heads { padding-left: 12dp; } #tables .head { letter-spacing: 0; }
+  .c-place { flex: 0 0 auto; width: 68dp; } .c-name { display: flex; align-items: center; flex: 1 1 0; min-width: 0; padding-right: 10dp; } .row .c-name { font-weight: 600; } .c-name .name { flex: 0 1 auto; min-width: 0; }
+  .c-style { flex: 0 0 auto; width: 118dp; } .c-strength { flex: 0 0 auto; width: 84dp; } .c-record { flex: 0 0 auto; width: 88dp; } .c-points { flex: 0 0 auto; width: 68dp; } .c-owner { flex: 0 0 auto; width: 120dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.own .c-name, .result.own .cell, .row.own .c-owner { color: #4CBF82; } .row .star { flex: 0 0 auto; width: 16dp; height: 16dp; margin-left: 7dp; image-color: #D9A441; }
+  .heat { height: 30dp; line-height: 34dp; padding-left: 12dp; font-size: 12dp; font-weight: 600; letter-spacing: 1dp; color: #D9A441; text-transform: uppercase; border-bottom: 1dp #3A3145; }
+  .result { display: flex; align-items: center; box-sizing: border-box; min-height: 40dp; padding: 5dp 8dp 5dp 12dp; border-bottom: 1dp #2A2333; line-height: 19dp; } .result .cell { flex: 1 1 0; min-width: 0; padding-right: 10dp; } .cell .main { font-weight: 600; }
+  .c-first { flex: 0 0 auto; width: 110dp; color: #B9AFC2; } .heads .cell { flex: 1 1 0; min-width: 0; padding-right: 10dp; }
+  #legend { margin-top: 10dp; } #legend .icon { flex: 0 0 auto; width: 16dp; height: 16dp; margin-right: 8dp; image-color: #D9A441; }
+
+  #woman { width: 500dp; padding: 20dp; } #name { font-family: heading; font-size: 25dp; line-height: 31dp; } #kind { margin: 2dp 0 8dp 0; line-height: 20dp; }
+  #words { overflow-y: auto; margin-right: -12dp; padding-right: 12dp; } #words h2 { margin: 14dp 0 5dp 0; } .part p { line-height: 20dp; white-space: pre-line; }
+  .fact { display: flex; line-height: 24dp; } .fact .label { width: 84dp; margin: 0; } .fact .value { flex: 0 0 auto; font-weight: 600; } .fact .more { flex: 1 1 0; min-width: 0; margin-left: 10dp; color: #B9AFC2; }
+  #form { display: flex; align-items: center; margin-top: 4dp; } #form .label { flex: 0 0 auto; width: 84dp; color: #B9AFC2; }
+  .mark { width: 22dp; height: 22dp; line-height: 22dp; margin-right: 5dp; border-radius: 5dp; text-align: center; font-size: 12dp; font-weight: 600; background-color: #352D3F; } .mark.won { background-color: #23593F; } .mark.lost { background-color: #6A2F38; }
+  #effort { margin-top: 6dp; }
+  .acts { display: flex; margin-top: 10dp; } .acts button { flex: 1 1 0; padding: 0 4dp; } .acts button + button { margin-left: 10dp; }
+
+  @media (max-height: 1000dp) {
+    .panel + .panel { margin-left: 12dp; } #mine { width: 330dp; padding: 16dp; } #mine h1 { font-size: 23dp; line-height: 28dp; } #mine h2 { margin: 10dp 0 4dp 0; } #season { margin-top: 8dp; line-height: 17dp; } #own-rows .row { height: 66dp; padding: 0 8dp; } #own-rows .face { margin-right: 9dp; }
+    #tables { padding: 12dp 14dp; } #tables .row { height: 36dp; } #tables .row, #tables .heads { padding-left: 8dp; } #heading { margin-top: 10dp; font-size: 19dp; line-height: 24dp; } .tab { font-size: 14dp; }
+    .c-place { width: 60dp; } .c-style { width: 98dp; } .row .c-style { font-size: 14dp; } .c-strength { width: 72dp; } .c-record { width: 76dp; } .c-points { width: 58dp; } .c-owner { width: 86dp; } .c-first { width: 92dp; } .result { min-height: 36dp; }
+    #woman { width: 430dp; padding: 16dp; } #name { font-size: 21dp; line-height: 27dp; } #words h2 { margin: 10dp 0 4dp 0; } .fact { line-height: 22dp; } .acts { margin-top: 8dp; } .acts button + button { margin-left: 8dp; }
+  }
+  /* a 4:3 screen has less room for the tables */
+  @media (max-aspect-ratio: 3/2) {
+    .panel + .panel { margin-left: 10dp; } #mine { width: 250dp; padding: 12dp; } #own-rows .row { padding: 0 4dp 0 9dp; } #own-rows .face { display: none; } #below button { font-size: 14dp; } #below .icon { display: none; }
+    #tables { padding: 10dp; } #tables .row, #tables .heads { padding-left: 6dp; } #tables .head { font-size: 11dp; } #tabs .tab { font-size: 12dp; padding: 0; } .row .c-name { font-size: 14dp; } .c-style, .c-record { display: none; } .c-place { width: 54dp; } .c-strength { width: 62dp; } .c-points { width: 50dp; } .c-owner { width: 78dp; font-size: 14dp; } .c-first { width: 78dp; font-size: 13dp; } .result .cell { font-size: 14dp; padding-right: 6dp; }
+    #woman { width: 350dp; padding: 12dp; } .acts button { font-size: 14dp; } .fact .label, #form .label { width: 72dp; }
+  }
+  </style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="mine" class="panel fixed">
+    <h1 id="title" class="fixed">{{title}}</h1>
+    <div id="switch" class="tabs fixed"><div id="fights" class="tab" data-class-on="!races" tip-title="The fights" tip="The league of the gladiatrices, at night." tip-key="R" data-event-click="switch(0)">Fights</div><div id="races" class="tab" data-class-on="races" tip-title="The races" tip="The leagues of the chariot racers, by day." tip-key="R" data-event-click="switch(1)">Races</div></div>
+    <p id="season" class="small muted fixed">{{season}}</p>
+    <h2 class="fixed"><span id="own-title">{{own_title}}</span><span class="rule"/></h2>
+    <p id="own-none" class="small muted fixed" data-if="own_none != ''">{{own_none}}</p>
+    <div id="own-rows" class="grow"><div class="item" data-for="her : own"><div class="row" data-attr-id="'own-' + her.id" data-class-chosen="her.chosen" data-event-click="own_woman(her.id)">
+      <div data-attr-class="'face c' + her.face">{{her.letters}}</div>
+      <div class="who"><p class="name">{{her.name}}</p><p class="small muted">{{her.place}}</p><p class="small">{{her.next}}</p></div>
+      <div class="chance" data-if="her.chance != ''" tip-title="Chance" tip="How likely she wins.">{{her.chance}}</div>
+    </div></div></div>
+    <div id="below" class="fixed"><button id="back" class="secondary" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button>
+      <button id="kit" class="secondary" data-if="!races" tip-title="The kit" tip="Weapons, armor, accessories and draughts for your fighters: order them in the workshop or buy them in the town." tip-key="K" data-event-click="gear()"><img class="icon" src="../../Themes/Default/KitIcons/items@2x.png"/>Kit</button>
+      <button id="stables" class="secondary" data-if="races" tip-title="The stables" tip="Horses, chariots and harness for your racers: from the town and from the workshop." tip-key="K" data-event-click="gear()"><img class="icon" src="../../Themes/Default/KitIcons/items@2x.png"/>Stables</button></div>
+  </div>
+
+  <div id="tables" class="panel grow">
+    <div id="tabs" class="tabs fixed"><div class="slot" data-for="one, t : tabs"><div class="tab" data-attr-id="'tab-' + t" data-class-on="one.on" data-attr-tip-title="one.tip_title" data-attr-tip="one.tip" data-attr-tip-key="t + 1" data-event-click="tab(t)">{{one.label}}</div></div></div>
+    <p id="heading" class="fixed">{{heading}}</p>
+    <p id="about" class="small muted fixed">{{about}}</p>
+    <div id="table-heads" class="heads fixed" data-if="shown == 0"><div class="head sorts c-place" data-class-sorted="sort == 'place'" data-event-click="sort_by('place')"><span>Place</span><img class="icon" data-if="sort == 'place' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'place' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts c-name" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')"><span>Name</span><img class="icon" data-if="sort == 'name' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts c-style" data-class-sorted="sort == 'style'" data-event-click="sort_by('style')"><span>{{style_head}}</span><img class="icon" data-if="sort == 'style' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'style' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts c-strength" data-class-sorted="sort == 'strength'" data-event-click="sort_by('strength')" tip-title="Strength" tip="How strong she is against nobody in particular."><span>Strength</span><img class="icon" data-if="sort == 'strength' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'strength' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts c-record" data-class-sorted="sort == 'record'" data-event-click="sort_by('record')"><span>{{record_head}}</span><img class="icon" data-if="sort == 'record' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'record' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts c-points" data-class-sorted="sort == 'points'" data-event-click="sort_by('points')"><span>Points</span><img class="icon" data-if="sort == 'points' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'points' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="head sorts c-owner" data-class-sorted="sort == 'owner'" data-event-click="sort_by('owner')"><span>Owner</span><img class="icon" data-if="sort == 'owner' &amp;&amp; !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'owner' &amp;&amp; down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div>
+    <div id="table-rows" class="rows" data-if="shown == 0"><div class="item" data-for="line : rows"><div class="heat" data-if="line.heat != ''">{{line.heat}}</div><div class="row" data-if="line.id != 0" data-attr-id="'woman-' + line.id" data-class-chosen="line.chosen" data-class-own="line.own" data-event-click="woman(line.id)">
+      <div class="c-place">{{line.place}}</div><div class="c-name"><span class="name">{{line.name}}</span><img class="star" data-if="line.star" src="../../Themes/Default/KitIcons/star@2x.png"/></div><div class="c-style">{{line.style}}</div><div class="c-strength">{{line.strength}}</div><div class="c-record">{{line.record}}</div><div class="c-points">{{line.points}}</div><div class="c-owner">{{line.owner}}</div>
+    </div></div></div>
+    <div id="result-heads" class="heads fixed" data-if="shown != 0 &amp;&amp; result_heads.size > 0"><div class="head c-first">{{first_head}}</div><div class="cell" data-for="title_of : result_heads"><div class="head">{{title_of}}</div></div></div>
+    <div id="results" class="rows" data-if="shown != 0"><div class="item" data-for="result, n : results"><div class="result" data-attr-id="'result-' + n" data-class-own="result.own"><div class="c-first">{{result.first}}</div><div class="cell" data-for="text, c : result.cells"><span data-class-main="c == 0">{{text}}</span></div></div></div></div>
+    <div id="legend" class="line small muted fixed" data-if="stars"><img class="icon" src="../../Themes/Default/KitIcons/star@2x.png"/><span>A free woman who finds with you what she wants most.</span></div>
+  </div>
+
+  <div id="woman" class="panel fixed" data-if="has_woman">
+    <p id="name" class="fixed">{{name}}</p>
+    <p id="kind" class="muted fixed">{{kind}}</p>
+    <div class="fixed"><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip-title="chip.text" data-attr-tip="chip.tip">{{chip.text}}</span></span></div>
+    <div id="words" class="grow">
+      <div id="facts"><div data-for="fact : facts"><div class="fact"><span class="label">{{fact.label}}</span><span class="value">{{fact.value}}</span><span class="more">{{fact.more}}</span></div></div></div>
+      <div id="form" data-if="form.size > 0"><span class="label">Last</span><div data-for="mark : form"><div data-attr-class="'mark ' + mark.tone" data-attr-tip="mark.tip">{{mark.text}}</div></div></div>
+      <div data-for="part : parts"><div class="part"><h2><span>{{part.head}}</span><span class="rule"/></h2><p>{{part.text}}</p></div></div>
+    </div>
+    <div data-if="races &amp;&amp; own_woman" class="fixed">
+      <div id="effort" class="tabs"><div id="effort-careful" class="tab" data-class-on="effort == -1" tip-title="Careful" tip="2.5 points less, and a third of the wounds. It stays so until you change it." data-event-click="effort(-1)">Careful</div><div id="effort-normal" class="tab" data-class-on="effort == 0" tip-title="Normal" tip="As most of the racers drive." data-event-click="effort(0)">Normal</div><div id="effort-all" class="tab" data-class-on="effort == 1" tip-title="All out" tip="2.5 points more, and three times the wounds. It stays so until you change it." data-event-click="effort(1)">All out</div></div>
+      <div class="acts"><button id="way" class="secondary" tip-title="Her way of driving" tip="The game chooses the way that suits her best. You can choose another one." data-event-click="way()">Way of driving</button></div>
+    </div>
+    <div class="acts fixed" data-if="own_woman"><button id="contract" class="secondary" data-class-disabled="contract_not != ''" tip-title="Contracts" data-attr-tip="contract_not != '' ? contract_not : contract_tip" data-event-click="contract()">Contract</button><button id="peace" class="secondary" data-class-disabled="peace_not != ''" tip-title="Peace between rivals" data-attr-tip="peace_not != '' ? peace_not : 'A feast for 300 gold makes the two friends. The crowd pays no more to see them together after that.'" data-event-click="peace()">Make peace</button></div>
+    <div class="acts fixed" data-if="own_woman"><button id="retire" class="secondary" data-class-disabled="retire_not != ''" tip-title="The end of her career" data-attr-tip="retire_not != '' ? retire_not : retire_tip" data-event-click="retire()">End her career</button></div>
+    <div class="acts fixed" data-if="!own_woman"><button id="offer" class="primary" data-class-disabled="offer_not != ''" tip-title="An offer" data-attr-tip="offer_tip" data-event-click="offer()">{{offer}}</button><button id="scout" class="secondary" data-class-disabled="scout_not != ''" tip-title="A scout" data-attr-tip="scout_not != '' ? scout_not : 'For 50 gold he finds out what else she wants and what she can not stand.'" data-event-click="scout()">Send a scout</button></div>
+  </div>
+</div>
+</body>
+</rml>

@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## The league, the kit and the stables
+* **The league in three parts:** your fighters with their next opponents and chances are at the left, the tables in the middle, and the woman you chose at the right. The races are on the same page; R switches between the two.
+* **The tables** can be sorted by each column, also those of the races. 1 to 7 choose a table, and the arrows go through it.
+* **A woman of the league:** her strength, her place and her last fights are short lines, and below them is what she wants. Your racers are told how to drive with one click: careful, normal or all out.
+* **The kit and the stables** have the same page: your women, what the chosen one has and what there is for her, and what you want for all of them. K opens it from the league.
+* **Orders** stand where the piece will go, with "Cancel" beside them.
+* **No more questions** for the draughts of a fighter, and for the weapons, armor and horses that all of them get: each is a choice on the page.
+* **Why not:** a button that cannot be used says why, also when you do not have the gold.
+
 ## The programme of the theatre
 * **Three cards** at the top: the play on the stage, the one in rehearsal and the plays on offer. Click one, or press 1, 2 or 3. Below it are its roles and your actresses, or the plays to choose from.
 * **Casting takes one click:** choose a role and click an actress. The next empty role is then chosen by itself. F casts all of them, and Delete takes the chosen one out.

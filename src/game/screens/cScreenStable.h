@@ -16,31 +16,30 @@
 
 #pragma once
 
-#include <vector>
-#include "ScreenBase.h"
 #include "Stable.h"
+#include "cGearScreen.h"
 
 /**
- * The stables: what each racer of the player drives, what there is for the one who is picked, from the town, the workshop
+ * The stables: what each racer of the player drives, what there is for the one who is chosen, from the town, the workshop
  * or the stables, and what the player wants for all of them without being asked.
  */
-class cScreenStable : public screens::cStableScreenBase
+class cScreenStable : public cGearScreen
 {
 public:
-    void init(bool back) override;
+    cScreenStable();
 
 private:
-    void setup_callbacks() override;
+    std::vector<sGirl*> find_people() const override;
+    void fill() override;
+    void strip() override;
+    void cancel(int place) override;
+    void choose_grade(int grade) override;
+    void toggle(int index) override;
+    void run(const std::string& deed) override;
 
-    sGirl* girl() const;                    ///< the one who is picked
-    void update();
-    void update_racers();
-    void update_woman();
-    void update_offers();
-    void update_piece();
-    void update_wishes();
-
-    std::vector<sGirl*> m_Racers;           ///< as long as the screen is open
-    int m_Girl = 0;                         ///< in m_Racers
-    int m_Piece = 0;                        ///< a row of the offers: see cScreenStable.cpp
+    void show_people();
+    void show_woman(const sGirl& her);
+    void show_wares(const sGirl& her);
+    void show_piece(const sGirl& her);
+    void show_wishes();
 };

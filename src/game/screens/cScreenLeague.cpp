@@ -15,12 +15,12 @@
 
 
 #include "cScreenLeague.h"
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <iterator>
 #include <sstream>
 #include "character/sGirl.h"
-#include "interface/TableCells.h"
 #include "interface/constants.h"
 #include "buildings/cBuilding.h"
 #include "Gladiators.h"
@@ -32,7 +32,8 @@
 #include "Transfers.h"
 #include "cRival.h"
 #include "cScreenRivalGirls.h"
-#include "widgets/cButton.h"
+
+using namespace screen_parts;
 
 namespace {
     std::string capital(std::string text) {
@@ -50,11 +51,9 @@ namespace {
         return gladiators::data(gladiators::EStyle(other.Style)).Name;
     }
 
-    std::string won_lost(const league::sFighter& fighter) {
-        if (fighter.League == league::QUALIFICATION) {
-            return std::to_string(fighter.recent_wins()) + "-" + std::to_string(fighter.Form.size() - fighter.recent_wins());
-        }
-        return std::to_string(fighter.Won) + "-" + std::to_string(fighter.Lost);
+    std::pair<int, int> won_lost(const league::sFighter& fighter) {
+        if (fighter.League == league::QUALIFICATION) return {fighter.recent_wins(), static_cast<int>(fighter.Form.size()) - fighter.recent_wins()};
+        return {fighter.Won, fighter.Lost};
     }
 
     /// Whose slave she is stands in her details: a column has no room for it.
@@ -67,45 +66,124 @@ namespace {
         }
     }
 
-    std::string weeks(int count) { return std::to_string(count) + (count == 1 ? " week" : " weeks"); }
+    std::string weeks(int number) { return count(number, "week", "weeks"); }
+    std::string points_text(int number) { return count(number, "point", "points"); }
 }
 
-void cScreenLeague::setup_callbacks() {
-    const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id, m_FameBtn_id};
-    SetButtonCallback(m_RetireBtn_id, [this]() { retire(); });
-    SetButtonCallback(m_OfferBtn_id, [this]() { offer(); });
-    SetButtonCallback(m_ScoutBtn_id, [this]() { scout(); });
-    SetButtonCallback(m_ContractBtn_id, [this]() { contract(); });
-    SetButtonCallback(m_PeaceBtn_id, [this]() { make_peace(); });
-    for (int tab = 0; tab < NUM_TABS; ++tab) SetButtonCallback(buttons[tab], [this, tab]() { show(tab); });
-    SetListBoxSelectionCallback(m_OwnList_id, [this](int id) {
-        const auto* fighter = g_Game->league().find(id);
-        if (!fighter) return;
-        m_Woman = id;
-        show(fighter->League);
-    });
-    SetListBoxSelectionCallback(m_TableList_id, [this](int id) {
-        if (!g_Game->league().find(id)) return;
-        m_Woman = id;
-        update_woman();
-    });
-    setup_race_callbacks();
+cScreenLeague::cScreenLeague() : cRmlScreen("League", "league.rml") {}
+
+void cScreenLeague::bind(Rml::DataModelConstructor& model) {
+    register_parts(model);
+    if (auto tab = model.RegisterStruct<sTab>()) {
+        tab.RegisterMember("label", &sTab::label);
+        tab.RegisterMember("tip_title", &sTab::tip_title);
+        tab.RegisterMember("tip", &sTab::tip);
+        tab.RegisterMember("on", &sTab::on);
+    }
+    model.RegisterArray<std::vector<sTab>>();
+    if (auto own = model.RegisterStruct<sOwn>()) {
+        own.RegisterMember("id", &sOwn::id);
+        own.RegisterMember("name", &sOwn::name);
+        own.RegisterMember("letters", &sOwn::letters);
+        own.RegisterMember("place", &sOwn::place);
+        own.RegisterMember("next", &sOwn::next);
+        own.RegisterMember("chance", &sOwn::chance);
+        own.RegisterMember("face", &sOwn::face);
+        own.RegisterMember("chosen", &sOwn::chosen);
+    }
+    model.RegisterArray<std::vector<sOwn>>();
+    if (auto row = model.RegisterStruct<sRow>()) {
+        row.RegisterMember("id", &sRow::id);
+        row.RegisterMember("heat", &sRow::heat);
+        row.RegisterMember("place", &sRow::place);
+        row.RegisterMember("name", &sRow::name);
+        row.RegisterMember("style", &sRow::style);
+        row.RegisterMember("strength", &sRow::strength);
+        row.RegisterMember("record", &sRow::record);
+        row.RegisterMember("points", &sRow::points);
+        row.RegisterMember("owner", &sRow::owner);
+        row.RegisterMember("own", &sRow::own);
+        row.RegisterMember("star", &sRow::star);
+        row.RegisterMember("chosen", &sRow::chosen);
+    }
+    model.RegisterArray<std::vector<sRow>>();
+    model.RegisterArray<std::vector<Rml::String>>();
+    if (auto result = model.RegisterStruct<sResult>()) {
+        result.RegisterMember("first", &sResult::first);
+        result.RegisterMember("cells", &sResult::cells);
+        result.RegisterMember("own", &sResult::own);
+    }
+    model.RegisterArray<std::vector<sResult>>();
+    if (auto fact = model.RegisterStruct<sFact>()) {
+        fact.RegisterMember("label", &sFact::label);
+        fact.RegisterMember("value", &sFact::value);
+        fact.RegisterMember("more", &sFact::more);
+    }
+    model.RegisterArray<std::vector<sFact>>();
+    if (auto part = model.RegisterStruct<sPart>()) {
+        part.RegisterMember("head", &sPart::head);
+        part.RegisterMember("text", &sPart::text);
+    }
+    model.RegisterArray<std::vector<sPart>>();
+
+    auto& v = m_View;
+    for (auto [name, value] : {std::pair{"title", &v.title}, {"season", &v.season}, {"own_title", &v.own_title}, {"own_none", &v.own_none},
+                               {"heading", &v.heading}, {"about", &v.about}, {"record_head", &v.record_head}, {"style_head", &v.style_head}, {"first_head", &v.first_head}, {"sort", &v.sort},
+                               {"name", &v.name}, {"kind", &v.kind}, {"offer", &v.offer}, {"offer_not", &v.offer_not}, {"offer_tip", &v.offer_tip},
+                               {"scout_not", &v.scout_not}, {"contract_not", &v.contract_not}, {"contract_tip", &v.contract_tip},
+                               {"peace_not", &v.peace_not}, {"retire_not", &v.retire_not}, {"retire_tip", &v.retire_tip}}) {
+        model.Bind(name, value);
+    }
+    for (auto [name, value] : {std::pair{"races", &v.races}, {"down", &v.down}, {"stars", &v.stars}, {"has_woman", &v.has_woman}, {"own_woman", &v.own_woman}}) model.Bind(name, value);
+    model.Bind("shown", &v.shown);
+    model.Bind("effort", &v.effort);
+    model.Bind("own", &v.own);
+    model.Bind("tabs", &v.tabs);
+    model.Bind("rows", &v.rows);
+    model.Bind("result_heads", &v.result_heads);
+    model.Bind("results", &v.results);
+    model.Bind("chips", &v.chips);
+    model.Bind("form", &v.form);
+    model.Bind("facts", &v.facts);
+    model.Bind("parts", &v.parts);
+}
+
+void cScreenLeague::setup() {
+    m_View.sort = "place";
+    using action = const cRmlPage::sAction&;
+    page().OnBind([this](Rml::DataModelConstructor& model) { bind(model); });
+    page().OnAction("back", [this](action) { go_back(); });
+    page().OnAction("switch", [this](action a) { switch_to(a.number() == 1); });
+    page().OnAction("gear", [this](action) { push_window(m_Races ? "Stable" : "Kit"); });
+    page().OnAction("tab", [this](action a) { show(a.number()); });
+    page().OnAction("sort_by", [this](action a) { sort_by(a.text()); });
+    page().OnAction("woman", [this](action a) { choose(a.number()); });
+    page().OnAction("own_woman", [this](action a) { choose_own(a.number()); });
+    page().OnAction("offer", [this](action) { offer(); });
+    page().OnAction("scout", [this](action) { scout(); });
+    page().OnAction("contract", [this](action) { contract(); });
+    page().OnAction("peace", [this](action) { make_peace(); });
+    page().OnAction("retire", [this](action) { retire(); });
+    page().OnAction("way", [this](action) { choose_way(); });
+    page().OnAction("effort", [this](action a) { choose_effort(a.number()); });
+
+    on_key(SDLK_ESCAPE, [this]() { go_back(); });
+    for (int tab = 0; tab < NUM_TABS; ++tab) on_key(SDLK_1 + tab, [this, tab]() { show(tab); });
+    for (auto key : {SDLK_UP, SDLK_W}) on_key(key, [this]() { step(-1); });
+    for (auto key : {SDLK_DOWN, SDLK_S}) on_key(key, [this]() { step(1); });
+    on_key(SDLK_R, [this]() { switch_to(!m_Races); });
+    on_key(SDLK_K, [this]() { push_window(m_Races ? "Stable" : "Kit"); });
 }
 
 void cScreenLeague::init(bool back) {
-    Focused();
-    set_races(m_Races);
+    page().Blur();
     if (m_Races) {
-        init_races();
-        return;
-    }
-    auto& league = g_Game->league();
-    league.sign_up();
-    if (!league.find(m_Woman)) m_Woman = 0;
-    update_season();
-    update_own();
-    // the first time: where the best girl of the player stands
-    if (!m_Woman) {
+        first_racer();
+    } else {
+        auto& league = g_Game->league();
+        league.sign_up();
+        if (!league.find(m_Woman)) m_Woman = 0;
+        // the first time: where the best girl of the player stands
         for (int tier = league::GOLD; tier <= league::QUALIFICATION && !m_Woman; ++tier) {
             for (const auto* fighter : league.table(tier)) {
                 if (league.owner(*fighter) != league::EOwner::PLAYER) continue;
@@ -116,30 +194,116 @@ void cScreenLeague::init(bool back) {
         }
         if (!m_Woman) m_Woman = league.table(league::GOLD).front()->Id;
     }
-    show(m_Tab);
+    refresh();
+    page().ScrollTo("#woman-" + std::to_string(chosen()));
+}
+
+void cScreenLeague::switch_to(bool races) {
+    if (races == m_Races) return;
+    m_Races = races;
+    init(false);
 }
 
 void cScreenLeague::show(int tab) {
-    m_Tab = tab;
-    const int buttons[] = {m_GoldBtn_id, m_SilverBtn_id, m_BronzeBtn_id, m_QualificationBtn_id, m_YearBtn_id, m_TournamentBtn_id, m_FameBtn_id};
-    for (int i = 0; i < NUM_TABS; ++i) DisableWidget(buttons[i], i == tab);
-    if (m_Races) {
-        HideWidget(m_RaceList_id, tab >= TOURNAMENT);
-        HideWidget(m_FameList_id, tab != FAME);
-        HideWidget(m_BigRaceList_id, tab != TOURNAMENT);
-        if (tab == FAME) update_fame();
-        else update_race_table();
-        update_racer();
-        return;
+    if (tab < 0 || tab >= NUM_TABS) return;
+    if (tab != m_Tab) {
+        m_View.sort = "place";
+        m_View.down = false;
     }
-    HideWidget(m_TableList_id, tab >= TOURNAMENT);
-    HideWidget(m_FameList_id, tab != FAME);
-    HideWidget(m_CupList_id, tab != TOURNAMENT);
-    update_table();
-    update_woman();
+    m_Tab = tab;
+    refresh();
+    page().ScrollTo("#woman-" + std::to_string(chosen()));
 }
 
-void cScreenLeague::update_season() {
+void cScreenLeague::choose(int id) {
+    (m_Races ? m_Racer : m_Woman) = id;
+    refresh();
+}
+
+void cScreenLeague::choose_own(int id) {
+    const league::sWoman* her = m_Races ? static_cast<const league::sWoman*>(g_Game->races().find(id)) : g_Game->league().find(id);
+    if (!her) return;
+    (m_Races ? m_Racer : m_Woman) = id;
+    show(her->League);
+}
+
+void cScreenLeague::step(int direction) {
+    if (m_View.shown) return;
+    std::vector<int> ids;
+    for (const auto& row : m_View.rows) if (row.id) ids.push_back(row.id);
+    if (ids.empty()) return;
+    const auto found = std::find(ids.begin(), ids.end(), chosen());
+    const int at = found == ids.end() ? 0 : static_cast<int>(found - ids.begin()) + direction;
+    const int id = ids[std::clamp(at, 0, static_cast<int>(ids.size()) - 1)];
+    choose(id);
+    page().ScrollTo("#woman-" + std::to_string(id));
+}
+
+void cScreenLeague::sort_by(const std::string& column) {
+    auto& v = m_View;
+    const bool best_first = column == "strength" || column == "record" || column == "points";
+    v.down = v.sort == column ? !v.down : best_first;
+    v.sort = column;
+    refresh();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the page shows
+// ---------------------------------------------------------------------------------------------------------------------
+
+void cScreenLeague::refresh() {
+    auto& v = m_View;
+    v.races = m_Races;
+    v.title = m_Races ? "The Races" : "The League";
+    v.record_head = m_Races ? "1-2-3-4" : "Won-lost";
+    v.style_head = m_Races ? "Drives" : "Style";
+    v.shown = m_Tab >= TOURNAMENT ? m_Tab : 0;
+    v.rows.clear();
+    v.results.clear();
+    v.result_heads.clear();
+    v.stars = false;
+    m_Keys.clear();
+    show_tabs();
+    if (m_Races) {
+        show_race_season();
+        show_own_racers();
+    } else {
+        show_season();
+        show_own();
+    }
+    if (m_Tab == FAME) show_fame();
+    else if (m_Tab == TOURNAMENT) m_Races ? show_big_race() : show_cup();
+    else {
+        m_Races ? show_race_table() : show_table();
+        sort_rows();
+    }
+    v.has_woman = v.own_woman = false;
+    v.chips.clear();
+    v.form.clear();
+    v.facts.clear();
+    v.parts.clear();
+    m_Races ? show_racer() : show_woman();
+    page().Refresh();
+}
+
+void cScreenLeague::show_tabs() {
+    const auto size = [this](int league) { return std::to_string(m_Races ? races::PLACES[league] : league::PLACES[league]); };
+    const auto moves = [](int league) { return std::to_string(league::MOVES[league]); };
+    const auto change = [&](int league, const char* above) {
+        return size(league) + " women. The best " + moves(league - 1) + " change places with the last " + moves(league - 1) + " of the " + above + " league twice in a season.";
+    };
+    m_View.tabs = {
+        {"Gold", "Gold league", "The " + size(league::GOLD) + (m_Races ? " best racers of the town." : " best women of the town.")},
+        {"Silver", "Silver league", change(league::SILVER, "gold")},
+        {"Bronze", "Bronze league", change(league::BRONZE, "silver")},
+        {"Qualify", "Qualification", std::string("Everybody can ") + (m_Races ? "race" : "fight") + " here. Every fourth week the best " + moves(league::BRONZE) + " move up into the bronze league."},
+        {"Year", "Ranking of the year", m_Races ? "The points of the last four seasons." : "The points of the last four seasons. The best four are seeded in the big tournament."},
+        {"Finals", m_Races ? "Big race" : "Big tournament", m_Races ? "The heats of the last big race." : "The fights of the last big tournament."},
+        {"Fame", "Hall of fame", "Winners of the big tournaments and races, the longest streaks of wins and your women who ended a great career. Each of yours brings your arenas 1 percent more, up to five."}};
+    m_View.tabs[m_Tab].on = true;
+}
+
+void cScreenLeague::show_season() {
     auto& league = g_Game->league();
     std::stringstream ss;
     const int round = league.round();
@@ -151,68 +315,262 @@ void cScreenLeague::update_season() {
         ss << "Season " << league.season() << ", round " << round << " of " << league::ROUNDS << ". The big tournament of "
            << organiser << " comes in " << weeks(league::SEASON_WEEKS - round) << ".";
     }
-    ss << " The prize is " << league::PRIZES[0] << " gold, and the owner of the winner gets " << league::organiser_thanks(league.organiser()) << ".";
+    ss << " The prize is " << gold_text(league::PRIZES[0]) << " gold, and the owner of the winner gets " << league::organiser_thanks(league.organiser()) << ".";
     if (const auto& best = league.best_fight(); !best.Winner.empty()) {
         ss << "\nThe fight of the last week: " << best.Winner << " beat " << best.Loser << " (strength " << best.WinnerStrength
            << " to " << best.LoserStrength << ").";
     }
-    ss << "\nA star in the tables marks a free woman who finds with you what she wants most.";
-    EditTextItem(ss.str(), m_SeasonTxt_id);
+    m_View.season = ss.str();
 }
 
-void cScreenLeague::update_own() {
+void cScreenLeague::show_own() {
     auto& league = g_Game->league();
-    ClearListBox(m_OwnList_id);
-    int count = 0;
+    auto& v = m_View;
+    v.own.clear();
     for (int tier = league::GOLD; tier <= league::QUALIFICATION; ++tier) {
         int place = 0;
         for (const auto* fighter : league.table(tier)) {
             ++place;
             if (league.owner(*fighter) != league::EOwner::PLAYER) continue;
             sGirl& girl = *league.girl(*fighter);
-            ++count;
-            std::string next;
-            auto chance = mk_text("");
+            sOwn row;
+            row.id = fighter->Id;
+            row.name = girl.FullName();
+            row.letters = initials(girl.FullName());
+            row.face = static_cast<int>(girl.GetID() % NUM_FACES);
+            row.chosen = fighter->Id == m_Woman;
+            row.place = short_name(tier) + " " + std::to_string(place) + ", " + points_text(fighter->score());
             if (const int out = league.weeks_wounded(*fighter)) {
-                next = "wounded, " + weeks(out);
+                row.next = "Wounded, " + weeks(out);
             } else if (!league::planned(girl)) {
-                next = "does not fight now";
+                row.next = "Does not fight now";
             } else if (const auto outlook = gladiators::outlook(girl, JOB_FIGHTARENAGIRLS); outlook.Rests) {
-                next = "rests this week";
+                row.next = "Rests this week";
             } else {
-                next = girl.m_Gladiator.Opponent.Name;
-                chance = mk_percent(static_cast<int>(std::lround(100 * outlook.Wins)));
+                row.next = "Against " + girl.m_Gladiator.Opponent.Name;
+                row.chance = std::to_string(std::lround(100 * outlook.Wins)) + " %";
             }
-            AddToListBox(m_OwnList_id, fighter->Id, std::vector<FormattedCellData>{
-                    mk_text(girl.FullName()), FormattedCellData{tier, short_name(tier)}, mk_num(place), mk_num(fighter->score()),
-                    mk_text(won_lost(*fighter)), mk_text(next), chance});
+            v.own.push_back(std::move(row));
         }
     }
-    EditTextItem(count ? "Your Fighters (" + std::to_string(count) + ")"
-                       : std::string("Nobody Fights for You Yet: Give a Girl of the Arena the Job"), m_OwnHeading_id);
+    v.own_title = "Your fighters (" + std::to_string(v.own.size()) + ")";
+    v.own_none = v.own.empty() ? "Nobody fights for you yet. Give a girl of the arena the job." : "";
 }
 
-void cScreenLeague::update_fame() {
+void cScreenLeague::add_row(sRow row, const sKeys& keys) {
+    row.chosen = row.id && row.id == chosen();
+    m_View.stars |= row.star;
+    m_View.rows.push_back(std::move(row));
+    m_Keys.push_back(keys);
+}
+
+void cScreenLeague::sort_rows() {
+    auto& v = m_View;
+    if (v.sort == "place" && !v.down) return;               // as they come, with the lines between the heats
+    std::vector<std::pair<sRow, sKeys>> all;
+    for (std::size_t i = 0; i < v.rows.size(); ++i) if (v.rows[i].id) all.emplace_back(std::move(v.rows[i]), m_Keys[i]);
+    std::stable_sort(all.begin(), all.end(), [&v](const auto& left, const auto& right) {
+        const auto& a = v.down ? right : left;
+        const auto& b = v.down ? left : right;
+        if (v.sort == "name") return a.first.name < b.first.name;
+        if (v.sort == "style") return a.first.style < b.first.style;
+        if (v.sort == "owner") return a.first.owner < b.first.owner;
+        if (v.sort == "strength") return a.second.strength < b.second.strength;
+        if (v.sort == "record") return a.second.record < b.second.record;
+        if (v.sort == "points") return a.second.points < b.second.points;
+        return a.second.place < b.second.place;
+    });
+    v.rows.clear();
+    for (auto& entry : all) v.rows.push_back(std::move(entry.first));
+}
+
+void cScreenLeague::show_table() {
+    auto& league = g_Game->league();
+    auto& v = m_View;
+    const auto women = m_Tab == YEAR ? league.ranking() : league.table(m_Tab);
+    int place = 0;
+    for (const auto* fighter : women) {
+        ++place;
+        if (m_Tab == YEAR && fighter->rating() <= 0) break;
+        const auto owner = league.owner(*fighter);
+        const int strength = static_cast<int>(std::lround(league.strength(*fighter)));
+        const int points = m_Tab == YEAR ? fighter->rating() : fighter->score();
+        const auto [won, lost] = won_lost(*fighter);
+        sRow row;
+        row.id = fighter->Id;
+        row.place = std::to_string(place);
+        row.name = fighter->Name;
+        row.style = capital(style_name(*fighter));
+        row.strength = std::to_string(strength);
+        row.record = std::to_string(won) + "-" + std::to_string(lost);
+        row.points = std::to_string(points);
+        row.owner = short_owner(*fighter);
+        row.own = owner == league::EOwner::PLAYER;
+        // she would like it with him
+        row.star = owner == league::EOwner::FREE && fighter->Terms.RefusedWeek < 0 && league.transfers().fulfils(fighter->Terms.Wish, *fighter);
+        add_row(std::move(row), {place, strength, 1000 * won - lost, points});
+    }
+    std::stringstream text;
+    if (m_Tab == YEAR) {
+        v.heading = "The ranking of the year";
+        text << "The points of the last " << league::YEAR << " seasons. A win in a higher league brings more, and a win in the "
+                "tournament the most. The first four are seeded there.";
+    } else if (m_Tab == QUALIFICATION) {
+        v.heading = "The qualification (" + std::to_string(women.size()) + ")";
+        text << "The last " << league::RECENT << " fights count. Every " << league::QUALIFYING_WEEKS << " weeks the best "
+             << league::MOVES[league::BRONZE] << " with at least " << league::ENOUGH
+             << " fights and more wins than defeats move up.";
+    } else {
+        v.heading = "The " + lower(short_name(m_Tab)) + " league (" + std::to_string(women.size()) + ")";
+        text << "A win is worth " << league::WIN_POINTS << " points. ";
+        if (m_Tab == league::GOLD) text << "The last " << league::MOVES[league::GOLD] << " go down after rounds 6 and 12.";
+        else {
+            text << "After rounds 6 and 12 the best " << league::MOVES[m_Tab - 1] << " go up"
+                 << (m_Tab == league::SILVER ? " and the last " + std::to_string(league::MOVES[m_Tab]) + " down."
+                                             : ". The last " + std::to_string(league::MOVES[m_Tab]) + " go down every " +
+                                               std::to_string(league::QUALIFYING_WEEKS) + " weeks.");
+        }
+        text << " Who comes from another league starts with the points of the women in the lower half of the table.";
+    }
+    v.about = text.str();
+}
+
+void cScreenLeague::show_cup() {
+    auto& league = g_Game->league();
+    auto& v = m_View;
+    const auto& cup = league.cup();
+    static const char* rounds[] = {"First round", "Quarterfinal", "Semifinal", "Final"};
+    // the final first
+    for (auto fight = cup.Fights.rbegin(); fight != cup.Fights.rend(); ++fight) {
+        v.results.push_back({rounds[std::clamp(fight->Round, 0, 3)], {fight->Winner + " (" + std::to_string(fight->WinnerStrength) + ")",
+                             fight->Loser + " (" + std::to_string(fight->LoserStrength) + ")"}, fight->Own});
+    }
+    if (cup.Played) {
+        v.heading = "The tournament of season " + std::to_string(cup.Season);
+        v.about = std::string("Held by ") + league::organiser_name(cup.Organiser) + ". The winner was " + cup.Champion + ". The strength is in brackets.";
+        v.first_head = "Round";
+        v.result_heads = {"Winner", "Beat"};
+        return;
+    }
+    v.heading = "The big tournament";
+    v.about = "10 women of the gold league, 4 of the silver one and 2 of the bronze one fight in one evening. Each fight costs the winner " +
+              std::to_string(static_cast<int>(league::CUP_TIRED)) + " strength.";
+    v.first_head = "";
+    v.result_heads = {"Name", "Strength"};
+    for (const int id : cup.Field) {
+        if (const auto* fighter = league.find(id)) {
+            v.results.push_back({"Takes part", {fighter->Name, std::to_string(std::lround(league.strength(*fighter)))}, league.owner(*fighter) == league::EOwner::PLAYER});
+        }
+    }
+}
+
+void cScreenLeague::show_fame() {
     const auto& league = g_Game->league();
-    ClearListBox(m_FameList_id);
-    int row = 0;
-    auto add = [&](const league::sLegend& entry) {
-        AddToListBox(m_FameList_id, row++, std::vector<FormattedCellData>{mk_num(entry.Season), mk_text(entry.Name), mk_text(capital(entry.Text))},
-                     entry.Own ? COLOR_POSITIVE : COLOR_NEUTRAL);
+    auto& v = m_View;
+    const auto add = [&v](const league::sLegend& entry) {
+        v.results.push_back({"Season " + std::to_string(entry.Season), {entry.Name, capital(entry.Text)}, entry.Own});
     };
     // the streaks are the last ones; before them the newest first
     const auto& all = league.hall_of_fame();
     const auto streaks = std::find_if(all.begin(), all.end(), [](const auto& entry) { return entry.Kind == league::sLegend::STREAK; });
     std::for_each(streaks, all.end(), add);
     std::for_each(std::make_reverse_iterator(streaks), all.rend(), add);
-    EditTextItem("The Hall of Fame", m_TableHeading_id);
+    v.heading = "The hall of fame";
+    v.first_head = "";
+    v.result_heads = {"Name", "What she did"};
     const int own = std::min(arena::LEGENDS, league.own_legends());
-    std::string text = "The longest streaks of wins, the winners of the big tournaments and the big races, and your women who ended a great career. ";
-    if (all.empty()) text += "Nobody is here yet.";
-    else if (own == 0) text += "None of them won for you or ended her career as yours yet.";
-    else text += "Your winners and veterans bring your arenas " + std::to_string(own) + " percent more.";
-    EditTextItem(text, m_TableTxt_id);
+    v.about = "The longest streaks of wins, the winners of the big tournaments and the big races, and your women who ended a great career. ";
+    if (all.empty()) v.about += "Nobody is here yet.";
+    else if (own == 0) v.about += "None of them won for you or ended her career as yours yet.";
+    else v.about += "Your winners and veterans bring your arenas " + std::to_string(own) + " percent more.";
 }
+
+void cScreenLeague::show_deals(const league::sWoman& fighter, const sGirl* own) {
+    auto& v = m_View;
+    auto& league = g_Game->league();
+    auto& transfers = league.transfers();
+    if (own) {
+        const auto why_not = transfers.why_no_contract(fighter);
+        // while it goes on he can still change what happens at its end
+        v.contract_not = own->is_slave() ? (why_not.empty() ? "A slave needs no contract." : why_not) : "";
+        v.contract_tip = !why_not.empty() ? why_not : "With a contract for " + gold_text(transfers.again(fighter)) + " gold no rival can lure her away for half a year.";
+        v.peace_not = transfers.why_no_peace(fighter);
+        return;
+    }
+    const auto owner = league.owner(fighter);
+    const bool house = owner == league::EOwner::RIVAL;
+    const auto why_not = transfers.why_not(fighter);
+    v.offer = house ? "Go to her house" : owner == league::EOwner::TOWN ? "Buy her" : "Make an offer";
+    v.offer_not = house ? "" : why_not;
+    v.offer_tip = !why_not.empty() ? why_not : owner == league::EOwner::TOWN
+                ? "Her owner asks " + gold_text(transfers.price(fighter)) + " gold. She keeps her place in the league."
+                : "She signs for half a year, if she wants to. Look at what you can promise her.";
+    v.scout_not = transfers.why_not_scout(fighter);
+}
+
+void cScreenLeague::add_wishes(const league::sWoman& fighter) {
+    std::string text = g_Game->league().transfers().text(fighter);
+    while (!text.empty() && (text.front() == '\n' || text.front() == ' ')) text.erase(text.begin());
+    if (!text.empty()) m_View.parts.push_back({"What she wants", text});
+}
+
+void cScreenLeague::show_woman() {
+    auto& league = g_Game->league();
+    auto& v = m_View;
+    const auto* fighter = league.find(m_Woman);
+    if (!fighter) return;
+    const auto owner = league.owner(*fighter);
+    sGirl* own = owner == league::EOwner::PLAYER ? league.girl(*fighter) : nullptr;
+    v.has_woman = true;
+    v.own_woman = own != nullptr;
+    if (own) {
+        v.retire_not = league.why_not_retire(*own);
+        v.retire_tip = "One last fight for " + gold_text(league.farewell(*own)) + " gold and a place in the hall of fame. After that she never fights again.";
+    }
+    show_deals(*fighter, own);
+
+    const auto as = league.as_opponent(*fighter);
+    const auto style = gladiators::EStyle(as.Style);
+    v.name = fighter->full_name();
+    v.kind = capital(gladiators::with_article(style)) + " who fights with " + gladiators::data(style).Fights + ". " +
+             (owner == league::EOwner::RIVAL ? "She belongs to the house of " : "She is ") + league.owner_text(*fighter) + ".";
+    if (const int out = league.weeks_wounded(*fighter)) v.chips.push_back({"Wounded, " + weeks(out), "bad", "She does not fight until she is well again."});
+
+    std::stringstream parts;
+    parts << "skills " << std::lround(as.Skills) << ", experience " << std::lround(as.Experience) << ", gear " << (as.Gear < 0 ? "and form " : "") << as.Gear;
+    v.facts.push_back({"Strength", std::to_string(std::lround(gladiators::strength(as))), parts.str()});
+    v.facts.push_back({"League", short_name(fighter->League) + ", place " + std::to_string(league.place(*fighter)), points_text(fighter->score())});
+    v.facts.push_back({"This year", points_text(fighter->rating()), ""});
+    if (fighter->Wins + fighter->Losses > 0) v.facts.push_back({"In all", std::to_string(fighter->Wins) + " won", std::to_string(fighter->Losses) + " lost"});
+    for (const char result : fighter->Form) v.form.push_back({result == 'W' ? "W" : "L", result == 'W' ? "won" : "lost", result == 'W' ? "She won." : "She lost."});
+
+    if (own) {
+        if (league::planned(*own) && !gladiators::wounded(*own)) {
+            const auto& other = gladiators::opponent(*own);
+            if (!other.Name.empty()) {
+                const auto hers = gladiators::strength(*own, other);
+                v.parts.push_back({"Her next fight", "She meets " + other.Name + ", " + gladiators::with_article(gladiators::EStyle(other.Style)) + " of strength " +
+                                   std::to_string(std::lround(gladiators::strength(other))) + ". The match of the styles is " + gladiators::advantage_text(hers.Advantage) +
+                                   ". She has " + gladiators::percent_text(gladiators::win_chance(*own, other)) + " to win."});
+            }
+        }
+        std::string others;
+        if (const auto* rival = league.rival(*fighter)) {
+            const auto& past = fighter->Past.at(rival->Id);
+            others = "Her rival is " + rival->full_name() + ": " + std::to_string(past.Wins) + " won, " + std::to_string(past.Losses) + " lost. The crowd pays a quarter more to see them fight.";
+        }
+        if (const int pay = league.patron_pay(*fighter)) {
+            others += (others.empty() ? "" : "\n") + std::string("Her patron ") + patrons::cPatrons::patron(fighter->Patron)->Name + " pays you " + gold_text(pay) + " gold a week.";
+        }
+        if (!others.empty()) v.parts.push_back({"Rival and patron", others});
+    }
+    add_wishes(*fighter);
+    if (const std::string story = league.story(*fighter); !story.empty()) v.parts.push_back({"Her story", story});
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  What the player can do
+// ---------------------------------------------------------------------------------------------------------------------
 
 const league::sWoman* cScreenLeague::woman() const { return g_Game->league().transfers().find(key()); }
 
@@ -307,7 +665,7 @@ void cScreenLeague::scout() {
     if (!fighter) return;
     if (const auto why_not = league.transfers().why_not_scout(*fighter); !why_not.empty()) push_message(why_not, COLOR_WARNING);
     else league.transfers().scout(key());
-    show(m_Tab);
+    refresh();
 }
 
 void cScreenLeague::contract() {
@@ -329,7 +687,7 @@ void cScreenLeague::contract() {
             if (transfers.sign(id)) tell(transfers.find(id)->Name + " has signed.", true);
         } else if (choice == (signs ? 1 : 0)) {
             transfers.Keeps = !transfers.Keeps;
-            show(m_Tab);
+            refresh();
         }
     });
 }
@@ -348,187 +706,4 @@ void cScreenLeague::make_peace() {
                  {"A feast for the two", "Let them quarrel"}, [this, id = key()](int choice) {
         if (choice == 0) tell(g_Game->league().transfers().make_peace(id), true);
     });
-}
-
-void cScreenLeague::update_table() {
-    if (m_Tab == FAME) {
-        update_fame();
-        return;
-    }
-    auto& league = g_Game->league();
-    std::stringstream heading, text;
-    if (m_Tab == TOURNAMENT) {
-        const auto& cup = league.cup();
-        ClearListBox(m_CupList_id);
-        static const char* rounds[] = {"First round", "Quarterfinal", "Semifinal", "Final"};
-        // the final first
-        int row = 0;
-        for (auto fight = cup.Fights.rbegin(); fight != cup.Fights.rend(); ++fight) {
-            AddToListBox(m_CupList_id, row++, std::vector<FormattedCellData>{
-                    FormattedCellData{fight->Round, rounds[std::min(3, std::max(0, fight->Round))]}, mk_text(fight->Winner),
-                    mk_num(fight->WinnerStrength), mk_text(fight->Loser), mk_num(fight->LoserStrength)},
-                    fight->Own ? COLOR_POSITIVE : COLOR_NEUTRAL);
-        }
-        if (cup.Played) {
-            heading << "The Tournament of Season " << cup.Season;
-            text << "Held by " << league::organiser_name(cup.Organiser) << ". The winner was " << cup.Champion << ".";
-        } else {
-            heading << "The Big Tournament";
-            text << "10 women of the gold league, 4 of the silver one and 2 of the bronze one fight in one evening. Each fight "
-                    "costs the winner " << league::CUP_TIRED << " strength.";
-            for (const int id : cup.Field) {
-                if (const auto* fighter = league.find(id)) {
-                    AddToListBox(m_CupList_id, row++, std::vector<FormattedCellData>{
-                            mk_text("Takes part"), mk_text(fighter->Name),
-                            mk_num(static_cast<int>(std::lround(league.strength(*fighter)))), mk_text(""), mk_text("")},
-                            league.owner(*fighter) == league::EOwner::PLAYER ? COLOR_POSITIVE : COLOR_NEUTRAL);
-                }
-            }
-        }
-        EditTextItem(heading.str(), m_TableHeading_id);
-        EditTextItem(text.str(), m_TableTxt_id);
-        return;
-    }
-
-    ClearListBox(m_TableList_id);
-    const auto women = m_Tab == YEAR ? league.ranking() : league.table(m_Tab);
-    int place = 0;
-    for (const auto* fighter : women) {
-        ++place;
-        if (m_Tab == YEAR && fighter->rating() <= 0) break;
-        const auto owner = league.owner(*fighter);
-        AddToListBox(m_TableList_id, fighter->Id, std::vector<FormattedCellData>{
-                mk_num(place), mk_text(fighter->Name), mk_text(capital(style_name(*fighter))),
-                mk_num(static_cast<int>(std::lround(league.strength(*fighter)))), mk_text(won_lost(*fighter)),
-                mk_num(m_Tab == YEAR ? fighter->rating() : fighter->score()), mk_text(short_owner(*fighter))},
-                owner == league::EOwner::PLAYER ? COLOR_POSITIVE
-                // she would like it with him
-                : owner == league::EOwner::FREE && fighter->Terms.RefusedWeek < 0 && league.transfers().fulfils(fighter->Terms.Wish, *fighter) ? COLOR_EMPHASIS
-                                                                                                                                : COLOR_NEUTRAL);
-    }
-    if (m_Tab == YEAR) {
-        heading << "The Ranking of the Year";
-        text << "The points of the last " << league::YEAR << " seasons. A win in a higher league brings more, and a win in the "
-                "tournament the most. The first four are seeded there.";
-    } else {
-        heading << "The " << (m_Tab == QUALIFICATION ? "Qualification" : short_name(m_Tab) + " League") << " (" << women.size() << ")";
-        if (m_Tab == QUALIFICATION) {
-            text << "The last " << league::RECENT << " fights count. Every " << league::QUALIFYING_WEEKS << " weeks the best "
-                 << league::MOVES[league::BRONZE] << " with at least " << league::ENOUGH
-                 << " fights and more wins than defeats move up.";
-        } else {
-            text << "A win is worth " << league::WIN_POINTS << " points. ";
-            if (m_Tab == league::GOLD) text << "The last " << league::MOVES[league::GOLD] << " go down after rounds 6 and 12.";
-            else {
-                text << "After rounds 6 and 12 the best " << league::MOVES[m_Tab - 1] << " go up"
-                     << (m_Tab == league::SILVER ? " and the last " + std::to_string(league::MOVES[m_Tab]) + " down."
-                                                 : ". The last " + std::to_string(league::MOVES[m_Tab]) + " go down every " +
-                                                   std::to_string(league::QUALIFYING_WEEKS) + " weeks.");
-            }
-            text << " Who comes from another league starts with the points of the women in the lower half of the table.";
-        }
-    }
-    EditTextItem(heading.str(), m_TableHeading_id);
-    EditTextItem(text.str(), m_TableTxt_id);
-    if (league.find(m_Woman)) SetSelectedItemInList(m_TableList_id, m_Woman, false);
-}
-
-void cScreenLeague::update_deals(const league::sWoman* fighter, const sGirl* own, int contract, int peace) {
-    HideWidget(contract, !own);
-    HideWidget(peace, !own);
-    HideWidget(m_OfferBtn_id, !fighter || own);
-    HideWidget(m_ScoutBtn_id, !fighter || own);
-    auto& league = g_Game->league();
-    auto& transfers = league.transfers();
-    if (own) {
-        const auto why_not = transfers.why_no_contract(*fighter);
-        // while it goes on he can still change what happens at its end
-        const bool useless = own->is_slave();
-        DisableWidget(contract, useless);
-        SetWidgetTooltip(contract, "Contracts", !why_not.empty() ? why_not : "With a contract for " + std::to_string(transfers.again(*fighter)) +
-                         " gold no rival can lure her away for half a year.");
-        const auto no_peace = transfers.why_no_peace(*fighter);
-        DisableWidget(peace, !no_peace.empty());
-        SetWidgetTooltip(peace, "Peace between rivals", !no_peace.empty() ? no_peace : "A feast for " + std::to_string(transfers::PEACE) +
-                         " gold makes the two friends. The crowd pays no more to see them together after that.");
-    } else if (fighter) {
-        const auto owner = league.owner(*fighter);
-        const bool house = owner == league::EOwner::RIVAL;
-        GetButton(m_OfferBtn_id)->SetLabel(house ? "Go to her house" : owner == league::EOwner::TOWN ? "Buy her" : "Make an offer");
-        const auto why_not = transfers.why_not(*fighter);
-        DisableWidget(m_OfferBtn_id, !house && !why_not.empty());
-        SetWidgetTooltip(m_OfferBtn_id, "An offer", !why_not.empty() ? why_not : owner == league::EOwner::TOWN
-                         ? "Her owner asks " + std::to_string(transfers.price(*fighter)) + " gold. She keeps her place in the league."
-                         : "She signs for half a year, if she wants to. Look at what you can promise her.");
-        const auto no_scout = transfers.why_not_scout(*fighter);
-        DisableWidget(m_ScoutBtn_id, !no_scout.empty());
-        SetWidgetTooltip(m_ScoutBtn_id, "A scout", !no_scout.empty() ? no_scout : "For " + std::to_string(transfers::SCOUT) +
-                         " gold he finds out what else she wants and what she can not stand.");
-    }
-}
-
-void cScreenLeague::update_woman() {
-    auto& league = g_Game->league();
-    const auto* fighter = league.find(m_Woman);
-    const sGirl* own = fighter && league.owner(*fighter) == league::EOwner::PLAYER ? league.girl(*fighter) : nullptr;
-    HideWidget(m_RetireBtn_id, !own);
-    if (own) {
-        const auto why_not = league.why_not_retire(*own);
-        DisableWidget(m_RetireBtn_id, !why_not.empty());
-        SetWidgetTooltip(m_RetireBtn_id, "The end of her career", why_not.empty() ? "One last fight for " + std::to_string(league.farewell(*own)) +
-                         " gold and a place in the hall of fame. After that she never fights again." : why_not);
-    }
-    update_deals(fighter, own, m_ContractBtn_id, m_PeaceBtn_id);
-    if (!fighter) {
-        EditTextItem("", m_WomanHeading_id);
-        EditTextItem("", m_WomanTxt_id);
-        return;
-    }
-    const auto as = league.as_opponent(*fighter);
-    const auto style = gladiators::EStyle(as.Style);
-    const auto owner = league.owner(*fighter);
-    std::stringstream ss;
-    ss << capital(gladiators::with_article(style)) << " who fights with " << gladiators::data(style).Fights << ". ";
-    if (owner == league::EOwner::RIVAL) ss << "She belongs to the house of " << league.owner_text(*fighter) << ".";
-    else ss << "She is " << league.owner_text(*fighter) << ".";
-    ss << "\nStrength " << std::lround(gladiators::strength(as)) << ": skills " << std::lround(as.Skills) << ", experience "
-       << std::lround(as.Experience) << ", gear " << (as.Gear < 0 ? "and form " : "") << as.Gear << ".\n";
-    ss << capital(league::name(fighter->League)) << ", place " << league.place(*fighter) << ", " << fighter->score() << " points";
-    if (!fighter->Form.empty()) {
-        ss << "; her last fights: ";
-        for (std::size_t i = 0; i < fighter->Form.size(); ++i) ss << (i ? ", " : "") << (fighter->Form[i] == 'W' ? "won" : "lost");
-    }
-    ss << ".\n" << fighter->rating() << " points of the year";
-    if (fighter->Wins + fighter->Losses > 0) ss << "; " << fighter->Wins << " won and " << fighter->Losses << " lost in all";
-    ss << ".";
-    if (const int out = league.weeks_wounded(*fighter)) ss << " She is wounded and misses " << weeks(out) << ".";
-    if (owner == league::EOwner::PLAYER) {
-        sGirl& girl = *league.girl(*fighter);
-        if (league::planned(girl) && !gladiators::wounded(girl)) {
-            const auto& other = gladiators::opponent(girl);
-            if (!other.Name.empty()) {
-                const auto hers = gladiators::strength(girl, other);
-                ss << "\nShe meets " << other.Name << ", " << gladiators::with_article(gladiators::EStyle(other.Style))
-                   << " of strength " << std::lround(gladiators::strength(other)) << ". The match of the styles is "
-                   << gladiators::advantage_text(hers.Advantage) << ". She has "
-                   << gladiators::percent_text(gladiators::win_chance(girl, other)) << " to win.";
-            }
-        }
-        if (const auto* rival = league.rival(*fighter)) {
-            const auto& past = fighter->Past.at(rival->Id);
-            ss << "\nHer rival is " << rival->full_name() << ": " << past.Wins << " won, " << past.Losses
-               << " lost. The crowd pays a quarter more to see them fight.";
-        }
-        if (const int pay = league.patron_pay(*fighter)) {
-            ss << "\nHer patron " << patrons::cPatrons::patron(fighter->Patron)->Name << " pays you " << pay << " gold a week.";
-        }
-    }
-    ss << league.transfers().text(*fighter);
-    if (const std::string story = league.story(*fighter); !story.empty()) ss << "\n\n" << story;
-    EditTextItem(fighter->full_name(), m_WomanHeading_id);
-    EditTextItem(ss.str(), m_WomanTxt_id);
-}
-
-std::shared_ptr<cInterfaceWindow> screens::cLeagueScreenBase::create() {
-    return std::make_shared<cScreenLeague>();
 }

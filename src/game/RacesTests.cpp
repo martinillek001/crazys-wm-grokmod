@@ -509,7 +509,7 @@ TEST_CASE("Races: an average racer earns more than she costs in the qualificatio
 }
 
 TEST_CASE("Races: the screen switches between the fights and the races") {
-    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
         test_game::sScreens ui(size.first, size.second);
         if (!ui.ok) return;
         auto& arena = new_arena();
@@ -524,86 +524,88 @@ TEST_CASE("Races: the screen switches between the fights and the races") {
             g_Game->NextWeek();
         }
         for (auto& girl : girls) refresh(*girl);
-        ui.open(std::make_shared<cScreenLeague>(), arena);
-        for (const char* name : {"FightsButton", "RacesButton", "OwnRaceList", "RaceList", "BigRaceList", "WayButton", "EffortButton", "RaceContractButton", "RacePeaceButton", "RaceRetireButton"}) {
-            auto* w = ui.widget(name);
-            REQUIRE_MESSAGE(w, name);
-            CHECK_MESSAGE(w->GetXPos() + w->GetWidth() <= size.first, name);
-            CHECK_MESSAGE(w->GetYPos() + w->GetHeight() <= size.second, name);
-        }
-        CHECK(ui.widget("RaceList")->IsHidden());
-        CHECK(ui.text("LeagueName") == "The League of the Arena");
-        ui.save("fights");
-        ui.click("RacesButton");
-        CHECK(ui.text("LeagueName") == "The Races of the Arena");
-        CHECK(ui.text("OwnHeading") == "Your Racers (5)");
-        CHECK(ui.text("SeasonTxt").find("Season 2, round 9 of 12") != std::string::npos);
-        CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("OwnRaceList")) == 5);
-        for (const char* name : {"TableList", "OwnList", "KitButton", "OfferButton", "RetireButton", "ContractButton", "PeaceButton"}) CHECK_MESSAGE(ui.widget(name)->IsHidden(), name);
-        CHECK_FALSE(ui.widget("WayButton")->IsHidden());
-        CHECK(ui.text("WomanTxt").find("Strength ") != std::string::npos);
+        auto screen = std::make_shared<cScreenLeague>();
+        ui.open(screen, arena);
+        auto page = ui.page();
+        CHECK(page.text("#title") == "The League");
+        CHECK_FALSE(page.shown("#effort"));
+        page.click("#races");
+        CHECK(screen->races());
+        CHECK(page.text("#title") == "The Races");
+        CHECK(page.text("#own-title") == "Your racers (5)");
+        CHECK(page.text("#season").find("Season 2, round 9 of 12") != std::string::npos);
+        for (const auto& girl : girls) CHECK(page.shown("#own-" + std::to_string(the_races().find(*girl)->Id)));
+        for (const char* name : {"#kit", "#offer", "#scout"}) CHECK_MESSAGE(!page.shown(name), name);
+        ui.inside({"#season", "#back", "#stables", "#effort", "#way", "#contract", "#peace", "#retire", "#words", "#table-rows"});
+        CHECK(page.area("#words").h > 150);
+        CHECK(page.text("#facts").find("Strength") == 0);
         ui.save("races_own");
 
-        // 12 women and a line before each heat
-        const auto table = ui.screen->get_id("RaceList");
-        ui.click("GoldButton");
-        CHECK(ui.text("TableHeading") == "The Gold League (12)");
-        CHECK(ui.screen->GetListBoxSize(table) == 15);
-        ui.screen->SetSelectedItemInList(table, -1);        // a line is nobody
-        ui.check_texts({"TableTxt", "WomanTxt"});
+        // 12 women and a line before each heat, which is nobody
+        const auto lines = [&] {
+            const std::string text = page.text("#table-rows");
+            int count = 0;
+            for (const char* name : {"The main race", "The second heat", "The third heat", "The fourth heat", "The fifth heat", "The sixth heat"}) count += text.find(name) != std::string::npos;
+            return count;
+        };
+        page.click("#tab-0");
+        CHECK(page.text("#heading") == "The gold league (12)");
+        CHECK(lines() == 3);
+        const int chosen = screen->chosen();
+        page.click("#table-rows .heat");
+        CHECK(screen->chosen() == chosen);
         ui.save("races_gold");
-        ui.click("BronzeButton");
-        CHECK(ui.screen->GetListBoxSize(table) == 25);
-        ui.check_texts({"TableTxt"});
-        ui.click("QualificationButton");
-        CHECK(ui.text("TableHeading").find("The Qualification") == 0);
+        page.click("#table-heads .c-name");                 // in another order there are no heats
+        CHECK(lines() == 0);
+        page.click("#tab-2");
+        CHECK(page.text("#heading") == "The bronze league (20)");
+        CHECK(lines() == 5);
+        page.click("#tab-3");
+        CHECK(page.text("#heading").find("The qualification") == 0);
         ui.save("races_qualification");
-        ui.click("YearButton");
-        CHECK(ui.text("TableHeading") == "The Ranking of the Year");
-        ui.click("TournamentButton");
-        CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("BigRaceList")) == 7);
+        page.click("#tab-4");
+        CHECK(page.text("#heading") == "The ranking of the year");
+        page.click("#tab-5");
+        CHECK(page.shown("#result-6"));
+        CHECK_FALSE(page.shown("#result-7"));
         ui.save("races_big");
 
         // the player chooses how she drives, and it stays so
         const auto* her = the_races().find(*girls[0]);
         REQUIRE(her);
-        ui.screen->SetSelectedItemInList(ui.screen->get_id("OwnRaceList"), her->Id);
-        CHECK(ui.text("WomanHeading") == "Ilse Hale");
-        ui.click("WayButton");
+        page.click("#own-" + std::to_string(her->Id));
+        CHECK(page.text("#name") == "Ilse Hale");
+        page.click("#way");
         ui.save("races_way");
         ui.choose(2);
         CHECK(girls[0]->m_Racing.Way == races::FOLLOWS);
-        ui.click("EffortButton");
-        ui.choose(0);
+        page.click("#effort-careful");
         CHECK(girls[0]->m_Racing.Effort == races::CAREFUL);
-        CHECK(ui.text("WomanTxt").find("Way of driving: she follows the leader, chosen by you") != std::string::npos);
-        CHECK(ui.text("WomanTxt").find("Effort: careful") != std::string::npos);
-        ui.check_texts({"LeagueName", "SeasonTxt", "OwnHeading", "WomanTxt", "TableHeading", "TableTxt", "WayButton", "EffortButton", "RaceContractButton", "RacePeaceButton", "RaceRetireButton"});
+        CHECK(page.has_class("#effort-careful", "on"));
+        CHECK(page.text("#words").find("Way of driving: she follows the leader, chosen by you") != std::string::npos);
 
         // a free star and a slave, and the hall of fame
         for (const char* name : {"Epona", "Medb"}) {
             for (const auto& [id, woman] : the_races().racers()) {
-                if (woman.Name != name) continue;
-                ui.click("GoldButton");
-                ui.screen->SetSelectedItemInList(table, id);
-                if (woman.League != races::GOLD) continue;
-                CHECK(ui.text("WomanHeading") == name);
-                CHECK_FALSE(ui.widget("OfferButton")->IsHidden());
-                CHECK(ui.widget("WayButton")->IsHidden());
-                ui.check_texts({"WomanTxt", "OfferButton", "ScoutButton"});
+                if (woman.Name != name || woman.League != races::GOLD) continue;
+                page.click("#tab-0");
+                page.click("#woman-" + std::to_string(id));
+                CHECK(page.text("#name") == name);
+                ui.inside({"#offer", "#scout"});
+                CHECK_FALSE(page.shown("#effort"));
                 ui.save(std::string("races_") + name);
             }
         }
-        ui.click("FameButton");
-        CHECK(ui.text("TableHeading") == "The Hall of Fame");
-        CHECK(ui.screen->GetListBoxSize(ui.screen->get_id("FameList")) > 0);
+        page.click("#tab-6");
+        CHECK(page.text("#heading") == "The hall of fame");
+        CHECK(page.shown("#result-0"));
         ui.save("races_fame");
-        ui.click("GoldButton");
+        page.click("#tab-0");
 
-        ui.click("FightsButton");
-        CHECK(ui.text("LeagueName") == "The League of the Arena");
-        CHECK_FALSE(ui.widget("KitButton")->IsHidden());
-        CHECK_FALSE(ui.widget("TableList")->IsHidden());
-        CHECK(ui.widget("WayButton")->IsHidden());
+        ui.press(SDLK_R);
+        CHECK(page.text("#title") == "The League");
+        CHECK(page.shown("#kit"));
+        CHECK(page.shown("#table-rows"));
+        CHECK_FALSE(page.shown("#effort"));
     }
 }

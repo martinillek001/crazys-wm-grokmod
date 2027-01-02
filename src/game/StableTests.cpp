@@ -622,71 +622,70 @@ TEST_CASE("Stable: the weeks of the game feed the horses, race them and buy bett
 }
 
 TEST_CASE("Stable: the screen buys, orders and sells") {
-    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1024, 768)}) {
+    for (auto size : {std::make_pair(1920, 1080), std::make_pair(1366, 768), std::make_pair(1024, 768)}) {
         test_game::sScreens ui(size.first, size.second);
         if (!ui.ok) return;
         auto& arena = new_arena(false);
         auto mira = new_racer(arena, 70, "Mira"), vera = new_racer(arena, 60, "Vera");
         mira->m_Racing.Experience = 50;
         g_Game->races().sign_up();
-        ui.open(std::make_shared<cScreenStable>(), arena);
-        CHECK(ui.text("StoreTxt").find("no stables yet") != std::string::npos);
-        CHECK(ui.widget("GiveButton")->IsDisabled());
+        auto screen = std::make_shared<cScreenStable>();
+        ui.open(screen, arena);
+        auto page = ui.page();
+        CHECK(page.text("#store-note").find("no stables yet") != std::string::npos);
+        CHECK(page.disabled("#give"));
         REQUIRE(arena::buy(arena, arena::STABLES));
-        ui.screen->init(false);
-        CHECK(ui.text("RacersHeading") == "Your Racers (2)");
-        CHECK(ui.text("WomanHeading") == "Mira Hale");
-        const auto offers = ui.screen->get_id("OfferList");
-        CHECK(ui.screen->GetListBoxSize(offers) == 4);
-        ui.screen->SetSelectedItemInList(offers, 0);
-        ui.click("GiveButton");
-        ui.click("GiveButton");
-        ui.click("SpareButton");
+        screen->init(false);
+        ui.inside({"#person-1", "#back", "#place-3", "#give", "#spare", "#strip", "#grades", "#switch-0"});
+        CHECK(page.text("#people-title") == "Your racers (2)");
+        CHECK(page.text("#name") == "Mira Hale");
+        CHECK(page.shown("#ware-3"));
+        page.click("#ware-0");
+        page.click("#give");
+        page.click("#give");
+        page.click("#spare");
         CHECK(stables().horses(*mira).size() == 3);
-        CHECK(ui.screen->GetListBoxSize(offers) == 7);
-        ui.screen->SetSelectedItemInList(offers, 2);
-        ui.click("GiveButton");
+        for (const auto& horse : stables().horses()) CHECK(page.shown("#ware-" + std::to_string(4 + horse.Id)));
+        CHECK(page.text("#place-2").find("Spare horse") == 0);
+        page.click("#ware-2");
+        page.click("#give");
         CHECK(stables().drive(*mira).Chariot == 4);
-        ui.click("OrderButton");
+        page.click("#order");
         CHECK(stables().orders(JOB_BLACKSMITH) == 1);
-        CHECK(ui.widget("OrderButton")->IsDisabled());
+        CHECK(page.disabled("#order"));
         ui.save("stable_order");
-        ui.click("CancelButton");
+        page.click("#cancel-3");
         CHECK(stables().orders(JOB_BLACKSMITH) == 0);
-        ui.click("OrderButton");
-        ui.screen->SetSelectedItemInList(offers, 1);
-        ui.click("GiveButton");                         // now one is free
+        page.click("#order");
+        page.click("#ware-1");
+        page.click("#give");                            // now one is free
         for (int i = 0; i < 9; ++i) stables().raced(*mira);
         std::string name;
         while (name.empty()) name = stables().hurt(*mira);
-        ui.screen->init(false);
-        ui.check_texts({"StoreTxt", "WomanTxt", "OfferTxt", "BreedTxt"});
+        screen->init(false);
+        CHECK(page.text("#places").find("Hurt for ") != std::string::npos);
         const auto& all = stables().horses();
         const auto free = std::find_if(all.begin(), all.end(), [](const auto& horse) { return horse.Girl == 0; });
         REQUIRE(free != all.end());
-        ui.screen->SetSelectedItemInList(offers, 4 + free->Id);
-        CHECK_FALSE(ui.widget("SellButton")->IsDisabled());
-        ui.check_texts({"OfferTxt"});
+        page.click("#ware-" + std::to_string(4 + free->Id));
+        CHECK_FALSE(page.disabled("#sell"));
+        ui.inside({"#place-4", "#give", "#spare", "#sell"});
         ui.save("stable");
-        ui.click("SellButton");
+        page.click("#sell");
         CHECK(all.size() == 3);
-        CHECK(ui.text("HerdTxt") == "You have no farm.");
+        CHECK(page.text("#more") == "You have no farm.");
         auto& farm = new_farm();
         auto hanna = new_rancher(farm, 70, "Hannelore");
-        ui.screen->init(false);
-        ui.check_texts({"HerdTxt"});
-        ui.click("HerdToggle");
+        screen->init(false);
+        page.click("#switch-3");
         CHECK(stables().Wishes.Breeding);
-        CHECK(ui.text("HerdTxt").find("Hannelore Hale looks after it") != std::string::npos);
-        ui.check_texts({"HerdTxt"});
+        CHECK(page.text("#more").find("Hannelore Hale looks after it") != std::string::npos);
         ui.save("stable_herd");
-        ui.click("BreedButton");
-        ui.choose(2);
+        page.click("#grade-2");
         CHECK(stables().Wishes.Breed == stable::FINE);
-        ui.check_texts({"BreedTxt"});
-        ui.click("ReleaseButton");
+        CHECK(page.text("#grade-note").find("for each racer, quality") != std::string::npos);
+        page.click("#strip");
         CHECK_FALSE(stables().has_anything(*mira));
-        for (const char* name : {"RacerList", "OfferList", "GiveButton", "SpareButton", "OrderButton", "CancelButton", "SellButton", "ReleaseButton",
-                                 "BreedButton", "SpareToggle", "GearToggle", "BuysToggle", "HerdToggle", "YoungToggle", "HerdTxt", "BackButton"}) ui.check_texts({name});
+        CHECK(page.disabled("#strip"));
     }
 }

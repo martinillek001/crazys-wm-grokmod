@@ -5,79 +5,6 @@
 using namespace screens;
 
 
-cKitScreenBase::cKitScreenBase() : cInterfaceWindowXML("kit_screen.xml") { };
-
-void cKitScreenBase::set_ids() {
-    m_AccessoriesToggle_id = get_id("AccessoriesToggle");
-    m_BackBtn_id         = get_id("BackButton");
-    m_BuyBtn_id          = get_id("BuyButton");
-    m_BuysToggle_id      = get_id("BuysToggle");
-    m_CancelBtn_id       = get_id("CancelButton");
-    m_DrinksBtn_id       = get_id("DrinksButton");
-    m_DrinksTxt_id       = get_id("DrinksTxt");
-    m_FighterList_id     = get_id("FighterList");
-    m_FightersHeading_id = get_id("FightersHeading");
-    m_GradeBtn_id        = get_id("GradeButton");
-    m_GradeTxt_id        = get_id("GradeTxt");
-    m_KitName_id         = get_id("KitName");
-    m_OfferHeading_id    = get_id("OfferHeading");
-    m_OfferList_id       = get_id("OfferList");
-    m_OfferTxt_id        = get_id("OfferTxt");
-    m_OrderBtn_id        = get_id("OrderButton");
-    m_SalveToggle_id     = get_id("SalveToggle");
-    m_StoreTxt_id        = get_id("StoreTxt");
-    m_TakeBtn_id         = get_id("TakeButton");
-    m_TakeOffBtn_id      = get_id("TakeOffButton");
-    m_WishesHeading_id   = get_id("WishesHeading");
-    m_WomanHeading_id    = get_id("WomanHeading");
-    m_WomanTxt_id        = get_id("WomanTxt");
-
-    setup_callbacks();
-}
-
-cLeagueScreenBase::cLeagueScreenBase() : cGameWindow("league_screen.xml") { };
-
-void cLeagueScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_BigRaceList_id     = get_id("BigRaceList");
-    m_BronzeBtn_id       = get_id("BronzeButton");
-    m_ContractBtn_id     = get_id("ContractButton");
-    m_CupList_id         = get_id("CupList");
-    m_EffortBtn_id       = get_id("EffortButton");
-    m_FameBtn_id         = get_id("FameButton");
-    m_FameList_id        = get_id("FameList");
-    m_FightsBtn_id       = get_id("FightsButton");
-    m_GoldBtn_id         = get_id("GoldButton");
-    m_KitBtn_id          = get_id("KitButton");
-    m_LeagueName_id      = get_id("LeagueName");
-    m_OfferBtn_id        = get_id("OfferButton");
-    m_OwnHeading_id      = get_id("OwnHeading");
-    m_OwnList_id         = get_id("OwnList");
-    m_OwnRaceList_id     = get_id("OwnRaceList");
-    m_PeaceBtn_id        = get_id("PeaceButton");
-    m_QualificationBtn_id = get_id("QualificationButton");
-    m_RaceContractBtn_id = get_id("RaceContractButton");
-    m_RaceList_id        = get_id("RaceList");
-    m_RacePeaceBtn_id    = get_id("RacePeaceButton");
-    m_RaceRetireBtn_id   = get_id("RaceRetireButton");
-    m_RacesBtn_id        = get_id("RacesButton");
-    m_RetireBtn_id       = get_id("RetireButton");
-    m_ScoutBtn_id        = get_id("ScoutButton");
-    m_SeasonTxt_id       = get_id("SeasonTxt");
-    m_SilverBtn_id       = get_id("SilverButton");
-    m_StableBtn_id       = get_id("StableButton");
-    m_TableHeading_id    = get_id("TableHeading");
-    m_TableList_id       = get_id("TableList");
-    m_TableTxt_id        = get_id("TableTxt");
-    m_TournamentBtn_id   = get_id("TournamentButton");
-    m_WayBtn_id          = get_id("WayButton");
-    m_WomanHeading_id    = get_id("WomanHeading");
-    m_WomanTxt_id        = get_id("WomanTxt");
-    m_YearBtn_id         = get_id("YearButton");
-
-    setup_callbacks();
-}
-
 cRivalGirlsScreenBase::cRivalGirlsScreenBase() : cGameWindow("rival_girls_screen.xml") { };
 
 void cRivalGirlsScreenBase::set_ids() {
@@ -92,38 +19,6 @@ void cRivalGirlsScreenBase::set_ids() {
     m_ScreenHeader_id    = get_id("ScreenHeader");
     m_SubHeader_id       = get_id("SubHeader");
     m_TargetBtn_id       = get_id("TargetButton");
-
-    setup_callbacks();
-}
-
-cStableScreenBase::cStableScreenBase() : cInterfaceWindowXML("stable_screen.xml") { };
-
-void cStableScreenBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_BreedBtn_id        = get_id("BreedButton");
-    m_BreedTxt_id        = get_id("BreedTxt");
-    m_BuysToggle_id      = get_id("BuysToggle");
-    m_CancelBtn_id       = get_id("CancelButton");
-    m_GearToggle_id      = get_id("GearToggle");
-    m_GiveBtn_id         = get_id("GiveButton");
-    m_HerdToggle_id      = get_id("HerdToggle");
-    m_HerdTxt_id         = get_id("HerdTxt");
-    m_OfferHeading_id    = get_id("OfferHeading");
-    m_OfferList_id       = get_id("OfferList");
-    m_OfferTxt_id        = get_id("OfferTxt");
-    m_OrderBtn_id        = get_id("OrderButton");
-    m_RacerList_id       = get_id("RacerList");
-    m_RacersHeading_id   = get_id("RacersHeading");
-    m_ReleaseBtn_id      = get_id("ReleaseButton");
-    m_SellBtn_id         = get_id("SellButton");
-    m_SpareBtn_id        = get_id("SpareButton");
-    m_SpareToggle_id     = get_id("SpareToggle");
-    m_StableName_id      = get_id("StableName");
-    m_StoreTxt_id        = get_id("StoreTxt");
-    m_WishesHeading_id   = get_id("WishesHeading");
-    m_WomanHeading_id    = get_id("WomanHeading");
-    m_WomanTxt_id        = get_id("WomanTxt");
-    m_YoungToggle_id     = get_id("YoungToggle");
 
     setup_callbacks();
 }
