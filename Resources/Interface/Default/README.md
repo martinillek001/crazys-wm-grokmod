@@ -97,13 +97,13 @@ says.
 
 ## The office
 
-The office draws itself (`cOfficeView`, with the shared `cKitPainter`) as an overview of the empire. "Needs your
+The office (`../Rml/office.rml`, filled in by `cScreenPlayerOffice`) is an overview of the empire. "Needs your
 attention" lists what needs the player, the most urgent first: debt, badly hurt girls and prisoners, dangers of last
 week, runaways, buildings that lost money, filthy buildings, brothels with low security, exhausted and unhappy girls, an
 objective that is about to run out, then chances (free rooms, walking around town). Each line has buttons that go
 where it can be fixed; the arrow keys pick a line and Enter does its first action. "Your buildings" is a table of the
 buildings with their girls, filth, security and profit of last week; a click on a row manages it. "Last week" shows
-the income and expenses of the buildings; on screens too narrow for it next to the cards it is the first card. The
+the income and expenses of the buildings. The
 cards show the objective, the gangs and their missions, the prisoners, and the player (interactions, bank,
 disposition, suspicion). The game is the same as before: only the way it is shown changed.
 
@@ -111,13 +111,11 @@ In the first week, before there is any money to show, "Getting started" takes th
 girls, give them jobs, hire a gang, send a gang to extort businesses, and play the week. Each step has the buttons that
 go where it is done and ticks itself when the game shows that it is done (a girl in a building, a girl who does not
 only rest, a hired gang, a gang on extortion or a business extorted), in any order. The step to do now is highlighted
-and its first button is the gold one. On narrow screens the guide is the first card, with the buttons of the current
-step. From the second week on, "Last week" is back; nothing about the guide is saved.
+and its first button is the gold one. From the second week on, "Last week" is back; nothing about the guide is saved.
 
-The visible widgets in `player_office_screen.xml` are Week Summary, Game Rules and Menu, which the screen puts in the
-title row, and Buy 1 / Buy 10, which it puts at the bottom of the "You" card. The other buttons are hidden and keep
-their keys (N, G, I, D, B, T, M, S, Escape); the key chips in the title row are the game's F keys. Escape on the page of the
-buildings goes back to the office that is already open instead of opening another one.
+The keys are N, G, I, D, B, T, M, S and Escape; the names of keys in the title row are the game's F keys. Escape on the page
+of the buildings goes back to the office that is already open instead of opening another one. The woman a guest of the house
+talks about is shown beside the question (`ShowVisitor`, see `Audience.h`).
 
 ## Lists and tables
 

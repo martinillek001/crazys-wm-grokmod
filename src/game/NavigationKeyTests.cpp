@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 #include <SDL3/SDL.h>
+#include "PlainOffice.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
 #include "interface/cTheme.h"
@@ -62,7 +63,7 @@ namespace {
 TEST_CASE("Escape goes back one screen") {
     sUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     auto girls = add_screen("rival_girls_screen.xml");
     auto setup = add_screen("town_screen.xml");
     window_manager().PopAll();

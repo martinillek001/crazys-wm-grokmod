@@ -1,4 +1,14 @@
 # After Velvet Crown 1.5 alpha
+## A new office
+* **Three parts:** what needs you is at the left, over the whole height. Your buildings and the money of last week are in the middle, and the state of your empire is at the right.
+* **More fits:** the list shows nearly twice as many lines before it scrolls, and the cards at the right are wider, so that names are cut off less.
+* **Your buildings** say of what kind they are, a brothel with its class. The signs at the end of a row say what is wrong there.
+* **Last week** now has its panel on small screens too. Before, it was only a small card there.
+* **The first steps** of a new game show the explanation of the step that is next. The others show theirs in the tooltip.
+* **The woman a guest talks about** has a frame, and is at the right beside the question on every screen size.
+* **Fixed:** the office named two gang missions differently from the Gangs page. It now says "Acquire territory" and "Recapture" too.
+* The keys are as before: the arrows pick a line, and Enter does its first action.
+
 ## New menus
 * **Main menu:** your last game is on a card with its week, gold, buildings and girls. Enter continues it. Each entry says what it does and shows its key.
 * **Menu during a game:** the game stays visible behind it. It says when the game was saved last and under which name.

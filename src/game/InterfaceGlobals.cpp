@@ -38,6 +38,7 @@
 #include "sConfig.h"
 #include "interface/cTheme.h"
 #include "screens/ScreenBase.h"
+#include "screens/cScreenPlayerOffice.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
 #include "screens/cScreenPrison.h"
@@ -108,7 +109,7 @@ void LoadInterface(const cConfig& cfg)
     load_window<cScreenBuildingSetup>("Building Setup");
     load_window<cScreenPrison>("Prison");
     load_window_easy<screens::cRivalGirlsScreenBase>(false);
-    load_window_easy<screens::cPlayerOfficeScreenBase>(false);
+    load_window<cScreenPlayerOffice>("Player's Office");
     load_window_easy<screens::cRepertoireScreenBase>(false);
     load_window_easy<screens::cLeagueScreenBase>(false);
     load_window_easy<screens::cKitScreenBase>(false);

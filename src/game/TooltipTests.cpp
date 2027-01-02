@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include <SDL3/SDL.h>
+#include "PlainOffice.h"
 #include "ReadScreen.h"
 #include "doctest.h"
 #include "interface/CGraphics.h"
@@ -443,7 +444,7 @@ TEST_CASE("a tooltip over a real screen") {
     // a full HD screen uses the kit at its designed size
     CHECK(window_manager().GetTheme().ui_scale() == doctest::Approx(1.0));
 
-    auto screen = std::make_shared<cPlainScreen>("player_office_screen.xml");
+    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_OFFICE);
     window_manager().add_window(screen);
     window_manager().PopAll();
     window_manager().push(screen->name());

@@ -130,25 +130,6 @@ void cLeagueScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cPlayerOfficeScreenBase::cPlayerOfficeScreenBase() : cGameWindow("player_office_screen.xml") { };
-
-void cPlayerOfficeScreenBase::set_ids() {
-    m_BuyInteract10_id   = get_id("BuyInteract10");
-    m_BuyInteract_id     = get_id("BuyInteract");
-    m_Dungeon_id         = get_id("Dungeon");
-    m_GangManagement_id  = get_id("Gang Management");
-    m_GuestImage_id      = get_id("GuestImage");
-    m_InventoryBtn_id    = get_id("InventoryButton");
-    m_Menu_id            = get_id("Menu");
-    m_NextWeek_id        = get_id("Next Week");
-    m_Settings_id        = get_id("Settings");
-    m_TurnSummary_id     = get_id("Turn Summary");
-    m_VisitBuildings_id  = get_id("Visit Buildings");
-    m_VisitTown_id       = get_id("Visit Town");
-
-    setup_callbacks();
-}
-
 cRepertoireScreenBase::cRepertoireScreenBase() : cGameWindow("repertoire_screen.xml") { };
 
 void cRepertoireScreenBase::set_ids() {

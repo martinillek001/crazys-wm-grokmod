@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include <SDL3/SDL.h>
+#include "PlainOffice.h"
 #include "ReadScreen.h"
 #include "doctest.h"
 #include "IGame.h"
@@ -170,8 +171,8 @@ TEST_CASE("game screens are laid out below the HUD") {
     if (!ui.ok) return;
     const int bar = window_manager().GetTheme().hud_height();
     CHECK(bar == 56);
-    auto office = add_screen("player_office_screen.xml");
-    auto plain = add_screen("player_office_screen.xml", false);
+    auto office = add_screen(test_game::PLAIN_OFFICE);
+    auto plain = add_screen(test_game::PLAIN_OFFICE, false);
 
     // the same button, once below the bar and once on the whole screen
     cUIWidget* below = office->GetWidget(office->get_id("Turn Summary"));
@@ -190,7 +191,7 @@ TEST_CASE("game screens are laid out below the HUD") {
 TEST_CASE("the HUD shows gold, week and the active building, and underlines the page") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     auto gangs = add_gangs();
     g_Game->gold().reset();
     window_manager().PopAll();
@@ -230,7 +231,7 @@ TEST_CASE("the HUD shows gold, week and the active building, and underlines the 
 TEST_CASE("a small screen gets a compact HUD that still fits") {
     sHudUi ui(1280, 720);
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     window_manager().PopAll();
     window_manager().push(office->name());
     ui.save("hud_office_720p");
@@ -252,7 +253,7 @@ TEST_CASE("a small screen gets a compact HUD that still fits") {
 TEST_CASE("the HUD's navigation opens the pages") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     auto gangs = add_gangs();
     auto dungeon = std::make_shared<cScreenDungeon>();
     dungeon->SetHasHud(true);
@@ -274,7 +275,7 @@ TEST_CASE("the HUD's navigation opens the pages") {
 TEST_CASE("the building list") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     window_manager().PopAll();
     window_manager().push(office->name());
     window_manager().UpdateCurrent();
@@ -324,7 +325,7 @@ TEST_CASE("the building list") {
 TEST_CASE("N ends the week from any game screen") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     auto gangs = add_gangs();
     auto summary = add_screen("TurnSummary.xml");
     window_manager().PopAll();
@@ -364,7 +365,7 @@ TEST_CASE("a busy screen below the HUD") {
 TEST_CASE("dialogs above a screen also cover its HUD") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     auto menu = std::make_shared<cScreenGameMenu>();
     window_manager().add_window(menu);
     window_manager().PopAll();
@@ -383,7 +384,7 @@ TEST_CASE("dialogs above a screen also cover its HUD") {
 TEST_CASE("the bell keeps the messages of the game") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     auto gangs = add_gangs();
     window_manager().PopAll();
     window_manager().ClearToastLog();
@@ -522,7 +523,7 @@ TEST_CASE("the bell keeps the messages of the game") {
 TEST_CASE("an empty log says what it is for") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     window_manager().PopAll();
     window_manager().ClearToastLog();
     window_manager().push(office->name());
@@ -537,7 +538,7 @@ TEST_CASE("an empty log says what it is for") {
 TEST_CASE("a small screen has room for the bell") {
     sHudUi ui(1280, 720);
     if (!ui.ok) return;
-    auto office = add_screen("player_office_screen.xml");
+    auto office = add_screen(test_game::PLAIN_OFFICE);
     window_manager().PopAll();
     window_manager().push(office->name());
     window_manager().UpdateCurrent();
