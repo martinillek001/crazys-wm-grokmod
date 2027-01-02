@@ -18,6 +18,7 @@
 #include "Transfers.h"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -59,6 +60,7 @@
 #include "traits/ITraitSpec.h"
 #include "traits/ITraitsCollection.h"
 #include "utils/DirPath.h"
+#include "utils/string.hpp"
 #include "xml/util.h"
 
 extern cRng g_Dice;
@@ -252,8 +254,8 @@ int wish_from(const char* id) { return find_id(WISHES, NUM_WISHES, id); }
 int dislike_from(const char* id) { return find_id(DISLIKES, NUM_DISLIKES, id); }
 
 namespace {
-    /// The folders where the game looks for the stars, the first one first.
-    std::vector<DirPath> stars_folders() {
+    /// Other folders where files or pictures of the stars can be.
+    std::vector<DirPath> other_stars_folders() {
         std::vector<DirPath> folders;
         for (const auto& path : DirPath::split_search_path(cfg.arena())) folders.emplace_back(DirPath::expand_path(path).c_str());
         for (const auto& path : DirPath::split_search_path(cfg.characters())) {
@@ -275,17 +277,52 @@ namespace {
     }
 }
 
+namespace {
+    bool same_folder(const DirPath& a, const DirPath& b) {
+        std::error_code error;
+        return plain_path(a.str()) == plain_path(b.str()) || std::filesystem::equivalent(a.str(), b.str(), error);
+    }
+}
+
 bool is_stars_folder(const DirPath& folder) {
-    const auto folders = stars_folders();
-    return std::any_of(folders.begin(), folders.end(), [&](const DirPath& other) { return plain_path(other.str()) == plain_path(folder.str()); });
+    const auto others = other_stars_folders();
+    return same_folder(DirPath(game_stars_folder.c_str()), folder) ||
+           std::any_of(others.begin(), others.end(), [&](const DirPath& other) { return same_folder(other, folder); });
+}
+
+std::string star_named(const std::string& name) {
+    const auto wanted = tolower(name);
+    for (const auto& star : league::stars()) if (tolower(star.Fighter.Name) == wanted) return star.Fighter.Name;
+    for (const auto& star : races::stars()) if (tolower(star.Racer.Name) == wanted) return star.Racer.Name;
+    return "";
 }
 
 std::string star_pictures(const std::string& name) {
-    for (const auto& folder : stars_folders()) {
+    std::vector<DirPath> folders{DirPath(game_stars_folder.c_str())};
+    for (const auto& path : DirPath::split_search_path(cfg.arena())) folders.emplace_back(DirPath::expand_path(path).c_str());
+    for (const auto& folder : folders) {
         const auto pictures = DirPath(folder) << name;
         if (pictures.is_directory()) return pictures.str();
     }
     return "";
+}
+
+std::vector<std::string> ignored_star_files() {
+    std::vector<std::string> found;
+    std::vector<DirPath> seen{DirPath(game_stars_folder.c_str())};
+    std::vector<std::string> names;
+    for (const auto& star : league::stars()) names.push_back(star.Fighter.Name);
+    for (const auto& star : races::stars()) names.push_back(star.Racer.Name);
+    for (const auto& folder : other_stars_folders()) {
+        if (!folder.is_directory() || std::any_of(seen.begin(), seen.end(), [&](const DirPath& other) { return same_folder(other, folder); })) continue;
+        seen.push_back(folder);
+        for (const auto& name : names) {
+            const auto file = DirPath(folder) << (name + ".girlsx"), pictures = DirPath(folder) << name;
+            if (std::ifstream(file.str())) found.push_back(name + " (" + file.str() + ")");
+            if (pictures.is_directory() && !same_folder(pictures, DirPath(star_pictures(name).c_str()))) found.push_back(name + ", pictures (" + pictures.str() + ")");
+        }
+    }
+    return found;
 }
 
 std::string portrait(const league::sWoman& woman) {
@@ -316,24 +353,23 @@ std::string portrait(const league::sWoman& woman) {
 }
 
 std::shared_ptr<sGirl> star_from_file(const std::string& name) {
-    for (const auto& folder : stars_folders()) {
-        const std::string file = (DirPath(folder) << (name + ".girlsx")).str();
-        if (!std::ifstream(file)) continue;
-        try {
-            const auto doc = LoadXMLDocument(file);
-            const auto* root = doc->RootElement();
-            const auto* el = root ? root->FirstChildElement("Girl") : nullptr;
-            if (!el) throw std::runtime_error("there is no girl in it");
-            auto girl = sGirl::LoadFromTemplate(*el);
-            // she is a woman of the league, and not one of the girls one can meet in town
-            girl->SetUnique(false);
-            const auto pictures = star_pictures(name);
-            girl->SetImageFolder(pictures.empty() ? DirPath(folder) << name : DirPath(pictures.c_str()));
-            cGirls::CalculateGirlType(*girl);
-            return girl;
-        } catch (const std::exception& error) {
-            g_LogFile.error("arena", "Can not read the girl file '", file, "': ", error.what());
-        }
+    const DirPath folder(game_stars_folder.c_str());
+    const std::string file = (DirPath(folder) << (name + ".girlsx")).str();
+    if (!std::ifstream(file)) return nullptr;
+    try {
+        const auto doc = LoadXMLDocument(file);
+        const auto* root = doc->RootElement();
+        const auto* el = root ? root->FirstChildElement("Girl") : nullptr;
+        if (!el) throw std::runtime_error("there is no girl in it");
+        auto girl = sGirl::LoadFromTemplate(*el);
+        // she is a woman of the league, and not one of the girls one can meet in town
+        girl->SetUnique(false);
+        const auto pictures = star_pictures(name);
+        girl->SetImageFolder(pictures.empty() ? DirPath(folder) << name : DirPath(pictures.c_str()));
+        cGirls::CalculateGirlType(*girl);
+        return girl;
+    } catch (const std::exception& error) {
+        g_LogFile.error("arena", "Can not read the girl file '", file, "': ", error.what());
     }
     return nullptr;
 }

@@ -140,6 +140,10 @@ test('the folders of the girls come from config.xml', () => {
     assert.strictEqual(go('/home/a/vc/Mine', '/home/a/vc'), 'Mine');
     assert.strictEqual(go('/home/A/vc/Mine', '/home/a/vc'), null);
 });
+test('the name of a famous woman of the game is not free', () => {
+    const wrong = (name, star) => GE.check(GE.newUnique(name), 'unique', 0, {star}).filter(x => x.text.includes('patří slavné')).length;
+    assert.deepStrictEqual([wrong('Xena'), wrong('epona'), wrong('Xena', true), wrong('Xena Black')], [1, 1, 0, 0]);
+});
 test('triggers and weights', () => {
     let u = GE.setTrigger(GE.newUnique('A B'), -1, {Name: 'girl:meet:town', Script: 'MeetTownDefault.lua', Function: 'x'});
     u = GE.setTrigger(u, -1, {Name: 'e2', Script: 's.lua', Function: 'f'});

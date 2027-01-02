@@ -427,8 +427,9 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
 
     // loading the image path
     m_ImageFolder = GetStringAttribute(*pGirl, "ImagePath");
-    // a famous fighter or racer whose pictures came later, or are in another folder now (folders.arena in config.xml)
-    if (m_ImageFolder.str().find(transfers::STARS_FOLDER) != std::string::npos && !m_ImageFolder.is_directory()) {
+    // a famous fighter or racer whose pictures came later, or are in another folder now
+    const std::string folder = m_ImageFolder.str(), above = folder.substr(0, folder.find_last_of("/\\") == std::string::npos ? 0 : folder.find_last_of("/\\"));
+    if (!transfers::star_named(m_FileName).empty() && (folder.find(transfers::STARS_FOLDER) != std::string::npos || (!above.empty() && transfers::is_stars_folder(DirPath(above.c_str()))))) {
         if (const auto pictures = transfers::star_pictures(m_FileName); !pictures.empty()) m_ImageFolder = DirPath(pictures.c_str());
     }
 

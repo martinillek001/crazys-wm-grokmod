@@ -28,6 +28,7 @@
 #include "screens/cScreenSettings.h"
 #include "screens/cScreenNewGame.h"
 #include "screens/cScreenPreparingGame.h"
+#include "widgets/cDialog.h"
 #include "PageProbe.h"
 #include "widgets/cButton.h"
 #include "widgets/cImageItem.h"
@@ -486,6 +487,58 @@ TEST_CASE("preparing a game: a new one starts, and its save can be loaded") {
     CHECK(g_Game->buildings().num_buildings() == 2);
     std::remove((ui.saves.dir + "/The Blue Lantern.gam").c_str());
     cfg.set_value("folders.saves", old_saves);
+}
+
+TEST_CASE("preparing a game: girls with the name of a famous woman of the game are told once it is there") {
+    sMenuUi ui(true, 1366, 768);
+    if (!ui.ok) return;
+    ui.add_preparing();
+    struct sFolders {
+        std::string saves = cfg.saves(), arena = cfg.arena();
+        std::filesystem::path dir = "star_notice_tmp";
+        sFolders() { std::filesystem::remove_all(dir); std::filesystem::create_directories(dir); }
+        ~sFolders() {
+            cfg.set_value("folders.saves", saves);
+            cfg.set_value("folders.arena", arena);
+            std::filesystem::remove_all(dir);
+        }
+    } folders;
+    cfg.set_value("folders.saves", ui.saves.dir);
+    cfg.set_value("folders.arena", folders.dir.string());
+    for (const char* name : {"Xena", "Epona"}) std::ofstream(folders.dir / (std::string(name) + ".girlsx")) << "<Girls/>";
+    g_ReturnInt = 1;
+    g_ReturnText = "The Red Lamp";
+    window_manager().push("Preparing Game");
+    window_manager().UpdateCurrent();
+    ui.wait_for_game();
+    ui.settle();
+    // first the notice, and then the story
+    std::vector<std::string> told;
+    for (int i = 0; i < 40 && window_manager().GetDialog(); ++i) {
+        told.push_back(window_manager().GetDialog()->content().text);
+        ui.press(SDLK_RETURN);
+        ui.settle();
+    }
+    REQUIRE(told.size() > 2);
+    CHECK(told[0].find("Xena (") != std::string::npos);
+    CHECK(told[0].find("Epona (") != std::string::npos);
+    CHECK(told[1].find("Welcome to Crossgate") == 0);
+
+    g_Game.reset();
+    window_manager().PopAll();
+    window_manager().push("Main Menu");
+    g_ReturnInt = 0;
+    g_ReturnText = ui.saves.dir + "/The Red Lamp.gam";
+    window_manager().push("Preparing Game");
+    window_manager().UpdateCurrent();
+    ui.wait_for_game();
+    ui.settle();
+    CHECK(ui.top() == "ModalWindow");
+    ui.save("notice_load");
+    ui.press(SDLK_RETURN);
+    ui.settle();
+    CHECK(ui.top() == "Player's Office");
+    std::remove((ui.saves.dir + "/The Red Lamp.gam").c_str());
 }
 
 TEST_CASE("preparing a game: a broken save says so and leads back to the menu") {

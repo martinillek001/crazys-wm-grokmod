@@ -413,6 +413,62 @@ for (const f of Object.keys(files)) files[f] = fs.readFileSync(path.join(chars, 
     assert.strictEqual(await far.getByLabel('Soubor', {exact: true}).locator('option').count(), 3);
     ok('the girls come from the folders that config.xml names');
 
+    // the famous fighters and racers always come from the folder of the game
+    const arena = await context.newPage(), listed = async () => (await arena.getByLabel('Soubor', {exact: true}).locator('option').allInnerTexts()).slice(1);
+    arena.setDefaultTimeout(10000);
+    arena.on('pageerror', e => problems.push(e.stack));
+    await arena.goto(url + '/arena');
+    await arena.evaluate(async files => {
+        const top = await navigator.storage.getDirectory();
+        window.make = async (way, text) => {
+            const parts = way.split('/'), leaf = parts.pop();
+            let d = top;
+            for (const p of parts) d = await d.getDirectoryHandle(p, {create: true});
+            const w = await (await d.getFileHandle(leaf, {create: true})).createWritable();
+            await w.write(text);
+            await w.close();
+        };
+        window.config = girls => make('g3/config.xml', '<Config><Entry Key="folders.characters" Value="' + girls + '"/><Entry Key="folders.arena" Value="./Hvezdy"/></Config>');
+        const bytes = name => Uint8Array.from(atob(files[name]), c => c.charCodeAt(0));
+        for (const name of ['arena.girlsx', 'Arena Stars/Xena.girlsx', 'Arena Stars/Diana.girlsx']) await make('g3/Resources/Characters/' + name, bytes(name));
+        await make('g3/Hvezdy/Xena.girlsx', bytes('Arena Stars/Xena.girlsx'));
+        await make('g3/Moje/Xena.girlsx', bytes('Arena Stars/Xena.girlsx'));
+        await make('g3/Moje/digimon.girlsx', bytes('digimon.girlsx'));
+        const g3 = await top.getDirectoryHandle('g3');
+        window.showDirectoryPicker = async () => g3;
+    }, files);
+    const read = async (girls, ...expected) => {
+        await arena.evaluate(g => window.config(g), girls);
+        await button('Otevřít složku', arena).first().click();
+        await arena.waitForFunction(want => JSON.stringify([...document.querySelectorAll('select[aria-label="Soubor"] option')].slice(1).map(o => o.textContent)) === want, JSON.stringify(expected)).catch(async () => assert.deepStrictEqual(await listed(), expected));
+    };
+    await read('./Resources/Characters', 'Arena Stars/Diana.girlsx', 'Arena Stars/Xena.girlsx', 'arena.girlsx');        // once, and not those in folders.arena
+    await read('./Moje', 'Arena Stars/Diana.girlsx', 'Arena Stars/Xena.girlsx', 'Moje/digimon.girlsx', 'Moje/Xena.girlsx');
+    await arena.getByLabel('Hledat', {exact: true}).fill('Xena');
+    const herName = arena.getByLabel('Jméno', {exact: true}), clash = arena.getByText('Jméno Xena patří slavné bojovnici');
+    await arena.getByLabel('Soubor', {exact: true}).selectOption({label: 'Arena Stars/Xena.girlsx'});
+    await arena.locator('.girl').first().click();
+    assert(!await herName.isEditable());
+    assert.strictEqual(await clash.count(), 0);
+    await button('Duplikovat', arena).click();
+    await arena.getByText('Složka Arena Stars je jen pro slavné bojovnice a závodnice.').waitFor();
+    await arena.keyboard.press('Escape');
+    await arena.getByLabel('Soubor', {exact: true}).selectOption({label: 'Moje/Xena.girlsx'});
+    await arena.locator('.girl').first().click();
+    await clash.first().waitFor();
+    await arena.getByLabel('Hledat', {exact: true}).fill('');
+    await herName.fill('Zoe');
+    await clash.first().waitFor({state: 'detached'});
+    await arena.keyboard.press('Control+s');
+    await arena.getByText('Uloženo: Xena.girlsx').waitFor();
+    const renamed = await arena.evaluate(async () => {
+        const g3 = await (await navigator.storage.getDirectory()).getDirectoryHandle('g3'), all = [];
+        for (const way of [['Moje'], ['Resources', 'Characters', 'Arena Stars']]) { let d = g3; for (const p of way) d = await d.getDirectoryHandle(p); all.push((await (await (await d.getFileHandle('Xena.girlsx')).getFile()).text()).includes('Name="Zoe"')); }
+        return all;
+    });
+    assert.deepStrictEqual(renamed, [true, false]);
+    ok('the famous fighters and racers come from the folder of the game, and their names are taken');
+
     // other browsers: upload and download, from the disk and without internet
     const other = await context.newPage();
     other.on('pageerror', e => problems.push(e.stack));

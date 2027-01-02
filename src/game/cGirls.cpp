@@ -20,6 +20,7 @@
 #include <algorithm>
 #include "cTariff.h"
 #include "cGirls.h"
+#include "Transfers.h"
 #include "ArenaKit.h"
 #include "League.h"
 #include "FreedomFight.h"
@@ -1240,7 +1241,7 @@ void cGirls::LoadRandomGirl(const string& filename, const std::string& base_path
 // this function throws if the XML file itself cannot be opened or parsed, but
 // all errors that happen during parsing of any <Girl> elements are only logged
 // and the corresponding Girl ignored, but the other Girls will be loaded.
-void cGirls::LoadGirlsXML(const std::string& file_path, const std::string& base_path,
+cGirls::sRead cGirls::LoadGirlsXML(const std::string& file_path, const std::string& base_path,
                           const std::function<void(const std::string&)>& error_handler)
 {
     auto doc = LoadXMLDocument(file_path);
@@ -1253,11 +1254,20 @@ void cGirls::LoadGirlsXML(const std::string& file_path, const std::string& base_
     const auto* first_girl = root->FirstChildElement("Girl");
     const bool alone = first_girl && !first_girl->NextSiblingElement("Girl");
 
+    sRead read;
     // loop over the elements attached to the root
     for (auto& el : IterateChildElements(*root, "Girl"))
     {
         try {
             auto girl = sGirl::LoadFromTemplate(el);
+            auto star = transfers::star_named(girl->m_FileName);
+            if (star.empty()) star = transfers::star_named(girl->FullName());
+            if (!star.empty()) {
+                ++read.left_out;
+                g_LogFile.warning("girls", "'", file_path, "': ", star, " is a famous woman of the game, so this girl is left out");
+                if (error_handler) error_handler("NOTICE: " + star + " (" + file_path + ")");
+                continue;
+            }
             girl->SetImageFolder(girl_image_folder(file_path, base_path, girl->m_FileName, alone));
 
             if (girl->age() < 18) girl->set_stat(STAT_AGE, 18);    // `J` Legal Note: 18 is the Legal Age of Majority for the USA where I live
@@ -1265,12 +1275,14 @@ void cGirls::LoadGirlsXML(const std::string& file_path, const std::string& base_
             // TODO load triggers if the girl has any
             CalculateGirlType(*girl);            // Fetish list for customer happiness
             AddGirl(girl);                        // add the girl to the list
+            ++read.added;
         } catch (const std::exception& ex) {
             g_LogFile.error("girls", "Could not load girl from file '", file_path, "': ", ex.what());
             if(error_handler)
                 error_handler("ERROR: Could not load girl from file " + file_path + ": " + ex.what());
         }
     }
+    return read;
 }
 
 bool cGirls::LoadGirlsXML(const tinyxml2::XMLElement* pGirls)

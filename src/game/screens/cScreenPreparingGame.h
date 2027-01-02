@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <functional>
 #include <future>
 #include <mutex>
 #include <string>
@@ -49,12 +50,14 @@ private:
     bool new_game(const std::string& name);
     bool load_game(const std::string& file);
     void show_messages();
+    void tell_left_out(std::function<void()> then);
     void fail();
     void leave();
 
     std::mutex m_Mutex;
     std::vector<std::string> m_NewMessages;
     std::string m_LastMessage;
+    std::vector<std::string> m_LeftOut;     ///< girls with the name of a famous woman of the game
     std::future<bool> m_AsyncLoad;
     bool m_IsNewGame = false;
     sView m_View;

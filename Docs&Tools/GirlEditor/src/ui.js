@@ -49,11 +49,11 @@ const folderText = (v, o) => isAlone(o.file) ? GE.t('Obrázky hra hledá vedle s
 const checks = new Map();
 let nameCount = new Map();
 function issuesOf(o) {
-    const twice = nameCount.get(lower(viewOf(o).name)) > 1, alone = isAlone(o.file), key = o.file.kind + o.file.version + twice + alone + o.girl.src;
+    const twice = nameCount.get(lower(viewOf(o).name)) > 1, alone = isAlone(o.file), star = F.isStar(o.file), key = o.file.kind + o.file.version + twice + alone + star + o.girl.src;
     let list = checks.get(key);
     if (!list) {
         if (checks.size > 4000) checks.clear();
-        checks.set(key, list = GE.check(o.girl.src, o.file.kind, o.file.version, {names: nameCount, alone}));
+        checks.set(key, list = GE.check(o.girl.src, o.file.kind, o.file.version, {names: nameCount, alone, star}));
     }
     return list;
 }
@@ -157,11 +157,12 @@ async function readFolder(picked, others = {}, alone = false) {
         use.push(f);
     }
     if (!use.length) { toast(GE.t('Bez složky z config.xml není co načíst.')); return true; }
-    const files = await F.readFolders(use.map(f => f.handle), n => toast(GE.t('Hledám soubory dívek… {0}', n)));
+    const files = await F.readFolders(use.map(f => f.handle), n => toast(GE.t('Hledám soubory dívek… {0}', n)), use.filter(f => f.arena).map(f => f.handle));
     if (alone && S.files.length) return true;
-    if (files.length || found.config) { S.dir = use[0].handle; if (picked !== F.game) F.keepFolder({dir: picked, others: keep}); }
+    if (files.length || found.config) { S.dir = (use.find(f => !f.arena) || {handle: null}).handle; if (picked !== F.game) F.keepFolder({dir: picked, others: keep}); }
     const standard = p => /^(\.[\\/])?resources[\\/]characters[\\/]?$/i.test(p);
-    take(files, true, (found.named && !use.every(f => standard(f.path)) ? GE.t(' Podle config.xml: {0}.', use.map(f => f.path).join(', ')) : '') +
+    const named = use.filter(f => !f.arena);
+    take(files, true, (found.named && !named.every(f => standard(f.path)) ? GE.t(' Podle config.xml: {0}.', named.map(f => f.path).join(', ')) : '') +
         (found.missing.length ? GE.t(' Složka {0} z config.xml neexistuje.', found.missing.join(', ')) : ''));
     return true;
 }
@@ -391,14 +392,14 @@ function add(kind, sources, target, fromVersion) {
 }
 const duplicate = o => {
     const name = GE.freeName(viewOf(o).name, nameCount), src = GE.rename(o.girl.src, o.file.kind, name), id = GE.newId();
-    if (F.isStar(o.file)) { copyStar(src, name); return; }
+    if (F.isStar(o.file)) { copyStar(src, name, o.file.path.split('/').slice(-2, -1)[0] || F.STARS); return; }
     commit(withFile(o.file.id, f => ({parts: GE.insertGirl(f.parts, {id, src}, o.girl.id)})));
     S.sel = id;
     render();
 };
-const copyStar = guard(async (src, name) => {
+const copyStar = guard(async (src, name, folder) => {
     const picker = filePicker('unique');
-    if (await ask(GE.t('Kopie hvězdy arény'), h('div', {class: 'col'}, h('p', null, GE.t('Složka {0} je jen pro 24 hvězd ligy. Kopie „{1}“ proto půjde do jiného souboru.', F.STARS, name)), picker.el), [['ok', GE.t('Zkopírovat')]], picker.problem))
+    if (await ask(GE.t('Kopie hvězdy arény'), h('div', {class: 'col'}, h('p', null, GE.t('Složka {0} je jen pro slavné bojovnice a závodnice. Kopie „{1}“ proto půjde do jiného souboru.', folder, name)), picker.el), [['ok', GE.t('Zkopírovat')]], picker.problem))
         add('unique', [src], picker.value(), 0);
 });
 const remove = guard(async o => {

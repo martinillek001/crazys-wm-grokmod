@@ -236,19 +236,27 @@ TEST_CASE("Transfers: each of the 24 stars has a girl file of her own that fits 
 }
 
 namespace {
-    /// A folder for the stars, which the config names as long as this lives. Each test has its own one, as the game remembers
-    /// what was in a folder.
+    /// A folder for the stars, which the config names as long as this lives, and one that plays the folder of the game and has
+    /// its girl files. Each test has its own ones, as the game remembers what was in a folder.
     struct sStarsFolder {
-        std::string old = cfg.arena();
-        std::filesystem::path dir;
-        explicit sStarsFolder(const char* name) : dir(name) {
+        std::string old = cfg.arena(), old_game = transfers::game_stars_folder;
+        std::filesystem::path dir, game;
+        explicit sStarsFolder(const std::string& name) : dir(name), game(name + "_game") {
             std::filesystem::remove_all(dir);
+            std::filesystem::remove_all(game);
             std::filesystem::create_directories(dir);
+            std::filesystem::create_directories(game);
+            for (const auto& file : std::filesystem::directory_iterator(old_game)) {
+                if (file.path().extension() == ".girlsx") std::filesystem::copy_file(file.path(), game / file.path().filename());
+            }
             cfg.set_value("folders.arena", dir.string());
+            transfers::game_stars_folder = game.string();
         }
         ~sStarsFolder() {
             cfg.set_value("folders.arena", old);
+            transfers::game_stars_folder = old_game;
             std::filesystem::remove_all(dir);
+            std::filesystem::remove_all(game);
         }
         /// A plain picture of one colour.
         void draw(const std::string& woman, const std::string& file) const {
@@ -301,41 +309,98 @@ TEST_CASE("Transfers: the portrait of a woman shows her at her work, from her ow
     CHECK(file(named("Ivy Valentine")) == "combat1.bmp");
 }
 
-TEST_CASE("Transfers: config.xml can name another folder for the files and the pictures of the stars") {
+TEST_CASE("Transfers: the files and the pictures of the game go before those in other folders") {
     namespace fs = std::filesystem;
     sStarsFolder folder("arena_stars_tmp");
     sTransferGame game;
+    const auto pictures = [](const char* name) { return fs::path(transfers::star_from_file(name)->GetImageFolder().str()); };
+    const auto told = [] {
+        std::string all;
+        for (const auto& one : transfers::ignored_star_files()) if (one.find("arena_stars_tmp") != std::string::npos) all += fs::path(one).generic_string() + "|";
+        return all;
+    };
+    CHECK(pictures("Xena") == folder.game / "Xena");            // nothing is there yet
+    CHECK(told().empty());
 
-    // nothing is there yet: all is as usual
-    auto girl = transfers::star_from_file("Xena");
-    REQUIRE(girl);
-    CHECK(girl->GetImageFolder().str().find("Arena Stars") != std::string::npos);
+    // pictures of a fighter and of a racer that the game does not have
+    for (const char* name : {"Xena", "Epona"}) {
+        fs::create_directories(folder.dir / name);
+        CHECK(pictures(name) == folder.dir / name);
+    }
+    CHECK(told().empty());
     tinyxml2::XMLDocument doc;
     auto* root = doc.NewElement("Girls");
     doc.InsertFirstChild(root);
-    const auto& saved = girl->SaveGirlXML(*root);
+    const auto& saved = transfers::star_from_file("Xena")->SaveGirlXML(*root);
 
-    // only the pictures are there, of a fighter and of a racer: the girl files are still the usual ones
-    for (const char* name : {"Xena", "Epona"}) {
-        fs::create_directories(folder.dir / name);
-        girl = transfers::star_from_file(name);
-        REQUIRE(girl);
-        CHECK(girl->FullName() == name);
-        CHECK(fs::path(girl->GetImageFolder().str()) == folder.dir / name);
-    }
-    // she was in a game that is older than her pictures
+    // now it has its own of Xena, and the girl of an older save gets them, too
+    fs::create_directories(folder.game / "Xena");
+    CHECK(pictures("Xena") == folder.game / "Xena");
+    CHECK(pictures("Epona") == folder.dir / "Epona");
     sGirl loaded(false);
     REQUIRE(loaded.LoadGirlXML(&saved));
-    CHECK(fs::path(loaded.GetImageFolder().str()) == folder.dir / "Xena");
+    CHECK(fs::path(loaded.GetImageFolder().str()) == folder.game / "Xena");
+    CHECK(told() == "Xena, pictures (arena_stars_tmp/Xena)|");
 
-    // a file there goes before the usual one
-    fs::copy_file("Resources/Characters/Arena Stars/Diana.girlsx", folder.dir / "Xena.girlsx");
-    CHECK(transfers::star_from_file("Xena")->FullName() == "Diana");
+    // a girl file of a star is never read from there
+    fs::copy_file(folder.game / "Diana.girlsx", folder.dir / "Xena.girlsx");
+    CHECK(transfers::star_from_file("Xena")->FullName() == "Xena");
+    CHECK(told() == "Xena (arena_stars_tmp/Xena.girlsx)|Xena, pictures (arena_stars_tmp/Xena)|");
 
-    // the town does not read either of the two folders
+    // the town does not read any of these folders
     CHECK(transfers::is_stars_folder(DirPath("./arena_stars_tmp/")));
+    CHECK(transfers::is_stars_folder(DirPath(folder.game.string().c_str())));
     CHECK(transfers::is_stars_folder(DirPath(DirPath(cfg.characters().c_str())) << "Arena Stars"));
     CHECK_FALSE(transfers::is_stars_folder(DirPath(cfg.characters().c_str())));
+}
+
+TEST_CASE("Transfers: a girl of the player with the name of a star is left out until she has another name") {
+    namespace fs = std::filesystem;
+    struct sGirls {
+        std::string old = cfg.characters();
+        fs::path dir = "star_names_tmp";
+        sGirls() { fs::remove_all(dir); fs::create_directories(dir); cfg.set_value("folders.characters", dir.string()); }
+        ~sGirls() { cfg.set_value("folders.characters", old); fs::remove_all(dir); }
+        void write(const char* file, std::initializer_list<const char*> names) const {
+            std::ofstream out(dir / file);
+            out << "<Girls>";
+            for (const char* name : names) out << "<Girl Name=\"" << name << "\" Desc=\"-\" Age=\"25\" Health=\"100\"/>";
+            out << "</Girls>";
+        }
+    } girls;
+    girls.write("mine.girlsx", {"xena"});                       // also in small letters
+    girls.write("racer.girlsx", {"Epona", "Anna Black"});
+    std::vector<std::string> notices;
+    const auto hear = [&](const std::string& text) { if (text.rfind("NOTICE: ", 0) == 0) notices.push_back(text); };
+    const auto count = [](const std::string& name) {
+        int found = 0;
+        for (int i = 0; const auto* girl = g_Game->girl_pool().GetGirl(i); ++i) found += girl->m_FileName == name;
+        return found;
+    };
+    auto previous = std::move(g_Game);
+    g_Game = IGame::CreateGame();
+    g_Game->NewGame(hear);
+    REQUIRE(notices.size() == 2);
+    CHECK(notices[0].rfind("NOTICE: Xena (", 0) == 0);
+    CHECK(notices[0].find("mine.girlsx") != std::string::npos);
+    CHECK(notices[1].rfind("NOTICE: Epona (", 0) == 0);
+    CHECK(count("xena") == 0);
+    CHECK(count("Epona") == 0);
+    CHECK(count("Anna Black") == 1);
+
+    // the same game again, after she got another name: now she comes, and the others are not there twice
+    tinyxml2::XMLDocument doc;
+    auto& root = *doc.NewElement("Root");
+    doc.InsertFirstChild(&root);
+    g_Game->SaveGame(root);
+    girls.write("mine.girlsx", {"Zoe"});
+    notices.clear();
+    g_Game = IGame::CreateGame();
+    g_Game->LoadGame(root, hear);
+    CHECK(notices.empty());
+    CHECK(count("Zoe") == 1);
+    CHECK(count("Anna Black") == 1);
+    g_Game = std::move(previous);
 }
 
 TEST_CASE("Transfers: a star is only in the league, not in the town, and joins the player as her file says") {

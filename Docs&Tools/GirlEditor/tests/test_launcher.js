@@ -10,12 +10,13 @@ const until = async (what, test, ms = 15000) => { for (const end = Date.now() + 
 
 (async () => {
     const top = fs.mkdtempSync(path.join(os.tmpdir(), 'girl-editor-')), game = path.join(top, 'Hra & Čarování'), tool = path.join(game, 'Docs&Tools', 'GirlEditor'), far = path.join(top, 'Venku');
-    for (const d of [tool, path.join(game, 'Moje', 'sub'), far]) fs.mkdirSync(d, {recursive: true});
+    for (const d of [tool, path.join(game, 'Moje', 'sub'), far, path.join(game, 'Resources', 'Characters', 'Arena Stars')]) fs.mkdirSync(d, {recursive: true});
     for (const f of ['GirlEditor.html', 'GirlEditor.ps1']) fs.copyFileSync(path.join(here, f), path.join(tool, f));
     fs.writeFileSync(path.join(game, 'config.xml'), '<?xml version="1.0"?>\n<Config><Entry Key="folders.characters" Value=".\\Moje;..\\Venku;.\\Nic"/></Config>');
     fs.copyFileSync(path.join(chars, 'arena.girlsx'), path.join(game, 'Moje', 'arena.girlsx'));
     fs.copyFileSync(path.join(chars, 'randoms.rgirlsx'), path.join(game, 'Moje', 'sub', 'Žluté typy.rgirlsx'));
     fs.copyFileSync(path.join(chars, 'digimon.girlsx'), path.join(far, 'digimon.girlsx'));
+    fs.copyFileSync(path.join(chars, 'Arena Stars', 'Xena.girlsx'), path.join(game, 'Resources', 'Characters', 'Arena Stars', 'Xena.girlsx'));
     fs.writeFileSync(path.join(game, 'other.txt'), 'x');
     const start = () => new Promise((done, fail) => {
         const p = spawn(shell, [...first, '-NoProfile', '-File', path.join(tool, 'GirlEditor.ps1'), '-NoBrowser', '-Linger', '3']);
@@ -32,7 +33,7 @@ const until = async (what, test, ms = 15000) => { for (const end = Date.now() + 
         await page.addInitScript(() => { delete window.showDirectoryPicker; delete window.showOpenFilePicker; });      // like Firefox
         await page.goto(url);
         await page.locator('.girl').first().waitFor();
-        assert.deepStrictEqual((await page.getByLabel('Soubor', {exact: true}).locator('option').allInnerTexts()).slice(1).sort(), ['Moje/arena.girlsx', 'Moje/sub/Žluté typy.rgirlsx', 'Venku/digimon.girlsx']);
+        assert.deepStrictEqual((await page.getByLabel('Soubor', {exact: true}).locator('option').allInnerTexts()).slice(1).sort(), ['Arena Stars/Xena.girlsx', 'Moje/arena.girlsx', 'Moje/sub/Žluté typy.rgirlsx', 'Venku/digimon.girlsx']);
         await page.getByText('Složka .\\Nic z config.xml neexistuje.').waitFor();
         if (process.env.PICTURE) await page.screenshot({path: process.env.PICTURE});
         ok('the girls of the game are there without a question');

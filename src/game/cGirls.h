@@ -59,7 +59,10 @@ public:
     cGirls();
     ~cGirls();
 
-    void LoadGirlsXML(const std::string& file_path, const std::string& base_path,
+    /// How many girls of a file came into the game, and how many were left out as they have the name of a famous fighter or racer.
+    struct sRead { int added = 0, left_out = 0; };
+    /// The error handler gets "ERROR: ..." for a girl who can not be read and "NOTICE: ..." for one who is left out.
+    sRead LoadGirlsXML(const std::string& file_path, const std::string& base_path,
                       const std::function<void(const std::string&)>& error_handler);
     /*
     *    SaveGirls doesn't seem to be the inverse of LoadGirls

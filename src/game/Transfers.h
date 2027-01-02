@@ -140,13 +140,19 @@ namespace transfers {
     constexpr const char* STARS_FOLDER = "Arena Stars";
     /// Whether the girl files in this folder are those of the stars.
     bool is_stars_folder(const DirPath& folder);
-    /// The pictures of a star: the folder of her name in the folder that config.xml names, or else in the usual one. So the
-    /// pictures can be somewhere else than her file. Empty if there are none.
+    /// Where the game itself has the files and the pictures of the stars. They go before all others. The tests use another folder.
+    inline std::string game_stars_folder = "Resources/Characters/Arena Stars";
+    /// The name of the famous fighter or racer who is called so, in small or capital letters; empty if nobody is.
+    std::string star_named(const std::string& name);
+    /// The pictures of a star: the folder of her name in that of the game, or else in the one that config.xml names
+    /// (folders.arena). Empty if there are none.
     std::string star_pictures(const std::string& name);
     /// The file of a picture of her: she fights, or a racer races; if her folder has no such one, a portrait. A girl without pictures of her
     /// own gets one of the usual ones, and a woman who is only a record gets none ("").
     std::string portrait(const league::sWoman& woman);
-    /// The star as her file "<name>.girlsx" describes her; nullptr if there is none.
+    /// Files and pictures of stars in other folders, which the game does not use as it has its own: "Xena (D:/Girls/Xena.girlsx)".
+    std::vector<std::string> ignored_star_files();
+    /// The star as her file "<name>.girlsx" of the game describes her; nullptr if there is none.
     std::shared_ptr<sGirl> star_from_file(const std::string& name);
 
     std::string short_wish(int wish);           ///< "Half", "A teacher"

@@ -251,7 +251,7 @@ Open:
 * [x] Stage 3, the league, the qualification and the big tournament (`League.h`, `LeagueTests.cpp`, `cScreenLeague.cpp`,
   `Resources/Data/ArenaStars.xml`)
 * [x] A girl file for each of the 24 stars (`Resources/Characters/Arena Stars`, `transfers::star_from_file`)
-* [ ] Pictures of the 24 stars, in a folder of her name in `folders.arena` of `config.xml` (Martin makes them). The screen of the league shows them (`transfers::portrait`)
+* [ ] Pictures of the 24 stars, in a folder of her name in `Resources/Characters/Arena Stars` (Martin makes them). The screen of the league shows them (`transfers::portrait`)
 * [x] The winner of the big tournament walks through a district the player picks: more guests there for four weeks, less fear,
   and gold, the nobility or new men for the gangs (`Parade.h`)
 * [x] `RandomGirlNames.txt` had names of men in it (Henry, Maxim)
@@ -299,7 +299,7 @@ the gladiators; luck is about 15 %; the big race is in the week of the big tourn
 * [x] Stage 4, the twelve famous racers, contracts, nicknames, patrons, the hall of fame, and the double laurel (`RaceStars.xml`,
   `RaceStarsTests.cpp`; contracts of both leagues are in `Transfers.h`)
 * [ ] Pictures of the racers and of Drahomira, and `race1.png` for all famous women (Martin makes them). They go into a folder of her name in
-  `folders.arena` of `config.xml`
+  `Resources/Characters/Arena Stars`
 * [x] Stage 5, bets: the book of the casino, the noble and the bet of the houses (`ArenaBets.h`, `HouseBets.h`, `RaceBetsTests.cpp`)
 
 ## The list of items (Martin's decision of 29 December)

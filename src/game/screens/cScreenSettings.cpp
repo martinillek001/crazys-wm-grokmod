@@ -43,7 +43,7 @@ namespace {
     /// The folders, by the last part of their keys in the config.
     struct sFolder { const char* key; const char* name; const char* text; };
     const sFolder FOLDERS[] = {{"characters", "Characters", "The girls and their pictures. Several folders are separated like in PATH."},
-                               {"arena", "Fighters and racers", "The famous women of the arena: a folder of pictures for each, by her name."},
+                               {"arena", "Fighters and racers", "Pictures of the famous women of the arena, if the game has none: a folder for each, by her name."},
                                {"saves", "Saves", "Your saved games."},
                                {"default_images", "Default images", "Pictures for girls who have none of their own."},
                                {"items", "Items", "What can be bought and found."}};

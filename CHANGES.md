@@ -1,11 +1,17 @@
 # After Velvet Crown 1.5 alpha
+## The famous fighters and racers are always those of the game
+* **Files:** the game reads the 24 fighters and 12 racers only from its own `Resources/Characters/Arena Stars`. Files of them in other folders are ignored.
+* **Pictures:** those of the game go first, too. Only if it has none of a woman, it takes them from `folders.arena` of `config.xml`.
+* **A girl of yours with such a name** is left out. When a game starts or loads, a message says which girls these are and where their files are. Give her another name and she comes, also into a game you have already started.
+* **The girl editor** shows the famous women also when your girls are in another folder, and warns you at a girl whose name is taken.
+
 ## Portraits in the league
 * **The woman you choose** on the page of the league and of the races has her picture beside her name: your own women, the girls of a rival, and the famous fighters and racers whose pictures are in their folder.
 * **Which picture:** a fighter in a fight, a racer in a race. If her folder has none, a portrait or a profile. A woman of the town without pictures of her own has no picture there.
 
 ## A folder for the famous fighters and racers
-* **`folders.arena` in `config.xml`** (also in the settings, under Folders) says where the 24 fighters and 12 racers are. Without it, it is `Resources/Characters/Arena Stars` as before.
-* **Pictures:** each woman has a folder with her name there, for example `Xena/profile1.png`, `Xena/combat1.png` or `Epona/race1.png`. It can hold only pictures: a woman whose `.girlsx` file is not there keeps the one of the game.
+* **`folders.arena` in `config.xml`** (also in the settings, under Folders) says where pictures of the 24 fighters and 12 racers can be, if the game has none of its own.
+* **Pictures:** each woman has a folder with her name there, for example `Xena/profile1.png`, `Xena/combat1.png` or `Epona/race1.png`. It holds only pictures: the `.girlsx` files are always those of the game.
 * So your pictures can be outside of the game, and a new version finds them. A woman you already have gets her pictures when you load the game.
 
 ## Guests in your house

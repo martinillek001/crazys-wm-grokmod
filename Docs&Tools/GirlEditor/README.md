@@ -25,6 +25,8 @@ Nech `GirlEditor.cmd`, `GirlEditor.ps1` a `GirlEditor.html` pohromadě kdekoli v
 
 Když `config.xml` ukazuje na složku mimo hru, třeba `D:\Divky`, editor ti řekne kterou a jednou ji vybereš. Víc složek oddělených středníkem otevře najednou, nové soubory ukládá do první z nich.
 
+Slavné bojovnice a závodnice ligy čte hra i editor vždy ze složky hry `Resources/Characters/Arena Stars`, i když máš dívky jinde. Mají tam pevné jméno a nové dívky se do ní neukládají. Když stejné jméno dostane tvoje dívka, hra ji vynechá a upozorní na to. Editor ji označí varováním, stačí ji přejmenovat.
+
 Jiné prohlížeče složku otevřít neumí. Tam použij **Otevřít soubory** a hotové si stáhni tlačítkem **Stáhnout změněné**. Stažené soubory pak zkopíruj do hry.
 
 ## Zálohy a chyby
