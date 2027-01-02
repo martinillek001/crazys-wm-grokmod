@@ -5,11 +5,11 @@ add_subdirectory(jobs)
 
 
 set(SCREENS_SRC
-        screens/BuildingScreenManagement.cpp
         screens/cScreenBrothelManagement.cpp
         screens/cScreenBuildingSetup.cpp
         screens/cRmlScreen.cpp
         screens/cScreenDungeon.cpp
+        screens/cScreenGirls.cpp
         screens/cScreenGallery.cpp
         screens/cScreenGangs.cpp
         screens/cHud.cpp
@@ -248,6 +248,7 @@ add_executable(WhoreMasterTest EXCLUDE_FROM_ALL ${AllWmObjects} unittest.cpp ../
         OfficeTests.cpp
         DestinationRowTests.cpp
         DungeonScreenTests.cpp
+        GirlsScreenTests.cpp
         ListBoxTests.cpp
         GirlDetailsTests.cpp
         TableColumnsTests.cpp

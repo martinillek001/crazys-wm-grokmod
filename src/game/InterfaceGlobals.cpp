@@ -34,6 +34,7 @@
 #include "screens/ScreenBase.h"
 #include "screens/cHud.h"
 #include "screens/cScreenDungeon.h"
+#include "screens/cScreenGirls.h"
 #include "screens/cScreenTown.h"
 
 template<class T, class... Args>
@@ -88,17 +89,8 @@ void LoadInterface(const cConfig& cfg)
     load_window_easy<cTurnSummaryBase>(false);
     load_window_easy<screens::cGalleryScreenBase>(false);
 
-    load_window<CBuildingManagementScreenDispatch>("Girl Management");
+    load_window<cScreenGirls>("Girl Management");
     load_window<CBuildingScreenDispatch>("Building Management");
-    load_window<cScreenGirlManagement>("Girl Management Brothel");
-    load_window<cScreenClinicManagement>("Girl Management Clinic");
-    load_window<cScreenTheatreManagement>("Girl Management Theatre");
-    load_window<cScreenArenaManagement>("Girl Management Arena");
-    load_window<cScreenCasinoManagement>("Girl Management Casino");
-    load_window<cScreenHouseManagement>("Girl Management House");
-    load_window<cScreenFarmManagement>("Girl Management Farm");
-    load_window<cScreenSchoolManagement>("Girl Management School");
-    load_window<cScreenWorkshopManagement>("Girl Management Workshop");
     load_window<IBuildingScreen>("Brothel Management", false, BuildingType::BROTHEL);
     load_window<IBuildingScreen>("Clinic Screen", false, BuildingType::CLINIC);
     load_window<IBuildingScreen>("Casino Screen", false, BuildingType::CASINO);

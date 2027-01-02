@@ -8,23 +8,6 @@
 
 namespace screens {
 
-    class cChoiceBoxBase : public cInterfaceWindowXML 
-    {
-        public:
-            cChoiceBoxBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-    
-    };
-
     class cLoadMenuBase : public cInterfaceWindowXML 
     {
         public:
@@ -386,26 +369,6 @@ namespace screens {
             int m_WeaponUpBtn_id     = -1;
     };
 
-    class cGetInputBase : public cInterfaceWindowXML 
-    {
-        public:
-            cGetInputBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_Cancel_id          = -1;
-            int m_Label_id           = -1;
-            int m_Ok_id              = -1;
-            int m_TextField_id       = -1;
-    };
-
     class cGirlDetailsScreenBase : public cGameWindow 
     {
         public:
@@ -452,36 +415,6 @@ namespace screens {
             int m_TraitList_id       = -1;
             int m_TreatmentBtn_id    = -1;
             int m_UseAntiPregToggle_id = -1;
-    };
-
-    class cGirlManagementBaseBase : public cInterfaceWindowXML 
-    {
-        public:
-            cGirlManagementBaseBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-            int m_BackBtn_id         = -1;
-            int m_CurrentBrothel_id  = -1;
-            int m_FireBtn_id         = -1;
-            int m_FreeSlaveBtn_id    = -1;
-            int m_GirlDescription_id = -1;
-            int m_GirlImage_id       = -1;
-            int m_JobDescription_id  = -1;
-            int m_KeyHints_id        = -1;
-            int m_NextBtn_id         = -1;
-            int m_NextWeek_id        = -1;
-            int m_PrevBtn_id         = -1;
-            int m_SellSlaveBtn_id    = -1;
-            int m_TransferBtn_id     = -1;
-            int m_ViewDetailsBtn_id  = -1;
     };
 
     class cInGameMenuBase : public cInterfaceWindowXML 
@@ -722,23 +655,6 @@ namespace screens {
             int m_TurnSummary_id     = -1;
             int m_VisitBuildings_id  = -1;
             int m_VisitTown_id       = -1;
-    };
-
-    class cPopupMessageBase : public cInterfaceWindowXML 
-    {
-        public:
-            cPopupMessageBase();
-            
-            static std::shared_ptr<cInterfaceWindow> create();
-            
-        private:
-            void process() override { };
-            void set_ids() override;
-            
-            virtual void setup_callbacks() = 0;
-    
-        protected:
-    
     };
 
     class cPreparingGameScreenBase : public cGameWindow 

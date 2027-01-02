@@ -1,4 +1,17 @@
 # After Velvet Crown 1.5 alpha
+## A new list of girls
+The girls of a building have the new look too, in all nine kinds of buildings.
+* **The table** shows both jobs of each girl with how well she does them (S to E), her condition as bars, how likely she refuses, and
+  what counts in this building. A click on a job opens the list of jobs, as before.
+* **Small labels** at her name say what you should know: low health, diseased, exhausted, unhappy, often refuses, slave, pregnant, addict.
+* **Tabs** show all girls, those who need attention, slaves, free girls, or those who have both shifts off. The search finds names and
+  jobs, and a click on a heading sorts.
+* **The card** at the right shows her picture, her work, her condition, her traits with what they do, and how she feels about you. For
+  several girls it shows their average, and gives all of them the same job.
+* **To sell and to fire** are two buttons now. They say what it brings, and ask you first.
+* Choose several with the boxes, with Ctrl or Shift and a click, or with Shift and the arrow keys. The other keys are as before.
+* **Repaired:** in the new dungeon, Enter and Space did nothing until you clicked somewhere.
+
 ## A new dungeon screen
 The dungeon is the first of the old screens in the new look.
 * **The table** shows the health, the happiness and the obedience of everybody as bars, and who gets food. Girls and customers have

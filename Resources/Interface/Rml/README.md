@@ -10,6 +10,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `talk.rml` | Messages, the stories of the scripts, and choices. At the right, so that the screen behind stays visible, or at the left if the screen has a picture at the right |
 | `input.rml` | Amounts, names and confirmations, in the middle of the screen |
 | `dungeon.rml` | The dungeon |
+| `girls.rml` | The girls of a building, for all kinds of buildings |
 | `screen.rcss` | What the screens have in common: panels, tables, bars, tabs, small labels, lists to choose from |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |
 
@@ -22,7 +23,7 @@ use a picture instead.
 Its class derives from `cRmlScreen`. In `setup()` it binds its data to names (`page().OnBind`), says what the buttons do
 (`page().OnAction`) and which keys it has (`on_key`). `page().Refresh()` shows changed data. An element with the id `picture` is the
 place for the picture of the girl. `tip`, `tip-title` and `tip-key` make a tooltip, and the class `disabled` makes a button that does
-nothing; say in its `tip` why. Tests look at a screen and click on it with `src/game/PageProbe.h`.
+nothing; say in its `tip` why. `RmlScreenParts.h` has the small labels, the bars and other things that the screens share. Tests look at a screen and click on it with `src/game/PageProbe.h`.
 
 Mind these:
 * What is repeated with `data-for` should only hold the element that shows it. With other `data-` attributes on the same element,

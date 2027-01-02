@@ -5,14 +5,6 @@
 using namespace screens;
 
 
-cChoiceBoxBase::cChoiceBoxBase() : cInterfaceWindowXML("ChoiceBox.xml") { };
-
-void cChoiceBoxBase::set_ids() {
-
-
-    setup_callbacks();
-}
-
 cLoadMenuBase::cLoadMenuBase() : cInterfaceWindowXML("LoadMenu.xml") { };
 
 void cLoadMenuBase::set_ids() {
@@ -284,17 +276,6 @@ void cGangsScreenBase::set_ids() {
     setup_callbacks();
 }
 
-cGetInputBase::cGetInputBase() : cInterfaceWindowXML("getInput.xml") { };
-
-void cGetInputBase::set_ids() {
-    m_Cancel_id          = get_id("Cancel");
-    m_Label_id           = get_id("Label");
-    m_Ok_id              = get_id("Ok");
-    m_TextField_id       = get_id("TextField");
-
-    setup_callbacks();
-}
-
 cGirlDetailsScreenBase::cGirlDetailsScreenBase() : cGameWindow("girl_details_screen.xml") { };
 
 void cGirlDetailsScreenBase::set_ids() {
@@ -330,27 +311,6 @@ void cGirlDetailsScreenBase::set_ids() {
     m_TraitList_id       = get_id("TraitList");
     m_TreatmentBtn_id    = get_id("TreatmentButton");
     m_UseAntiPregToggle_id = get_id("UseAntiPregToggle");
-
-    setup_callbacks();
-}
-
-cGirlManagementBaseBase::cGirlManagementBaseBase() : cInterfaceWindowXML("girl_management_base.xml") { };
-
-void cGirlManagementBaseBase::set_ids() {
-    m_BackBtn_id         = get_id("BackButton");
-    m_CurrentBrothel_id  = get_id("CurrentBrothel");
-    m_FireBtn_id         = get_id("FireButton");
-    m_FreeSlaveBtn_id    = get_id("FreeSlaveButton");
-    m_GirlDescription_id = get_id("GirlDescription");
-    m_GirlImage_id       = get_id("GirlImage");
-    m_JobDescription_id  = get_id("JobDescription");
-    m_KeyHints_id        = get_id("KeyHints");
-    m_NextBtn_id         = get_id("NextButton");
-    m_NextWeek_id        = get_id("Next Week");
-    m_PrevBtn_id         = get_id("PrevButton");
-    m_SellSlaveBtn_id    = get_id("SellSlaveButton");
-    m_TransferBtn_id     = get_id("TransferButton");
-    m_ViewDetailsBtn_id  = get_id("ViewDetailsButton");
 
     setup_callbacks();
 }
@@ -528,14 +488,6 @@ void cPlayerOfficeScreenBase::set_ids() {
     m_TurnSummary_id     = get_id("Turn Summary");
     m_VisitBuildings_id  = get_id("Visit Buildings");
     m_VisitTown_id       = get_id("Visit Town");
-
-    setup_callbacks();
-}
-
-cPopupMessageBase::cPopupMessageBase() : cInterfaceWindowXML("popup_message.xml") { };
-
-void cPopupMessageBase::set_ids() {
-
 
     setup_callbacks();
 }

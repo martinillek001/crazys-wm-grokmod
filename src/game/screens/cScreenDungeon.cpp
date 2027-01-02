@@ -20,7 +20,6 @@
 #include "cScreenDungeon.h"
 
 #include <algorithm>
-#include <cctype>
 #include <RmlUi/Core/DataModelHandle.h>
 #include "cHud.h"
 #include "DungeonActions.h"
@@ -37,45 +36,16 @@
 #include "character/predicates.h"
 #include "interface/cWindowManager.h"
 
+using namespace screen_parts;
+
 namespace {
-    // from here on a value is good, or at least not bad
-    constexpr int GOOD = 60;
-    constexpr int FAIR = 25;
-    constexpr int NUM_FACES = 6;        // colours of .face in screen.rcss
-
-    const char* tone(int value) { return value >= GOOD ? "good" : value >= FAIR ? "warn" : "bad"; }
-
-    std::string lower(std::string text) {
-        std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-        return text;
-    }
-
-    /// "Aria Lune" -> "AL"
-    std::string initials(const std::string& name) {
-        std::string first, last;
-        for(std::size_t i = 0; i < name.size();) {
-            // a letter may take more than one byte
-            std::size_t length = 1;
-            while(i + length < name.size() && (static_cast<unsigned char>(name[i + length]) & 0xC0) == 0x80) ++length;
-            if(name[i] != ' ' && (i == 0 || name[i - 1] == ' ')) (first.empty() ? first : last) = name.substr(i, length);
-            i += length;
-        }
-        return first + last;
-    }
-
     /// The table cells have a full stop after some of the texts.
     std::string plain(std::string text) {
         if(!text.empty() && text.back() == '.') text.pop_back();
         return text;
     }
 
-    std::string count(int number, const std::string& one, const std::string& many) {
-        return std::to_string(number) + " " + (number == 1 ? one : many);
-    }
-
     std::string change(int value) { return value > 0 ? "+" + std::to_string(value) : value < 0 ? "\xE2\x88\x92" + std::to_string(-value) : "0"; }
-
-    std::string icon_file(const std::string& icon) { return "../../Themes/Default/KitIcons/" + icon + "@2x.png"; }
 
     std::string rooms(const cBuilding& building) {
         return building.free_rooms() > 0 ? count(building.free_rooms(), "free room", "free rooms") : "full";
@@ -86,17 +56,7 @@ cScreenDungeon::cScreenDungeon() : cRmlScreen("Dungeon", "dungeon.rml") {}
 
 void cScreenDungeon::bind(Rml::DataModelConstructor& model)
 {
-    if(auto chip = model.RegisterStruct<sChip>()) {
-        chip.RegisterMember("text", &sChip::text);
-        chip.RegisterMember("tone", &sChip::tone);
-    }
-    model.RegisterArray<std::vector<sChip>>();
-    if(auto stat = model.RegisterStruct<sStat>()) {
-        stat.RegisterMember("label", &sStat::label);
-        stat.RegisterMember("value", &sStat::value);
-        stat.RegisterMember("tone", &sStat::tone);
-    }
-    model.RegisterArray<std::vector<sStat>>();
+    screen_parts::register_parts(model);
     if(auto effect = model.RegisterStruct<sEffect>()) {
         effect.RegisterMember("label", &sEffect::label);
         effect.RegisterMember("text", &sEffect::text);

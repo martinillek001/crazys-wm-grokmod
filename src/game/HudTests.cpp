@@ -34,7 +34,7 @@ TEST_CASE("hud_section_of") {
     CHECK(hud_section_of("Building Setup") == EHudSection::BUILDINGS);
     CHECK(hud_section_of("School Screen") == EHudSection::BUILDINGS);
     CHECK(hud_section_of("Workshop Screen") == EHudSection::BUILDINGS);
-    CHECK(hud_section_of("Girl Management Brothel") == EHudSection::GIRLS);
+    CHECK(hud_section_of("Girl Management") == EHudSection::GIRLS);
     CHECK(hud_section_of("Girl Details") == EHudSection::GIRLS);
     CHECK(hud_section_of("Gangs") == EHudSection::GANGS);
     CHECK(hud_section_of("Dungeon") == EHudSection::DUNGEON);
@@ -342,10 +342,10 @@ TEST_CASE("N ends the week from any game screen") {
 TEST_CASE("a busy screen below the HUD") {
     sHudUi ui;
     if (!ui.ok) return;
-    auto girls = add_screen("girl_management_screen.xml");
+    auto girls = add_screen("TransferGirls.xml");
     window_manager().PopAll();
     window_manager().push(girls->name());
-    ui.save("hud_girls_1080p");
+    ui.save("hud_transfer_1080p");
     const int bar = window_manager().GetTheme().hud_height();
     for (int i = 0; i < (int)girls->NumWidgets(); ++i) {
         auto* widget = girls->GetWidget(i);

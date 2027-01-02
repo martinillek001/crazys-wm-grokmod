@@ -437,6 +437,15 @@ TEST_CASE("dungeon screen: Tab goes through what can be pressed, and Enter press
     CHECK(ui.top() == "Dungeon");
 }
 
+TEST_CASE("dungeon screen: Enter opens the details right away") {
+    sDungeonUi ui;
+    if (!ui.ok) return;
+    ui.add("Sable", "Night", DUNGEON_NEWSLAVE);
+    ui.see();
+    ui.press(SDLK_RETURN);
+    CHECK(ui.top() == "Girl Details");
+}
+
 TEST_CASE("dungeon screen: empty") {
     sDungeonUi ui;
     if (!ui.ok) return;

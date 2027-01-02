@@ -81,7 +81,7 @@ TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
     sUi ui;
     if (!ui.ok) return;
     for (const char* file : {"gangs_screen.xml", "building_setup_screen.xml", "TurnSummary.xml", "LoadMenu.xml",
-                             "settings.xml", "girl_management_screen.xml"}) {
+                             "settings.xml"}) {
         CAPTURE(file);
         auto screen = add_screen(file);
         cButton* back = screen->button("BackButton");
@@ -95,8 +95,8 @@ TEST_CASE("buttons that lead back get Escape, and their tooltip says so") {
 TEST_CASE("HotKey names the key of a button") {
     sUi ui;
     if (!ui.ok) return;
-    SUBCASE("Next Week is N on the building and girl screens") {
-        for (const char* file : {"building_base.xml", "girl_management_screen.xml", "town_screen.xml"}) {
+    SUBCASE("Next Week is N on the building screens and in the town") {
+        for (const char* file : {"building_base.xml", "town_screen.xml"}) {
             CAPTURE(file);
             auto screen = add_screen(file);
             cButton* next = screen->button("Next Week");

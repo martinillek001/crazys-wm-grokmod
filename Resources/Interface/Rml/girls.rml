@@ -1,0 +1,155 @@
+<rml>
+<head>
+<title>Girls</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<style>
+#card { width: 440dp; padding: 22dp 24dp; }
+#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
+#top .titles { flex: 1 1 0; min-width: 0; }
+#top h1 { font-size: 28dp; line-height: 32dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#top .about { font-size: 13dp; line-height: 18dp; }
+#top button { flex: 0 0 auto; margin-left: 8dp; }
+#top button.arrow { min-width: 0; width: 34dp; padding: 0; } #top button.arrow .icon { margin-right: 0; }
+#top .links { display: flex; flex: 0 0 auto; }
+#tools { margin-top: 16dp; }
+#search { flex: 0 1 260dp; height: 40dp; line-height: 40dp; margin-left: 14dp; font-size: 15dp; }
+#tools .space { flex: 1; }
+#tools button { flex: 0 0 auto; margin-left: 14dp; }
+#tabs .alert .count { color: #EE8A3C; font-weight: 600; }
+.c-check { flex: 0 0 auto; width: 44dp; padding-left: 14dp; box-sizing: border-box; }
+.c-name { flex: 1 1 200dp; min-width: 0; padding-left: 10dp; }
+.head.c-name { flex: 1 1 234dp; padding-left: 0; }
+.c-name .name { font-weight: 600; line-height: 20dp; margin-bottom: 4dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-name .chips { height: 24dp; white-space: nowrap; overflow: hidden; }
+.jobs, .stats, .numbers { display: flex; align-items: center; flex: 0 0 auto; }
+.s-job { width: 204dp; } .s-stat { width: 108dp; } .s-number { width: 62dp; } .c-refuse { flex: 0 0 auto; width: 76dp; box-sizing: border-box; }
+.jobs .head { padding-left: 8dp; }
+.heads .numbers .head, .heads .c-refuse { text-align: right; letter-spacing: 0; padding-right: 10dp; }
+.numbers .number, .row .c-refuse { text-align: right; padding-right: 10dp; }
+.heads .stats .head { padding: 0 0 0 6dp; letter-spacing: 0; }
+.stats .stat { padding-right: 12dp; }
+.job { display: flex; align-items: center; height: 36dp; margin-right: 10dp; padding: 0 8dp; cursor: pointer; tab-index: auto; }
+.job .name, .job .label { white-space: nowrap; overflow: hidden; }
+.job .name { flex: 1 1 0; text-overflow: ellipsis; }
+.job .icon { flex: 0 0 auto; width: 14dp; height: 14dp; margin: 0 0 0 6dp; image-color: #75697F; }
+.job:hover, .row.chosen .job.active, .job:focus-visible, #shifts .job { decorator: ninepatch(key, key-in); }
+.row.chosen .job.active, .job:hover { decorator: ninepatch(key-on, key-on-in); }
+.job:hover .icon, .job.active .icon { image-color: #D9A441; }
+.job.rests .name { color: #B9AFC2; }
+/* how well she does the job: the colours of job_rating_color */
+.rate { flex: 0 0 auto; width: 20dp; height: 20dp; line-height: 20dp; margin-right: 8dp; border: 1dp #5A5162; border-radius: 5dp; text-align: center; font-size: 13dp; font-weight: 600; color: #9A8FA5; background-color: #1A1620; }
+.rate.r { border-color: transparent; background-color: transparent; }
+.rate.rI { color: #D9A441; border-color: #D9A441; } .rate.rS { color: #4CBF82; border-color: #4CBF82; } .rate.rA { color: #8CC56A; border-color: #8CC56A; }
+.rate.rB { color: #3FB8A8; border-color: #3FB8A8; } .rate.rC { color: #A49BB0; border-color: #A49BB0; } .rate.rD { color: #EE8A3C; border-color: #EE8A3C; } .rate.rE { color: #EF6B6F; border-color: #EF6B6F; }
+#nobody { padding: 40dp 0; text-align: center; }
+#rooms { height: 48dp; box-sizing: border-box; margin-top: 10dp; padding: 0 16dp; } #rooms .link { margin-left: 6dp; }
+#foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+#foot .space { flex: 1; } #foot .hint .key { margin: 0 6dp 0 12dp; } #foot .hint .key.and { margin-right: 0; } #foot .hint .key.with { margin-left: 3dp; }
+
+#frame { height: 300dp; flex: 0 0 auto; box-sizing: border-box; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; }
+#picture { height: 290dp; margin: 4dp; }
+#who { overflow-y: auto; margin: 12dp -12dp 10dp 0; padding-right: 12dp; }
+#who .title { font-size: 23dp; line-height: 28dp; font-weight: 600; margin-bottom: 6dp; }
+#card h2 { margin: 12dp 0 8dp 0; }
+#who .stat { height: 26dp; } #who .stat .label { flex: 0 0 auto; width: 96dp; color: #B9AFC2; }
+#shifts .job { height: 38dp; margin: 0 0 6dp 0; } #shifts .label { flex: 0 0 auto; width: 54dp; color: #B9AFC2; }
+#shifts .job:hover, #shifts .job:focus-visible { decorator: ninepatch(key-on, key-on-in); }
+#note { line-height: 18dp; }
+#warning { display: flex; margin-top: 10dp; } #warning .words { flex: 1; } #warning .icon { flex: 0 0 auto; margin-right: 12dp; }
+#facts { display: flex; flex-wrap: wrap; } #facts .fact { display: flex; width: 50%; line-height: 24dp; } #facts .label { width: 96dp; color: #B9AFC2; }
+#mood { margin-top: 10dp; line-height: 18dp; white-space: pre-line; }
+#empty { margin-top: 30dp; text-align: center; line-height: 24dp; }
+#actions button { flex: 1 1 0; } #actions .line button + button { margin-left: 8dp; }
+#leave { border-top: 1dp #3A3145; margin-top: 12dp; padding-top: 12dp; }
+#leave .line { margin: 8dp 0 0 -8dp; } #leave .line button { margin-left: 8dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+  .panel { padding: 16dp 20dp; }
+  #card { width: 350dp; padding: 16dp 20dp; }
+  #frame { height: 212dp; } #picture { height: 202dp; }
+  #who { margin-top: 8dp; } #who .title { font-size: 20dp; line-height: 24dp; }
+  #who .stat { height: 22dp; }
+  #shifts .job { height: 34dp; }
+  #tools { margin-top: 12dp; }
+  .s-job { width: 193dp; } .s-stat { width: 79dp; } .s-number { width: 52dp; } .c-refuse { width: 64dp; }
+  .c-check { width: 34dp; padding-left: 8dp; }
+  .c-name { flex-basis: 150dp; } .head.c-name { flex-basis: 184dp; }
+  .stats .stat { padding-right: 8dp; } .stats .stat .bar { margin-left: 6dp; }
+  .heads .head { font-size: 11dp; }
+  #search { flex-basis: 200dp; }
+  .rare { display: none; }
+}
+#facts-box { display: none; }
+/* a 4:3 screen has less room for the table: what is not in it is in the card */
+@media (max-aspect-ratio: 3/2) {
+  .panel { padding: 14dp; }
+  #card { width: 320dp; padding: 14dp; }
+  #frame { height: 182dp; } #picture { height: 172dp; }
+  .numbers, .s-stat .bar, .rare, #tools .space { display: none; }
+  #facts-box { display: block; }
+  .s-job { width: 156dp; } .s-stat { width: 62dp; } .stats .stat .value { text-align: left; padding-left: 6dp; }
+  .c-name { flex-basis: 130dp; } .head.c-name { flex-basis: 164dp; }
+  .tab { padding: 0 9dp; } #search { flex: 1 1 0; min-width: 0; margin-left: 10dp; } #tools button { margin-left: 10dp; padding: 0 12dp; }
+  #leave button { padding: 0 8dp; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+  <div id="list" class="panel grow">
+    <div id="top" class="line fixed"><img class="mark" data-attr-src="icon"/><div class="titles"><h1 id="building">{{building}}</h1><p class="about muted">{{about}}</p></div>
+      <div class="links"><div data-for="link : links"><button data-attr-id="'link-' + it_index" class="secondary slim" data-attr-tip="link.tip" data-attr-tip-title="link.label" data-attr-tip-key="link.key" data-event-click="link(it_index)"><img class="icon" data-attr-src="link.icon"/>{{link.label}}</button></div></div>
+      <button id="previous" class="secondary slim arrow" tip-title="Previous building" data-event-click="building(-1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-left@2x.png"/></button><button id="next" class="secondary slim arrow" tip-title="Next building" data-event-click="building(1)"><img class="icon" src="../../Themes/Default/KitIcons/chevron-right@2x.png"/></button>
+      <button id="back" class="secondary slim" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button></div>
+    <div id="tools" class="line fixed">
+      <div id="tabs" class="tabs"><div data-for="one : tabs"><div class="tab" data-attr-id="'tab-' + it_index" data-class-on="tab == it_index" data-class-alert="it_index == 1 && one.count > 0" data-event-click="tab(it_index)">{{one.label}}<span class="count">{{one.count}}</span></div></div></div>
+      <input id="search" type="text" maxlength="40" placeholder="Name or job" data-value="search" data-event-change="filter()"/><span class="space"/>
+      <button id="transfer" class="secondary slim" tip-title="Transfer girls" tip="Move girls between your buildings." data-event-click="transfer()"><img class="icon" src="../../Themes/Default/KitIcons/transfer@2x.png"/>Transfer</button>
+    </div>
+    <div class="heads fixed" style="margin-top: 10dp;"><div class="c-check"><div id="all" class="check" tip-title="Choose all" data-class-on="num_chosen > 0 && num_chosen == rows.size" data-event-click="all()"/></div><div class="cell head sorts c-name" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')">Girl<img class="icon" data-if="sort == 'name' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="jobs"><div class="s-job" data-for="head : job_heads"><div class="cell head sorts " data-class-sorted="sort == head.id" data-event-click="sort_by(head.id)" data-attr-tip="head.tip"><span>{{head.label}}</span><img class="icon" data-if="sort == head.id && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == head.id && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div></div><div class="stats"><div class="s-stat" data-for="head : stat_heads"><div class="cell head sorts " data-class-sorted="sort == head.id" data-event-click="sort_by(head.id)" data-attr-tip="head.tip"><span>{{head.label}}</span><img class="icon" data-if="sort == head.id && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == head.id && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div></div><div class="cell head sorts c-refuse" data-class-sorted="sort == 'refuse'" data-event-click="sort_by('refuse')" tip-title="Refuse" tip="How likely she refuses her work, on average of both shifts.">Refuse<img class="icon" data-if="sort == 'refuse' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'refuse' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div class="numbers"><div class="s-number" data-for="head : number_heads"><div class="cell head sorts " data-class-sorted="sort == head.id" data-event-click="sort_by(head.id)" data-attr-tip="head.tip"><span>{{head.label}}</span><img class="icon" data-if="sort == head.id && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == head.id && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div></div></div>
+    <div class="rows" id="rows">
+      <div class="item" data-for="row : rows"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)" data-event-dblclick="details(row.id)">
+        <div class="c-check"><div class="check" data-class-on="row.chosen" data-event-click="toggle(row.id)" data-event-dblclick="nothing()"/></div>
+        <div data-attr-class="'face c' + row.face">{{row.letters}}</div>
+        <div class="cell c-name"><p class="name">{{row.name}}</p><div class="chips" data-if="row.chips.size > 0"><span data-for="chip : row.chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div></div>
+        <div class="jobs"><div class="s-job" data-for="job : row.jobs"><div data-attr-class="job.css" data-attr-tip="job.tip" data-attr-tip-title="job.text" data-event-click="job(row.id, job.night)" data-event-dblclick="nothing()"><span data-attr-class="'rate r' + job.letter">{{job.letter}}</span><span class="name">{{job.text}}</span><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div></div>
+        <div class="stats"><div class="s-stat" data-for="stat : row.stats"><div class="stat"><span data-attr-class="'value ' + stat.tone">{{stat.value}}</span><div class="bar"><div data-attr-class="'fill ' + stat.tone" data-style-width="stat.value + '%'"/></div></div></div></div>
+        <div data-attr-class="'c-refuse ' + row.refuse_tone">{{row.refuse}} %</div>
+        <div class="numbers"><div class="s-number" data-for="number : row.numbers"><div class="number">{{number.text}}</div></div></div>
+      </div></div>
+      <div id="nobody" class="muted" data-if="rows.size == 0">{{nobody}}</div>
+    </div>
+    <div id="rooms" class="box line fixed" data-if="free_rooms != ''"><img class="icon info" src="../../Themes/Default/KitIcons/free-room@2x.png"/><strong>{{free_rooms}}</strong><span class="muted" style="margin-left: 12dp;">Empty rooms earn nothing. Find girls at the</span><span id="market" class="link" data-event-click="market()">Slave Market</span></div>
+    <div id="foot" class="line fixed"><span class="muted">{{num_chosen}} selected</span><span class="space"/><span class="hint"><span class="key">Enter</span>job list<span class="key and">Z</span><span class="key with">C</span>day or night<span class="key and">E</span><span class="key with">Q</span>job<span class="key and">W</span><span class="key with">S</span>job type<span class="key">Space</span>details<span class="rare"><span class="key">Shift</span>select more</span></span></div>
+  </div>
+
+  <div id="card" class="panel fixed">
+    <div id="empty" class="muted" data-if="kind == 'none'">Choose a girl to see how she is and what you can do.</div>
+    <div id="frame" data-if="kind == 'girl'"><div id="picture"/></div>
+    <div id="who" class="grow" data-if="kind != 'none'">
+      <p class="title">{{name}}</p><div><span data-for="chip : chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip" data-attr-tip-title="chip.text">{{chip.text}}</span></span></div>
+      <p class="muted small" data-if="kind == 'many'">{{note}}</p>
+      <h2><span>Work</span><span class="rule"/></h2>
+      <div id="shifts"><div data-for="job : shifts"><div data-attr-class="job.css" data-attr-tip="job.tip" data-attr-tip-title="job.text" data-event-click="shift(job.night)"><span class="label" data-if="shifts.size > 1">{{job.night == 1 ? 'Night' : 'Day'}}</span><span data-attr-class="'rate r' + job.letter">{{job.letter}}</span><span class="name">{{job.text}}</span><img class="icon" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div></div>
+      <p id="note" class="muted small" data-if="kind == 'girl'">{{note}}</p>
+      <div id="warning" class="box bad" data-if="warning != ''"><img class="icon bad" src="../../Themes/Default/KitIcons/warning@2x.png"/><span class="words small">{{warning}}</span></div>
+      <h2><span data-if="kind == 'girl'">Condition</span><span data-if="kind == 'many'">On average</span><span class="rule"/></h2>
+      <div><div class="stat" data-for="stat : stats"><span class="label">{{stat.label}}</span><span data-attr-class="'value ' + stat.tone">{{stat.value}}</span><div class="bar"><div data-attr-class="'fill ' + stat.tone" data-style-width="stat.value + '%'"/></div></div></div>
+      <div id="facts-box" data-if="facts.size > 0"><h2><span>Facts</span><span class="rule"/></h2><div id="facts"><div class="fact" data-for="fact : facts"><span class="label">{{fact.label}}</span><strong>{{fact.text}}</strong></div></div></div>
+      <div data-if="traits.size > 0"><h2><span>Traits</span><span class="rule"/></h2><div id="traits"><span data-for="chip : traits"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip" data-attr-tip-title="chip.text">{{chip.text}}</span></span></div></div>
+      <p id="mood" class="muted small" data-if="mood != ''">{{mood}}</p>
+    </div>
+    <div id="actions" class="fixed" data-if="kind != 'none'">
+      <div class="line"><button id="details" class="primary" data-class-disabled="details_not != ''" data-attr-tip="details_not" tip-title="Details" tip-key="Space" data-event-click="details(-1)"><img class="icon" src="../../Themes/Default/KitIcons/eye@2x.png"/>Open details</button></div>
+      <div id="leave"><p class="small muted">{{sell_text}} {{fire_text}}<span data-if="sell_text == '' && fire_text == ''">{{fire_not}}</span></p>
+        <div class="line">
+        <button id="free" class="secondary slim" data-if="free_not == ''" tip-title="Free" tip="The chosen slaves become free girls and stay with you." data-event-click="free()"><img class="icon" src="../../Themes/Default/KitIcons/unlock@2x.png"/>Free</button>
+        <button id="sell" class="danger slim" data-if="sell_not == ''" tip-title="Sell" tip="You confirm it first." data-event-click="sell()"><img class="icon" src="../../Themes/Default/KitIcons/sell@2x.png"/>Sell</button>
+        <button id="fire" class="danger slim" data-if="fire_not == ''" tip-title="Fire" tip="You confirm it first." data-event-click="fire()"><img class="icon" src="../../Themes/Default/KitIcons/dismiss@2x.png"/>Fire</button></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</rml>

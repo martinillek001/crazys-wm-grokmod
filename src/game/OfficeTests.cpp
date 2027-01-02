@@ -38,7 +38,8 @@
 #include "screens/cScreenGameMenu.h"
 #include "screens/cScreenInfoTraits.h"
 #include "screens/cScreenBuildingSetup.h"
-#include "screens/BuildingScreenManagement.h"
+#include "screens/cJobPicker.h"
+#include "screens/cScreenGirls.h"
 #include "buildings/src/school/cSchool.h"
 #include "Family.h"
 #include "Audience.h"
@@ -792,22 +793,17 @@ TEST_CASE("the household on the screens: the setup of the house, its girls, the 
     auto free = add(*ui.house, "Elsa", "Wood", JOB_RESTING);
     CHECK(free->m_Building == ui.house);
     window_manager().SetActiveBuilding(ui.house);
-    auto house = std::make_shared<cScreenHouseManagement>();
-    house->set_name("House Girls");
-    house->SetHasHud(true);
-    window_manager().add_window(house);
-    window_manager().push("House Girls");
+    auto girls = std::make_shared<cScreenGirls>();
+    girls->set_name("Girls");
+    girls->SetHasHud(true);
+    window_manager().add_window(girls);
+    window_manager().push("Girls");
     window_manager().UpdateCurrent();
     ui.save("household_girls" + width);
-    auto& table = *house->GetListBox(house->girl_table_id());
-    for (int row = 0; row < 5; ++row) {
-        const SDL_Rect cell = table.GetCellRect(row, "DayJob");
-        if (cell.w <= 0) continue;
-        ui.click(cell);
-        ui.save("household_jobs_" + std::to_string(row) + width);
-        ui.press(SDLK_ESCAPE);
-        break;
-    }
+    ui.click(girls->job_cell(0, false));
+    CHECK(girls->job_picker().IsOpen());
+    ui.save("household_jobs_0" + width);
+    ui.press(SDLK_ESCAPE);
 
     // the courses of the school
     auto& school = g_Game->buildings().AddBuilding(BrothelCreationData{20, "The Silver Quill", BuildingType::SCHOOL});
@@ -815,14 +811,10 @@ TEST_CASE("the household on the screens: the setup of the house, its girls, the 
     add(school, "Faye", "Marsh", JOB_COURSE_MAGIC);
     add(school, "Greta", "Hill", JOB_TEACHER);
     window_manager().SetActiveBuilding(&school);
-    auto courses = std::make_shared<cScreenSchoolManagement>();
-    courses->set_name("School Girls");
-    courses->SetHasHud(true);
-    window_manager().add_window(courses);
-    window_manager().push("School Girls");
+    window_manager().push("Girls");
     window_manager().UpdateCurrent();
-    const SDL_Rect cell = courses->GetListBox(courses->girl_table_id())->GetCellRect(0, "DayJob");
-    if (cell.w > 0) ui.click(cell);
+    ui.click(girls->job_cell(0, false));
+    CHECK(girls->job_picker().IsOpen());
     ui.save("household_school" + width);
     ui.press(SDLK_ESCAPE);
 

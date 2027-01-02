@@ -113,7 +113,8 @@ bool cRmlPage::HandleKey(const sKeyPress& key) {
         return id != Rml::Input::KI_UNKNOWN || (key.sym >= SDLK_SPACE && key.sym < SDLK_DELETE);
     }
     const auto focus = m_Context->GetFocusElement();
-    if(!(is_enter(key) || is_space) || !focus || !focus->IsPseudoClassSet("focus-visible")) return false;
+    // the document has the focus when the page opens; the key is for the screen then
+    if(!(is_enter(key) || is_space) || !focus || focus == m_Document || !focus->IsPseudoClassSet("focus-visible")) return false;
     focus->Click();
     Settle();
     return true;
@@ -181,7 +182,10 @@ void cRmlPage::HandleMouseMove(bool over, int x, int y) {
 
 bool cRmlPage::HandleClick(int x, int y, bool press) {
     if(!m_Document) return false;
-    const int modifiers = cRmlUi::key_modifiers(sKeyPress{SDL_SCANCODE_UNKNOWN, SDLK_UNKNOWN, SDL_GetModState()});
+    int mod = SDL_GetModState();
+    if(m_Manager.IsCtrlHeld()) mod |= SDL_KMOD_LCTRL;
+    if(m_Manager.IsShiftHeld()) mod |= SDL_KMOD_LSHIFT;
+    const int modifiers = cRmlUi::key_modifiers(sKeyPress{SDL_SCANCODE_UNKNOWN, SDLK_UNKNOWN, SDL_Keymod(mod)});
     m_Context->ProcessMouseMove(x, y, modifiers);
     if(press) {
         m_Context->ProcessMouseButtonDown(0, modifiers);
