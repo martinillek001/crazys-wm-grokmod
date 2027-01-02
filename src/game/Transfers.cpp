@@ -250,9 +250,42 @@ int wish_from(const char* id) { return find_id(WISHES, NUM_WISHES, id); }
 
 int dislike_from(const char* id) { return find_id(DISLIKES, NUM_DISLIKES, id); }
 
+namespace {
+    /// The folders where the game looks for the stars, the first one first.
+    std::vector<DirPath> stars_folders() {
+        std::vector<DirPath> folders;
+        for (const auto& path : DirPath::split_search_path(cfg.arena())) folders.emplace_back(DirPath::expand_path(path).c_str());
+        for (const auto& path : DirPath::split_search_path(cfg.characters())) {
+            folders.push_back(DirPath(DirPath::expand_path(path).c_str()) << STARS_FOLDER);
+        }
+        return folders;
+    }
+
+    /// The path in one way of writing it, to compare two of them.
+    std::string plain_path(std::string path) {
+        std::replace(path.begin(), path.end(), '\\', '/');
+        while (path.rfind("./", 0) == 0) path.erase(0, 2);
+        for (auto at = path.find("/./"); at != std::string::npos; at = path.find("/./")) path.erase(at, 2);
+        while (path.size() > 1 && path.back() == '/') path.pop_back();
+        return path;
+    }
+}
+
+bool is_stars_folder(const DirPath& folder) {
+    const auto folders = stars_folders();
+    return std::any_of(folders.begin(), folders.end(), [&](const DirPath& other) { return plain_path(other.str()) == plain_path(folder.str()); });
+}
+
+std::string star_pictures(const std::string& name) {
+    for (const auto& folder : stars_folders()) {
+        const auto pictures = DirPath(folder) << name;
+        if (pictures.is_directory()) return pictures.str();
+    }
+    return "";
+}
+
 std::shared_ptr<sGirl> star_from_file(const std::string& name) {
-    for (const auto& path : DirPath::split_search_path(cfg.characters())) {
-        const DirPath folder = DirPath(DirPath::expand_path(path).c_str()) << STARS_FOLDER;
+    for (const auto& folder : stars_folders()) {
         const std::string file = (DirPath(folder) << (name + ".girlsx")).str();
         if (!std::ifstream(file)) continue;
         try {
@@ -263,7 +296,8 @@ std::shared_ptr<sGirl> star_from_file(const std::string& name) {
             auto girl = sGirl::LoadFromTemplate(*el);
             // she is a woman of the league, and not one of the girls one can meet in town
             girl->SetUnique(false);
-            girl->SetImageFolder(DirPath(folder) << name);
+            const auto pictures = star_pictures(name);
+            girl->SetImageFolder(pictures.empty() ? DirPath(folder) << name : DirPath(pictures.c_str()));
             cGirls::CalculateGirlType(*girl);
             return girl;
         } catch (const std::exception& error) {

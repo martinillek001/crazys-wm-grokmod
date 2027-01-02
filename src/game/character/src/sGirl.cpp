@@ -10,6 +10,7 @@
 #include "buildings/cBuilding.h"
 #include "IGame.h"
 #include "League.h"
+#include "Transfers.h"
 #include "FreedomFight.h"
 #include "cGangs.h"
 #include "cGangManager.hpp"
@@ -426,6 +427,10 @@ bool sGirl::LoadGirlXML(const tinyxml2::XMLElement* pGirl)
 
     // loading the image path
     m_ImageFolder = GetStringAttribute(*pGirl, "ImagePath");
+    // a famous fighter or racer whose pictures came later, or are in another folder now (folders.arena in config.xml)
+    if (m_ImageFolder.str().find(transfers::STARS_FOLDER) != std::string::npos && !m_ImageFolder.is_directory()) {
+        if (const auto pictures = transfers::star_pictures(m_FileName); !pictures.empty()) m_ImageFolder = DirPath(pictures.c_str());
+    }
 
     // load their states
     pGirl->QueryAttribute("States", &m_States);

@@ -20,6 +20,7 @@
 #include "cScreenSettings.h"
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <tuple>
 #include <cstdlib>
 #include <SDL3/SDL.h>
@@ -42,6 +43,7 @@ namespace {
     /// The folders, by the last part of their keys in the config.
     struct sFolder { const char* key; const char* name; const char* text; };
     const sFolder FOLDERS[] = {{"characters", "Characters", "The girls and their pictures. Several folders are separated like in PATH."},
+                               {"arena", "Fighters and racers", "The famous women of the arena: a folder of pictures for each, by her name."},
                                {"saves", "Saves", "Your saved games."},
                                {"default_images", "Default images", "Pictures for girls who have none of their own."},
                                {"items", "Items", "What can be bought and found."}};
@@ -114,8 +116,8 @@ std::vector<cSettingsPage::sSetting> cScreenSettings::read()
     for(const auto& style : STYLES) {
         all.push_back({style.key, "pictures", style.name, "", EKind::SWITCH, flag(cfg.image_style() & int(style.style))});
     }
-    const std::string paths[] = {cfg.characters(), cfg.saves(), cfg.defaultimageloc(), cfg.items()};
-    for(int i = 0; i < 4; ++i) all.push_back({FOLDERS[i].key, "folders", FOLDERS[i].name, FOLDERS[i].text, EKind::TEXT, paths[i]});
+    const std::string paths[] = {cfg.characters(), cfg.arena(), cfg.saves(), cfg.defaultimageloc(), cfg.items()};
+    for(int i = 0; i < int(std::size(FOLDERS)); ++i) all.push_back({FOLDERS[i].key, "folders", FOLDERS[i].name, FOLDERS[i].text, EKind::TEXT, paths[i]});
     for(auto& one : all) one.off = cfg.fullscreen() && (one.key == "size" || one.key == "width" || one.key == "height");
     return all;
 }

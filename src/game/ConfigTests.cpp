@@ -167,12 +167,14 @@ TEST_CASE("the config is saved to the file it was loaded from") {
 TEST_CASE("folders that do not exist are replaced by the defaults") {
     TempConfig file(config_with(entry("folders.items", "/nonexistent/wm/items") +
                                 entry("folders.characters", "/nonexistent/a:/nonexistent/b") +
+                                entry("folders.arena", "/nonexistent/wm/arena") +
                                 entry("folders.default_images", "") +
                                 entry("folders.saves", "MySaves")));
     auto cfg = cConfig::load(file.path);
     CHECK(cfg.items().find("Items") != std::string::npos);
     CHECK(cfg.items().find("nonexistent") == std::string::npos);
     CHECK(cfg.characters().find("nonexistent") == std::string::npos);
+    CHECK(cfg.arena().find("Arena Stars") != std::string::npos);
     CHECK(cfg.defaultimageloc().find("DefaultImages") != std::string::npos);
     // the save folder is created when the game is saved, so it is kept
     CHECK(cfg.saves() == "MySaves");

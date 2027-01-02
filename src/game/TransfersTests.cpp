@@ -20,6 +20,8 @@
 #include "HeadlessTestGame.h"
 #include "ScreenTestGame.h"
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <map>
 #include <memory>
@@ -54,9 +56,12 @@
 #include "traits/ITraitsCollection.h"
 #include "traits/ids.h"
 #include "utils/DirPath.h"
+#include "sConfig.h"
 #include "xml/util.h"
 
 extern cRng g_Dice;
+
+extern cConfig cfg;
 
 namespace {
     using league::EOwner;
@@ -227,6 +232,48 @@ TEST_CASE("Transfers: each of the 24 stars has a girl file of her own that fits 
         CHECK(girl->GetImageFolder().str().find("Arena Stars/" + star.Fighter.Name) != std::string::npos);
     }
     CHECK(transfers::star_from_file("Somebody") == nullptr);
+}
+
+TEST_CASE("Transfers: config.xml can name another folder for the files and the pictures of the stars") {
+    namespace fs = std::filesystem;
+    struct sFolder {
+        std::string old = cfg.arena();
+        fs::path dir = "arena_stars_tmp";
+        sFolder() { fs::remove_all(dir); fs::create_directories(dir); cfg.set_value("folders.arena", dir.string()); }
+        ~sFolder() { cfg.set_value("folders.arena", old); fs::remove_all(dir); }
+    } folder;
+    sTransferGame game;
+
+    // nothing is there yet: all is as usual
+    auto girl = transfers::star_from_file("Xena");
+    REQUIRE(girl);
+    CHECK(girl->GetImageFolder().str().find("Arena Stars") != std::string::npos);
+    tinyxml2::XMLDocument doc;
+    auto* root = doc.NewElement("Girls");
+    doc.InsertFirstChild(root);
+    const auto& saved = girl->SaveGirlXML(*root);
+
+    // only the pictures are there, of a fighter and of a racer: the girl files are still the usual ones
+    for (const char* name : {"Xena", "Epona"}) {
+        fs::create_directories(folder.dir / name);
+        girl = transfers::star_from_file(name);
+        REQUIRE(girl);
+        CHECK(girl->FullName() == name);
+        CHECK(fs::path(girl->GetImageFolder().str()) == folder.dir / name);
+    }
+    // she was in a game that is older than her pictures
+    sGirl loaded(false);
+    REQUIRE(loaded.LoadGirlXML(&saved));
+    CHECK(fs::path(loaded.GetImageFolder().str()) == folder.dir / "Xena");
+
+    // a file there goes before the usual one
+    fs::copy_file("Resources/Characters/Arena Stars/Diana.girlsx", folder.dir / "Xena.girlsx");
+    CHECK(transfers::star_from_file("Xena")->FullName() == "Diana");
+
+    // the town does not read either of the two folders
+    CHECK(transfers::is_stars_folder(DirPath("./arena_stars_tmp/")));
+    CHECK(transfers::is_stars_folder(DirPath(DirPath(cfg.characters().c_str())) << "Arena Stars"));
+    CHECK_FALSE(transfers::is_stars_folder(DirPath(cfg.characters().c_str())));
 }
 
 TEST_CASE("Transfers: a star is only in the league, not in the town, and joins the player as her file says") {

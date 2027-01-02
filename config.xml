@@ -9,4 +9,5 @@
     <Entry Key="folders.items" Value="./Resources/Items"/>
     <Entry Key="folders.saves" Value="./Saves"/>
     <Entry Key="folders.characters" Value="./Resources/Characters"/>
+    <Entry Key="folders.arena" Value="./Resources/Characters/Arena Stars"/>
 </Config>
