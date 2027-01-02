@@ -130,9 +130,6 @@ public:
     cDialog* GetDialog() const;
 
     // For the dialogs: how they end.
-    /// How wide the words of the current story are, in dp.
-    float GetStoryWidth() const { return m_StoryWidth; }
-    void SetStoryWidth(float width) { m_StoryWidth = width; }
     void AnswerDialog(std::string line, const std::function<void()>& callback);
     void CloseDialog(const cDialog& dialog);
 
@@ -186,7 +183,6 @@ private:
     void PushDialog(sDialog dialog, std::function<void(int, const std::string&)> on_answer);
     /// The message that is just being closed, so that the next dialog can still show it.
     std::string m_LastLine;
-    float m_StoryWidth = 0;
     std::shared_ptr<cRmlUi> m_RmlUi;
 
     // normal windows
@@ -231,7 +227,7 @@ private:
     std::function<std::string()> m_ToastStamp;
     std::unique_ptr<cToastView> m_ToastView;
     /// A dialog is where the toasts would be.
-    bool IsBottomTaken() const;
+    bool IsRightTaken() const;
     std::vector<SDL_Rect> m_ToastRects;     // where the toasts were drawn last
     bool m_ClickOnToast = false;            // a click that started on a toast also ends there
     int ToastAt(int x, int y) const;

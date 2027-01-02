@@ -71,6 +71,8 @@ public:
     ~cDialog() override;
 
     const sDialog& content() const { return m_Dialog; }
+    /// A message or a choice is at the left of the screen, not at the right.
+    bool IsLeft() const;
     /// The option or button that Enter takes, or -1.
     int marked() const;
     /// Sets what is in the text field.
@@ -99,6 +101,8 @@ private:
     sView& view();
     void mark(int index);
     int num_marks() const;
+    /// Makes room for what does not fit on the screen: a lower picture, and a list of answers that scrolls.
+    void Fit();
     /// Scrolls a long text on by a page, or closes the message if it was read to the end.
     void Advance();
     /// Does what the player clicked on.

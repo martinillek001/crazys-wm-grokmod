@@ -1,17 +1,21 @@
 # After Velvet Crown 1.5 alpha
 ## New dialog windows
-The messages, questions and stories have new windows in the look of the rest of the game. They are at the bottom of the screen, with
-letters that are large enough to read on any screen, and you still see where you are.
+The messages, questions and stories have new windows in the look of the rest of the game. They are at the side of the screen, with
+letters that are large enough to read on any screen, and you still see where you are and the picture of the girl.
 * **Stories.** The name of who speaks is in bold. The last thing that was said stays above, also while you choose an answer. If the
   story is about a girl whom the screen does not show, her portrait is in the window.
 * **Choices.** The price of an answer is at its right, with a coin. Take an answer with the mouse, with the arrow keys and Enter,
   or with its number: 1 to 9.
+* **Interactions can be cancelled.** Every menu of an interaction has Cancel or Go Back, and Esc takes it. If nothing has happened
+  yet, you keep the interaction.
 * **Messages** are closed by any key or a click, as before. A long one is read page by page. H hides the window to see the picture
   behind it, now also while you choose.
 * **Amounts and names.** The window says what it asks for, such as how much you owe the moneylender. What is there is marked, so
   you can type at once. Esc cancels, and you can copy and paste.
 * Leaving a game for the main menu asks clearly, and Enter alone does not leave.
-* The short news in the corner move to the top while such a window is open, so that they do not cover it.
+* The short news in the corner move to the other side while such a window is open, so that they do not cover it.
+* **Repaired:** a piercing that she already had was paid for again. The weekly trust for talking to a prisoner now comes only if you
+  really talk to her.
 * **Repaired:** the menu of the game stayed open after you replaced a saved game.
 * **Repaired:** the game could crash when a story wanted to show the picture of a girl on a screen without one.
 * To build the game on Linux you need FreeType now, run `deps.sh` again. RmlUi, which draws the windows, is in `deps/RmlUi`. How the

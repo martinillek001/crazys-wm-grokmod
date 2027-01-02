@@ -18,6 +18,7 @@
  */
 
 #include "widgets/cDialog.h"
+#include "widgets/cImageItem.h"
 #include "interface/cInterfaceWindow.h"
 #include "interface/cRmlUi.h"
 #include "interface/cTheme.h"
@@ -34,17 +35,16 @@
 
 namespace {
     // the size of the picture, as in talk.rml
-    constexpr int PICTURE_W = 300;
-    constexpr int PICTURE_H = 380;
+    constexpr int PICTURE_W = 452;
+    constexpr int PICTURE_H = 452;
     // what Tab goes through in a window with buttons
     enum EMark { MARK_FIELD = 0, MARK_CANCEL = 1, MARK_OK = 2 };
 
-    // the width of the words in a dialog at the bottom, in dp
-    constexpr float MIN_WORDS_W = 480;
-    constexpr float MAX_WORDS_W = 1060;
-    // from this many answers on, short ones are in two columns
-    constexpr std::size_t MIN_FOR_COLUMNS = 7;
-    constexpr std::size_t COLUMN_LETTERS = 52;
+    // the largest height of a window at the side: below the HUD, with the same margin as at the side
+    constexpr int SIDE_TOP = 88;
+    constexpr int SIDE_MARGIN = 32;
+    // a list of answers is never smaller than this
+    constexpr int MIN_OPTIONS_H = 150;
 
     struct sOption {
         Rml::String key, text, price;
@@ -65,11 +65,6 @@ namespace {
             option.price = text.substr(open + 2, text.size() - open - 3);
         }
         return option;
-    }
-
-    /// The number of letters (not bytes) of a text.
-    std::size_t letters(const std::string& text) {
-        return std::count_if(text.begin(), text.end(), [](char c) { return (c & 0xC0) != 0x80; });
     }
 
     /// "Guard: \"Hello\"" -> 6, the length of "Guard:"; 0 if nobody speaks.
@@ -105,7 +100,8 @@ struct cDialog::sView {
     Rml::ElementDocument* document = nullptr;
     Rml::DataModelHandle model;
     Rml::String speaker, text, before_speaker, before, question, picture, name, about, value, yes, title;
-    bool columns = false;
+    bool left = false;
+    bool tight = false;         // little room: a lower picture
     std::vector<sOption> options;
     int color = 0;
     int marked = -1;
@@ -140,6 +136,7 @@ cDialog::~cDialog() {
 
 cDialog::sView& cDialog::view() {
     if(m_View) return *m_View;
+    const bool left = IsLeft();
     m_Rml = m_Manager.GetRmlUi();
     m_View = std::make_unique<sView>();
     auto& v = *m_View;
@@ -165,6 +162,7 @@ cDialog::sView& cDialog::view() {
         v.options[m_Dialog.way_back].key = "Esc";
     }
     v.title = m_Dialog.title;
+    v.left = left;
     if(!talks) {
         // a short question is the title
         v.title.clear();
@@ -187,24 +185,6 @@ cDialog::sView& cDialog::view() {
         }
     }
 
-    float width = 0;
-    if(talks) {
-        // as wide as the words need: a short text in one line, a long one in lines that are easy to read
-        const float text_w = std::max(letters(m_Dialog.text), letters(m_Dialog.question)) * 9.4f;
-        width = text_w <= 640 ? text_w : std::max(640.f, text_w / 3);
-        width = std::max(width, std::min(640.f, letters(m_Dialog.before) * 7.6f));
-        std::size_t longest = 0;
-        for(const auto& o : v.options) longest = std::max(longest, letters(o.text) + (o.price.empty() ? 0 : letters(o.price) + 8));
-        v.columns = v.options.size() >= MIN_FOR_COLUMNS && longest <= COLUMN_LETTERS;
-        const float option_w = longest * 8.6f + 90;
-        width = std::max(width, v.columns ? 2 * option_w + 12 : option_w);
-        width = std::min(MAX_WORDS_W, std::max(MIN_WORDS_W, width));
-        // within a story, the window does not get smaller again
-        if(m_Dialog.follows) width = std::max(width, m_Manager.GetStoryWidth());
-        m_Manager.SetStoryWidth(width);
-        width += 56 + (v.picture.empty() ? 0 : PICTURE_W + 28);
-    }
-
     v.context = m_Rml->CreateContext();
     auto model = v.context->CreateDataModel("dialog");
     auto option = model.RegisterStruct<sOption>();
@@ -220,7 +200,8 @@ cDialog::sView& cDialog::view() {
     model.Bind("question", &v.question);
     model.Bind("options", &v.options);
     model.Bind("title", &v.title);
-    model.Bind("columns", &v.columns);
+    model.Bind("left", &v.left);
+    model.Bind("tight", &v.tight);
     model.Bind("color", &v.color);
     model.Bind("marked", &v.marked);
     model.Bind("more", &v.more);
@@ -249,9 +230,9 @@ cDialog::sView& cDialog::view() {
     v.document = v.context->LoadDocument(file);
     if(!v.document) throw std::runtime_error("Could not load the window " + file);
     v.document->SetClass("animated", cRmlUi::is_animated() && !m_Dialog.follows);
-    if(talks) v.document->GetElementById("box")->SetProperty(Rml::PropertyId::Width, Rml::Property(width, Rml::Unit::DP));
     v.document->Show();
     v.context->Update();
+    if(talks) Fit();
     if(has_field) {
         if(auto field = v.field()) {
             field->Focus();
@@ -259,6 +240,36 @@ cDialog::sView& cDialog::view() {
         }
     }
     return v;
+}
+
+void cDialog::Fit() {
+    auto& v = *m_View;
+    const auto box = v.document->GetElementById("box");
+    const float room = float(GetHeight() - m_Manager.GetTheme().ui_px(SIDE_TOP + SIDE_MARGIN));
+    auto excess = [&] { return box->GetBox().GetSize(Rml::BoxArea::Border).y - room; };
+    if(excess() <= 0) return;
+    if(!v.picture.empty()) {
+        v.tight = true;
+        v.model.DirtyVariable("tight");
+        v.context->Update();
+    }
+    const auto options = v.document->GetElementById("options");
+    if(excess() <= 0 || !options) return;
+    const float height = std::max(float(m_Manager.GetTheme().ui_px(MIN_OPTIONS_H)), options->GetClientHeight() - excess());
+    options->SetProperty(Rml::PropertyId::MaxHeight, Rml::Property(std::floor(height), Rml::Unit::PX));
+    v.context->Update();
+}
+
+bool cDialog::IsLeft() const {
+    if(m_View) return m_View->left;
+    // a picture at the right of the screen behind stays visible, such as that of a prisoner
+    const auto screen = m_Manager.GetWindow(false);
+    for(int i = 0; screen && i < int(screen->NumWidgets()); ++i) {
+        const auto picture = dynamic_cast<const cImageItem*>(screen->GetWidget(i));
+        if(!picture || picture->IsHidden() || picture->GetHeight() < GetHeight() / 5) continue;
+        if(picture->GetXPos() > GetWidth() * 2 / 3) return true;
+    }
+    return false;
 }
 
 int cDialog::marked() const { return m_View ? m_View->marked : -1; }
@@ -444,19 +455,8 @@ bool cDialog::HandleKeyPress(sKeyPress key) {
             if(count == 0) break;
             if(key.sym == SDLK_ESCAPE) {
                 if(m_Dialog.way_back >= 0 && m_Dialog.way_back < count) Answer(m_Dialog.way_back);
-            } else if(key.sym == SDLK_DOWN || key.sym == SDLK_UP || (v.columns && (key.sym == SDLK_LEFT || key.sym == SDLK_RIGHT))) {
-                const int step = v.columns && (key.sym == SDLK_DOWN || key.sym == SDLK_UP) ? 2 : 1;
-                const bool on = key.sym == SDLK_DOWN || key.sym == SDLK_RIGHT;
-                if(v.marked < 0) mark(on ? 0 : count - 1);
-                else if(on) mark(v.marked + step < count ? v.marked + step : (v.marked + 1) % step);
-                else if(v.marked >= step) mark(v.marked - step);
-                else {
-                    // from the top of a column to the end of the one before it
-                    int last = count - 1;
-                    if(step == 2 && last % 2 == v.marked) --last;
-                    mark(last);
-                }
-            }
+            } else if(key.sym == SDLK_DOWN) mark((v.marked + 1) % count);
+            else if(key.sym == SDLK_UP) mark(v.marked <= 0 ? count - 1 : v.marked - 1);
             else if(is_enter(key)) {
                 // the first Enter only marks an option, so that a player who reads fast does not take it by accident
                 if(v.marked < 0) mark(0);

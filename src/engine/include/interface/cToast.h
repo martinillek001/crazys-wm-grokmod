@@ -140,12 +140,12 @@ class cToastView {
 public:
     cToastView(CGraphics& gfx, const cTheme& theme, cUIKit& kit);
 
-    /// Draws `toasts` (oldest first) and returns where each one went. They are at the bottom right, or at the top
-    /// right, below the HUD, while a dialog is at the bottom.
-    std::vector<SDL_Rect> Draw(const std::vector<sToast>& toasts, bool at_top = false);
+    /// Draws `toasts` (oldest first) and returns where each one went. They are at the bottom right, or at the
+    /// bottom left while a dialog is at the right.
+    std::vector<SDL_Rect> Draw(const std::vector<sToast>& toasts, bool at_left = false);
 
     /// Where `toasts` would go, without drawing them.
-    std::vector<SDL_Rect> Layout(const std::vector<sToast>& toasts, bool at_top = false);
+    std::vector<SDL_Rect> Layout(const std::vector<sToast>& toasts, bool at_left = false);
 
 private:
     struct sPiece {

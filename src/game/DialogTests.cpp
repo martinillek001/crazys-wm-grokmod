@@ -260,6 +260,39 @@ TEST_CASE("a choice is taken with the mouse, with the arrows and Enter, or with 
     CHECK(gui.chosen == std::vector<int>{1, 2, 0});
 }
 
+TEST_CASE("Esc takes the way back of a choice, if it has one") {
+    sGui gui;
+    if (!gui.ok) { MESSAGE("no video: skipped"); return; }
+    window_manager().InputChoice("What would you like to do?", {"Talk", "Cancel"}, gui.choose);
+    gui.press(SDLK_ESCAPE);
+    CHECK(gui.dialog());
+    CHECK(gui.chosen.empty());
+    gui.press(SDLK_1);
+    window_manager().InputChoice("What would you like to do?", {"Talk", "Cancel"}, gui.choose, {}, 1);
+    gui.press(SDLK_ESCAPE);
+    CHECK_FALSE(gui.dialog());
+    CHECK(gui.chosen == std::vector<int>{0, 1});
+}
+
+TEST_CASE("a picture, a long text and many answers fit on the screen together") {
+    for (const auto& size : {std::make_pair(1920, 1080), std::make_pair(1024, 768), std::make_pair(1366, 768)}) {
+        sGui gui(size.first, size.second);
+        if (!gui.ok) { MESSAGE("no video: skipped"); return; }
+        const sDialogPicture picture{"Resources/Themes/Default/Backdrops/main_menu.jpg", "Elsa", "a new girl"};
+        window_manager().PushMessage("Before", 0, [&] {
+            window_manager().PushMessage(LONG_TEXT, 0, [&] {
+                window_manager().InputChoice("What now?", numbered(12, "An answer, number"), gui.choose, picture);
+            }, picture);
+        }, picture);
+        while (gui.dialog()->content().kind != sDialog::CHOICE) gui.press(SDLK_RETURN);
+        CHECK(inside(gui.find("#box"), {0, 0, size.first, size.second}));
+        CHECK(nearly_inside(gui.find("#options"), gui.find("#box")));
+        for (int i = 0; i < 12; ++i) gui.press(SDLK_DOWN);
+        CHECK(nearly_inside(gui.find(".option.marked"), gui.find("#options")));
+        gui.save("dialog_full_" + std::to_string(size.first));
+    }
+}
+
 TEST_CASE("a long list of choices stays on the screen and scrolls to what is marked") {
     for (const auto& size : {std::make_pair(1920, 1080), std::make_pair(1024, 768), std::make_pair(1280, 720)}) {
         sGui gui(size.first, size.second);
