@@ -262,17 +262,26 @@ namespace {
     };
 }
 
-TEST_CASE("Transfers: the portrait of a woman is one of her own pictures") {
+TEST_CASE("Transfers: the portrait of a woman shows her at her work, from her own pictures") {
     sStarsFolder folder("arena_portraits_tmp");
     folder.draw("Xena", "profile1.bmp");
     folder.draw("Xena", "combat1.bmp");
-    folder.draw("Ivy Valentine", "combat1.bmp");            // no portrait: at her work
-    folder.draw("Epona", "race1.bmp");
+    folder.draw("Diana", "profile1.bmp");                   // no fight
+    for (const char* name : {"profile1.bmp", "combat1.bmp", "race1.bmp"}) folder.draw("Epona", name);
+    for (const auto& star : league::stars()) {
+        if (star.Fighter.Name == "Xena" || star.Fighter.Name == "Diana" || star.Fighter.Name == "Kitana" || star.Fighter.Name == "Triss Merigold") continue;
+        folder.draw(star.Fighter.Name, "profile1.bmp");
+        folder.draw(star.Fighter.Name, "combat1.bmp");
+    }
     std::filesystem::create_directories(folder.dir / "Kitana");
     sTransferGame game;
     const auto file = [](const league::sWoman& woman) { return std::filesystem::path(transfers::portrait(woman)).filename().string(); };
-    CHECK(file(named("Xena")) == "profile1.bmp");
-    CHECK(file(named("Ivy Valentine")) == "combat1.bmp");
+    CHECK(file(named("Xena")) == "combat1.bmp");
+    CHECK(file(named("Diana")) == "profile1.bmp");
+    // always the fight, whoever she is
+    int fights = 0;
+    for (const auto& star : league::stars()) fights += file(named(star.Fighter.Name)) == "combat1.bmp";
+    CHECK(fights == static_cast<int>(league::stars().size()) - 3);
     CHECK(file(named("Kitana")).empty());                   // an empty folder
     CHECK(file(named("Triss Merigold")).empty());           // no folder
     int records = 0;

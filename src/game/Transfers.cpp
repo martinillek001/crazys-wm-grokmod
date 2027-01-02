@@ -262,6 +262,9 @@ namespace {
         return folders;
     }
 
+    /// How far from what is asked for a picture of the right kind can be, as in cImageLookup.
+    constexpr int MAX_PICTURE_COST = 250;
+
     /// The path in one way of writing it, to compare two of them.
     std::string plain_path(std::string path) {
         std::replace(path.begin(), path.end(), '\\', '/');
@@ -288,17 +291,28 @@ std::string star_pictures(const std::string& name) {
 std::string portrait(const league::sWoman& woman) {
     const sGirl* girl = g_Game->league().girl(woman);
     const std::string folder = girl ? girl->GetImageFolder().str() : woman.Star ? star_pictures(woman.Name) : "";
+    if (folder.empty()) return "";
     const std::uint64_t seed = 1000 + (girl ? girl->GetID() : static_cast<std::uint64_t>(woman.Id));
-    std::string usual;
-    // a folder can hold only pictures of her work
-    for (const auto image : {EImageBaseType::PORTRAIT, woman.Races ? EImageBaseType::RACE : EImageBaseType::COMBAT, woman.Races ? EImageBaseType::COMBAT : EImageBaseType::RACE}) {
-        if (folder.empty()) break;
-        const sImageSpec spec = girl ? girl->MakeImageSpec(image) : sImageSpec(image, ESexParticipants::ANY, ETriValue::Maybe, ETriValue::Maybe, ETriValue::Maybe);
-        const auto file = g_Game->image_lookup().find_image(folder, spec, seed);
-        if (!file.empty() && file.rfind(folder, 0) == 0) return file;
-        if (usual.empty()) usual = file;
+    const auto spec = [girl](EImageBaseType image) {
+        return girl ? girl->MakeImageSpec(image) : sImageSpec(image, ESexParticipants::ANY, ETriValue::Maybe, ETriValue::Maybe, ETriValue::Maybe);
+    };
+    auto& lookup = g_Game->image_lookup();
+    const auto work = woman.Races ? EImageBaseType::RACE : EImageBaseType::COMBAT;
+    // only pictures of exactly this kind: find_image() would take a profile now and then although there is one of a fight
+    for (const auto image : {work, EImageBaseType::PORTRAIT, EImageBaseType::PROFILE, woman.Races ? EImageBaseType::COMBAT : EImageBaseType::RACE}) {
+        std::vector<std::string> files;
+        int best = 0;
+        for (const auto& [record, cost] : lookup.find_images(folder, spec(image), MAX_PICTURE_COST)) {
+            if (record->Attributes.BasicImage != image) continue;
+            if (files.empty() || cost < best) {
+                files.clear();
+                best = cost;
+            }
+            if (cost == best) files.push_back(record->FileName);
+        }
+        if (!files.empty()) return (DirPath(folder.c_str()) << files[seed % files.size()]).str();
     }
-    return girl ? usual : "";
+    return girl ? lookup.find_image(folder, spec(work), seed) : "";
 }
 
 std::shared_ptr<sGirl> star_from_file(const std::string& name) {
