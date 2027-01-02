@@ -6,6 +6,9 @@
  */
 
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <regex>
 #include <memory>
 #include <set>
 #include <string>
@@ -22,10 +25,6 @@
 #include "interface/cInterfaceWindowXML.h"
 #include "interface/cNineSlice.h"
 #include "widgets/cButton.h"
-#include "utils/DirPath.h"
-#include "utils/FileList.h"
-#include "xml/util.h"
-#include <tinyxml2.h>
 
 TEST_CASE("button styles and sizes") {
     CHECK(button_style_from_string("primary") == EButtonStyle::PRIMARY);
@@ -310,76 +309,39 @@ TEST_CASE("buttons of the new interface in the XML screens") {
     CHECK(next_week->GetStyle() == EButtonStyle::PRIMARY);
     ui.save("buttons_office");
 
-    for (const char* file : {"rival_girls_screen.xml"}) {
-        auto other = std::make_shared<cPlainScreen>(file);
-        window_manager().add_window(other);
-        window_manager().PopAll();
-        window_manager().push(other->name());
-        std::string name = file;
-        ui.save("buttons_" + name.substr(0, name.find('.')));
-    }
+    auto girls = std::make_shared<cPlainScreen>(test_game::PLAIN_GIRLS);
+    window_manager().add_window(girls);
+    window_manager().PopAll();
+    window_manager().push(girls->name());
+    ui.save("buttons_girls");
 }
 
-TEST_CASE("button labels and icons in all screens") {
-    sUi ui;
-    if (!ui.ok) return;
-    cUIKit& kit = window_manager().GetUIKit();
-    const cTheme& theme = window_manager().GetTheme();
-    cFont font = ui.gfx.LoadFont(theme.ui_font(EFontWeight::SEMIBOLD), 11);
-
-    int kit_buttons = 0;
-    std::set<std::string> images;
-    for (const char* theme_folder : {"Screens-16-9", "Screens-4-3"}) {
-        DirPath folder;
-        folder << "Resources" << "Interface" << theme_folder;
-        FileList files(folder, "*.xml");
-        for (int i = 0; i < files.size(); ++i) {
-            auto doc = LoadXMLDocument(files[i].full());
-            for (auto& el : IterateChildElements(*doc->RootElement(), "Button")) {
-                CAPTURE(files[i].full());
-                CAPTURE(el.Attribute("Name"));
-                const char* label = el.Attribute("Label");
-                const char* icon = el.Attribute("Icon");
-                if (!label && !icon) {
-                    // only the pictures of buildings are still images, until their screens are redesigned
-                    if (const char* image = el.Attribute("Image")) images.insert(image);
-                    continue;
-                }
-                ++kit_buttons;
-                CHECK_FALSE(el.Attribute("Image"));
-                if (icon) CHECK(static_cast<bool>(kit.icon(icon)));
-                if (const char* style = el.Attribute("Style")) {
-                    CHECK(button_style_name(button_style_from_string(style)) == std::string(style));
-                }
-                if (label && std::string(theme_folder) == "Screens-16-9") {
-                    // at full HD, the label fits at the smallest font size
-                    int w = 0, h = 0;
-                    font.GetSize(label, w, h);
-                    CHECK(w <= el.IntAttribute("Width") - 4);
-                }
-            }
+TEST_CASE("the pictures of all screens exist") {
+    const auto folder = std::filesystem::path("Resources") / "Interface" / "Rml";
+    static const std::regex picture("src(?:=\"|: *)([^\"'{};]+\\.(?:png|jpg))");
+    int found = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(folder)) {
+        if (entry.path().extension() != ".rml" && entry.path().extension() != ".rcss") continue;
+        CAPTURE(entry.path().string());
+        std::ifstream file(entry.path());
+        const std::string text{std::istreambuf_iterator<char>(file), {}};
+        for (std::sregex_iterator it(text.begin(), text.end(), picture), end; it != end; ++it) {
+            const std::string name = (*it)[1];
+            CAPTURE(name);
+            CHECK(std::filesystem::exists(folder / name));
+            ++found;
         }
     }
-    CHECK(kit_buttons > 0);
-    for (const auto& image : images) {
-        CAPTURE(image);
-        bool building = image.find("Brothel") == 0 || image == "Arena" || image == "Bank" || image == "Centre" ||
-                        image == "Clinic" || image == "Farm" || image == "House" || image == "MayorsOffice" ||
-                        image == "Prison" || image == "Shop" || image == "SlaveMarket" || image == "Studio";
-        CHECK(building);
-    }
+    CHECK(found > 100);
 }
 
 TEST_CASE("buttons at the default window size") {
     // 1366x768: the screens are scaled to 71 %, the kit to 87.5 % so that text stays readable
     sUi ui(1366, 768);
     if (!ui.ok) return;
-    for (const char* file : {"rival_girls_screen.xml"}) {
-        auto screen = std::make_shared<cPlainScreen>(file);
-        window_manager().add_window(screen);
-        window_manager().PopAll();
-        window_manager().push(screen->name());
-        std::string name = file;
-        ui.save("buttons768_" + name.substr(0, name.find('.')));
-    }
+    auto screen = std::make_shared<cPlainScreen>(test_game::PLAIN_GIRLS);
+    window_manager().add_window(screen);
+    window_manager().PopAll();
+    window_manager().push(screen->name());
+    ui.save("buttons768_girls");
 }

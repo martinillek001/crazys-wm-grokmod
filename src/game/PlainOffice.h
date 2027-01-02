@@ -21,11 +21,13 @@
 #define WM_PLAINOFFICE_H
 
 namespace test_game {
-    /// A screen with the name of the office for cInterfaceWindowXML, seen from the folders with the screens of the game.
+    /// A screen with the name of the office for cInterfaceWindowXML, seen from the folder of the theme (cTheme::screen_file).
     /// Only for tests of what all windows share.
     constexpr const char* PLAIN_OFFICE = "../../../src/game/testdata/plain_office.xml";
     /// The same with the buttons of the old town: a tooltip for each, and N for the next week.
     constexpr const char* PLAIN_TOWN = "../../../src/game/testdata/plain_town.xml";
+    /// The same with a list, a picture, texts and the buttons of the old girls of a rival.
+    constexpr const char* PLAIN_GIRLS = "../../../src/game/testdata/plain_girls.xml";
 }
 
 #endif

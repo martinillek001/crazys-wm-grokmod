@@ -1,4 +1,13 @@
 # After Velvet Crown 1.5 alpha
+## The girls of a rival in the new look
+* **Three parts:** the girls of the house at the left, the picture and the sheet of the one you chose in the middle, and what you can do about her at the right.
+* **The list** shows her grade, whether she is a slave or free, how happy she is, what she earns and what the house asks for her. Each column sorts it. Small labels mark the girl you court and the pride of the house.
+* **Where she goes** is chosen from a list with the free rooms of each building. It does not change the building you are in any more.
+* **One button fits her:** "Buy" with the price for a slave, "Court her" for a free girl. Rest the mouse on a button that cannot be used to see why.
+* **A gang on its way** to her is shown on the page.
+* **Fixed:** the keys that the old screen showed for its buttons did nothing. Now B buys her, C courts her and G sends a gang.
+* **Fixed:** the details of a fighter named the accessory of her style only "Style". Now they say what it is, for example "Beast skin lining".
+
 ## The league, the kit and the stables
 * **The league in three parts:** your fighters with their next opponents and chances are at the left, the tables in the middle, and the woman you chose at the right. The races are on the same page; R switches between the two.
 * **The tables** can be sorted by each column, also those of the races. 1 to 7 choose a table, and the arrows go through it.

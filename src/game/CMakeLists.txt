@@ -146,14 +146,7 @@ make_generated_file(
         SOURCE_FILE_TYPE "lua"
         OUTPUT "events.h")
 
-make_generated_file(
-        TARGET "generate_screens_ids"
-        SCRIPT "screens.py"
-        SOURCE "Interface/Screens-16-9"
-        SOURCE_FILE_TYPE "xml"
-        OUTPUT "screens/ScreenBase.cpp")
-
-add_library(WmGameObjects OBJECT ${SCREENS_SRC} screens/ScreenBase.cpp ${SRC})
+add_library(WmGameObjects OBJECT ${SCREENS_SRC} ${SRC})
 target_link_libraries(WmGameObjects PUBLIC WMEngineObjects pthread doctest::doctest RmlUi::Core WmScriptingObjects WmCharacterObjects WmBuildingObjects WmJobsObjects)
 add_dependencies(WmGameObjects generate_event_ids)
 target_include_directories(WmGameObjects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

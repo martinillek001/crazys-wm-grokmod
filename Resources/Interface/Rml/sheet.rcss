@@ -1,4 +1,4 @@
-/* Who she is: her picture (#frame, #picture) and her sheet in #her, for the slave market and the prison. */
+/* Who she is: her picture (#frame, #picture) and her sheet in #her, for the slave market, the prison and the girls of a rival. */
 #her { padding: 20dp; }
 #body { display: flex; }
 #frame { flex: 0 0 auto; width: 560dp; box-sizing: border-box; margin-right: 24dp; border: 1dp #3A3145; border-radius: 8dp; background-color: #0E0B12; }

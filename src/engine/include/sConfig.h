@@ -70,8 +70,8 @@ constexpr int MAX_WINDOW_WIDTH  = 8192;
 constexpr int MAX_WINDOW_HEIGHT = 8192;
 constexpr const char* DEFAULT_THEME = "Default";
 
-/// Checks whether 'theme' names an interface theme that can be loaded: a theme file
-/// Resources/Interface/<theme>.xml whose directory exists and contains the interface screens.
+/// Checks whether 'theme' names an interface theme that can be loaded: there is a
+/// theme file Resources/Interface/<theme>.xml.
 bool is_theme_available(const std::string& theme);
 
 /// The theme that is used when the configured one is not available.

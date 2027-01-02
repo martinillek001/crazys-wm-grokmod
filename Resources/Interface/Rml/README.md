@@ -21,6 +21,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `repertoire.rml` | The programme of a theatre: the hall and its patrons, the plays on the stage, in rehearsal and on offer, and below them the cast or the offer. `cScreenRepertoire::refresh` fills it in |
 | `league.rml` | The league of the arena and the chariot races: the women of the player, the tables, and the chosen woman. `cScreenLeague::refresh` fills it in; the races are in `cScreenLeagueRaces.cpp` |
 | `gear.rml` | What the women of the arena need: the kit of the fighters (`cScreenKit`) and the stables of the racers (`cScreenStable`). `cGearScreen` has what both share |
+| `rival_girls.rml` | The girls of a rival's house, and how the player takes one: `cScreenRivalGirls` |
 | `items.rml` | Your items, the shop and the items of a girl |
 | `market.rml` | The slave market |
 | `prison.rml` | The town prison |
@@ -31,7 +32,7 @@ what is in a window (they are like HTML), and `kit.rcss` how it looks (like CSS)
 | `traits.rml` | All traits. The kind of a trait is the `Category` of its file in `Resources/Data/Traits` |
 | `transfer.rml` | Moving girls between two buildings |
 | `girls.rml` | The girls of a building, for all kinds of buildings |
-| `sheet.rcss` | The picture and the sheet of a girl, for the slave market and the prison |
+| `sheet.rcss` | The picture and the sheet of a girl, for the slave market, the prison and the girls of a rival |
 | `menu.rcss` | What the screens before a game have in common: one panel in the middle. `backdrop` of a screen names the picture behind it |
 | `screen.rcss` | What the screens have in common: panels, tables, bars, tabs, small labels, lists to choose from |
 | `kit.rcss` | Colours, buttons, frames and icons of both, with the pictures of `Resources/Themes/Default/Kit` |

@@ -920,14 +920,13 @@ TEST_CASE("stage 3a: rivals run brothels on the brothel street") {
         ui.click(ui.act(2));
         REQUIRE(ui.top() == "Rival Girls");
         cScreenRivalGirls& screen = *ui.rival_girls_screen;
-        auto* list = screen.GetListBox(screen.list_id());
-        REQUIRE(list);
-        CHECK(list->NumItems() == rival.num_girls());
-        // the first one is selected, and her sheet shows
-        REQUIRE(screen.sheet_girl() != nullptr);
-        CHECK(screen.sheet_girl() == rival.m_Girls.get_girl(0));
-        screen.SetSelectedItemInList(screen.list_id(), 2, true);
-        CHECK(screen.sheet_girl() == rival.m_Girls.get_girl(2));
+        test_game::cPageProbe page(screen.page());
+        for (int i = 0; i < rival.num_girls(); ++i) CHECK(page.shown("#row-" + std::to_string(i)));
+        // the first one is chosen, and her sheet shows
+        CHECK(screen.girl() == rival.m_Girls.get_girl(0));
+        CHECK(page.shown("#part-0"));
+        page.click("#row-2");
+        CHECK(screen.girl() == rival.m_Girls.get_girl(2));
         ui.save("rival_girls_screen");
         ui.press(SDLK_ESCAPE);
         CHECK(ui.top() == "Town");

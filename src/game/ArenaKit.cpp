@@ -293,8 +293,10 @@ std::string text(const sGirl& girl, ESlot slot) {
 
 std::string short_text(const sGirl& girl, ESlot slot) {
     if (slot == ACCESSORY) {
-        static const char* names[NUM_ACCESSORIES] = {"none", "style", "grip", "talisman", "padding", "cloak"};
         const auto& hers = girl.m_Gladiator.Kit;
+        // the one of her style has another name for each style
+        if (hers.Evenings > 0 && hers.Accessory == GUARD) return text(girl, ACCESSORY);
+        static const char* names[NUM_ACCESSORIES] = {"none", "", "grip", "talisman", "padding", "cloak"};
         return names[hers.Evenings > 0 ? std::clamp<int>(hers.Accessory, NO_ACCESSORY, NUM_ACCESSORIES - 1) : int(NO_ACCESSORY)];
     }
     const auto worn = gladiators::gear(girl, gladiators::style(girl));

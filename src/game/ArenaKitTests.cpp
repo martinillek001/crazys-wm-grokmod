@@ -304,6 +304,8 @@ TEST_CASE("Kit: the accessory of her style takes away what is bad for it and not
             // seen from the other side
             CHECK(gladiators::advantage(other(EStyle(others)), as) == std::min(0, -plain));
         }
+        // her details name it, not only what kind of thing it is
+        CHECK(short_text(*girl, ACCESSORY) == offer({ACCESSORY, GUARD}, EStyle(style)).Name);
         // it does not help in another style
         girl->m_Gladiator.Style = (style + 1) % gladiators::NUM_STYLES;
         CHECK_FALSE(has(*girl, GUARD));

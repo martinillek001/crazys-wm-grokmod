@@ -1,21 +1,19 @@
 # Screens of the new interface
 
 `Default` (`Resources/Interface/Default.xml`) is the only theme; the old Light and Dark themes and their colour
-schemes are gone, and a config that still names one gets `Default` (with a warning in the log). The screens are in
-`Resources/Interface/Screens-16-9`; on windows closer to 4:3 than to 16:9 (narrower than 1.55 : 1, e.g. 1024 x 768 or
-1280 x 1024) they come from `Resources/Interface/Screens-4-3`, whose layouts are 1024 x 768. A screen file in this
-folder would replace both.
+schemes are gone, and a config that still names one gets `Default` (with a warning in the log). The screens are the
+documents in `Resources/Interface/Rml` (see the README there). `Default.xml` has the size of the layout of everything
+else: 1920 x 1080, or 1024 x 768 on windows closer to 4:3 than to 16:9 (narrower than 1.55 : 1).
 
 The backdrop behind all windows (`Resources/Themes/Default/Backdrops/background.jpg`) is the town at dusk, dark and
 blurred. The main menu shows Rose Street with the Golden Rose (`main_menu.jpg`), loading, a new game and its preparation the
 same picture blurred (`menu_soft.jpg`); the 4:3 layouts use crops of their own (`*_4_3.jpg`). They are all made
 from one render of the models of the town map.
 
-A redesigned screen keeps the file name, the window `Name` and the widget names of the old one, so that the game code
-finds its widgets. Buttons use `Label`, `Icon` and `Style`. The old button pictures (`Image`, `On`, `Off`,
-`Disabled`) are no longer read and their files are gone; a button that only names a picture logs a warning. Old screen
-files can be converted with `Docs&Tools/Button Converter/convert_buttons.py`. Of the pictures in
-`Resources/Themes/Default/Buttons`, only the arrows of the old choice list are left.
+## Windows of widgets
+
+No screen of the game is made of XML files any more; only tests still load some (`src/game/testdata`). Their buttons use
+`Label`, `Icon` and `Style`. The old button pictures (`Image`, `On`, `Off`, `Disabled`) are no longer read.
 
 ## Attributes of the new interface
 
@@ -134,7 +132,7 @@ chips, level, condition bars, facts, skills and sex skills as bars with her cap)
 money, family, fetish categories, likes and dislikes, training, traits in progress) and **Job ratings** (a letter per
 job, her building first). It shows the same facts as the three pages of the old text. S turns the pages, Shift+S
 opens the job ratings, the wheel scrolls a page, and the mouse over a line explains it where there is more to say.
-The rival's girls show the same sheet, drawn by `cGirlSheetView`.
+The slave market, the prison and the girls of a rival show the same sheet (`RmlGirlSheet.h`, `sheet.rcss`).
 
 ## Gangs
 

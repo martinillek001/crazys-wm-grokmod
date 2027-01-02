@@ -1,0 +1,108 @@
+<rml>
+<head>
+<title>Girls of a rival</title>
+<link type="text/rcss" href="kit.rcss"/>
+<link type="text/rcss" href="screen.rcss"/>
+<link type="text/rcss" href="sheet.rcss"/>
+<style>
+#list { width: 452dp; padding: 20dp; }
+#top .mark { flex: 0 0 auto; width: 30dp; height: 30dp; margin-right: 14dp; image-color: #D9A441; }
+#top .house { flex: 1 1 0; min-width: 0; }
+#top h1 { font-size: 24dp; line-height: 30dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heads { margin-top: 12dp; } .heads .head { letter-spacing: 0; }
+.row { height: 60dp; }
+.c-grade { flex: 0 0 auto; width: 52dp; padding-left: 10dp; box-sizing: border-box; } .heads .c-grade { padding-left: 2dp; }
+.c-girl { flex: 1 1 0; min-width: 0; }
+.c-girl .name { font-weight: 600; line-height: 22dp; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-girl .about { height: 20dp; white-space: nowrap; overflow: hidden; }
+.c-girl .about .chip { height: 16dp; line-height: 16dp; font-size: 11dp; padding: 0 7dp; margin: 0 5dp 0 0; border-radius: 9dp; }
+.c-happy, .c-earns, .c-price { flex: 0 0 auto; width: 62dp; box-sizing: border-box; text-align: right; white-space: nowrap; }
+.c-price { width: 84dp; padding-right: 14dp; }
+.row .c-price { font-weight: 600; color: #E8C27A; } .row .c-price.none { color: #8F8599; }
+#nobody { padding: 40dp 0; text-align: center; }
+.foot { height: 34dp; border-top: 1dp #3A3145; margin-top: 10dp; padding-top: 8dp; white-space: nowrap; }
+.foot .space { flex: 1; } .foot .key { margin: 0 6dp 0 12dp; } .foot .key.and { margin-right: 0; } .foot .key.with { margin-left: 3dp; }
+
+#sheet .title { margin-bottom: 10dp; }
+#empty { margin-top: 60dp; text-align: center; }
+
+#deal { width: 344dp; padding: 20dp; }
+#deal .title { flex: 1 1 0; min-width: 0; font-size: 20dp; line-height: 26dp; font-weight: 600; margin-right: 10dp; }
+#back { flex: 0 0 auto; }
+#facts { margin-top: 14dp; }
+#deal h2 { margin: 18dp 0 8dp 0; }
+#words { flex: 0 1 auto; overflow-y: auto; margin-top: 14dp; line-height: 20dp; font-size: 14dp; }
+#sent { margin-top: 10dp; } #sent .icon { flex: 0 0 auto; } #sent .what { flex: 1 1 0; }
+#does { padding-top: 14dp; }
+#does button { display: block; height: 46dp; line-height: 46dp; font-size: 17dp; } #gang { margin-top: 10dp; }
+
+/* a low screen, such as 1366 x 768, where everything is a little larger */
+@media (max-height: 1000dp) {
+.panel + .panel { margin-left: 12dp; }
+#list { width: 356dp; padding: 16dp; } #deal { width: 272dp; padding: 16dp; }
+#top h1 { font-size: 20dp; line-height: 26dp; }
+.c-grade { width: 48dp; padding-left: 8dp; } .c-happy, .c-earns { width: 50dp; } .c-price { width: 66dp; padding-right: 12dp; } .heads .head { font-size: 11dp; }
+#deal .title { font-size: 18dp; line-height: 23dp; } #deal h2 { margin: 12dp 0 8dp 0; }
+#words { font-size: 13dp; line-height: 18dp; margin-top: 10dp; }
+.rare { display: none; }
+}
+/* a 4:3 screen has less room: the picture is above the sheet */
+@media (max-aspect-ratio: 3/2) {
+#list { width: 300dp; padding: 12dp; } #deal { width: 250dp; padding: 12dp; }
+#top .mark, .c-happy { display: none; }
+}
+</style>
+</head>
+<body data-model="page">
+<div class="screen">
+<div id="list" class="panel fixed">
+<div id="top" class="line fixed"><img class="mark" src="../../Themes/Default/KitIcons/b-brothel@2x.png"/><div class="house"><h1>{{house}}</h1><p id="about" class="muted small">{{about}}</p></div></div>
+<div class="heads fixed"><div id="sort-grade" class="head sorts c-grade" data-class-sorted="sort == 'grade'" data-event-click="sort_by('grade')"><span>Grade</span><img class="icon" data-if="sort == 'grade' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'grade' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div id="sort-name" class="head sorts c-girl" data-class-sorted="sort == 'name'" data-event-click="sort_by('name')"><span>Girl</span><img class="icon" data-if="sort == 'name' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'name' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div id="sort-happy" class="head sorts c-happy" data-class-sorted="sort == 'happy'" data-event-click="sort_by('happy')"><span>Happy</span><img class="icon" data-if="sort == 'happy' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'happy' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div id="sort-earns" class="head sorts c-earns" data-class-sorted="sort == 'earns'" data-event-click="sort_by('earns')" tip="What she earns the house a week." tip-title="Earns"><span>Earns</span><img class="icon" data-if="sort == 'earns' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'earns' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div><div id="sort-price" class="head sorts c-price" data-class-sorted="sort == 'price'" data-event-click="sort_by('price')" tip="What the house asks for her. Only slaves have a price, and a house that is not friendly enough or not half full names none." tip-title="Price"><span>Price</span><img class="icon" data-if="sort == 'price' && !down" src="../../Themes/Default/KitIcons/chevron-up@2x.png"/><img class="icon" data-if="sort == 'price' && down" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/></div></div>
+<div class="rows" id="rows">
+<div class="item" data-for="row : rows"><div class="row" data-class-chosen="row.chosen" data-attr-id="'row-' + row.id" data-event-click="choose(row.id)">
+<div class="c-grade"><div data-attr-class="'rate r' + row.letter">{{row.letter}}</div></div>
+<div class="c-girl"><p class="name">{{row.name}}</p><div class="about"><span data-for="chip : row.chips"><span data-attr-class="'chip ' + chip.tone">{{chip.text}}</span></span></div></div>
+<div class="c-happy">{{row.happy}}</div><div class="c-earns">{{row.earns}}</div><div class="c-price" data-class-none="row.cost == 0">{{row.price}}</div>
+</div></div>
+<div id="nobody" class="muted" data-if="rows.size == 0">This house has no girls now.</div>
+</div>
+<div class="foot line fixed"><span class="space"/><span class="hint"><span class="key and">A</span><span class="key with">D</span>girl<span class="key">S</span>page<span class="rare"><span class="key and">Shift</span><span class="key with">S</span>jobs</span></span></div>
+</div>
+
+<div id="her" class="panel grow">
+    <div id="empty" class="muted" data-if="!has_girl && rows.size > 0">Choose a girl to see who she is.</div>
+    <div id="body" class="grow" data-if="has_girl">
+      <div id="frame"><div id="picture"/></div>
+      <div id="sheet" class="grow">
+        <p class="title fixed">{{name}}</p>
+        <div id="pages" class="tabs"><div data-for="one : pages"><div class="tab" data-attr-id="'page-' + it_index" data-class-on="page == it_index" data-event-click="page(it_index)">{{one.label}}</div></div></div>
+        <div id="parts"><div data-for="part : sections"><div class="part" data-attr-id="'part-' + it_index">
+          <h2 data-if="part.title != ''"><span>{{part.title}}</span><span class="rule"/></h2>
+          <div><span data-for="chip : part.chips"><span data-attr-class="'chip ' + chip.tone" data-attr-tip="chip.tip" data-attr-tip-title="chip.text">{{chip.text}}</span></span></div>
+          <div data-attr-class="'entries columns' + part.columns"><div class="entry" data-for="entry : part.entries"><div data-attr-class="'k-' + entry.kind" data-attr-tip="entry.tip" data-attr-tip-title="entry.label">
+            <div class="words"><span data-if="entry.kind == 'grade'" data-attr-class="'rate r' + entry.grade">{{entry.grade}}</span><span class="label">{{entry.label}}</span><span data-attr-class="'value ' + entry.tone">{{entry.value}}</span></div>
+            <div class="meter" data-if="entry.kind == 'bar'"><div data-attr-class="'fill ' + entry.tone" data-style-width="entry.percent + '%'"/><div class="cap" data-if="entry.cap >= 0" data-style-left="entry.cap + '%'"/></div></div></div></div>
+          <p class="words-text" data-if="part.text != ''">{{part.text}}</p><p class="note muted small" data-if="part.note != ''">{{part.note}}</p></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="deal" class="panel fixed">
+<div class="line fixed"><p class="title">{{title}}</p><button id="back" class="secondary slim" tip-title="Back" tip-key="Esc" data-event-click="back()"><img class="icon" src="../../Themes/Default/KitIcons/back@2x.png"/>Back</button></div>
+<div id="facts" class="box fixed" data-if="has_girl"><div data-for="fact : facts"><div class="fact"><span class="label">{{fact.label}}</span><strong data-attr-class="fact.tone">{{fact.value}}</strong></div></div></div>
+<h2 class="fixed"><span>She comes to</span><span class="rule"/></h2>
+<div id="target" class="pick fixed" data-class-open="open" data-event-click="places()"><img class="kind" data-if="target_icon != ''" data-attr-src="target_icon"/><span class="name">{{target}}</span><span data-attr-class="'small ' + target_tone">{{target_free}}</span><img class="icon" style="margin: 0 0 0 10dp;" src="../../Themes/Default/KitIcons/chevron-down@2x.png"/>
+<div class="choices" data-if="open"><div data-for="one : places"><div class="choice" data-attr-id="'place-' + it_index" data-class-on="one.on" data-class-disabled="one.full" data-event-click="place(it_index)"><img class="kind" data-attr-src="one.icon"/><span class="name">{{one.name}}</span><span data-attr-class="'small ' + one.tone">{{one.free}}</span></div></div></div></div>
+<div id="words" class="box" data-if="has_girl" data-class-bad="blocked">{{words}}</div>
+<div id="sent" class="box info line fixed" data-if="sent != ''"><img class="icon" src="../../Themes/Default/KitIcons/chain@2x.png"/><span class="what small">{{sent}}</span></div>
+<div class="grow"/>
+<div id="does" class="fixed" data-if="has_girl">
+<button id="buy" class="primary" data-if="slave" data-class-disabled="buy_not != ''" data-attr-tip="buy_tip" tip-title="Buy her" tip-key="B" data-event-click="buy()"><img class="icon" src="../../Themes/Default/KitIcons/buy@2x.png"/>{{buy}}</button>
+<button id="court" class="primary" data-if="!slave" data-class-disabled="court_not != ''" data-attr-tip="court_tip" data-attr-tip-title="court" tip-key="C" data-event-click="court()"><img class="icon" src="../../Themes/Default/KitIcons/talk@2x.png"/>{{court}}</button>
+<button id="gang" class="secondary" data-class-disabled="gang_not != ''" data-attr-tip="gang_tip" tip-title="Send a gang for her" tip-key="G" data-event-click="gang()"><img class="icon" src="../../Themes/Default/KitIcons/gangs@2x.png"/>Send a gang</button>
+</div>
+</div>
+</div>
+<div class="away" data-if="open" data-event-click="places()"/>
+</body>
+</rml>
